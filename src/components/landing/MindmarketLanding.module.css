@@ -328,13 +328,43 @@ html:has(.page), body:has(.page) {
   .menuGlyph { display:block; width:18px; height:8px; border-block:2px solid currentColor; }
 }
 @media(max-width:767px) {
-  .page { --gap:16px; }
+  .page {
+    --gap:16px;
+    --gutter:12px;
+    --mobile-inset-start:max(var(--gutter),env(safe-area-inset-left));
+    --mobile-inset-end:max(var(--gutter),env(safe-area-inset-right));
+  }
   .nav { height:54px; border-radius:15px; padding:6px 8px 6px 14px; gap:8px; }
   .header { top:10px; }
   .navActions > .navCta { display:none; }
-  .levelWrap { margin-top:8px; padding:16px; }
-  .levelWrap [aria-label="Explore os níveis de inglês"] { overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 6px; scrollbar-width:thin; }
-  .levelWrap [aria-label] button { flex:1 0 var(--stop); scroll-snap-align:center; }
+  .levelWrap [data-level-rail] {
+    justify-content:flex-start;
+    gap:0;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    padding:8px max(4px,env(safe-area-inset-right)) 8px max(4px,env(safe-area-inset-left));
+  }
+  .levelWrap [aria-label="Explore os níveis de inglês"]::before { content:none; }
+  .levelWrap [data-level-rail] button {
+    position:relative;
+    flex:1 0 48px;
+    scroll-snap-align:center;
+  }
+  .levelWrap [data-level-rail] button:not(:last-child)::before {
+    content:'';
+    position:absolute;
+    left:50%;
+    top:calc(var(--level-diameter) / 2);
+    width:100%;
+    height:1px;
+    background:var(--ink);
+    z-index:-1;
+    transform:scaleX(var(--rail-progress,1));
+    transform-origin:left;
+  }
+  .levelWrap [data-level-rail] button > span { width:var(--level-diameter); }
+  .levelWrap [data-level-rail] button small { padding-inline:0; }
+
 
   .levelWrap [aria-live] { gap:12px; padding:16px; min-height:180px; }
   .demoWrap,.faqList { grid-column:1 / -1; }
@@ -354,15 +384,6 @@ html:has(.page), body:has(.page) {
 .levelWrap [aria-live] { background-color:var(--cream); }
 .demoWrap [class*="labPanel"] { min-height:0; }
 .demoWrap [class*="demoNote"] { padding-top:20px!important; }
-@media(max-width:767px) {
-  .levelWrap [data-level-rail] { --stop:calc((100% - 40px) / 6); }
-  .levelWrap [aria-label="Explore os níveis de inglês"]::before {
-    left:calc(6px + var(--stop) / 2); right:auto; width:calc((var(--stop) + 8px) * 5);
-  }
-}
-@media(max-width:550px) {
-  .levelWrap [data-level-rail] { --stop:calc((100% - 28px) / 3.5); }
-}
 .page .levelWrap [aria-label] button { border-color:transparent; transition-property:transform; }
 .page .levelWrap [aria-label] button > span { transition-property:transform,opacity; }
 
@@ -566,4 +587,24 @@ body:has(.page) :global(.pwa-notice) {
   height:6px;
   border-radius:50%;
   background:var(--level-accent);
+}
+
+@media(max-width:767px) {
+  .levelWrap {
+    --level-diameter:clamp(44px,12vw,56px);
+    min-width:0;
+    padding-inline:0;
+    border-radius:0;
+  }
+  .levelWrap [aria-live] {
+    border-radius:0;
+    padding-inline:var(--mobile-inset-start) var(--mobile-inset-end);
+  }
+  .nav {
+    width:100%;
+    padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .faqItem summary,.faqItem p {
+    padding-inline:var(--mobile-inset-start) var(--mobile-inset-end);
+  }
 }
