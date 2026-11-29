@@ -62,7 +62,7 @@ export default function LandingFooter({ year }: { year: number }) {
       chat={{ label: 'Enviar e-mail', href: contact }}
       copyright={'© ' + year + ' Kivora English'}
       credit=""
-      handle={{ label: 'Criar conta grátis', href: '/register' }}
+      handle={null}
     />
   )
 }

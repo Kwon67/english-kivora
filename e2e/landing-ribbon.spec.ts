@@ -25,18 +25,17 @@ test('movimento reduzido mantém o caminho completo após abrir FAQ e girar a te
   const path = page.locator('[data-ribbon-path]')
   const check = async () => {
     await expect(path).toHaveCSS('stroke-dasharray', 'none')
-    const covers = () => path.evaluate(el => {
-      const svg = el.closest('svg')!, main = el.closest('main')!
-      const faq = main.querySelector('#faq')!
-      return Math.abs(svg.clientWidth - main.clientWidth) <= 1
-        && svg.getBoundingClientRect().bottom >= faq.getBoundingClientRect().bottom
+    const clearsHeading = () => path.evaluate(el => {
+      const svg = el.closest('svg')!.getBoundingClientRect()
+      const title = document.querySelector('#path-title')!.getBoundingClientRect()
+      return svg.width > 0 && svg.bottom <= title.top
     })
-    await expect.poll(covers).toBe(true)
+    await expect.poll(clearsHeading).toBe(true)
   }
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport)
     await check()
-    await page.locator('details summary').first().click()
+    await page.locator('#faq summary').first().click()
     await check()
   }
 })
@@ -67,7 +66,7 @@ test('abrir e fechar respostas preserva a curva do caminho', async ({ page, hasT
   }
   const ribbonBottom = await path.evaluate(element => element.closest('svg')!.getBoundingClientRect().bottom)
   const faqBox = (await faq.boundingBox())!
-  expect(ribbonBottom).toBeGreaterThan(faqBox.y + faqBox.height)
+  expect(ribbonBottom).toBeLessThan(faqBox.y)
   for (const summary of summaries.reverse()) {
     await activate(summary)
     await expect(summary.locator('..')).not.toHaveAttribute('open')

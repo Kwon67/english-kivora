@@ -92,7 +92,7 @@ export async function visitPaintStates(page: Page, collect: (samples: Sample[]) 
   }
   await page.getByRole('button', { name: 'Revelar significado' }).click()
   await sample()
-  await page.locator('details summary').first().click()
+  await page.locator('#faq summary').first().click()
   await sample()
 }
 

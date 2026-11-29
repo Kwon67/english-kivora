@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import layout from './LandingSpread.module.css'
 import StreetScene from './StreetScene'
-import BrandMark from '@/components/ui/BrandMark'
+import BlitzPreview from './BlitzPreview'
 import SpotIllustration from '@/components/illustrations/SpotIllustration'
-import { ArrowRight, ArrowUpRight, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, RotateCcw, Zap } from 'lucide-react'
 import LandingFAQ from './LandingFAQ'
 import LandingNavigation from './LandingNavigation'
 import LandingFooter from './LandingFooter'
@@ -76,9 +76,6 @@ function PracticeDesk() {
         <h2 id="practice-title">Menos decorar.<br />Mais descobrir.</h2>
       </div>
       <div className={layout.notebook} data-practice-notebook>
-        <div className={layout.coverWindow} aria-hidden="true">
-          <div className={layout.cover} data-notebook-cover><BrandMark showSubtitle={false} /></div>
-        </div>
         <div className={layout.binding} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
         <div id="practice-demo" className={styles.demoWrap}>
           <PracticePreview />
@@ -97,18 +94,25 @@ function FieldNotes({ riveAssets }: { riveAssets: SceneAssets }) {
           <p className={layout.label}>Revisão espaçada</p>
           <h2 id="memory-title">Uma memória que <span data-mark>floresce.</span></h2>
           <p>As palavras mais difíceis voltam primeiro.</p>
+          <details className={layout.recallSample}>
+            <summary><RotateCcw size={16} aria-hidden="true" /><span>Rever expressão</span><strong lang="en">a little closer</strong></summary>
+            <p>Um pouco mais perto.</p>
+          </details>
           <a href="#practice-recall" className={layout.underlink}>Revisar palavras <ArrowUpRight size={17} /></a>
         </div>
       </section>
       <section id="conversacao" className={layout.field} aria-labelledby="conversation-title">
         <figure className={layout.plate}>
           <ConversationScene riveSrc={riveAssets.conversation} />
-          <figcaption><span lang="en" data-type>“I’d like a coffee, please.”</span></figcaption>
         </figure>
         <div className={layout.caption}>
           <p className={layout.label}>Conversação com IA</p>
           <h2 id="conversation-title">Um café, <span data-mark>por favor.</span></h2>
           <p>Faça seu pedido por voz ou texto com o tutor.</p>
+          <div className={layout.dialogue} lang="en">
+            <p><span data-type>I’d like a coffee, please.</span></p>
+            <p>Of course. Milk or sugar?</p>
+          </div>
           <Link href="/register" className={layout.underlink}>Criar conta para conversar <ArrowUpRight size={17} /></Link>
         </div>
       </section>
@@ -125,6 +129,7 @@ function CourseGuide() {
         <p>Explore as frases de cada etapa.</p>
       </div>
       <div className={styles.levelWrap}><LevelExplorer /></div>
+      <JourneyRibbon />
     </section>
   )
 }
@@ -133,10 +138,10 @@ function BlitzBoard() {
   return (
     <section className={layout.blitz} aria-labelledby="blitz-title">
       <div>
-        <h2 id="blitz-title">Blitz</h2>
+        <h2 id="blitz-title"><Zap size={21} aria-hidden="true" /> Blitz</h2>
         <p>Some pontos no desafio semanal de inglês.</p>
       </div>
-      <Link href="/register" className={layout.underlink}>Criar conta para jogar <Zap size={17} aria-hidden="true" /></Link>
+      <BlitzPreview />
     </section>
   )
 }
@@ -161,7 +166,6 @@ export default function MindmarketLanding({ riveAssets }: { riveAssets: SceneAss
       <LandingNavigation links={links} />
       <div className={styles.journey} data-ribbon-journey>
         <main id="main-content" className={layout.spread}>
-          <JourneyRibbon />
           <Opening />
           <PracticeDesk />
           <FieldNotes riveAssets={riveAssets} />

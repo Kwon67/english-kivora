@@ -28,16 +28,6 @@ export function setupSectionMotion(root: HTMLElement) {
       .from(stops, { y: -16, rotation: -9, scale: .84, transformOrigin: '50% 85%', ease: 'back.out(1.45)', stagger: .105, clearProps: 'transform' }, .04)
   }
 
-  const notebook = root.querySelector('[data-practice-notebook]')
-  const cover = notebook?.querySelector('[data-notebook-cover]')
-  if (notebook && cover) {
-    entrance(notebook, 'kivora-practice-desk', 'top 74%')
-      .fromTo(cover, { autoAlpha: 1, rotationY: 0 }, {
-        rotationY: -102, duration: .9, ease: 'power2.inOut', transformPerspective: 1350,
-      })
-      .set(cover, { autoAlpha: 0 })
-  }
-
   const footerTop = root.querySelector('#rodape .tpf-top')
   if (footerTop) {
     entrance(footerTop, 'kivora-footer', 'top bottom')

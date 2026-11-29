@@ -98,7 +98,7 @@ export default function LandingNavigation({ links }: { links: { href: string; la
         <div className={styles.navLinks}>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>
         <div className={styles.navActions}>
           <Link href="/login" transitionTypes={['kivora-auth']} className={styles.login}>Entrar <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          <Link href="/register" data-past-hero={pastHeroSignup} className={styles.navCta}>Começar grátis <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link href="/register" data-past-hero={pastHeroSignup} className={styles.navCta}>Começar grátis <span className={styles.menuCtaIcon}><ArrowUpRight size={17} aria-hidden="true" /></span></Link>
           <button ref={trigger} className={styles.menuTrigger} aria-label="Abrir menu" aria-expanded={open} aria-controls="kivora-mobile-menu" onClick={show}>Menu <span className={styles.menuGlyph} aria-hidden="true" /></button>
         </div>
       </nav>

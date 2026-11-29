@@ -215,7 +215,7 @@ export type PushpinTearFooterProps = {
   sideLinks?: IconLink[]
   copyright?: string
   credit?: string
-  handle?: TearLink
+  handle?: TearLink | null
   sheet?: string
   paper?: string
   sheetInk?: string
@@ -1094,7 +1094,7 @@ export default function PushpinTearFooter({
         <span className="tpf-p" style={H(3)}>{copyright}</span>
         {topHref && <A href={topHref} className="tpf-ib tpf-up" label={labels.top}><Icon name="chevL" /></A>}
         {credit && <span className="tpf-credit tpf-p" style={H(4)}>{credit}</span>}
-        <A href={handle.href} className="tpf-handle tpf-p" style={H(5)}>{handle.label}</A>
+        {handle && <A href={handle.href} className="tpf-handle tpf-p" style={H(5)}>{handle.label}</A>}
       </div>
     </footer>
   )

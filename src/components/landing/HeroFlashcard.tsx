@@ -55,7 +55,7 @@ export default function HeroFlashcard() {
       <span id="hero-flip-action" className={styles.cardHint}>{translated ? 'Voltar ao inglês' : 'Revelar tradução'} <span aria-hidden="true">↻</span></span>
     </button>
     <button type="button" className={styles.listenPhrase} onClick={playPhrase}>
-      <Volume2 size={15} aria-hidden="true" />
+      <Volume2 size={18} aria-hidden="true" />
       <span aria-live="polite">{sound === 'playing' ? 'Reproduzindo…' : sound === 'error' ? 'Tentar ouvir de novo' : 'Ouvir frase'}</span>
     </button>
     <audio ref={audio} src="/brand/is-this-seat-taken-siren.mp3" preload="none"

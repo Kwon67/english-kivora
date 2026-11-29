@@ -178,7 +178,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       await expect(ribbon).toHaveCSS('stroke-opacity', '1')
       await expect(page.locator('#level-example svg').first()).toHaveCSS('color', 'rgb(4, 191, 104)')
       await expect(page.locator('#precos [data-action-icon]')).toHaveCSS('background-color', blue)
-      await expect(page.locator('[aria-labelledby="blitz-title"] a svg')).toHaveCSS('stroke', 'rgb(242, 48, 5)')
+      await expect(page.locator('#blitz-title svg')).toHaveCSS('stroke', 'rgb(242, 48, 5)')
       const violations = new Set<string>()
       await visitPaintStates(page, samples => samples.forEach(sample => {
         if (!allowed(sample.color, sample.inFooter)) violations.add(`#${sample.color} · ${sample.property} · ${sample.element}`)

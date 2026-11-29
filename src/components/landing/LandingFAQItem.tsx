@@ -34,7 +34,6 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
         }
 
         // Read the natural text height only at the start of a fresh gesture.
-        // The ribbon observes this same answer box as it opens and closes.
         const reveal = gsap.fromTo(answer, { height: 0, opacity: 0 }, {
           height: () => text.getBoundingClientRect().height, opacity: 1,
           duration: duration.faq, ease: ease.inOut, paused: true, immediateRender: false,
