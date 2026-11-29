@@ -4,7 +4,6 @@ import BrandMark from '@/components/ui/BrandMark'
 import PushpinTearFooter from '@/components/ui/pushpin-tear-footer'
 import { saveRegistrationEmail } from '@/features/auth/lib/registrationEmailDraft'
 import styles from './LandingFooter.module.css'
-import { paperCream, paperOrange } from './paperPalette'
 
 const email = 'kivora.dev@outlook.com'
 const contact = 'mailto:' + email
@@ -18,12 +17,14 @@ export default function LandingFooter({ year }: { year: number }) {
       locale="pt-BR"
       brand="kivora."
       name="Kivora English"
-      logo={<BrandMark compact tone="light" />}
+      logo={<BrandMark compact />}
       logoHref="#main-content"
       topHref="#main-content"
-      sheet={paperOrange}
-      paper={paperCream}
-      paperInk="#1b1712"
+      sheet="var(--color-surface)"
+      paper="var(--color-bg)"
+      sheetInk="var(--color-ink)"
+      paperInk="var(--color-ink)"
+      pinColor="var(--color-red)"
       fontSans="var(--font-kivora), Arial, sans-serif"
       seed={23}
       email={email}

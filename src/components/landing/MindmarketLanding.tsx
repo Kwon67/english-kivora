@@ -1,10 +1,9 @@
 import Link from 'next/link'
 import layout from './LandingSpread.module.css'
-import { paperCream, paperOrange } from './paperPalette'
 import StreetScene from './StreetScene'
 import BrandMark from '@/components/ui/BrandMark'
 import SpotIllustration from '@/components/illustrations/SpotIllustration'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Zap } from 'lucide-react'
 import LandingFAQ from './LandingFAQ'
 import LandingNavigation from './LandingNavigation'
 import LandingFooter from './LandingFooter'
@@ -76,12 +75,12 @@ function PracticeDesk() {
         <p className={layout.label}>Prática de inglês</p>
         <h2 id="practice-title">Menos decorar.<br />Mais descobrir.</h2>
       </div>
-      <div className={layout.notebook} style={{ backgroundColor: paperOrange }} data-practice-notebook>
+      <div className={layout.notebook} data-practice-notebook>
         <div className={layout.coverWindow} aria-hidden="true">
-          <div className={layout.cover} data-notebook-cover style={{ backgroundColor: paperOrange }}><BrandMark showSubtitle={false} /></div>
+          <div className={layout.cover} data-notebook-cover><BrandMark showSubtitle={false} /></div>
         </div>
         <div className={layout.binding} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
-        <div id="practice-demo" className={styles.demoWrap} style={{ backgroundColor: paperCream }}>
+        <div id="practice-demo" className={styles.demoWrap}>
           <PracticePreview />
         </div>
       </div>
@@ -125,7 +124,7 @@ function CourseGuide() {
         <h2 id="path-title">Escolha seu nível.</h2>
         <p>Explore as frases de cada etapa.</p>
       </div>
-      <div className={styles.levelWrap} style={{ backgroundColor: paperOrange }}><LevelExplorer /></div>
+      <div className={styles.levelWrap}><LevelExplorer /></div>
     </section>
   )
 }
@@ -137,7 +136,7 @@ function BlitzBoard() {
         <h2 id="blitz-title">Blitz</h2>
         <p>Some pontos no desafio semanal de inglês.</p>
       </div>
-      <Link href="/register" className={layout.underlink}>Criar conta para jogar <ArrowUpRight size={17} /></Link>
+      <Link href="/register" className={layout.underlink}>Criar conta para jogar <Zap size={17} aria-hidden="true" /></Link>
     </section>
   )
 }

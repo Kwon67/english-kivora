@@ -72,8 +72,8 @@ export default function LevelExplorer() {
         event.preventDefault()
         activate(next)
         rail.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
-      }}>{levels.map((item, i) => <button key={item.level} data-tone={item.tone} aria-pressed={index === i} aria-controls="level-example" onClick={() => { fromSwipe.current = false; activate(i) }}><span>{item.level}</span><small>{i < 2 ? 'Base' : i < 4 ? 'Autonomia' : 'Proficiência'}</small></button>)}</div>
-    <div ref={panel} id="level-example" className={styles.levelExample} data-tone={current.tone} aria-live="polite" aria-atomic="true">
+      }}>{levels.map((item, i) => <button key={item.level} data-level={item.level} data-tone={item.tone} aria-pressed={index === i} aria-controls="level-example" onClick={() => { fromSwipe.current = false; activate(i) }}><span>{item.level}</span><small>{i < 2 ? 'Base' : i < 4 ? 'Autonomia' : 'Proficiência'}</small></button>)}</div>
+    <div ref={panel} id="level-example" className={styles.levelExample} data-level={current.level} data-tone={current.tone} aria-live="polite" aria-atomic="true">
       <div data-level-stamp className={styles.levelStamp} aria-hidden="true"><Compass size={24} /><strong>{current.level}</strong></div>
       <div><p className={styles.exampleLabel}>{current.label}</p><h3 lang="en">“{current.phrase}”</h3><p>{current.goal}</p></div>
       <Link href="/register" className={styles.levelSignup}>Criar conta <ArrowUpRight size={17} aria-hidden="true" /></Link>

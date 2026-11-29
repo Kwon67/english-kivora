@@ -145,33 +145,40 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
     })
 
     test('paleta e ilustrações', async ({ page }) => {
-      const cream = 'rgb(241, 237, 228)'
-      await expect(page.locator('body')).toHaveCSS('background-color', cream)
-      await expect(page.locator('main#main-content')).toHaveCSS('background-image', /paper-grain\.png/)
+      const bg = 'rgb(254, 254, 254)'
+      const surface = 'rgb(245, 244, 239)'
+      const ink = 'rgb(20, 20, 20)'
+      const blue = 'rgb(5, 151, 242)'
+      await expect(page.locator('main#main-content')).toHaveCSS('background-color', bg)
       const hero = page.getByRole('region', { name: 'Seu inglês. Um mundo mais aberto.' })
-      expect(await hero.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe(cream)
+      expect(await hero.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe(bg)
       const cta = hero.getByRole('link', { name: 'Começar grátis' })
-      await expect(cta).toHaveCSS('background-color', 'rgb(44, 46, 42)')
-      await expect(cta).toHaveCSS('color', 'rgb(255, 255, 255)')
-      await expect(hero.locator('[data-hero-keyword]')).toHaveCSS('color', 'rgb(44, 46, 42)')
-      await expect(hero.locator('figcaption > div')).toHaveCSS('background-color', 'rgb(245, 226, 17)')
+      await expect(cta).toHaveCSS('background-color', surface)
+      await expect(cta).toHaveCSS('color', ink)
+      await expect(cta.locator('[data-action-icon]')).toHaveCSS('background-color', 'rgb(5, 151, 242)')
+      await expect(hero.locator('[data-hero-keyword]')).toHaveCSS('color', ink)
+      await expect(hero.locator('figcaption > div')).toHaveCSS('background-color', surface)
       for (const scene of ['#revisoes', '#conversacao']) {
+        await expect(page.locator(scene)).toHaveCSS('background-color', scene === '#revisoes' ? surface : bg)
         await expect(page.locator(scene).locator('[data-art-motion="illustration"]').first()).toHaveCSS('filter', 'none')
       }
       const notebook = page.locator('[data-practice-notebook]')
-      await expect(notebook).toHaveCSS('background-color', 'rgb(255, 74, 28)')
+      await expect(notebook).toHaveCSS('background-color', surface)
       await expect(notebook).toHaveCSS('transform', 'none')
-      expect(await notebook.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toContain('/images/paper-grain.png')
+      expect(await notebook.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toBe('none')
       const practicePage = notebook.locator('#practice-demo')
-      await expect(practicePage).toHaveCSS('background-color', 'rgb(241, 237, 228)')
-      const grain = await practicePage.evaluate(el => {
-        const style = getComputedStyle(el, '::before')
-        return { image: style.backgroundImage, opacity: style.opacity }
-      })
-      expect(grain.image).toContain('/images/paper-grain.png')
-      expect(grain.opacity).toBe('0.32')
-      await expect(page.locator('footer')).toHaveCSS('background-color', 'rgb(255, 74, 28)')
-      await expect(page.locator('footer .tpf-paper')).toHaveCSS('fill', 'rgb(241, 237, 228)')
+      await expect(practicePage).toHaveCSS('background-color', bg)
+      await expect(practicePage.locator('[role="progressbar"] > span')).toHaveCSS('background-color', 'rgb(5, 151, 242)')
+      await expect(page.locator('#level-example')).toHaveCSS('background-color', surface)
+      await expect(page.locator('footer')).toHaveCSS('background-color', surface)
+      await expect(page.locator('footer .tpf-paper')).toHaveCSS('fill', bg)
+      await expect(page.locator('footer .tpf-knob')).toHaveCSS('background-color', surface)
+      const ribbon = page.locator('[data-ribbon-path]')
+      await expect(ribbon).toHaveCSS('stroke', 'rgb(99, 202, 242)')
+      await expect(ribbon).toHaveCSS('stroke-opacity', '1')
+      await expect(page.locator('#level-example svg').first()).toHaveCSS('color', 'rgb(4, 191, 104)')
+      await expect(page.locator('#precos [data-action-icon]')).toHaveCSS('background-color', blue)
+      await expect(page.locator('[aria-labelledby="blitz-title"] a svg')).toHaveCSS('stroke', 'rgb(242, 48, 5)')
       const violations = new Set<string>()
       await visitPaintStates(page, samples => samples.forEach(sample => {
         if (!allowed(sample.color, sample.inFooter)) violations.add(`#${sample.color} · ${sample.property} · ${sample.element}`)
@@ -179,6 +186,22 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       await checkArtwork(page)
       expect([...violations]).toEqual([])
       if (width === 390) {
+        // Check the rendered mobile crop, including the selected illustration format.
+        for (const [selector, accent] of [
+          ['[data-hero-art]', 0x04bf68],
+          ['[data-hero-art]', 0xf23005],
+          ['#revisoes figure', 0x04bf68],
+          ['#conversacao figure', 0xf23005],
+        ] as const) {
+          const png = await page.locator(selector).screenshot({ animations: 'disabled' })
+          const pixels = await sharp(png).removeAlpha().raw().toBuffer()
+          let matches = 0
+          for (let i = 0; i < pixels.length; i += 3) {
+            if (pixels.readUIntBE(i, 3) === accent) matches++
+          }
+          expect(matches, selector + ' · #' + accent.toString(16)).toBeGreaterThan(300)
+        }
+
         // Exercise the same browser sampling path with an intentional violation.
         const injected = await page.addStyleTag({ content: '#hero-title { color: #ff00ff !important }' })
         try {

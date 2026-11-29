@@ -5,7 +5,7 @@
 .ornaments { position:absolute; inset:0; pointer-events:none; }
 .ornaments > img { position:absolute; height:auto; aspect-ratio:1; }
 .spark {
-  display:block; width:100%; aspect-ratio:1; flex:none; background:currentColor;
+  display:block; width:100%; aspect-ratio:1; flex:none; background:var(--color-peach);
   mask:url('/images/journey-details/spark.webp') center / contain no-repeat;
 }
 .motif { position:absolute; width:clamp(54px,7vw,110px); aspect-ratio:1; pointer-events:none; }

@@ -6,11 +6,11 @@
         <Image id="0:103" name="sunflower" assetId="0:303" x="800" y="593" originX="0.53" originY="0.975" scaleX="0.691964" scaleY="0.691964"/>
         <Shape id="0:30" name="First droplet" x="524" y="312">
             <Ellipse width="9" height="14" originX=".5" originY=".5"/>
-            <Fill><SolidColor colorValue="FF209FFF"/></Fill>
+            <Fill><SolidColor colorValue="FF0597F2"/></Fill>
         </Shape>
         <Shape id="0:31" name="Second droplet" x="524" y="312">
             <Ellipse width="7" height="12" originX=".5" originY=".5"/>
-            <Fill><SolidColor colorValue="FF209FFF"/></Fill>
+            <Fill><SolidColor colorValue="FF0597F2"/></Fill>
         </Shape>
         <StateMachine name="Scene" id="0:7">
             <StateMachineLayer name="Ornaments">

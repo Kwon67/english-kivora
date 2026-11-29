@@ -1,16 +1,20 @@
 .poster {
+  --tpf-pin-fill: var(--color-red);
   border-radius: var(--landing-panel-radius) var(--landing-panel-radius) 0 0;
   corner-shape: round;
 }
 
-/* Dark small print on the vermilion sheet; the controls keep the poster's white ink. */
 .poster :is(:global(.tpf-flank), :global(.tpf-col), :global(.tpf-status), :global(.tpf-mail)),
 .poster :global(.tpf-news) label,
 .poster :global(.tpf-pill) input,
 .poster a:global(.tpf-ink) {
   color: var(--tpf-on-paper);
 }
-.poster :global(.tpf-pill) input::placeholder { opacity: .7; }
+.poster :global(.tpf-logo) svg circle { fill:var(--color-blue); }
+.poster :global(.tpf-pill) { background:var(--color-bg); color:var(--color-ink); }
+.poster :global(.tpf-pill) input::placeholder { color:var(--color-muted); opacity:1; }
+.poster :global(.tpf-knob) { background:var(--color-surface); color:var(--color-ink); box-shadow:none; }
+.poster :global(.tpf-eye) { background:none; color:var(--color-ink); }
 .poster :global(.tpf-news) label { font-size:clamp(16px,2.6cqmin,24px); font-weight:600; }
 .poster a:global(.tpf-big) { font-size:clamp(16px,2.2cqmin,20px); text-decoration-line:underline; }
 @container (max-width: 620px) {
@@ -19,9 +23,15 @@
 .poster :global(.tpf-foot) :global(.tpf-up) { width:44px; height:44px; flex:none; margin:0; }
 .poster :global(.tpf-top) { scroll-margin-top: 96px; }
 .poster :is(a, button):focus-visible {
-  outline: 2px solid var(--tpf-on-paper);
+  outline: 2px solid var(--color-blue);
   outline-offset: 3px;
 }
 .poster :global(.tpf-pill) input:focus-visible {
   outline: none;
 }
+
+.poster [data-paper-finish] { display:none; }
+.poster [data-pin-highlight] { opacity:1; stroke-opacity:1; filter:none; }
+.poster :global(.tpf-bub), .poster :global(.tpf-ib):hover { background:var(--color-surface); }
+.poster :global(.tpf-col) h3 { color:var(--color-muted); opacity:1; }
+.poster :global(.tpf-pill):focus-within { box-shadow:0 0 0 3px var(--color-blue); }
