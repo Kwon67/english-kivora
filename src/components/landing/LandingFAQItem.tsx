@@ -68,7 +68,7 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
 
   return items.map(([question, answer], i) => (
     <details key={question} className={styles.faqItem} open={initial[i]}>
-      <summary><Question text={question} index={i} /></summary>
+      <summary><Question text={question} /></summary>
       <div data-faq-answer><p>{answer}</p></div>
     </details>
   ))

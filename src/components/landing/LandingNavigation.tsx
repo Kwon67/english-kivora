@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { duration, ease } from '@/lib/motion-tokens'
 import { scrollToAnchor, useLandingScroll } from './JourneyMotion'
 import LandingWordmark from './LandingWordmark'
 import styles from './MindmarketLanding.module.css'
@@ -41,8 +40,8 @@ export default function LandingNavigation({ links }: { links: { href: string; la
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return }
     animation.current = gsap.timeline({ onComplete: finish })
-      .to(element.querySelectorAll('[data-menu-item]'), { y: -14, opacity: 0, duration: duration.itemExit, stagger: .018, ease: ease.in }, 0)
-      .to(element, { yPercent: -12, opacity: 0, '--menu-veil': 0, duration: duration.menuExit, ease: ease.inOut }, .04)
+      .to(element.querySelectorAll('[data-menu-item]'), { y: -5, opacity: 0, duration: .15, ease: 'power2.in' }, 0)
+      .to(element, { y: -10, opacity: 0, '--menu-veil': 0, duration: .18, ease: 'power2.inOut' }, .04)
   })
   const show = contextSafe(() => {
     const element = dialog.current
@@ -57,9 +56,9 @@ export default function LandingNavigation({ links }: { links: { href: string; la
     gsap.set([element, ...items, ...lines], { clearProps: 'transform,opacity,--menu-veil' })
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     animation.current = gsap.timeline()
-      .fromTo(element, { yPercent: -100, '--menu-veil': 0 }, { yPercent: 0, '--menu-veil': 1, duration: duration.menuEnter, ease: ease.title, clearProps: 'transform' })
-      .fromTo(items, { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: duration.itemEnter, ease: ease.reveal, clearProps: 'transform,opacity' }, .13)
-      .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .05, duration: duration.itemEnter, ease: ease.reveal, clearProps: 'transform' }, .23)
+      .fromTo(element, { y: -14, '--menu-veil': 0 }, { y: 0, '--menu-veil': 1, duration: .26, ease: 'power2.out', clearProps: 'transform' })
+      .fromTo(items, { y: 8, opacity: .65 }, { y: 0, opacity: 1, stagger: .025, duration: .25, ease: 'power2.out', clearProps: 'transform,opacity' }, .03)
+      .fromTo(lines, { scaleX: 0 }, { scaleX: 1, stagger: .025, duration: .25, ease: 'power2.out', clearProps: 'transform' }, .04)
   })
 
   useEffect(() => {

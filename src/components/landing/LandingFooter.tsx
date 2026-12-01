@@ -17,15 +17,15 @@ export default function LandingFooter({ year }: { year: number }) {
       locale="pt-BR"
       brand="kivora."
       name="Kivora English"
-      logo={<BrandMark compact />}
+      logo={<BrandMark compact tone="default" />}
       logoHref="#main-content"
       topHref="#main-content"
-      sheet="var(--color-surface)"
-      paper="var(--color-bg)"
-      sheetInk="var(--color-ink)"
-      paperInk="var(--color-ink)"
-      pinColor="var(--color-red)"
-      fontSans="var(--font-kivora), Arial, sans-serif"
+      sheet="var(--landing-surface-green)"
+      sheetInk="var(--landing-primary)"
+      paper="var(--landing-background-secondary)"
+      paperInk="var(--landing-text-primary)"
+      height="clamp(620px, 58vw, 760px)"
+      fontSans="var(--landing-sans), sans-serif"
       seed={23}
       email={email}
       newsletter={{
@@ -62,7 +62,7 @@ export default function LandingFooter({ year }: { year: number }) {
       chat={{ label: 'Enviar e-mail', href: contact }}
       copyright={'© ' + year + ' Kivora English'}
       credit=""
-      handle={null}
+      handle={{ label: 'Criar conta grátis', href: '/register' }}
     />
   )
 }

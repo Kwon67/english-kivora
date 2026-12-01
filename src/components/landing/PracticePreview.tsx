@@ -1,7 +1,6 @@
 'use client'
 
 import { useLandingLite } from './useLandingLite'
-import FeedbackConfetti from './FeedbackConfetti'
 import { playLandingSound } from './landingSound'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Lightbulb, RotateCcw } from 'lucide-react'
@@ -9,7 +8,8 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
 import { formatMinutesEstimate, scheduleReview, type SchedulingState } from '@/features/review/lib/learningSteps'
 import { REVIEW_GRADE } from '@/features/review/lib/reviewGrades'
-import styles from './LearningLanding.module.css'
+import conversation from './LearningLanding.module.css'
+import styles from './LandingPractice.module.css'
 import GrammarPreview from './GrammarPreview'
 
 const examples = [
@@ -30,15 +30,15 @@ export function ConversationPreview() {
     if (correct) requestAnimationFrame(() => next.current?.focus({ preventScroll: true }))
   }
 
-  return <div className={styles.heroPractice}>
-    <div className={styles.practiceMeta}><span><i /> INGLÊS NA VIDA REAL</span><span>0{index + 1} / 03</span></div>
-    <p className={styles.heroPhrase} lang="en">“{question.phrase}”</p>
-    <p className={styles.practicePrompt}>O que você diria em português?</p>
-    <div className={styles.heroChoices}>
+  return <div className={conversation.heroPractice}>
+    <div className={conversation.practiceMeta}><span><i /> INGLÊS NA VIDA REAL</span><span>0{index + 1} / 03</span></div>
+    <p className={conversation.heroPhrase} lang="en">“{question.phrase}”</p>
+    <p className={conversation.practicePrompt}>O que você diria em português?</p>
+    <div className={conversation.heroChoices}>
       {[question.answer, question.other].map((text, option) => <button key={text} type="button" ref={option === 0 ? firstAnswer : undefined} disabled={answer === true} data-result={answer === true && option === 0 ? 'correct' : answer === false && option === 1 ? 'retry' : undefined} onClick={() => choose(option === 0)}><span>{text}</span>{answer === true && option === 0 ? <Check size={17} aria-hidden="true" /> : <span aria-hidden="true">{option + 1}</span>}</button>)}
     </div>
-    <div className={styles.heroFeedback} aria-live="polite" aria-atomic="true">{answer === true ? <><Check size={17} aria-hidden="true" /><span>{question.tip}</span></> : answer === false ? <><Lightbulb size={17} aria-hidden="true" /><span>Quase! Pense na intenção da frase e tente de novo.</span></> : <span>Experimente. Aprender começa com uma tentativa.</span>}</div>
-    {answer === true && <button ref={next} className={styles.inlineAction} onClick={() => { setIndex((index + 1) % examples.length); setAnswer(null); requestAnimationFrame(() => firstAnswer.current?.focus({ preventScroll: true })) }}>Próxima expressão <ArrowRight size={17} aria-hidden="true" /></button>}
+    <div className={conversation.heroFeedback} aria-live="polite" aria-atomic="true">{answer === true ? <><Check size={17} aria-hidden="true" /><span>{question.tip}</span></> : answer === false ? <><Lightbulb size={17} aria-hidden="true" /><span>Quase! Pense na intenção da frase e tente de novo.</span></> : <span>Experimente. Aprender começa com uma tentativa.</span>}</div>
+    {answer === true && <button ref={next} className={conversation.inlineAction} onClick={() => { setIndex((index + 1) % examples.length); setAnswer(null); requestAnimationFrame(() => firstAnswer.current?.focus({ preventScroll: true })) }}>Próxima expressão <ArrowRight size={17} aria-hidden="true" /></button>}
   </div>
 }
 
@@ -83,7 +83,7 @@ export default function PracticePreview() {
     if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from(panel.current, { rotationY: -5, x: 6, transformOrigin: 'left center', transformPerspective: 900, duration: duration.feedback, ease: ease.out, clearProps: 'transform,transformOrigin' })
+      gsap.from(panel.current, { y: 5, opacity: .8, duration: duration.feedback, ease: ease.out, clearProps: 'transform,opacity' })
     })
     return () => media.revert()
   }, { scope: panel, dependencies: [mode, revealed, checked, recallIndex, lite], revertOnUpdate: true })
@@ -103,7 +103,7 @@ export default function PracticePreview() {
           {selected.length ? selected.map((part, index) => <button key={part} aria-label={`Remover ${parts[part]}`} disabled={checked && correct} onClick={() => { setSelected(selected.filter((_, i) => i !== index)); setChecked(false) }}>{parts[part]}</button>) : <span>Sua frase…</span>}
         </div>
         <div className={styles.wordBank} lang="en">{parts.map((part, index) => <button key={part} disabled={selected.includes(index)} onClick={() => { setSelected([...selected, index]); setChecked(false) }}>{part}<span aria-hidden="true">+</span></button>)}</div>
-        <div className={styles.labFeedback} aria-live="polite" data-correct={checked && correct}>{checked && correct && <FeedbackConfetti />}{checked ? correct ? <><Check size={20} /><span><strong>Can I have</strong> inicia um pedido educado.</span></> : <><Lightbulb size={20} /><span>Comece com “Can I have”. Toque nas partes para reorganizar.</span></> : <span>Toque numa parte da frase para removê-la.</span>}</div>
+        <div className={styles.labFeedback} aria-live="polite" data-correct={checked && correct}>{checked ? correct ? <><Check size={20} /><span><strong>Can I have</strong> inicia um pedido educado.</span></> : <><Lightbulb size={20} /><span>Comece com “Can I have”. Toque nas partes para reorganizar.</span></> : <span>Toque numa parte da frase para removê-la.</span>}</div>
         <div className={styles.labActions}><button className={styles.primary} disabled={selected.length !== 3 || checked && correct} data-sound-feedback onClick={() => { playLandingSound(correct ? 'correct' : 'wrong'); setChecked(true) }}>Verificar frase <Check size={18} /></button><button className={styles.reset} aria-label="Recomeçar frase" onClick={() => { setSelected([]); setChecked(false) }}><RotateCcw size={19} /></button></div>
       </> : <>
         <h3 lang="en">{recallCard.phrase}</h3>

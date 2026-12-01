@@ -1,9 +1,7 @@
 import Link from 'next/link'
 import layout from './LandingSpread.module.css'
-import StreetScene from './StreetScene'
-import BlitzPreview from './BlitzPreview'
-import SpotIllustration from '@/components/illustrations/SpotIllustration'
-import { ArrowRight, ArrowUpRight, RotateCcw, Zap } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowRight, ArrowUpRight, BookOpen, Layers2, MessagesSquare } from 'lucide-react'
 import LandingFAQ from './LandingFAQ'
 import LandingNavigation from './LandingNavigation'
 import LandingFooter from './LandingFooter'
@@ -11,10 +9,7 @@ import LevelExplorer from './LevelExplorer'
 import PracticePreview from './PracticePreview'
 import styles from './MindmarketLanding.module.css'
 import HeroFlashcard from './HeroFlashcard'
-import heroStyles from './HeroMotion.module.css'
-import JourneyRibbon from './JourneyRibbon'
 import JourneyMotion from './JourneyMotion'
-import { ConversationScene, MemoryScene } from './JourneyArt'
 
 const links = [
   { href: '#como-funciona', label: 'Como funciona' },
@@ -35,36 +30,43 @@ function Action({ id, children }: { id?: string; children: React.ReactNode }) {
   return <Link id={id} href="/register" className={styles.action}><span>{children}</span><span data-action-icon className={styles.actionIcon}><ArrowUpRight size={22} strokeWidth={1.8} aria-hidden="true" /></span></Link>
 }
 
-function HeroWord({ children, underline = false }: { children: string; underline?: boolean }) {
-  return <span className={heroStyles.wordMask}>
-    <span className={heroStyles.word} data-title-word data-hero-keyword={underline || undefined}>
-      {children}{underline && <span className={heroStyles.underline} />}
-    </span>
-  </span>
-}
-
 function Opening() {
   return (
-    <section className={layout.opening} aria-labelledby="hero-title">
-      <div className={layout.headline} data-hero-copy>
-        <h1 data-hero-reveal="" id="hero-title" className={heroStyles.headline} aria-label="Seu inglês. Um mundo mais aberto.">
-          <span data-title-line><HeroWord>Seu</HeroWord>{' '}<HeroWord>inglês.</HeroWord></span>{' '}
-          <span data-title-line><HeroWord>Um</HeroWord>{' '}<HeroWord>mundo</HeroWord></span>{' '}
-          <span data-title-line><HeroWord>mais</HeroWord>{' '}<HeroWord underline>aberto.</HeroWord></span>
-        </h1>
-        <p>Ouça frases em inglês. Revise com flashcards.</p>
-        <Action id="hero-signup">Começar grátis</Action>
-      </div>
-      <figure className={layout.panorama} data-hero-art>
-        <div className={layout.landscape}><StreetScene /></div>
-        <figcaption className={layout.ticket} data-hero-card-stage><HeroFlashcard /></figcaption>
-      </figure>
+    <>
+      <section className={layout.opening} aria-labelledby="hero-title">
+        <div className={layout.headline} data-hero-copy>
+          <p className={layout.eyebrow}>
+            <span>A1 – C2</span>
+            <span>Prática diária</span>
+          </p>
+          <h1 id="hero-title"><span>Seu inglês.</span> Um mundo <em>mais aberto.</em></h1>
+          <p className={layout.lead}>Ouça frases em inglês. Revise com flashcards. Pratique conversas com o tutor de IA.</p>
+          <div className={layout.heroActions} data-hero-actions>
+            <Action id="hero-signup">Começar grátis</Action>
+            <a href="#como-funciona" className={layout.heroSecondary}>
+              <span>Como funciona</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <figure className={layout.panorama} data-hero-art>
+          <Image src="/images/hero-reading-girl.svg" alt="" width={809} height={686} preload unoptimized />
+        </figure>
+      </section>
       <nav className={layout.index} aria-label="Percorrer a jornada">
         {[
-          ['Praticar', '#practice-choose'], ['Revisar', '#practice-recall'], ['Conversação', '#conversacao'],
-        ].map(([label, href]) => <a key={href} href={href}>{label}<ArrowRight aria-hidden="true" size={18} /></a>)}
+          { label: 'Praticar', detail: 'Exercícios interativos', href: '#practice-choose', Icon: BookOpen },
+          { label: 'Revisar', detail: 'Revisão espaçada', href: '#practice-recall', Icon: Layers2 },
+          { label: 'Conversação', detail: 'Tutor de IA', href: '#conversacao', Icon: MessagesSquare },
+        ].map(({ label, detail, href, Icon }) => (
+          <a key={href} href={href} aria-label={label}>
+            <Icon className={layout.indexIcon} aria-hidden="true" size={23} strokeWidth={1.45} />
+            <span>{label}<small>{detail}</small></span>
+            <ArrowRight className={layout.indexArrow} aria-hidden="true" size={17} />
+          </a>
+        ))}
       </nav>
-    </section>
+    </>
   )
 }
 
@@ -73,45 +75,37 @@ function PracticeDesk() {
     <section id="como-funciona" className={layout.desk} aria-labelledby="practice-title">
       <div className={layout.deskIntro}>
         <p className={layout.label}>Prática de inglês</p>
-        <h2 id="practice-title">Menos decorar.<br />Mais descobrir.</h2>
+        <h2 id="practice-title">Menos decorar.<br /><em>Mais descobrir.</em></h2>
+        <Image className={layout.bookArt} src="/images/open-book.svg" width={1024} height={1024} alt="" loading="lazy" unoptimized />
       </div>
-      <div className={layout.notebook} data-practice-notebook>
-        <div className={layout.binding} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
-        <div id="practice-demo" className={styles.demoWrap}>
-          <PracticePreview />
-        </div>
-      </div>
+      <div id="practice-demo" className={styles.demoWrap}><PracticePreview /></div>
     </section>
   )
 }
 
-function FieldNotes({ riveAssets }: { riveAssets: SceneAssets }) {
+function FieldNotes() {
   return (
     <div className={layout.fieldNotes}>
-      <section id="revisoes" className={`${layout.field} ${layout.memoryField}`} aria-labelledby="memory-title">
-        <figure className={layout.plate}><MemoryScene riveSrc={riveAssets.memory} /></figure>
+      <section id="revisoes" className={layout.field} aria-labelledby="memory-title">
         <div className={layout.caption}>
           <p className={layout.label}>Revisão espaçada</p>
-          <h2 id="memory-title">Uma memória que <span data-mark>floresce.</span></h2>
-          <p>As palavras mais difíceis voltam primeiro.</p>
-          <details className={layout.recallSample}>
-            <summary><RotateCcw size={16} aria-hidden="true" /><span>Rever expressão</span><strong lang="en">a little closer</strong></summary>
-            <p>Um pouco mais perto.</p>
-          </details>
+          <h2 id="memory-title">Uma memória que <em>floresce.</em></h2>
+          <div className={layout.reviewIntro}>
+            <p>As palavras mais difíceis voltam primeiro.</p>
+            <Image src="/images/review-flashcards.svg" width={748} height={738} alt="" loading="lazy" unoptimized />
+          </div>
+          <HeroFlashcard />
           <a href="#practice-recall" className={layout.underlink}>Revisar palavras <ArrowUpRight size={17} /></a>
         </div>
       </section>
       <section id="conversacao" className={layout.field} aria-labelledby="conversation-title">
-        <figure className={layout.plate}>
-          <ConversationScene riveSrc={riveAssets.conversation} />
-        </figure>
         <div className={layout.caption}>
           <p className={layout.label}>Conversação com IA</p>
-          <h2 id="conversation-title">Um café, <span data-mark>por favor.</span></h2>
+          <h2 id="conversation-title">Um café, <em>por favor.</em></h2>
           <p>Faça seu pedido por voz ou texto com o tutor.</p>
-          <div className={layout.dialogue} lang="en">
-            <p><span data-type>I’d like a coffee, please.</span></p>
-            <p>Of course. Milk or sugar?</p>
+          <div className={layout.coffeeExample}>
+            <blockquote className={layout.quotation} lang="en">“I’d like a coffee, please.”</blockquote>
+            <Image src="/images/notebook.svg" width={932} height={850} alt="" loading="lazy" unoptimized />
           </div>
           <Link href="/register" className={layout.underlink}>Criar conta para conversar <ArrowUpRight size={17} /></Link>
         </div>
@@ -129,7 +123,6 @@ function CourseGuide() {
         <p>Explore as frases de cada etapa.</p>
       </div>
       <div className={styles.levelWrap}><LevelExplorer /></div>
-      <JourneyRibbon />
     </section>
   )
 }
@@ -138,10 +131,10 @@ function BlitzBoard() {
   return (
     <section className={layout.blitz} aria-labelledby="blitz-title">
       <div>
-        <h2 id="blitz-title"><Zap size={21} aria-hidden="true" /> Blitz</h2>
+        <h2 id="blitz-title">Blitz</h2>
         <p>Some pontos no desafio semanal de inglês.</p>
       </div>
-      <BlitzPreview />
+      <Link href="/register" className={layout.underlink}>Criar conta para jogar <ArrowUpRight size={17} /></Link>
     </section>
   )
 }
@@ -158,27 +151,23 @@ function Membership() {
   )
 }
 
-type SceneAssets = Partial<Record<'memory' | 'conversation', string>>
-
-export default function MindmarketLanding({ riveAssets }: { riveAssets: SceneAssets }) {
+export default function MindmarketLanding({ fontClasses }: { fontClasses: string }) {
   return (
-    <JourneyMotion>
+    <JourneyMotion fontClasses={fontClasses}>
       <LandingNavigation links={links} />
-      <div className={styles.journey} data-ribbon-journey>
-        <main id="main-content" className={layout.spread}>
-          <Opening />
-          <PracticeDesk />
-          <FieldNotes riveAssets={riveAssets} />
-          <CourseGuide />
-          <BlitzBoard />
-          <Membership />
-          <section id="faq" className={layout.questions} aria-labelledby="faq-title">
-            <div><SpotIllustration motif="question" /><h2 id="faq-title">Dúvidas frequentes</h2></div>
-            <LandingFAQ items={faqs} />
-          </section>
-        </main>
-        <LandingFooter year={new Date().getUTCFullYear()} />
-      </div>
+      <main id="main-content" className={layout.spread}>
+        <Opening />
+        <PracticeDesk />
+        <FieldNotes />
+        <CourseGuide />
+        <BlitzBoard />
+        <Membership />
+        <section id="faq" className={layout.questions} aria-labelledby="faq-title">
+          <h2 id="faq-title">Dúvidas frequentes</h2>
+          <LandingFAQ items={faqs} />
+        </section>
+      </main>
+      <LandingFooter year={new Date().getUTCFullYear()} />
     </JourneyMotion>
   )
 }

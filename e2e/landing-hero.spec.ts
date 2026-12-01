@@ -1,8 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { assertNoHorizontalOverflow } from './support/layout'
 
 const headline = 'Seu inglês. Um mundo mais aberto.'
-const lines = ['Seu inglês.', 'Um mundo', 'mais aberto.']
 
 function primaryLink(page: Page) {
   return page.locator('[data-hero-copy]').getByRole('link', { name: 'Começar grátis', exact: true })
@@ -12,32 +11,11 @@ async function checkHeading(page: Page) {
   const title = page.getByRole('heading', { level: 1 })
   await expect(title).toHaveCount(1)
   await expect(title).toHaveAccessibleName(headline)
-  await expect(title.locator('[data-title-line]')).toHaveText(lines)
-  await expect(title.locator('[data-hero-keyword]')).toHaveText('aberto.')
+  await expect(title.locator('em')).toHaveText('mais aberto.')
   return title
 }
 
-function measureLines(title: Locator) {
-  return title.locator('[data-title-line]').evaluateAll(elements => elements.map(element => {
-    const range = document.createRange()
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-    const bounds: DOMRect[] = []
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      range.selectNodeContents(node)
-      bounds.push(...Array.from(range.getClientRects()).filter(rect => rect.width > 0))
-    }
-    const centers = bounds.map(rect => rect.top + rect.height / 2)
-    return {
-      text: element.textContent,
-      wrapped: Math.max(...centers) - Math.min(...centers) > parseFloat(getComputedStyle(element).fontSize) / 2,
-      left: Math.min(...bounds.map(rect => rect.left)),
-      right: Math.max(...bounds.map(rect => rect.right)),
-      top: Math.min(...centers),
-    }
-  }))
-}
-
-test('o cartão mantém a escala desde o primeiro quadro', async ({ page }) => {
+test('a ilustração mantém a escala desde o primeiro quadro', async ({ page }) => {
   await page.addInitScript(() => {
     const sample = () => {
       const art = document.querySelector('[data-hero-art]')
@@ -78,7 +56,7 @@ for (const activation of ['click', 'Enter', 'Space'] as const) {
   })
 }
 
-test('movimento reduzido revela a tradução com fade, sem girar o cartão', async ({ page }) => {
+test('movimento reduzido revela a tradução sem animação', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const card = page.getByRole('button', { name: 'Revelar tradução' })
@@ -93,7 +71,7 @@ test('movimento reduzido revela a tradução com fade, sem girar o cartão', asy
     } while (performance.now() - start < 500)
     return frames
   })
-  expect(samples.some(frame => frame.opacity < 1)).toBe(true)
+  expect(samples.every(frame => frame.opacity === 1)).toBe(true)
   expect(samples.every(frame => frame.transform === 'none')).toBe(true)
   await expect(page.getByRole('button', { name: 'Voltar ao inglês' })).toHaveAccessibleDescription('Este lugar está ocupado?')
 })
@@ -127,26 +105,14 @@ test('o cabeçalho do celular mantém logo e Menu durante a rolagem', async ({ p
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Começar grátis' })).toBeVisible()
 })
 
-test('o movimento dos pássaros pausa fora da tela e respeita movimento reduzido', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 })
-    Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
-    Object.defineProperty(navigator, 'connection', { value: undefined })
-  })
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
+test('a ilustração permanece estática ao voltar à hero', async ({ page }) => {
   await page.goto('/')
-  const birds = page.locator('[data-hero-birds]')
-  const matrix = () => birds.evaluate(el => getComputedStyle(el).transform)
-  const first = await matrix()
-  await expect.poll(matrix).not.toBe(first)
-  await page.locator('#como-funciona').scrollIntoViewIfNeeded()
-  await expect(birds).not.toBeInViewport()
-  await page.waitForTimeout(120)
-  const paused = await matrix()
-  await page.waitForTimeout(300)
-  expect(await matrix()).toBe(paused)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(birds).toHaveCSS('transform', 'none')
+  await expect(page.locator('html')).toHaveClass(/kivora-landing-scroll/)
+  const art = page.locator('[data-hero-art]')
+  await expect(art.locator('img')).toHaveAttribute('src', /hero-reading-girl\.svg/)
+  await page.locator('#faq').scrollIntoViewIfNeeded()
+  await art.scrollIntoViewIfNeeded()
+  await expect(art).toHaveCSS('transform', 'none')
 })
 
 test('o CTA aceita o primeiro toque ou clique durante a entrada', async ({ page, hasTouch }) => {
@@ -193,8 +159,8 @@ test('cada linha cabe com a fonte de fallback e após carregar a fonte da págin
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   const title = await checkHeading(page)
-  const emphasis = title.locator('[data-hero-keyword]')
-  await expect(emphasis).toHaveCSS('font-style', 'normal')
+  const emphasis = title.locator('em')
+  await expect(emphasis).toHaveCSS('font-style', 'italic')
   const widths = isMobile ? [360, 375, 390, 402, 430] : [768, 834, 1440, 2560]
   const evidence = []
   try {
@@ -206,16 +172,15 @@ test('cada linha cabe com a fonte de fallback e após carregar a fonte da págin
       }
       for (const width of widths) {
         await page.setViewportSize({ width, height: isMobile ? 844 : 900 })
-        const layout = await measureLines(title)
-        expect(layout.map(line => line.text)).toEqual(lines)
+        const layout = await title.evaluate(element => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return Array.from(range.getClientRects(), rect => ({ left: rect.left, right: rect.right }))
+        })
         for (const line of layout) {
-          expect(line.wrapped, `${width}px | ${phase} | ${line.text}`).toBe(false)
           expect(line.left).toBeGreaterThanOrEqual(-1)
           expect(line.right).toBeLessThanOrEqual(width + 1)
         }
-        expect(layout[0].top).toBeLessThan(layout[1].top)
-        if (width <= 600) expect(layout[1].top).toBeLessThan(layout[2].top)
-        else expect(layout[2].top).toBeGreaterThanOrEqual(layout[1].top - 1)
         evidence.push({ phase, width, layout })
       }
     }
@@ -231,46 +196,23 @@ test.describe('HTML inicial', () => {
     await page.goto('/')
     const title = await checkHeading(page)
     await expect(title).toBeVisible()
-    for (const word of await title.locator('[data-title-word]').all()) {
-      await expect(word).toHaveCSS('opacity', '1')
-      await expect(word).toHaveCSS('transform', 'none')
-    }
+    await expect(title).toHaveCSS('opacity', '1')
+    await expect(title).toHaveCSS('transform', 'none')
     await primaryLink(page).click()
     await expect(page).toHaveURL(/\/register$/)
   })
 })
 
-test('a cena de memória responde ao scroll depois de sair, voltar e avançar', async ({ page }) => {
+test('a ilustração acompanha a página no histórico de navegação', async ({ page }) => {
   await page.goto('/')
-  const mark = page.locator('#memory-title [data-mark]')
-  const paint = () => mark.evaluate(el => el.style.getPropertyValue('--paint'))
-  async function checkScene() {
-    await checkHeading(page)
-    await expect.poll(paint).toBe('0')
-    await mark.evaluate(el => {
-      const section = el.closest('section')!
-      window.scrollTo({ top: scrollY + section.getBoundingClientRect().bottom, behavior: 'instant' })
-    })
-    await expect.poll(paint).toBe('1')
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-    await expect.poll(paint).toBe('0')
-  }
-
-  await checkScene()
+  const art = page.locator('[data-hero-art] img')
+  await expect(art).toBeVisible()
   await primaryLink(page).click()
   await expect(page).toHaveURL(/\/register$/)
-  await expect(mark).toHaveCount(0)
+  await expect(art).toHaveCount(0)
   await page.goBack()
-  await checkScene()
-  await page.goForward()
-  await expect(page).toHaveURL(/\/register$/)
-  await page.goBack()
-  await checkScene()
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(paint).toBe('')
-  for (const target of await page.locator('#hero-title [data-title-word]').all()) {
-    await expect(target).toHaveCSS('transform', 'none')
-  }
+  await expect(art).toBeVisible()
+  await checkHeading(page)
 })
 
 test('o título aparece estático com movimento reduzido', async ({ page }) => {
@@ -278,10 +220,8 @@ test('o título aparece estático com movimento reduzido', async ({ page }) => {
   await page.goto('/')
   const title = await checkHeading(page)
   await expect(page.locator('script[data-hero-reveal]')).toHaveCount(0)
-  for (const word of await title.locator('[data-title-word]').all()) {
-    await expect(word).toHaveCSS('opacity', '1')
-    await expect(word).toHaveCSS('transform', 'none')
-  }
+  await expect(title).toHaveCSS('opacity', '1')
+  await expect(title).toHaveCSS('transform', 'none')
 })
 
 test('o título fica legível quando os chunks falham', async ({ page }) => {
@@ -290,62 +230,24 @@ test('o título fica legível quando os chunks falham', async ({ page }) => {
   await page.goto('/')
   const title = await checkHeading(page)
   await expect(page.locator('script[data-hero-reveal]')).toHaveCount(0, { timeout: 3000 })
-  for (const word of await title.locator('[data-title-word]').all()) {
-    await expect(word).toHaveCSS('opacity', '1')
-    await expect(word).toHaveCSS('transform', 'none')
-  }
+  await expect(title).toHaveCSS('opacity', '1')
+  await expect(title).toHaveCSS('transform', 'none')
 })
 
-test('o título revela as palavras uma vez e fica estável, sem controles', async ({ page }) => {
+test('a entrada mantém o título legível antes e depois da hidratação', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const chunks = Promise.withResolvers<void>()
   await page.route('**/_next/static/**/*.js', async route => {
     await chunks.promise
     await route.continue()
   })
-  const title = page.locator('#hero-title')
-  const words = title.locator('[data-title-word]')
   try {
     await page.goto('/', { waitUntil: 'commit' })
-    await expect(words).toHaveCount(6)
-    await expect(words.first()).toHaveCSS('opacity', '0')
-  } finally {
-    chunks.resolve()
-  }
-  await expect(words.first()).not.toHaveCSS('transform', 'none')
-  await expect(page.locator('[data-hero-copy] button')).toHaveCount(0)
-  const wordStyles = () => words.evaluateAll(elements => elements.map(element => {
-    const { transform, opacity } = getComputedStyle(element)
-    return { transform, opacity }
-  }))
-  await page.waitForFunction(() => performance.now() >= 3000)
-  const resting = await wordStyles()
-  expect(resting).toEqual(Array(6).fill({ transform: 'none', opacity: '1' }))
-  await title.evaluate(element => {
-    const observer = new MutationObserver(() => {
-      element.setAttribute('data-test-title-replayed', '')
-      observer.disconnect()
-    })
-    observer.observe(element, { attributes: true, attributeFilter: ['style'], subtree: true })
-    window.scrollTo({ top: innerHeight * 2, behavior: 'instant' })
-  })
-  const viewport = page.viewportSize()!
-  await page.setViewportSize({ ...viewport, width: viewport.width + 10 })
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  await page.waitForFunction(() => performance.now() >= 6000)
-  expect(await wordStyles()).toEqual(resting)
-  await expect(page.locator('#hero-title[data-test-title-replayed]')).toHaveCount(0)
-  await checkHeading(page)
-  const selected = await title.evaluate(element => {
-    const range = document.createRange()
-    range.selectNodeContents(element)
-    const selection = window.getSelection()!
-    selection.addRange(range)
-    const text = selection.toString().replace(/\s+/g, ' ').trim()
-    selection.removeAllRanges()
-    return text
-  })
-  expect(selected).toBe(headline)
+    await expect(await checkHeading(page)).toHaveCSS('opacity', '1')
+  } finally { chunks.resolve() }
+  await expect(page.locator('html')).toHaveClass(/kivora-landing-scroll/)
+  await expect(page.locator('#hero-title')).toHaveCSS('transform', 'none')
+  await expect(page.locator('[data-hero-art]')).toHaveCSS('opacity', '1')
 })
 
 test('ouvir a frase carrega o áudio sob demanda e mantém a face do flashcard', async ({ page }) => {
@@ -355,7 +257,7 @@ test('ouvir a frase carrega o áudio sob demanda e mantém a face do flashcard',
   })
   await page.goto('/')
   const listen = page.getByRole('button', { name: 'Ouvir frase' })
-  const player = page.locator('[data-hero-card-stage] audio')
+  const player = page.locator('#revisoes audio')
   await expect(listen).toBeVisible()
   expect(requests).toHaveLength(0)
   await listen.press('Enter')

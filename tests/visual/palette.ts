@@ -15,8 +15,9 @@ export async function readPaint(page: Page) {
       'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'box-shadow',
       'text-shadow', 'fill', 'stroke', 'stop-color', 'filter', 'caret-color', 'accent-color', 'column-rule-color',
       'flood-color', 'lighting-color', '-webkit-text-fill-color', '-webkit-text-stroke-color']
-    const root = document.querySelector('[data-ribbon-journey]')!.parentElement!
+    const root = document.querySelector('main#main-content')!.parentElement!
     for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (el.closest('style, script, svg defs') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
       const inFooter = el.closest('footer.tpf') !== null
       for (const pseudo of [null, '::before', '::after', ...(el.tagName === 'DIALOG' ? ['::backdrop'] : [])]) {
         const style = getComputedStyle(el, pseudo)

@@ -5,43 +5,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/kivora-landing-scroll/)
 })
 
-test('um caminho desenha e retrai com o scroll, inclusive no toque', async ({ page }) => {
-  const path = page.locator('[data-ribbon-path]')
-  await expect(path).toHaveCount(1)
-  const length = () => path.evaluate(el => {
-    const dash = getComputedStyle(el).strokeDasharray
-    return dash === 'none' ? (el as unknown as SVGPathElement).getTotalLength() : parseFloat(dash)
-  })
-  await expect.poll(length).toBeGreaterThan(0)
-  const start = await length()
-  await page.locator('#faq').evaluate(el => el.scrollIntoView())
-  await expect.poll(length).toBeGreaterThan(start * 2)
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  await expect.poll(length).toBeLessThan(start + 2)
-})
-
-test('movimento reduzido mantém o caminho completo após abrir FAQ e girar a tela', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  const path = page.locator('[data-ribbon-path]')
-  const check = async () => {
-    await expect(path).toHaveCSS('stroke-dasharray', 'none')
-    const clearsHeading = () => path.evaluate(el => {
-      const svg = el.closest('svg')!.getBoundingClientRect()
-      const title = document.querySelector('#path-title')!.getBoundingClientRect()
-      return svg.width > 0 && svg.bottom <= title.top
-    })
-    await expect.poll(clearsHeading).toBe(true)
-  }
-  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
-    await page.setViewportSize(viewport)
-    await check()
-    await page.locator('#faq summary').first().click()
-    await check()
-  }
-})
-
-test('abrir e fechar respostas preserva a curva do caminho', async ({ page, hasTouch }) => {
-  const path = page.locator('[data-ribbon-path]')
+test('abrir e fechar respostas mantém as dimensões da hero', async ({ page, hasTouch }) => {
   const faq = page.locator('#faq')
   const firstSummary = await faq.locator('summary').first().elementHandle()
   if (hasTouch) {
@@ -50,8 +14,8 @@ test('abrir e fechar respostas preserva a curva do caminho', async ({ page, hasT
   }
   await faq.evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
-  const scale = () => path.evaluate(element => (element as unknown as SVGPathElement).getScreenCTM()!.d)
-  const closedScale = await scale()
+  const heroHeight = () => page.locator('[data-hero-art]').evaluate(element => element.getBoundingClientRect().height)
+  const initialHeight = await heroHeight()
   const summaries = await faq.locator('summary').all()
   const activate = async (summary: Locator) => {
     await summary.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
@@ -62,15 +26,12 @@ test('abrir e fechar respostas preserva a curva do caminho', async ({ page, hasT
   for (const summary of summaries) {
     await activate(summary)
     await expect(summary.locator('..')).toHaveAttribute('open', '')
-    await expect.poll(scale).toBeCloseTo(closedScale, 5)
+    await expect.poll(heroHeight).toBe(initialHeight)
   }
-  const ribbonBottom = await path.evaluate(element => element.closest('svg')!.getBoundingClientRect().bottom)
-  const faqBox = (await faq.boundingBox())!
-  expect(ribbonBottom).toBeLessThan(faqBox.y)
   for (const summary of summaries.reverse()) {
     await activate(summary)
     await expect(summary.locator('..')).not.toHaveAttribute('open')
-    await expect.poll(scale).toBeCloseTo(closedScale, 5)
+    await expect.poll(heroHeight).toBe(initialHeight)
   }
   if (hasTouch) {
     const sameControl = () => firstSummary.evaluate(element => element === document.querySelector('#faq summary'))

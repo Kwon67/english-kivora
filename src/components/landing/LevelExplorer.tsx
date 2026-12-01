@@ -6,7 +6,7 @@ import { useLandingLite } from './useLandingLite'
 import { duration, ease } from '@/lib/motion-tokens'
 import Link from 'next/link'
 import { ArrowUpRight, Compass } from 'lucide-react'
-import styles from './LearningLanding.module.css'
+import styles from './LandingPractice.module.css'
 
 const levels = [
   { level: 'A1', label: 'Primeiros encontros', phrase: 'Hello, I’m learning English.', goal: 'Apresente-se, reconheça palavras e construa suas primeiras frases.', tone: 'review' },
@@ -52,7 +52,7 @@ export default function LevelExplorer() {
     return () => media.revert()
   }, { scope: panel, dependencies: [index, lite], revertOnUpdate: true })
   const current = levels[index]
-  return <div className={styles.pathExplorer}>
+  return <div>
     <div ref={rail} data-level-rail className={styles.levels} aria-label="Explore os níveis de inglês"
       onPointerDown={() => { fromSwipe.current = true }} onScrollEnd={() => {
         if (!rail.current || !fromSwipe.current) return

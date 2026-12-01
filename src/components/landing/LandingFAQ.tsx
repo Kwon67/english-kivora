@@ -6,8 +6,8 @@ import { Plus } from 'lucide-react'
 import styles from './MindmarketLanding.module.css'
 
 export type FAQProps = { items: string[][] }
-export function Question({ index, text }: { index: number; text: string }) {
-  return <><span><small>0{index + 1}</small>{text}</span><Plus size={23} aria-hidden="true" /></>
+export function Question({ text }: { text: string }) {
+  return <><span>{text}</span><Plus size={23} aria-hidden="true" /></>
 }
 
 export default function LandingFAQ({ items }: FAQProps) {
@@ -56,7 +56,7 @@ export default function LandingFAQ({ items }: FAQProps) {
     return () => { active = false; disconnect() }
   }, [])
   return <div ref={ref} className={styles.faqList}>
-    {enhanced ? <enhanced.List list={ref} items={items} initial={enhanced.initial} /> : items.map(([question, answer], i) =>
-      <details className={styles.faqItem} key={question}><summary><Question text={question} index={i} /></summary><div data-faq-answer><p>{answer}</p></div></details>)}
+    {enhanced ? <enhanced.List list={ref} items={items} initial={enhanced.initial} /> : items.map(([question, answer]) =>
+      <details className={styles.faqItem} key={question}><summary><Question text={question} /></summary><div data-faq-answer><p>{answer}</p></div></details>)}
   </div>
 }
