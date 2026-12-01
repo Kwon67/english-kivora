@@ -24,6 +24,7 @@ export default function LandingFooter({ year }: { year: number }) {
       sheetInk="var(--landing-primary)"
       paper="var(--landing-background-secondary)"
       paperInk="var(--landing-text-primary)"
+      pinColor="var(--landing-primary)"
       height="clamp(620px, 58vw, 760px)"
       fontSans="var(--landing-sans), sans-serif"
       seed={23}
@@ -43,18 +44,7 @@ export default function LandingFooter({ year }: { year: number }) {
         { icon: 'globe', label: 'Explore os níveis de inglês', href: '#seu-caminho' },
         { icon: 'chat', label: 'Perguntas frequentes', href: '#faq' },
       ]}
-      columns={[
-        {
-          title: 'Explore',
-          links: [{ label: 'Como funciona', href: '#como-funciona' }, { label: 'Seu nível', href: '#seu-caminho' }],
-          cta: { label: 'Praticar', href: '#practice-choose' },
-        },
-        {
-          title: 'Sua conta',
-          links: [{ label: 'Plano gratuito', href: '#precos' }, { label: 'Dúvidas', href: '#faq' }],
-          cta: { label: 'Entrar', href: '/login' },
-        },
-      ]}
+      columns={[]}
       sideLinks={[
         { icon: 'shield', label: 'Privacidade', href: '/privacy' },
         { icon: 'doc', label: 'Termos de uso', href: '/terms' },

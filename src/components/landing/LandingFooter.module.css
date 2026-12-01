@@ -2,17 +2,17 @@
   border-radius: 24px 24px 0 0;
   border-top: 1px solid var(--landing-border);
 }
-/* Keep the tear and its button functional, with two flat printed surfaces. */
-.poster :global(.tpf-stage) > :is(rect:not(:first-of-type), use, g:last-child),
-.poster :is(:global(.tpf-shadow), :global(.tpf-badge)),
-.poster :global(.tpf-live)::after, .poster :global(.tpf-pin-svg), .poster :global(.tpf-col) h3 svg { display: none; }
+/* Keep the printed surfaces flat and let the SVG pin and torn edge animate. */
+.poster :global(.tpf-stage) > [data-paper-finish],
+.poster :global(.tpf-badge),
+.poster :global(.tpf-live)::after { display: none; }
 .poster :global(.tpf-sheet-g) { filter: none; }
 .poster :global(.tpf-rim) { fill: var(--landing-border-strong); }
-.poster :global(.tpf-body)::before, .poster :global(.tpf-body)::after {
-  content: ''; display: block; position: absolute; left: 50%; transform: translateX(-50%);
+.poster :global(.tpf-word) {
+  font-family: var(--landing-serif), Georgia, serif;
+  font-weight: 400;
+  color: var(--landing-primary);
 }
-.poster :global(.tpf-body)::before { bottom: 0; height: 48%; width: 2px; background: var(--landing-primary); }
-.poster :global(.tpf-body)::after { bottom: 36%; width: 21px; height: 21px; border-radius: 50%; background: var(--landing-accent-green); border: 2px solid var(--landing-primary); }
 .poster :global(.tpf-news) label { font-size: clamp(16px, 2.6cqmin, 24px); font-weight: 500; }
 .poster :global(.tpf-pill) { height: 46px; background: var(--landing-surface); border: 1px solid var(--landing-control-border); color: var(--landing-text-primary); }
 .poster :global(.tpf-pill) input { font-size: 16px; }
@@ -20,28 +20,14 @@
 .poster :global(.tpf-knob) { background: var(--landing-primary); color: var(--landing-on-primary); box-shadow: none; }
 .poster :global(.tpf-pill):focus-within { outline: 2px solid var(--landing-primary); outline-offset: 2px; box-shadow: none; }
 .poster :global(.tpf-pill) input:focus-visible { outline: none; }
-.poster a:global(.tpf-big) { font-size: clamp(16px, 2.2cqmin, 20px); text-decoration: underline; }
 .poster :global(.tpf-eye) { color: var(--landing-text-primary); background: none; }
 .poster :global(.tpf-dots) i { background: var(--landing-primary); }
-.poster :global(.tpf-dots) i, .poster :global(.tpf-clock) i { animation: none; }
 .poster :global(.tpf-foot) :global(.tpf-up) { width: 44px; height: 44px; flex: none; margin: 0; }
 @container (max-width: 620px) {
   .poster :global(.tpf-top) { top: 6%; }
   .poster :global(.tpf-news) { top: 12%; }
   .poster :global(.tpf-status) { top: 29%; min-height: 44px; }
-  .poster :global(.tpf-col) { top: 34%; }
   .poster :global(.tpf-brand) { top: 66%; }
   .poster :global(.tpf-side) { top: 80%; }
   .poster :global(.tpf-foot) { bottom: 1.5%; gap: 8px; padding-inline: 20px; }
 }
-
-.poster:global(.tpf):not(:global(.s1)) :global(.tpf-h),
-.poster:global(.tpf):not(:global(.s3)) :global(.tpf-p) {
-  opacity: 1;
-  translate: none;
-  filter: none;
-  transition: none;
-}
-.poster:global(.tpf):not(:global(.s3)) :global(.tpf-word) span { transform: none; transition: none; }
-.poster:global(.tpf):global(.s2) :global(.tpf-drop) { animation: none; }
-.poster :global(.tpf-col) h3 { color: var(--landing-primary); opacity: 1; }
