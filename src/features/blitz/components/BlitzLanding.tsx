@@ -1,6 +1,6 @@
 'use client'
 
-import SpotIllustration from '@/components/illustrations/SpotIllustration'
+import Image from 'next/image'
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -98,8 +98,11 @@ export default function BlitzLanding({
       )}
 
       <header className="blitz-lobby-heading">
-        <h1 id="blitz-entry-title">Blitz <SpotIllustration motif="bolt" className="inline-block size-9 align-middle sm:size-12" /></h1>
-        <p className="blitz-lead">Pratique inglês em rodadas rápidas. Faixa {faixaLabel}.</p>
+        <div>
+          <h1 id="blitz-entry-title">Blitz</h1>
+          <p className="blitz-lead">Pratique inglês em rodadas rápidas. Faixa {faixaLabel}.</p>
+        </div>
+        <Image src="/images/blitz-landing.webp" alt="" width={800} height={736} unoptimized />
       </header>
 
       <section className={`${blitzHeroArena} blitz-entry-hero`} aria-label="Configurar partida">

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import LoginFormClient from '@/components/auth/LoginFormClient'
 import styles from './Login.module.css'
-import StreetScene from '@/components/landing/StreetScene'
 import AuthShell from '@/components/auth/AuthShell'
 import { studyReturnPath } from '@/features/auth/lib/studyReturnPath'
 
@@ -9,8 +8,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { confirmation, next } = await searchParams
   return (
     <AuthShell
-      className={styles.login}
-      formIllustration={<div aria-hidden="true" className={styles.landscape}><StreetScene /></div>}
       eyebrow="BOM TER VOCÊ DE VOLTA"
       title="Entrar"
       description={
@@ -18,8 +15,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Novo no Kivora? <Link href="/register">Criar conta</Link>
         </>
       }
-
-
     >
       {confirmation === 'check' && (
         <p role="status" className="mb-4 rounded-container bg-brand-accent/25 p-3 text-sm text-brand-dark">
@@ -27,6 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Link className="underline" href="/register/confirmacao">solicite outro link de confirmação</Link>.
         </p>
       )}
+      <LoginFormClient returnTo={studyReturnPath(next)} />
       <div className={styles.social}>
         <p id="social-availability">Login com redes sociais em breve</p>
         <button type="button" disabled aria-describedby="social-availability">
@@ -46,10 +42,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Entrar com Facebook
         </button>
       </div>
-      <details className={styles.emailLogin}>
-        <summary>e-mail</summary>
-        <LoginFormClient returnTo={studyReturnPath(next)} />
-      </details>
     </AuthShell>
   )
 }

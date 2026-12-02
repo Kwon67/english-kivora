@@ -1,6 +1,7 @@
 'use client'
 
 import HydratedAuthForm from '@/components/auth/HydratedAuthForm'
+import styles from '@/components/public/PublicFrame.module.css'
 import ResendConfirmation from './ResendConfirmation'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
@@ -89,7 +90,7 @@ export default function RegisterFormClient() {
             <p className="mt-1 leading-relaxed">Já tinha conta? Entre com seu e-mail e senha.</p>
           </div>
         </div>
-        <Link href="/login" className={submitButtonClass}>Ir para o login</Link>
+        <Link href="/login" className={styles.action}>Ir para o login</Link>
         <ResendConfirmation email={details.email} />
         <button
           type="button"

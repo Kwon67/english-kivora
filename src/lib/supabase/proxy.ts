@@ -22,6 +22,7 @@ export async function proxy(request: NextRequest) {
     pathname === '/login' ||
     pathname === '/forgot-password' ||
     pathname === '/privacy' ||
+    pathname === '/contato' ||
     pathname === '/terms'
 
   if (!publicMarketingPath && ip !== 'unknown') {

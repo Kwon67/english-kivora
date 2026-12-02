@@ -15,7 +15,7 @@
   font-variant-numeric: tabular-nums;
 }
 .track { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--kivora-line); }
-.track span { display: block; height: 100%; background: var(--brand-highlight); }
+.track span { display: block; height: 100%; background: var(--landing-primary); }
 .shell :is(h1, h2) { line-height: 1.15; }
 .shell h1 { font-size: clamp(28px, 5vw, 42px); }
 .shell h1:focus-visible { outline-offset: 4px; }
@@ -43,3 +43,15 @@
 @media (prefers-reduced-motion: reduce) {
   .shell *, .shell *::before, .shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.shell { background: var(--landing-background); --color-brand-accent: var(--landing-accent-sage); }
+:is(.shell, .welcomeBanner) .primary, :is(.shell, .welcomeBanner) .secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .625rem;
+  min-height: 44px; padding: .65rem 1.25rem; border-radius: 999px; corner-shape: round;
+  font: 600 1rem/1.35 var(--landing-sans), sans-serif;
+}
+:is(.shell, .welcomeBanner) .primary { background: var(--landing-primary); color: var(--landing-on-primary); }
+:is(.shell, .welcomeBanner) .primary:hover:not(:disabled) { background: var(--landing-primary-hover); }
+:is(.shell, .welcomeBanner) .secondary { background: var(--landing-surface); color: var(--landing-primary); border: 1px solid var(--landing-control-border); }
+:is(.shell, .welcomeBanner) .secondary:hover:not(:disabled) { background: var(--landing-surface-green); }
+.shell .content button:disabled { opacity: .55; }

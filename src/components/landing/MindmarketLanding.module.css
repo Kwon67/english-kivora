@@ -1,27 +1,5 @@
 .page {
-  --landing-background: #F8F6EF;
-  --landing-background-secondary: #F1EFE5;
-  --landing-surface: #FFFDF8;
-  --landing-surface-green: #E8EFDF;
-  --landing-surface-beige: #F0E7D8;
-  --landing-text-primary: #292D25;
-  --landing-text-secondary: #555B4E;
-  --landing-text-muted: #606657;
-  --landing-primary: #40552F;
-  --landing-primary-hover: #34462A;
-  --landing-primary-active: #293A21;
-  --landing-on-primary: #FFFFFF;
-  --landing-accent-green: #B6C783;
-  --landing-accent-sage: #D0E3CD;
-  --landing-accent-blue: #A6C5C9;
-  --landing-accent-beige: #E1CEB5;
-  --landing-surface-blue: color-mix(in srgb, var(--landing-accent-blue) 38%, var(--landing-background));
-  --landing-border: #E1DFD3;
-  --landing-border-strong: #CBCDBE;
-  --landing-divider: #E7E4DA;
-  --landing-control-border: #868C7A;
-  --landing-error: #804738;
-  --landing-error-surface: #F1E2D9;
+  composes: palette from '../public/PublicPalette.module.css';
   --gutter: clamp(20px, 5vw, 64px);
   --frame: min(1248px, calc(100% - 2 * var(--gutter)));
   --paper-background: var(--landing-background);

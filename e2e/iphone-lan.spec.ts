@@ -118,7 +118,7 @@ test('hydrated login submits POST to an intercepted endpoint without query field
   await expect(form).toHaveAttribute('aria-busy', 'false')
   await expect(page.getByTestId('login-username')).toHaveAttribute('placeholder', 'Seu email ou usuário')
   await expect(page.getByTestId('login-password')).toHaveAttribute('placeholder', 'Digite sua senha')
-  await expect(page.locator('.premium-auth-footer')).toContainText('Kivora Inglês')
+  await expect(page.getByRole('contentinfo')).toContainText('Kivora English')
   await page.locator('input[name="username"]').fill('ui-fixture@example.test')
   await page.locator('input[name="password"]').fill('Synthetic-Only-123')
   await page.getByTestId('login-submit').tap()

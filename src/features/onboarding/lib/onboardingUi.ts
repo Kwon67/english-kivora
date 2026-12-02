@@ -1,8 +1,7 @@
+import styles from '../components/Onboarding.module.css'
 import { landingRadiusLg } from '@/lib/landingStyles'
 import {
   homeCardClass,
-  homePrimaryButton,
-  homeSecondaryButton,
   homeShellClass,
   homeSmallPillClass,
 } from '@/lib/homeStyles'
@@ -12,9 +11,9 @@ export const onboardingShellClass = `${homeShellClass} !min-h-[calc(100svh-3.75r
 
 export const onboardingCardClass = `${homeCardClass} min-w-0`
 
-export const onboardingPrimaryButton = `${homePrimaryButton} w-full min-h-11 touch-manipulation px-5 py-3 text-base sm:w-auto sm:min-h-0 sm:px-6 sm:text-lg`
+export const onboardingPrimaryButton = `${styles.primary} w-full min-h-11 touch-manipulation px-5 py-3 text-base sm:w-auto sm:min-h-0 sm:px-6 sm:text-lg`
 
-export const onboardingSecondaryButton = `${homeSecondaryButton} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
+export const onboardingSecondaryButton = `${styles.secondary} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
 
 export const onboardingMethodOptionClass = `flex w-full min-h-[4.5rem] min-w-0 touch-manipulation items-start gap-3 rounded-control border border-brand-dark/25 bg-bg-card p-3 text-left transition-colors hover:bg-brand-accent/30 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-4 sm:min-h-[4.75rem]`
 
@@ -65,9 +64,9 @@ export const onboardingActionRow = 'flex flex-col gap-3 sm:flex-row sm:flex-wrap
 // Mesmo material do skeleton do resto do site (.skeleton-block em globals.css).
 export const onboardingPackSkeletonBlock = 'skeleton-block rounded-container'
 
-export const homeWelcomePrimaryButton = `${homePrimaryButton} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
+export const homeWelcomePrimaryButton = `${styles.primary} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
 
-export const homeWelcomeSecondaryButton = `${homeSecondaryButton} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
+export const homeWelcomeSecondaryButton = `${styles.secondary} w-full min-h-11 touch-manipulation sm:w-auto sm:min-h-0`
 
 export const onboardingPlacementPromptClass =
   'break-words font-heading text-base font-bold leading-snug text-brand-dark sm:text-lg'

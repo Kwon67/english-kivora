@@ -1,10 +1,7 @@
 import type { Metadata } from 'next'
 import { publicSiteOrigin } from '@/lib/publicSite'
-import { DM_Sans, Newsreader } from 'next/font/google'
+import { publicFonts } from '@/components/public/publicFonts'
 import MindmarketLanding from '@/components/landing/MindmarketLanding'
-
-const sans = DM_Sans({ subsets: ['latin'], weight: 'variable', variable: '--landing-sans' })
-const serif = Newsreader({ subsets: ['latin'], weight: 'variable', style: ['normal', 'italic'], variable: '--landing-serif' })
 
 const socialImage = {
   url: publicSiteOrigin + '/images/kivora-social-2026.png?v=5',
@@ -39,5 +36,5 @@ export const metadata: Metadata = {
 }
 
 export default function LandingPage() {
-  return <MindmarketLanding fontClasses={`${sans.variable} ${serif.variable}`} />
+  return <MindmarketLanding fontClasses={publicFonts} />
 }

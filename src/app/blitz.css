@@ -1,8 +1,8 @@
 /* Blitz shares the workspace palette but uses a compact, single-surface arena. */
 :is(.blitz-arena, .blitz-result, .blitz-confirm) {
-  font-family: var(--font-kivora), Inter, sans-serif;
-  --blitz-paper: #fffef8;
-  --blitz-cream: var(--kivora-paper);
+  font-family: var(--landing-sans), sans-serif;
+  --blitz-paper: var(--landing-surface);
+  --blitz-cream: var(--landing-background-secondary);
   --blitz-line: var(--kivora-line);
   --blitz-radius: 24px;
 }
@@ -605,3 +605,20 @@
   .blitz-entry-tally { display: flex; }
   .blitz-entry-guide dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* The result and exit dialogs mount outside the arena. */
+:is(.blitz-arena, .blitz-result, .blitz-confirm) :is(h1, h2) {
+  font-family: var(--landing-serif), Georgia, serif;
+  letter-spacing: -.035em;
+}
+.premium-theme :is(.blitz-arena, .blitz-result, .blitz-confirm) .blitz-button-primary {
+  background: var(--landing-primary);
+  color: var(--landing-on-primary);
+  border-radius: 999px;
+  corner-shape: round;
+}
+.premium-theme :is(.blitz-arena, .blitz-result) .blitz-button-primary:hover:not(:disabled) { background: var(--landing-primary-hover); }
+.premium-theme .blitz-confirm { background: var(--landing-surface); border-color: var(--landing-border-strong); }
+.blitz-confirm button { border-radius: 999px; corner-shape: round; }
+.blitz-confirm button:last-child { background: var(--landing-error); color: white; }
+.blitz-confirm h2 { color: var(--landing-text-primary); }

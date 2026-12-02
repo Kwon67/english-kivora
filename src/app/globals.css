@@ -1690,8 +1690,7 @@ html[data-scroll-lock='true'] body {
   .pwa-standalone .home-mobile-optimized .home-glass-tile,
   .pwa-standalone .home-mobile-optimized .home-bottom-card,
   .pwa-standalone .stitch-topbar,
-  .pwa-standalone .stitch-mobile-nav,
-  .pwa-standalone .pwa-notice-card {
+  .pwa-standalone .stitch-mobile-nav {
     background: var(--kivora-surface);
     box-shadow: 0 8px 22px rgba(28, 25, 21, 0.09);
     backdrop-filter: none;
@@ -2142,49 +2141,63 @@ html.kivora-landing-scroll {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  padding: 14px;
-  border: 1px solid var(--kivora-outline);
-  border-radius: 24px;
-  background: var(--kivora-surface);
-  color: var(--kivora-ink);
-  box-shadow: 0 8px 22px #2c2e2a16;
+  padding: 14px 16px;
+  border: 1px solid var(--landing-border-strong);
+  border-radius: 16px;
+  corner-shape: round;
+  background: var(--landing-surface);
+  color: var(--landing-text-primary);
+  font-family: var(--landing-sans), sans-serif;
+  box-shadow: 0 4px 18px rgb(41 45 37 / 8%);
 }
 .pwa-notice-summary {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex: 1 1 15rem;
+  flex: 1 1 13rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .pwa-notice-icon {
   display: grid;
   place-items: center;
-  flex: 0 0 40px;
-  height: 40px;
-  border-radius: 50%; corner-shape:round;
-  background: var(--kivora-paper);
+  flex: none;
+  color: var(--landing-primary);
 }
-.pwa-notice-title { font-size: .875rem; font-weight: 650; }
-.pwa-notice-description { font-size: .8125rem; line-height: 1.45; color: var(--kivora-muted); }
+.pwa-notice-title {
+  font: 500 1.35rem/1.15 var(--landing-serif), Georgia, serif;
+  letter-spacing: -.025em;
+}
+.pwa-notice-description {
+  margin-top: 3px;
+  font-size: .875rem;
+  line-height: 1.45;
+  color: var(--landing-text-secondary);
+}
 .pwa-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
 .pwa-notice-actions button {
   min-height: 44px;
-  padding-inline: 16px;
-  border-radius: 24px;
-  background: var(--brand-highlight);
-  font-size: .8125rem;
-  font-weight: 650;
+  padding-inline: 18px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--landing-primary);
+  color: var(--landing-on-primary);
+  font: 600 .875rem/1.25 var(--landing-sans), sans-serif;
+  cursor: pointer;
 }
-.pwa-notice-actions button:hover:not(:disabled) { filter: brightness(.94); }
-.pwa-notice-actions button:disabled { opacity: .6; }
+.pwa-notice-actions button:enabled:hover { background: var(--landing-primary-hover); }
+.pwa-notice-actions button:focus-visible { outline: 2px solid var(--landing-primary); outline-offset: 3px; }
+.pwa-notice-actions button:disabled { opacity: .6; cursor: default; }
 .pwa-notice-actions .pwa-notice-dismiss {
   display: grid;
   place-items: center;
   width: 44px;
   padding: 0;
   background: transparent;
-  border: 1px solid var(--kivora-outline);
+  color: var(--landing-primary);
+  border: 1px solid var(--landing-control-border);
 }
+.pwa-notice-actions .pwa-notice-dismiss:hover:enabled { background: var(--landing-surface-green); }
 
 ::selection { background:#ebc1ff; color:#2c2e2a; }
 :where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {

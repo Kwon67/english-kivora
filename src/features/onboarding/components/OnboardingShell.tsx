@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
+import { publicFonts } from '@/components/public/publicFonts'
+import identity from '@/components/public/StudyIdentity.module.css'
 import styles from './Onboarding.module.css'
 
 type OnboardingShellProps = {
@@ -25,7 +27,7 @@ export default function OnboardingShell({
   }, [step, title])
 
   return (
-    <div data-testid="onboarding-wizard" className={styles.shell}>
+    <div data-testid="onboarding-wizard" className={`${styles.shell} ${identity.study} ${publicFonts}`}>
       <div className={styles.progress}>
         <span>Etapa <strong>{step} de {totalSteps}</strong></span>
         <div

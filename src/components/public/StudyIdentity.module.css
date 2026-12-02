@@ -1,0 +1,30 @@
+.study {
+  composes: palette from './PublicPalette.module.css';
+  --font-body: var(--landing-sans), sans-serif;
+  --font-heading: var(--landing-sans), sans-serif;
+  --workspace-title-font: var(--landing-serif), Georgia, serif;
+  --font-kivora: var(--landing-sans);
+  --paper-background: var(--landing-background);
+  --kivora-paper: var(--landing-background-secondary);
+  --kivora-surface: var(--landing-surface);
+  --kivora-ink: var(--landing-text-primary);
+  --kivora-muted: var(--landing-text-secondary);
+  --kivora-line: var(--landing-border);
+  --kivora-error: var(--landing-error);
+  --brand-highlight: var(--landing-accent-sage);
+  --brand-highlight-hover: var(--landing-surface-green);
+  --workspace-graphite: var(--landing-primary);
+  --brand-butter: var(--landing-surface-beige);
+  color: var(--landing-text-primary);
+  font-family: var(--landing-sans), sans-serif;
+}
+.study :is(h1, h2) {
+  --font-heading: var(--workspace-title-font);
+  font-family: var(--landing-serif), Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -.035em;
+}
+.study :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--landing-primary);
+  outline-offset: 3px;
+}

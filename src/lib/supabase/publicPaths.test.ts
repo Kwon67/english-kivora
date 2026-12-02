@@ -12,6 +12,7 @@ describe('isPublicRequestPath', () => {
   it('allows intended auth, legal, static, and secret-protected cron routes', () => {
     expect(isPublicRequestPath('/register')).toBe(true)
     expect(isPublicRequestPath('/login/mfa')).toBe(true)
+    expect(isPublicRequestPath('/contato')).toBe(true)
     expect(isPublicRequestPath('/privacy')).toBe(true)
     expect(isPublicRequestPath('/terms')).toBe(true)
     expect(isPublicRequestPath('/api/cron/weekly-report')).toBe(true)
@@ -23,6 +24,7 @@ describe('isPublicRequestPath', () => {
     expect(isPublicRequestPath('/register-attack')).toBe(false)
     expect(isPublicRequestPath('/api/login-bypass')).toBe(false)
     expect(isPublicRequestPath('/api/webhooks/abacatepay-fake')).toBe(false)
+    expect(isPublicRequestPath('/contato-interno')).toBe(false)
     expect(isPublicRequestPath('/privacy-export')).toBe(false)
   })
 })

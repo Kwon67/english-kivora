@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import PublicPageNavigation from '@/components/navigation/PublicPageNavigation'
-import { landingFrostedSubtle, landingFrostedSurface, landingRadiusLg, landingSurfaceClass } from '@/lib/landingStyles'
+import PublicFrame from '@/components/public/PublicFrame'
+import styles from '@/components/public/PublicFrame.module.css'
 
 export const metadata: Metadata = {
   title: {
@@ -33,33 +33,14 @@ const terms = [
 ]
 
 export default function TermsPage() {
-  return (
-    <main className="landing-light min-h-screen bg-bg-primary px-4 pb-10 font-body text-brand-dark sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <PublicPageNavigation href="/register" label="Voltar para criar conta" />
-
-        <section className={`mt-8 ${landingSurfaceClass} ${landingFrostedSurface} p-6 sm:p-10`}>
-          <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary">
-            Termos de uso
-          </p>
-          <h1 className="mt-4 font-heading text-4xl font-bold leading-tight text-brand-dark sm:text-5xl">
-            Regras simples para aprender melhor
-          </h1>
-          <p className="mt-5 text-lg leading-8 text-brand-secondary">
-            Estes termos resumem as condições principais para usar o Kivora English. O objetivo é
-            manter a experiência clara, segura e focada em aprendizado.
-          </p>
-
-          <div className="mt-10 grid gap-4">
-            {terms.map((term) => (
-              <article key={term.title} className={`${landingRadiusLg} ${landingFrostedSubtle} border border-brand-dark p-5`}>
-                <h2 className="font-heading text-xl font-bold text-brand-dark">{term.title}</h2>
-                <p className="mt-2 leading-7 text-brand-secondary">{term.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      </div>
-    </main>
-  )
+  return <PublicFrame backHref="/register" backLabel="Voltar para criar conta">
+    <article className={styles.article}>
+      <header>
+        <p className={styles.kicker}>Termos de uso</p>
+        <h1>Regras simples para aprender melhor</h1>
+        <p>Estes termos resumem as condições principais para usar o Kivora English. O objetivo é manter a experiência clara, segura e focada em aprendizado.</p>
+      </header>
+      {terms.map(item => <section key={item.title}><h2>{item.title}</h2><p>{item.description}</p></section>)}
+    </article>
+  </PublicFrame>
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { publicFonts } from '@/components/public/publicFonts'
+import identity from '@/components/public/StudyIdentity.module.css'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
@@ -210,7 +212,7 @@ export default function BlitzResult({
   return (
     <div
       ref={panel}
-      className="blitz-result"
+      className={`blitz-result ${publicFonts} ${identity.study}`}
       data-record={isNewRecord}
       role="dialog"
       aria-modal="true"

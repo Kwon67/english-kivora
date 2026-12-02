@@ -1,3 +1,6 @@
+import './globals.css'
+import { publicFonts } from '@/components/public/publicFonts'
+import theme from '@/components/public/PublicPalette.module.css'
 import BrandMark from '@/components/ui/BrandMark'
 import { publicSiteOrigin } from '@/lib/publicSite'
 import type { Metadata, Viewport } from 'next';
@@ -7,7 +10,6 @@ import AnalyticsProvider from '@/components/layout/AnalyticsProvider';
 import SitePointer from '@/components/layout/SitePointer';
 import PWAExperience from '@/features/pwa/components/PWAExperience';
 import { BRAND_PAPER } from '@/lib/brandColors';
-import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -97,7 +99,7 @@ export default async function RootLayout({
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || process.env.VAPID_PUBLIC_KEY?.trim() || null;
 
   return (
-	    <html lang="pt-BR" suppressHydrationWarning data-scroll-behavior="smooth" className={`${inter.variable} ${dmMono.variable}`}>
+	    <html lang="pt-BR" suppressHydrationWarning data-scroll-behavior="smooth" className={`${inter.variable} ${dmMono.variable} ${publicFonts} ${theme.palette}`}>
 	      <body suppressHydrationWarning className="premium-theme antialiased min-h-screen min-h-[100svh]">
 	        <script async src="/pwa-init.js" />
 	        <div
@@ -132,13 +134,7 @@ export default async function RootLayout({
 	            }}
 	            toastOptions={{
 	              classNames: {
-	                toast:
-	                  'kivora-toast group toast font-body font-medium',
-	                title: '!font-heading !text-sm !font-bold !text-brand-dark',
-	                description: '!font-body !text-xs !font-semibold !text-brand-secondary',
-	                icon: 'kivora-toast-icon !border !border-brand-dark !bg-brand-accent !text-brand-dark',
-	                closeButton:
-	                  'kivora-toast-close !border !border-brand-dark !bg-bg-card !text-brand-dark hover:!bg-bg-primary',
+	                toast: 'kivora-toast',
 	              },
 	            }}
 	          />

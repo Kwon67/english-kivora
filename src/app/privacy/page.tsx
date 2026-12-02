@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import PublicPageNavigation from '@/components/navigation/PublicPageNavigation'
-import { landingFrostedSubtle, landingFrostedSurface, landingRadiusLg, landingSurfaceClass } from '@/lib/landingStyles'
+import PublicFrame from '@/components/public/PublicFrame'
+import styles from '@/components/public/PublicFrame.module.css'
 
 export const metadata: Metadata = {
   title: {
@@ -34,43 +34,15 @@ const practices = [
 ]
 
 export default function PrivacyPage() {
-  return (
-    <main className="landing-light min-h-screen bg-bg-primary px-4 pb-10 font-body text-brand-dark sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
-        <PublicPageNavigation href="/#como-funciona" label="Voltar para a landing" />
-
-        <section className={`mt-8 ${landingSurfaceClass} ${landingFrostedSurface} p-6 sm:p-10`}>
-          <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary">
-            Privacidade
-          </p>
-          <h1 className="mt-4 font-heading text-4xl font-bold leading-tight text-brand-dark sm:text-5xl">
-            Suas práticas, seus dados, seu ritmo
-          </h1>
-          <p className="mt-5 text-lg leading-8 text-brand-secondary">
-            Esta página resume como pensamos privacidade no Kivora English. Mantemos a coleta enxuta,
-            usamos dados para personalização e protegemos seu histórico de aprendizado por design.
-          </p>
-
-          <div className="mt-10 grid gap-4">
-            {practices.map((practice) => (
-              <article key={practice.title} className={`${landingRadiusLg} ${landingFrostedSubtle} border border-brand-dark p-5`}>
-                <h2 className="font-heading text-xl font-bold text-brand-dark">{practice.title}</h2>
-                <p className="mt-2 leading-7 text-brand-secondary">{practice.description}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className={`mt-8 ${landingRadiusLg} border border-brand-dark bg-brand-accent p-5 text-brand-dark`}>
-            <p className="font-heading text-sm font-bold uppercase">Contato</p>
-            <p className="mt-2 leading-7">
-              Para dúvidas sobre privacidade, fale com a equipe pela área de contato da landing.
-            </p>
-            <Link href="/#contato" className="mt-4 inline-block font-heading text-sm font-bold underline underline-offset-4">
-              Falar conosco →
-            </Link>
-          </div>
-        </section>
-      </div>
-    </main>
-  )
+  return <PublicFrame backHref="/#como-funciona" backLabel="Voltar para a landing">
+    <article className={styles.article}>
+      <header>
+        <p className={styles.kicker}>Privacidade</p>
+        <h1>Suas práticas, seus dados, seu ritmo</h1>
+        <p>Esta página resume como pensamos privacidade no Kivora English. Mantemos a coleta enxuta, usamos dados para personalização e protegemos seu histórico de aprendizado por design.</p>
+      </header>
+      {practices.map(item => <section key={item.title}><h2>{item.title}</h2><p>{item.description}</p></section>)}
+      <section><h2>Contato</h2><p>Para dúvidas sobre privacidade, <Link href="/contato">fale conosco</Link>.</p></section>
+    </article>
+  </PublicFrame>
 }

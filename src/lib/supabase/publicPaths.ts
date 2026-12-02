@@ -30,6 +30,7 @@ const PUBLIC_ASSET_PREFIXES = ['/pwa-']
 export function isPublicRequestPath(pathname: string) {
   return (
     pathname === '/' ||
+    pathname === '/contato' ||
     PUBLIC_ASSET_PREFIXES.some((path) => pathname.startsWith(path)) ||
     PUBLIC_ROUTE_PREFIXES.some((path) => {
       if (path.endsWith('/')) return pathname.startsWith(path)

@@ -163,7 +163,7 @@ body:has([data-kivora-workspace]) :is([data-radix-popper-content-wrapper], [data
 .workspace-pagination button:disabled { opacity:.35; cursor:default; }
 .workspace-pagination button:hover:not(:disabled) { background:var(--kivora-paper); }
 .workspace-back-button { display:inline-flex; align-items:center; min-height:var(--workspace-control-height); padding:8px 14px; margin-bottom:16px; border:1px solid #2c2e2a40; border-radius:var(--workspace-inset-radius); background:#fffef8; font-size:14px; }
-.premium-theme :is(.premium-app,.admin-premium-shell) h1 { font-family:var(--font-kivora),Inter,sans-serif; font-size:clamp(36px,4.2vw,56px); font-weight:500; line-height:1.08; letter-spacing:-.045em; }
+.premium-theme :is(.premium-app,.admin-premium-shell) h1 { font-family:var(--workspace-title-font, var(--font-kivora), Inter, sans-serif); font-size:clamp(36px,4.2vw,56px); font-weight:500; line-height:1.08; letter-spacing:-.045em; }
 .premium-theme .admin-premium-shell .admin-metric-cell { padding:16px; border-radius:18px; }
 .workspace-panel-stack .admin-overview-side { display:grid; gap:20px; }
 .workspace-panel-stack .admin-metric-band { grid-template-columns:repeat(2,minmax(0,1fr)); }

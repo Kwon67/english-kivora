@@ -1,5 +1,6 @@
 'use client'
 
+import styles from '@/components/public/PublicFrame.module.css'
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { authInput, authSubmitBtn } from '@/lib/brandUi'
@@ -10,7 +11,7 @@ export default function NewPasswordForm({ hasTicket }: { hasTicket: boolean }) {
   if (message === 'ok') return <p role="status">Senha atualizada. <Link href="/login">Entrar no Kivora</Link></p>
   if (!hasTicket) return <div className="grid gap-3">
     <p role="alert">{message || 'Link inválido ou expirado.'}</p>
-    <Link href="/forgot-password">Solicitar outro link</Link>
+    <Link href="/forgot-password" className={styles.action}>Solicitar outro link</Link>
     <Link href="/login">Voltar ao login</Link>
   </div>
   return <form action={action} className="grid w-full max-w-96 gap-4">
@@ -21,7 +22,7 @@ export default function NewPasswordForm({ hasTicket }: { hasTicket: boolean }) {
       <input name="confirmation" type="password" autoComplete="new-password" required className={authInput} />
     </label>
     {message && <p role="alert">{message}</p>}
-    <button className={authSubmitBtn} disabled={pending}>{pending ? 'Salvando…' : 'Salvar nova senha'}</button>
+    <button type="submit" className={authSubmitBtn} disabled={pending}>{pending ? 'Salvando…' : 'Salvar nova senha'}</button>
     <Link href="/forgot-password">Solicitar outro link</Link>
   </form>
 }

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { publicFonts } from '@/components/public/publicFonts';
+import theme from '@/components/public/PublicPalette.module.css';
 import { Bell, Download, RefreshCw, Wifi, WifiOff, X } from 'lucide-react';
 import { disablePushSubscriptionAction, syncPushSubscriptionAction } from '@/app/pwa-actions';
 import { ensurePushSubscription } from '@/features/notifications/lib/ensurePushSubscription';
@@ -489,7 +491,7 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
   const Icon = content.icon;
 
   return (
-    <div className="pwa-notice">
+    <div className={`pwa-notice ${theme.palette} ${publicFonts}`}>
       <div className={className ? `pwa-notice-card ${className}` : 'pwa-notice-card'}>
         <div className="pwa-notice-summary" role="status">
           <span className="pwa-notice-icon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>

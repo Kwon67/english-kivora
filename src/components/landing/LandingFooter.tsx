@@ -4,10 +4,8 @@ import Image from 'next/image'
 import BrandMark from '@/components/ui/BrandMark'
 import PushpinTearFooter from '@/components/ui/pushpin-tear-footer'
 import { saveRegistrationEmail } from '@/features/auth/lib/registrationEmailDraft'
+import { contactEmail as email } from '@/lib/publicSite'
 import styles from './LandingFooter.module.css'
-
-const email = 'kivora.dev@outlook.com'
-const contact = 'mailto:' + email
 
 export default function LandingFooter({ year }: { year: number }) {
   return (
@@ -37,7 +35,7 @@ export default function LandingFooter({ year }: { year: number }) {
         action: '/register',
       }}
       onSubscribe={saveRegistrationEmail}
-      status={{ label: 'Fale com a Kivora', href: contact }}
+      status={{ label: 'Fale com a Kivora', href: '/contato' }}
       mark="A1 — C2"
       timeZone="America/Sao_Paulo"
       timeLabel="Brasília"
@@ -50,7 +48,7 @@ export default function LandingFooter({ year }: { year: number }) {
         { icon: 'shield', label: 'Privacidade', href: '/privacy' },
         { icon: 'doc', label: 'Termos de uso', href: '/terms' },
       ]}
-      chat={{ label: 'Enviar e-mail', href: contact }}
+      chat={{ label: 'Enviar e-mail', href: 'mailto:' + email }}
       copyright={'© ' + year + ' Kivora English'}
       credit=""
       handle={{ label: 'Criar conta grátis', href: '/register' }}

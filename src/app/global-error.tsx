@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect } from 'react'
 import './globals.css'
+import styles from '@/components/public/PublicFrame.module.css'
+import { publicFonts } from '@/components/public/publicFonts'
+import { useEffect } from 'react'
 
 export default function GlobalError({
   error,
@@ -14,31 +16,17 @@ export default function GlobalError({
     console.error('Global application error:', error)
   }, [error])
 
-  return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <body className="premium-theme bg-[var(--color-bg)] text-text antialiased">
-        <script async src="/pwa-init.js" />
-        <main className="flex min-h-screen min-h-[100svh] items-center justify-center px-6 py-16">
-          <section className="w-full max-w-md text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-subtle">
-              Erro inesperado
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-text">
-              Não foi possível continuar
-            </h1>
-            <p className="mt-4 text-sm leading-6 text-text-muted">
-              A aplicação encontrou uma falha temporária. Nenhum detalhe técnico foi exposto.
-            </p>
-            <button
-              type="button"
-              onClick={retry}
-              className="mt-8 inline-flex items-center justify-center rounded-action bg-primary px-6 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-dark"
-            >
-              Tentar novamente
-            </button>
-          </section>
-        </main>
-      </body>
-    </html>
-  )
+  return <html lang="pt-BR" suppressHydrationWarning>
+    <body className={`${styles.frame} ${publicFonts}`}>
+      <script async src="/pwa-init.js" />
+      <main className={styles.main}>
+        <section className={styles.feedback}>
+          <p>Erro inesperado</p>
+          <h1>Não foi possível continuar</h1>
+          <p>A aplicação encontrou uma falha temporária. Nenhum detalhe técnico foi exposto.</p>
+          <button type="button" className={styles.action} onClick={retry}>Tentar novamente</button>
+        </section>
+      </main>
+    </body>
+  </html>
 }

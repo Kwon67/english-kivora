@@ -1,5 +1,7 @@
 'use client'
 
+import { publicFonts } from '@/components/public/publicFonts'
+import identity from '@/components/public/StudyIdentity.module.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import TransitionSlot from '@/components/motion/TransitionSlot'
@@ -470,9 +472,11 @@ export default function BlitzClient({
 
   if (!currentCard) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="font-body text-brand-secondary">Não há cards suficientes para jogar.</p>
-      </div>
+      <BlitzShell>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <p>Não há cards suficientes para jogar.</p>
+        </div>
+      </BlitzShell>
     )
   }
 
@@ -583,7 +587,7 @@ export default function BlitzClient({
           confirmLabel="Sair"
           cancelLabel="Continuar"
           variant="danger"
-          surfaceClassName="blitz-confirm"
+          surfaceClassName={`blitz-confirm ${publicFonts} ${identity.study}`}
           onConfirm={() => router.push('/blitz', { transitionTypes: navBackTransitionTypes })}
           onCancel={() => setShowExitModal(false)}
         />
