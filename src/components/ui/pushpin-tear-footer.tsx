@@ -457,7 +457,8 @@ const CSS =
   // pin
   ".tpf-pin{position:absolute;z-index:3;left:50%;top:64%;width:max(46px,9cqmin);height:max(92px,18cqmin);transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}" +
   ".tpf-pin:focus-visible{outline-offset:6px}" +
-  ".tpf-tilt{position:absolute;inset:0;transform-origin:50% 100%;transform:rotate(calc(5deg + var(--tilt,0deg)));transition:transform .7s var(--ease)}" +
+  ".tpf-tilt{position:absolute;inset:0;transform-origin:50% 100%;transform:rotate(5deg)}" +
+  "@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.tpf-tilt{transition:transform .2s var(--ease)}.tpf-pin:hover .tpf-tilt{transform:rotate(9deg)}}" +
   ".tpf-drop,.tpf-body{position:absolute;inset:0;transform-origin:50% 100%}" +
   ".tpf-body{transition:transform .32s var(--ease)}" +
   ".tpf-pin-svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;overflow:visible}" +
@@ -636,12 +637,8 @@ export default function PushpinTearFooter({
     t0: 0,
     dur: 1,
     raf: 0,
-    px: -1e4,
-    py: -1e4,
-    lift: new Array(FLAPS).fill(0) as number[],
     lastOpening: new Array<number>(FLAPS * 2).fill(-1),
     sizeChanged: true,
-    still: false,
     busy: false,
     seed,
   }).current
@@ -684,18 +681,6 @@ export default function PushpinTearFooter({
     const geometryChanged = s.sizeChanged || ys !== s.ys
     s.sizeChanged = false
     s.ys = ys
-
-    // flaps lift towards a nearby pointer
-    tear.flaps.forEach((f, k) => {
-      const b = Math.min(ys.length - 1, f.at + f.span)
-      const mx = ((XS[f.at] + XS[b]) / 2) * W
-      const my = ((ys[f.at] + ys[b]) / 2) * H
-      const target = s.still ? 0 : clamp01(1 - Math.hypot(s.px - mx, s.py - my) / (0.2 * Math.max(W, 520)))
-      s.lift[k] += (target - s.lift[k]) * 0.14
-      if (Math.abs(target - s.lift[k]) > 0.003) busy = true
-      else s.lift[k] = target
-      open[k] *= 1 + 0.32 * s.lift[k]
-    })
 
     if (geometryChanged) {
       sheetRef.current?.setAttribute("d", sheetD(ys, W, H, tear.rim))
@@ -791,7 +776,6 @@ export default function PushpinTearFooter({
 
   // the opening: chrome, pin, rip
   React.useEffect(() => {
-    s.still = still
     if (!visible) return
     if (still || s.mode !== "wait") {
       timers.current.forEach(clearTimeout)
@@ -847,22 +831,6 @@ export default function PushpinTearFooter({
   }, [seed, initialTear, still, s, kick])
 
   // ---- actions ----------------------------------------------------------------
-  const onPointerMove = (e: React.PointerEvent) => {
-    const el = rootRef.current
-    if (!el || s.still) return
-    const r = el.getBoundingClientRect()
-    s.px = e.clientX - r.left
-    s.py = e.clientY - r.top
-    const tilt = Math.max(-9, Math.min(9, (s.px / r.width - 0.5) * 18))
-    pinRef.current?.style.setProperty("--tilt", tilt.toFixed(2) + "deg")
-    if (s.mode === "rest") kick()
-  }
-  const onPointerLeave = () => {
-    s.px = s.py = -1e4
-    pinRef.current?.style.setProperty("--tilt", "0deg")
-    if (s.mode === "rest") kick()
-  }
-
   const repin = () => {
     if (s.busy || stage < 3) return
     const next = s.seed + 1
@@ -940,7 +908,7 @@ export default function PushpinTearFooter({
   const cls = ["tpf", stage >= 1 && "s1", stage >= 2 && "s2", stage >= 3 && "s3", hit && "is-hit", className].filter(Boolean).join(" ")
 
   return (
-    <footer id={id} ref={rootRef} className={cls} style={vars} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+    <footer id={id} ref={rootRef} className={cls} style={vars}>
       <style>{CSS}</style>
 
       <svg ref={svgRef} className="tpf-stage" aria-hidden="true">
