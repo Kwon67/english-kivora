@@ -639,6 +639,8 @@ export default function PushpinTearFooter({
     px: -1e4,
     py: -1e4,
     lift: new Array(FLAPS).fill(0) as number[],
+    lastOpening: new Array<number>(FLAPS * 2).fill(-1),
+    sizeChanged: true,
     still: false,
     busy: false,
     seed,
@@ -667,18 +669,20 @@ export default function PushpinTearFooter({
       open.fill(0)
     } else if (s.mode === "intro") {
       const p = (now - s.t0) / s.dur
-      ys = introYs(tear, Math.min(1, p))
+      ys = p >= 1 ? tear.ys : introYs(tear, p)
       tear.flaps.forEach((f, k) => (open[k] = flapOpen(tear, f, Math.min(1, p))))
       if (p >= 1) s.mode = "rest"
       else busy = true
     } else if (s.mode === "morph") {
       const p = (now - s.t0) / s.dur
-      ys = morphYs(s.from, tear, Math.min(1, p))
+      ys = p >= 1 ? tear.ys : morphYs(s.from, tear, p)
       open.fill(easeTear((p - 0.5) / 0.5))
       openOld.fill(1 - easeInOut(p / 0.35))
       if (p >= 1) s.mode = "rest"
       else busy = true
     } else ys = tear.ys
+    const geometryChanged = s.sizeChanged || ys !== s.ys
+    s.sizeChanged = false
     s.ys = ys
 
     // flaps lift towards a nearby pointer
@@ -689,22 +693,33 @@ export default function PushpinTearFooter({
       const target = s.still ? 0 : clamp01(1 - Math.hypot(s.px - mx, s.py - my) / (0.2 * Math.max(W, 520)))
       s.lift[k] += (target - s.lift[k]) * 0.14
       if (Math.abs(target - s.lift[k]) > 0.003) busy = true
+      else s.lift[k] = target
       open[k] *= 1 + 0.32 * s.lift[k]
     })
 
-    sheetRef.current?.setAttribute("d", sheetD(ys, W, H, tear.rim))
-    rimRef.current?.setAttribute("d", sheetD(ys, W, H))
+    if (geometryChanged) {
+      sheetRef.current?.setAttribute("d", sheetD(ys, W, H, tear.rim))
+      rimRef.current?.setAttribute("d", sheetD(ys, W, H))
+    }
     const draw = (k: number, f: Flap | undefined, o: number) => {
       const el = flapRefs.current[k]
       const g = gradRefs.current[k]
       if (!el || !g) return
-      if (!f || o < 0.01) return el.setAttribute("d", "")
+      if (!f || o < 0.01) {
+        if (s.lastOpening[k] !== 0) el.setAttribute("d", "")
+        s.lastOpening[k] = 0
+        return
+      }
+      if (!geometryChanged && s.lastOpening[k] === o) return
+      s.lastOpening[k] = o
       const pts = flapPoly(ys, f, W, H, o)
       el.setAttribute("d", polyD(pts))
       const b = Math.min(ys.length - 1, f.at + f.span)
       const tip = pts[f.span + 3]
-      g.setAttribute("x1", String(((XS[f.at] + XS[b]) / 2) * W))
-      g.setAttribute("y1", String(((ys[f.at] + ys[b]) / 2) * H))
+      const x1 = String(((XS[f.at] + XS[b]) / 2) * W)
+      const y1 = String(((ys[f.at] + ys[b]) / 2) * H)
+      if (g.getAttribute("x1") !== x1) g.setAttribute("x1", x1)
+      if (g.getAttribute("y1") !== y1) g.setAttribute("y1", y1)
       g.setAttribute("x2", String(tip[0]))
       g.setAttribute("y2", String(tip[1]))
     }
@@ -724,8 +739,12 @@ export default function PushpinTearFooter({
     const el = rootRef.current
     if (!el) return
     const measure = () => {
-      s.W = el.clientWidth
-      s.H = el.clientHeight
+      const width = el.clientWidth
+      const height = el.clientHeight
+      if (width === s.W && height === s.H) return
+      s.sizeChanged = true
+      s.W = width
+      s.H = height
       const svg = svgRef.current
       if (svg) {
         svg.setAttribute("width", String(s.W))
@@ -836,12 +855,12 @@ export default function PushpinTearFooter({
     s.py = e.clientY - r.top
     const tilt = Math.max(-9, Math.min(9, (s.px / r.width - 0.5) * 18))
     pinRef.current?.style.setProperty("--tilt", tilt.toFixed(2) + "deg")
-    kick()
+    if (s.mode === "rest") kick()
   }
   const onPointerLeave = () => {
     s.px = s.py = -1e4
     pinRef.current?.style.setProperty("--tilt", "0deg")
-    kick()
+    if (s.mode === "rest") kick()
   }
 
   const repin = () => {

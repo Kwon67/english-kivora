@@ -29,5 +29,5 @@ function Ticker({ engineRef }: { engineRef: RefObject<Lenis | null> }) {
 }
 
 export default function LandingLenis({ engineRef }: { engineRef: RefObject<Lenis | null> }) {
-  return <ReactLenis root options={{ autoRaf: false, syncTouch: false }}><Ticker engineRef={engineRef} /></ReactLenis>
+  return <ReactLenis root options={{ autoRaf: false, syncTouch: false, lerp: 0.25 }}><Ticker engineRef={engineRef} /></ReactLenis>
 }
