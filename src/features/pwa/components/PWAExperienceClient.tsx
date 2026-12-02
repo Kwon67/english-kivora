@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Bell, Download, RefreshCw, Wifi, WifiOff, X } from 'lucide-react';
-import { syncPushSubscriptionAction } from '@/app/pwa-actions';
+import { disablePushSubscriptionAction, syncPushSubscriptionAction } from '@/app/pwa-actions';
+import { ensurePushSubscription } from '@/features/notifications/lib/ensurePushSubscription';
 import { createClient } from '@/lib/supabase/client';
 import { isPromptDismissed, rememberPromptDismissal } from '../promptStorage';
 
@@ -64,19 +65,6 @@ function isIOSDevice() {
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-}
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = `${base64String}${padding}`.replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-
-  for (let index = 0; index < rawData.length; index += 1) {
-    outputArray[index] = rawData.charCodeAt(index);
-  }
-
-  return outputArray;
 }
 
 function serializePushSubscription(subscription: PushSubscription): SerializedPushSubscription | null {
@@ -143,13 +131,17 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
   const syncExistingPushSubscription = useCallback(async (serviceWorkerRegistration: ServiceWorkerRegistration) => {
     if (!publicVapidKey || !supportsPush(publicVapidKey) || Notification.permission !== 'granted') return;
 
-    const subscription = await serviceWorkerRegistration.pushManager.getSubscription();
-    if (!subscription) return;
+    // Com a permissão já dada, troca em silêncio uma inscrição feita com chave VAPID antiga.
+    const ensured = await ensurePushSubscription(serviceWorkerRegistration, publicVapidKey, { createIfMissing: false }).catch(() => null);
+    if (!ensured) return;
 
-    const serialized = serializePushSubscription(subscription);
+    const serialized = serializePushSubscription(ensured.subscription);
     if (!serialized) return;
 
-    await syncPushSubscriptionAction(serialized);
+    const result = await syncPushSubscriptionAction(serialized);
+    if (result.success && ensured.replacedEndpoint) {
+      await disablePushSubscriptionAction(ensured.replacedEndpoint).catch(() => undefined);
+    }
   }, [publicVapidKey]);
 
   useEffect(() => {
@@ -370,16 +362,13 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
       }
 
       const serviceWorkerRegistration = registration || (await navigator.serviceWorker.ready);
-      let subscription = await serviceWorkerRegistration.pushManager.getSubscription();
-
-      if (!subscription) {
-        subscription = await serviceWorkerRegistration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicVapidKey)
-        });
+      const ensured = await ensurePushSubscription(serviceWorkerRegistration, publicVapidKey, { createIfMissing: true });
+      if (!ensured) {
+        setError('Não foi possível preparar os lembretes.');
+        return;
       }
 
-      const serialized = serializePushSubscription(subscription);
+      const serialized = serializePushSubscription(ensured.subscription);
       if (!serialized) {
         setError('Não foi possível preparar os lembretes.');
         return;
@@ -390,6 +379,10 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
       if (!result.success) {
         setError(result.error || 'Não foi possível ativar os lembretes.');
         return;
+      }
+
+      if (ensured.replacedEndpoint) {
+        await disablePushSubscriptionAction(ensured.replacedEndpoint).catch(() => undefined);
       }
 
       dismissPushPrompt();

@@ -6,6 +6,7 @@ import {
   disablePushSubscriptionAction,
   syncPushSubscriptionAction,
 } from '@/app/pwa-actions'
+import { ensurePushSubscription } from '@/features/notifications/lib/ensurePushSubscription'
 import styles from './Settings.module.css'
 import SettingsSwitch from '@/features/profile/components/SettingsSwitch'
 import { settingsNoteBox, settingsRow, settingsRowIcon } from '@/features/profile/lib/settingsPageUi'
@@ -32,19 +33,6 @@ function supportsPush(publicVapidKey: string | null) {
       'PushManager' in window &&
       'Notification' in window
   )
-}
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
-  const base64 = `${base64String}${padding}`.replace(/-/g, '+').replace(/_/g, '/')
-  const rawData = window.atob(base64)
-  const outputArray = new Uint8Array(rawData.length)
-
-  for (let index = 0; index < rawData.length; index += 1) {
-    outputArray[index] = rawData.charCodeAt(index)
-  }
-
-  return outputArray
 }
 
 function serializePushSubscription(subscription: PushSubscription): SerializedPushSubscription | null {
@@ -135,15 +123,14 @@ export default function PushNotificationPreference({
         }
 
         const registration = await navigator.serviceWorker.ready
-        let nextSubscription = await registration.pushManager.getSubscription()
-
-        if (!nextSubscription) {
-          nextSubscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(publicVapidKey),
-          })
+        const ensured = await ensurePushSubscription(registration, publicVapidKey, { createIfMissing: true })
+        if (!ensured) {
+          setEnabled(false)
+          setFeedback({ state: 'error', text: 'Não foi possível preparar os lembretes.' })
+          return
         }
 
+        const nextSubscription = ensured.subscription
         const serialized = serializePushSubscription(nextSubscription)
         if (!serialized) {
           setEnabled(false)
@@ -156,6 +143,10 @@ export default function PushNotificationPreference({
           setEnabled(false)
           setFeedback({ state: 'error', text: result.error || 'Não foi possível ativar os lembretes.' })
           return
+        }
+
+        if (ensured.replacedEndpoint) {
+          await disablePushSubscriptionAction(ensured.replacedEndpoint).catch(() => undefined)
         }
 
         setSubscription(nextSubscription)
