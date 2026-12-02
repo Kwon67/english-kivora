@@ -104,7 +104,7 @@ function FieldNotes() {
           <p className={layout.label}>Conversação com IA</p>
           <h2 id="conversation-title">Um café, <em>por favor.</em></h2>
           <p>Faça seu pedido por voz ou texto com o tutor.</p>
-          <div className={layout.coffeeExample}>
+          <div data-field-reveal className={layout.coffeeExample}>
             <blockquote className={layout.quotation} lang="en">“I’d like a coffee, please.”</blockquote>
             <Image src="/images/notebook.svg" width={932} height={850} alt="" loading="lazy" unoptimized />
           </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { gsap, useGSAP } from '@/lib/gsap'
 import styles from './LandingSpread.module.css'
 
 const rounds = [
@@ -14,26 +15,40 @@ export default function BlitzPreview() {
   const [answer, setAnswer] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const prompt = useRef<HTMLParagraphElement>(null)
+  const card = useRef<HTMLDivElement>(null)
+  const [resultHeight, setResultHeight] = useState<number>()
   const question = rounds[round]
 
+  useGSAP(() => {
+    if (!round) return
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('[data-round-content]', {
+        opacity: .6, y: 4, duration: .16, ease: 'power2.out', clearProps: 'opacity,transform',
+      })
+    }, card.current!)
+    return () => media.revert()
+  }, { scope: card, dependencies: [round], revertOnUpdate: true })
+
   function advance() {
+    if (round === rounds.length - 1) setResultHeight(card.current?.offsetHeight)
     prompt.current?.focus()
     setAnswer(null)
     setRound(round + 1)
   }
 
   return (
-    <div className={styles.blitzSample}>
+    <div ref={card} className={styles.blitzSample} style={{ minHeight: question ? undefined : resultHeight }}>
       <div className={styles.blitzHud}>
         <span>{question ? `Rodada ${round + 1} de ${rounds.length}` : 'Rodada concluída'}</span>
-        <span>{score} {score === 1 ? 'ponto' : 'pontos'}</span>
+        <span key={score} className={score ? styles.scoreEarned : undefined}>{score} {score === 1 ? 'ponto' : 'pontos'}</span>
       </div>
-      <p ref={prompt} tabIndex={-1} className={styles.blitzPrompt} aria-live="polite">
+      <p data-round-content ref={prompt} tabIndex={-1} className={styles.blitzPrompt} aria-live="polite">
         {question ? <span lang="en">{question.phrase}</span> : `Você acertou ${score} de ${rounds.length}.`}
       </p>
       {question ? (
         <>
-          <fieldset>
+          <fieldset data-round-content>
             <legend>Escolha a tradução</legend>
             <div className={styles.blitzOptions}>
               {question.options.map((option, index) => (

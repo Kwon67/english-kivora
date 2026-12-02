@@ -749,15 +749,24 @@ export default function PushpinTearFooter({
 
   // visibility
   React.useEffect(() => {
-    const el = rootRef.current
-    if (!el || typeof IntersectionObserver === "undefined") return setVisible(true)
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        setVisible(true)
-        io.disconnect()
+    const footer = rootRef.current
+    const pin = pinRef.current
+    if (!footer || !pin || typeof IntersectionObserver === "undefined") return setVisible(true)
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        if (entry.target === footer) {
+          setStage(stage => Math.max(stage, 1))
+          if (pin.getBoundingClientRect().bottom <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) setVisible(true)
+        } else {
+          if (entry.intersectionRatio < .75) continue
+          setVisible(true)
+        }
+        io.unobserve(entry.target)
       }
-    }, { threshold: 0.22 })
-    io.observe(el)
+    }, { threshold: [0, .75] })
+    io.observe(footer)
+    io.observe(pin)
     return () => io.disconnect()
   }, [])
 
@@ -777,16 +786,16 @@ export default function PushpinTearFooter({
       return
     }
     setStage(1)
-    const drop = window.setTimeout(() => setStage(2), 640)
+    const drop = window.setTimeout(() => setStage(2), 160)
     const impact = window.setTimeout(() => {
       setHit(true)
       setStage(3)
       s.mode = "intro"
       s.t0 = performance.now()
-      s.dur = 1550
+      s.dur = 1000
       kick()
-    }, 1140)
-    const settle = window.setTimeout(() => setHit(false), 1480)
+    }, 660)
+    const settle = window.setTimeout(() => setHit(false), 1000)
     return () => {
       clearTimeout(drop)
       clearTimeout(impact)

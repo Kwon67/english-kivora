@@ -134,8 +134,14 @@ body:has(.page) :global(.pwa-notice) { position: sticky; margin: 12px max(12px, 
 .sectionVeil {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 29;
   pointer-events: none;
   background: var(--landing-background);
   opacity: 0;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .listenPhrase[data-playing=true] .soundWave { animation: soundWave 800ms ease-in-out infinite alternate; }
+  .listenPhrase[data-playing=true] .soundWave:last-child { animation-delay: -300ms; }
+}
+@keyframes soundWave { from { opacity: .35; } to { opacity: 1; } }

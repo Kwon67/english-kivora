@@ -77,9 +77,9 @@ export default function JourneyMotion({ children, fontClasses }: { children: Rea
       navigate()
     } else {
       anchorTransition.current = gsap.timeline({ onComplete: () => { anchorTransition.current = null } })
-        .to(curtain, { opacity: 1, duration: .16, ease: 'power2.inOut' })
+        .to(curtain, { opacity: 1, duration: .12, ease: 'power2.inOut' })
         .call(navigate)
-        .to(curtain, { opacity: 0, duration: .28, ease: 'power2.out' })
+        .to(curtain, { opacity: 0, duration: .18, ease: 'power2.out' })
     }
     return true
   })
