@@ -10,6 +10,7 @@ import PracticePreview from './PracticePreview'
 import styles from './MindmarketLanding.module.css'
 import HeroFlashcard from './HeroFlashcard'
 import JourneyMotion from './JourneyMotion'
+import BlitzPreview from './BlitzPreview'
 
 const links = [
   { href: '#como-funciona', label: 'Como funciona' },
@@ -27,7 +28,7 @@ const faqs = [
 ]
 
 function Action({ id, children }: { id?: string; children: React.ReactNode }) {
-  return <Link id={id} href="/register" className={styles.action}><span>{children}</span><span data-action-icon className={styles.actionIcon}><ArrowUpRight size={22} strokeWidth={1.8} aria-hidden="true" /></span></Link>
+  return <Link id={id} href="/register" transitionTypes={['kivora-auth']} className={styles.action}><span>{children}</span><span data-action-icon className={styles.actionIcon}><ArrowUpRight size={22} strokeWidth={1.8} aria-hidden="true" /></span></Link>
 }
 
 function Opening() {
@@ -107,7 +108,7 @@ function FieldNotes() {
             <blockquote className={layout.quotation} lang="en">“I’d like a coffee, please.”</blockquote>
             <Image src="/images/notebook.svg" width={932} height={850} alt="" loading="lazy" unoptimized />
           </div>
-          <Link href="/register" className={layout.underlink}>Criar conta para conversar <ArrowUpRight size={17} /></Link>
+          <Link href="/register" transitionTypes={['kivora-auth']} className={layout.underlink}>Criar conta para conversar <ArrowUpRight size={17} /></Link>
         </div>
       </section>
     </div>
@@ -129,12 +130,22 @@ function CourseGuide() {
 
 function BlitzBoard() {
   return (
-    <section className={layout.blitz} aria-labelledby="blitz-title">
-      <div>
+    <section id="blitz" className={layout.blitz} aria-labelledby="blitz-title">
+      <div className={layout.blitzIntro}>
+        <p className={layout.label}>Desafio semanal de inglês</p>
         <h2 id="blitz-title">Blitz</h2>
-        <p>Some pontos no desafio semanal de inglês.</p>
+        <p>Pratique inglês em rodadas rápidas e some pontos no ranking semanal.</p>
+        <Image src="/images/blitz-landing.webp" className={layout.blitzArt} alt="" width={800} height={736} unoptimized />
       </div>
-      <Link href="/register" className={layout.underlink}>Criar conta para jogar <ArrowUpRight size={17} /></Link>
+      <div className={layout.blitzDemo}>
+        <p className={layout.label}>Jogue uma prévia</p>
+        <BlitzPreview />
+        <p className={layout.blitzNote}>Prévia sem pontos no ranking.</p>
+        <div className={layout.blitzLinks}>
+          <Link href="/blitz" transitionTypes={['kivora-auth']} className={layout.underlink}>Abrir o Blitz <ArrowUpRight size={17} /></Link>
+          <Link href="/register" transitionTypes={['kivora-auth']} className={layout.underlink}>Criar conta para jogar <ArrowUpRight size={17} /></Link>
+        </div>
+      </div>
     </section>
   )
 }

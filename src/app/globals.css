@@ -2209,14 +2209,14 @@ html.kivora-landing-scroll {
 @media (prefers-reduced-motion:no-preference) {
   html:not(.kivora-landing-lite)::view-transition-group(.kivora-auth-exit) {
     background:var(--kivora-paper);
-    animation:kivora-auth-curtain 470ms cubic-bezier(.65,0,.24,1) both;
+    animation:kivora-auth-curtain 420ms cubic-bezier(.55,0,.25,1) both;
   }
   html:not(.kivora-landing-lite)::view-transition-old(.kivora-auth-exit) {
-    animation:kivora-auth-cover 260ms cubic-bezier(.65,0,.24,1) both;
+    animation:kivora-auth-cover 180ms cubic-bezier(.55,0,.25,1) both;
   }
 }
-@keyframes kivora-auth-cover { to { opacity:0; transform:translateY(-32px); } }
+@keyframes kivora-auth-cover { to { opacity:0; transform:translateY(-12px); } }
 @keyframes kivora-auth-curtain {
-  0%, 42% { clip-path:inset(0); }
+  0%, 40% { clip-path:inset(0); }
   100% { clip-path:inset(0 0 100%); }
 }

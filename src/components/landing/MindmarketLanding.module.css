@@ -130,3 +130,12 @@ body:has(.page) :global(.pwa-notice) { position: sticky; margin: 12px max(12px, 
   .nav .menuTrigger { display: none; }
   .nav .login { display: inline-flex; }
 }
+
+.sectionVeil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--landing-background);
+  opacity: 0;
+}

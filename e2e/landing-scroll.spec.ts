@@ -34,6 +34,21 @@ test('âncora, margem, histórico e retorno à landing', async ({ page }) => {
   await expect(html).toHaveClass(/kivora-landing-scroll/)
 })
 
+test('Como funciona cobre a troca de seção e revela o destino no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const veil = page.locator('[data-section-veil]')
+  await veil.evaluate(element => {
+    new MutationObserver(() => {
+      if (Number(getComputedStyle(element).opacity) > .9) element.setAttribute('data-covered', '')
+    }).observe(element, { attributes: true, attributeFilter: ['style'] })
+  })
+  await page.locator('[data-hero-copy] a[href="#como-funciona"]').click()
+  await expect(page).toHaveURL(/#como-funciona$/)
+  await expect(veil).toHaveAttribute('data-covered', '')
+  await expect(veil).toHaveCSS('opacity', '0')
+  await expect(page.locator('#como-funciona')).toBeFocused()
+})
+
 test('menu estreito protege a rolagem e devolve foco e navegação', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 450 })
   const button = page.getByRole('button', { name: 'Abrir menu' })
@@ -125,20 +140,39 @@ test('cada seção carrega sua ilustração ao percorrer a landing', async ({ pa
     if (/\.(riv|wasm)(\?|$)/.test(request.url())) scenes.push(request.url())
   })
   await page.reload()
-  await expect(page.locator('main img')).toHaveCount(4)
+  await expect(page.locator('main img')).toHaveCount(5)
   await expect(page.locator('[data-hero-art] img')).toHaveAttribute('src', '/images/hero-reading-girl.svg')
   for (const [section, file] of [
     ['#como-funciona', 'open-book.svg'],
     ['#revisoes', 'review-flashcards.svg'],
     ['#conversacao', 'notebook.svg'],
+    ['#blitz', 'blitz-landing.webp'],
   ]) {
     const image = page.locator(section).locator('img')
     await image.scrollIntoViewIfNeeded()
     await expect(image).toHaveAttribute('src', '/images/' + file)
     await expect(image).toHaveAttribute('loading', 'lazy')
     await expect(image).toHaveAttribute('alt', '')
-    await image.evaluate(element => (element as HTMLImageElement).decode())
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true)
   }
   await page.locator('#faq').scrollIntoViewIfNeeded()
   expect(scenes).toEqual([])
+})
+
+
+test('visitantes jogam três rodadas Blitz e reiniciam a demonstração', async ({ page }) => {
+  const blitz = page.getByRole('region', { name: 'Blitz', exact: true })
+  await blitz.getByRole('button', { name: 'Sente-se', exact: true }).click()
+  await expect(blitz.getByRole('status')).toHaveText('Acertou! Você ganhou 1 ponto.')
+  await blitz.getByRole('button', { name: 'Próxima rodada' }).click()
+  await blitz.getByRole('button', { name: 'Já cheguei' }).click()
+  await expect(blitz.getByRole('status')).toHaveText('Resposta correta: Estou a caminho.')
+  await blitz.getByRole('button', { name: 'Próxima rodada' }).click()
+  await blitz.getByRole('button', { name: 'Até logo' }).click()
+  await blitz.getByRole('button', { name: 'Ver resultado' }).click()
+  await expect(blitz.getByText('Você acertou 2 de 3.')).toBeVisible()
+  await expect(blitz.getByRole('link', { name: 'Abrir o Blitz' })).toHaveAttribute('href', '/blitz')
+  await blitz.getByRole('button', { name: 'Jogar de novo' }).click()
+  await expect(blitz.getByText('0 pontos')).toBeVisible()
+  await expect(blitz.locator('[tabindex="-1"]')).toBeFocused()
 })

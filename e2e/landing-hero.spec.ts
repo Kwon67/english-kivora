@@ -133,7 +133,8 @@ test('o CTA aceita o primeiro toque ou clique durante a entrada', async ({ page,
   await expect(page).toHaveURL(/\/register$/)
 })
 
-test('Começar grátis abre o formulário sem a cortina de autenticação', async ({ page }) => {
+test('Começar grátis respeita movimento reduzido ao abrir o cadastro', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     document.addEventListener('animationstart', event => {
       if (event.animationName.startsWith('kivora-auth-')) document.documentElement.dataset.authCurtain = event.animationName
