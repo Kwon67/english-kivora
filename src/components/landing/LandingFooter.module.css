@@ -10,9 +10,11 @@
 .poster :global(.tpf-rim) { fill: var(--landing-border-strong); }
 .poster :global(.tpf-word) {
   font-family: var(--landing-serif), Georgia, serif;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -.025em;
   color: var(--landing-primary);
 }
+.signature { display: block; width: 2.35em; height: auto; margin-block: .12em; }
 .poster :global(.tpf-news) label { font-size: clamp(16px, 2.6cqmin, 24px); font-weight: 500; }
 .poster :global(.tpf-pill) { height: 46px; background: var(--landing-surface); border: 1px solid var(--landing-control-border); color: var(--landing-text-primary); }
 .poster :global(.tpf-pill) input { font-size: 16px; }

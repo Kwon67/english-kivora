@@ -1,4 +1,4 @@
-import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from 'react-email'
+import { Body, Button, Container, Head, Heading, Html, Img, Preview, Section, Text } from 'react-email'
 
 type SubscriptionReminderProps = {
   username?: string | null
@@ -15,6 +15,7 @@ export default function SubscriptionReminder({ username, renewalDate, graceDate,
       <Body style={styles.body}>
         <Container style={styles.container}>
           <Section style={styles.header}>
+            <Img src={`${appUrl}/brand/kivora-logo.png`} width="140" height="40" alt="Kivora English" style={{ marginBottom: 20 }} />
             <Heading style={styles.title}>Sua assinatura Pro está próxima do vencimento</Heading>
             <Text style={styles.text}>Olá{username ? `, ${username}` : ''}!</Text>
             <Text style={styles.text}>

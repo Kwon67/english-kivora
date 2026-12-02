@@ -1,3 +1,5 @@
+import BrandMark from '@/components/ui/BrandMark'
+import { publicSiteOrigin } from '@/lib/publicSite'
 import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Inter } from 'next/font/google';
 import { Toaster } from 'sonner';
@@ -41,9 +43,11 @@ export const metadata: Metadata = {
     title: 'Kivora English | Aprenda inglês com prática diária',
     description: 'Plataforma de aprendizado de inglês.',
     siteName: 'Kivora English',
+    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=5'],
   },
   twitter: {
     card: 'summary_large_image',
+    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=5'],
     title: 'Kivora English',
     description: 'Aprenda inglês com prática diária.',
   },
@@ -54,11 +58,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg?v=3', type: 'image/svg+xml' },
-      { url: '/icon-192.png?v=4', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512.png?v=4', sizes: '512x512', type: 'image/png' }
+      { url: '/favicon.svg?v=5', type: 'image/svg+xml' },
+      { url: '/icon-192.png?v=5', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png?v=5', sizes: '512x512', type: 'image/png' }
     ],
-    apple: [{ url: '/apple-touch-icon.png?v=4', sizes: '180x180', type: 'image/png' }]
+    apple: [{ url: '/apple-touch-icon.png?v=5', sizes: '180x180', type: 'image/png' }]
   },
   formatDetection: {
     telephone: false,
@@ -103,8 +107,7 @@ export default async function RootLayout({
 	          className="pointer-events-none fixed inset-0 z-[9999] flex-col items-center justify-center bg-surface text-primary"
 	        >
 	          <div className="flex flex-col items-center gap-3">
-	            <div className="h-10 w-10 animate-pulse rounded-2xl bg-primary/20" />
-	            <p className="text-xs font-black uppercase tracking-[0.18em]">Kivora</p>
+	            <BrandMark showSubtitle={false} />
 	          </div>
 	        </div>
 	        <a

@@ -188,7 +188,7 @@ export type FooterColumn = { title: string; links: TearLink[]; cta?: TearLink }
 
 export type PushpinTearFooterProps = {
   /** The wordmark printed on the paper. */
-  brand?: string
+  brand?: React.ReactNode
   id?: string
   contactId?: string
   topHref?: string

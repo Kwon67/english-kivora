@@ -77,9 +77,9 @@ export default function WeeklyReport({
         <Container style={styles.container}>
           <Section style={styles.header}>
             <Img
-              src={`${appUrl}/icon-192.png`}
-              width="48"
-              height="48"
+              src={`${appUrl}/brand/kivora-logo.png`}
+              width="140"
+              height="40"
               alt="Kivora English"
               style={styles.logo}
             />
@@ -163,7 +163,6 @@ const styles = {
   },
   logo: {
     margin: '0 auto 14px',
-    borderRadius: '12px',
   },
   title: {
     margin: '0',

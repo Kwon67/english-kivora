@@ -7,10 +7,10 @@ const sans = DM_Sans({ subsets: ['latin'], weight: 'variable', variable: '--land
 const serif = Newsreader({ subsets: ['latin'], weight: 'variable', style: ['normal', 'italic'], variable: '--landing-serif' })
 
 const socialImage = {
-  url: publicSiteOrigin + '/images/kivora-social-2026.png',
+  url: publicSiteOrigin + '/images/kivora-social-2026.png?v=5',
   width: 1200,
   height: 630,
-  alt: 'Kivora English. Seu inglês. Um mundo mais aberto.',
+  alt: 'Kivora English',
 }
 
 export const metadata: Metadata = {

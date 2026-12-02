@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import BrandMark from '@/components/ui/BrandMark'
 import PushpinTearFooter from '@/components/ui/pushpin-tear-footer'
 import { saveRegistrationEmail } from '@/features/auth/lib/registrationEmailDraft'
@@ -15,7 +16,7 @@ export default function LandingFooter({ year }: { year: number }) {
       contactId="contato"
       className={styles.poster}
       locale="pt-BR"
-      brand="kivora."
+      brand={<Image src="/brand/kivora-type.svg" className={styles.signature} width={273} height={74} alt="" unoptimized />}
       name="Kivora English"
       logo={<BrandMark compact tone="default" />}
       logoHref="#main-content"
