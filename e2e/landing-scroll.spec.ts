@@ -1,8 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-
-function usesSmoothScroll(page: Page) {
-  return page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches)
-}
+import { expect, test, type Locator } from '@playwright/test'
 
 function anchorOffset(section: Locator) {
   return section.evaluate(el => Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)))
@@ -17,21 +13,37 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('âncora, margem, histórico e retorno à landing', async ({ page }) => {
   const html = page.locator('html')
-  if (await usesSmoothScroll(page)) await expect(html).toHaveClass(/\blenis\b/)
-  else await expect(html).not.toHaveClass(/\blenis\b/)
   await page.locator('[data-hero-copy] a[href="#como-funciona"]').first().click()
   const section = page.locator('#como-funciona')
   await expect(page).toHaveURL(/#como-funciona$/)
   await expect.poll(() => anchorOffset(section)).toBeLessThan(3)
-  if (await usesSmoothScroll(page)) await expect(section).toBeFocused()
+  await expect(section).toBeFocused()
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
   await page.goForward()
   await expect(page).toHaveURL(/#como-funciona$/)
   await page.locator('footer a[href="/terms"]').click()
-  await expect(html).not.toHaveClass(/kivora-landing-scroll|\blenis\b/)
+  await expect(html).not.toHaveClass(/kivora-landing-scroll/)
   await page.goBack()
   await expect(html).toHaveClass(/kivora-landing-scroll/)
+})
+
+test('a roda do mouse rola o rodapé nos dois sentidos sem interceptação', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Exercita a roda de um mouse.')
+  const footer = page.locator('#rodape')
+  await footer.scrollIntoViewIfNeeded()
+  await footer.hover()
+  await page.evaluate(() => {
+    window.addEventListener('wheel', event => {
+      document.documentElement.dataset.wheelPrevented = String(event.defaultPrevented)
+    }, { passive: true })
+  })
+  const start = await page.evaluate(() => scrollY)
+  await page.mouse.wheel(0, -180)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(start)
+  await expect(page.locator('html')).toHaveAttribute('data-wheel-prevented', 'false')
+  await page.mouse.wheel(0, 180)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(start - 1)
 })
 
 test('Como funciona cobre a troca de seção e revela o destino no celular', async ({ page, hasTouch }) => {
@@ -59,9 +71,9 @@ test('menu estreito protege a rolagem e devolve foco e navegação', async ({ pa
   await page.setViewportSize({ width: 800, height: 450 })
   const button = page.getByRole('button', { name: 'Abrir menu' })
   await button.click()
-  const dialog = page.locator('dialog[open][data-lenis-prevent]')
+  const dialog = page.locator('#kivora-mobile-menu[open]')
   await expect(dialog).toBeVisible()
-  if (await usesSmoothScroll(page)) await expect(page.locator('html')).toHaveClass(/lenis-stopped/)
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
   await dialog.evaluate(el => { el.scrollTop = 200 })
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await page.keyboard.press('Escape')
@@ -70,13 +82,12 @@ test('menu estreito protege a rolagem e devolve foco e navegação', async ({ pa
   await button.click()
   await dialog.locator('a[href="#faq"]').click()
   await expect(page).toHaveURL(/#faq$/)
-  await expect(page.locator('html')).not.toHaveClass(/lenis-stopped/)
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden')
   await expect.poll(() => anchorOffset(page.locator('#faq'))).toBeLessThan(4)
 })
 
 test('movimento reduzido preserva teclado e FAQ nativos', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('html')).not.toHaveClass(/\blenis\b/)
   const item = page.locator('#faq details').first()
   await item.locator('summary').focus()
   await page.keyboard.press('Enter')

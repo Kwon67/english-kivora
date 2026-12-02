@@ -1,39 +1,29 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { createContext, useContext, useRef, useState, ViewTransition, type ReactNode } from 'react'
-import type Lenis from 'lenis'
-import 'lenis/dist/lenis.css'
+import { createContext, useContext, useRef, ViewTransition, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import styles from './MindmarketLanding.module.css'
 import { useLandingLite } from './useLandingLite'
 import { setupHeroMotion } from './HeroMotion'
 import { setupSectionMotion } from './JourneySectionMotion'
 
-const LandingLenis = dynamic(() => import('./LandingLenis'), { ssr: false })
-const ScrollContext = createContext<{
-  engine: { current: Lenis | null }
-  navigateToAnchor: (hash: string) => boolean
-}>({ engine: { current: null }, navigateToAnchor: () => false })
+const ScrollContext = createContext<(hash: string) => boolean>(() => false)
 export const useLandingScroll = () => useContext(ScrollContext)
 
-function goToAnchor(target: HTMLElement, hash: string, lenis: Lenis | null) {
+function goToAnchor(target: HTMLElement, hash: string) {
   if (location.hash !== hash) history.pushState(null, '', hash)
   if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
     target.tabIndex = -1
     target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
   }
   target.focus({ preventScroll: true })
-  if (lenis) lenis.scrollTo(target, { immediate: true })
-  else target.scrollIntoView({ behavior: 'instant' })
+  target.scrollIntoView({ behavior: 'instant' })
 }
 
 export default function JourneyMotion({ children, fontClasses }: { children: ReactNode; fontClasses: string }) {
   const root = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
   const anchorTransition = useRef<gsap.core.Timeline | null>(null)
-  const engine = useRef<Lenis | null>(null)
-  const [smooth, setSmooth] = useState(false)
   const lite = useLandingLite()
 
   useGSAP(() => {
@@ -48,10 +38,6 @@ export default function JourneyMotion({ children, fontClasses }: { children: Rea
     html.classList.toggle('kivora-landing-lite', lite)
     const media = gsap.matchMedia()
     if (!lite) {
-      media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-        setSmooth(true)
-        return () => setSmooth(false)
-      })
       media.add('(prefers-reduced-motion: no-preference)', () => setupSectionMotion(root.current!))
     }
     return () => {
@@ -72,7 +58,7 @@ export default function JourneyMotion({ children, fontClasses }: { children: Rea
     if (!target) return false
     if (anchorTransition.current?.isActive()) anchorTransition.current.progress(1)
     const curtain = veil.current
-    const navigate = () => goToAnchor(target, hash, engine.current)
+    const navigate = () => goToAnchor(target, hash)
     if (lite || !curtain || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       navigate()
     } else {
@@ -84,8 +70,7 @@ export default function JourneyMotion({ children, fontClasses }: { children: Rea
     return true
   })
 
-  return <ScrollContext.Provider value={{ engine, navigateToAnchor }}>
-    {smooth && !lite && <LandingLenis engineRef={engine} />}
+  return <ScrollContext.Provider value={navigateToAnchor}>
     <ViewTransition name="landing" default="none" exit={lite ? 'none' : { 'kivora-auth': 'kivora-auth-exit', default: 'none' }}>
       <div ref={root} className={`${styles.page} ${fontClasses}`} onClickCapture={event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return

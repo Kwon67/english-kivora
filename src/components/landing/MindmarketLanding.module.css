@@ -32,8 +32,9 @@
   font: 400 16px/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
-/* Honor incoming fragment links before hydration attaches the scroll engine. */
+/* Apply the landing's fragment offsets before hydration. */
 html:has(.page) { scroll-behavior: auto; scroll-padding-top: 0; }
+html:has(.mobileMenu[open]) { overflow: hidden; }
 .page ::selection { background: var(--landing-accent-sage); color: var(--landing-text-primary); }
 .page :is(button, summary) { cursor: pointer; }
 .page button:disabled { cursor: default; }

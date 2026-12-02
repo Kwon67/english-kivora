@@ -17,7 +17,7 @@ export default function LandingNavigation({ links }: { links: { href: string; la
   const closing = useRef(false)
   const [open, setOpen] = useState(false)
   const [pastHeroSignup, setPastHeroSignup] = useState(false)
-  const { engine, navigateToAnchor } = useLandingScroll()
+  const navigateToAnchor = useLandingScroll()
   const afterClose = useRef<(() => void) | undefined>(undefined)
   const router = useRouter()
   const { contextSafe } = useGSAP(() => {
@@ -48,7 +48,6 @@ export default function LandingNavigation({ links }: { links: { href: string; la
     if (!element || element.open) return
     animation.current?.kill()
     closing.current = false
-    engine.current?.stop()
     element.showModal()
     setOpen(true)
     const items = element.querySelectorAll('[data-menu-item]')
@@ -73,12 +72,10 @@ export default function LandingNavigation({ links }: { links: { href: string; la
 
   useEffect(() => {
     if (!open) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     const query = window.matchMedia('(min-width: 1024px)')
     const closeOnDesktop = () => { if (query.matches) dialog.current?.close() }
     query.addEventListener('change', closeOnDesktop)
-    return () => { document.body.style.overflow = previous; query.removeEventListener('change', closeOnDesktop) }
+    return () => query.removeEventListener('change', closeOnDesktop)
   }, [open])
 
   function navigate(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
@@ -102,7 +99,7 @@ export default function LandingNavigation({ links }: { links: { href: string; la
         </div>
       </nav>
     </header>
-    <dialog data-lenis-prevent ref={dialog} id="kivora-mobile-menu" aria-labelledby="mobile-menu-title" className={styles.mobileMenu} onKeyDown={event => {
+    <dialog ref={dialog} id="kivora-mobile-menu" aria-labelledby="mobile-menu-title" className={styles.mobileMenu} onKeyDown={event => {
       if (event.key !== 'Tab') return
       // Safari may omit links from its default Tab order; keep the modal cycle explicit.
       const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')).filter(item => item.tabIndex >= 0 && item.getClientRects().length > 0)
@@ -114,7 +111,6 @@ export default function LandingNavigation({ links }: { links: { href: string; la
       animation.current?.kill()
       setOpen(false)
       trigger.current?.focus({ preventScroll: true })
-      engine.current?.start()
       const navigateAfterClose = afterClose.current
       afterClose.current = undefined
       navigateAfterClose?.()
