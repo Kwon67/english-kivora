@@ -72,8 +72,9 @@
   gap: clamp(32px, 6vw, 100px); align-items: center; padding-block: var(--chapter-space);
 }
 .label { margin-bottom: 18px; }
+.spread > .desk:focus { outline: 0 solid transparent; }
 .deskIntro h2 { max-width: 14ch; }
-.bookArt { display: block; width: min(60%, 220px); height: auto; margin-top: 22px; }
+.bookArt { display: block; width: min(68%, 252px); height: auto; margin-top: 22px; }
 .guideIntro > p:last-child, .caption h2 + p, .membership p { margin-top: 14px; font-size: 17px; }
 .fieldNotes { display: grid; grid-template-columns: 1fr 1fr; border-radius: 20px; overflow: clip; }
 .field { min-width: 0; background: var(--landing-surface-green); }
@@ -169,7 +170,7 @@
   .index a > span { font-size: clamp(16px, 4.5vw, 20px); }
   .index small { display: none; }
   .desk, .guide, .questions, .fieldNotes { grid-template-columns: minmax(0, 1fr); }
-  .deskIntro { display: grid; grid-template-columns: minmax(0, 1fr) min(24%, 110px); column-gap: 8px; align-items: center; }
+  .deskIntro { display: grid; grid-template-columns: minmax(0, 1fr) min(28%, 128px); column-gap: 8px; align-items: center; }
   .deskIntro .label { grid-column: 1 / -1; }
   .bookArt { width: 100%; margin: 0; }
   .caption h2 { max-width: 16ch; }

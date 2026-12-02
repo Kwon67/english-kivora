@@ -34,7 +34,7 @@ test('âncora, margem, histórico e retorno à landing', async ({ page }) => {
   await expect(html).toHaveClass(/kivora-landing-scroll/)
 })
 
-test('Como funciona cobre a troca de seção e revela o destino no celular', async ({ page }) => {
+test('Como funciona cobre a troca de seção e revela o destino no celular', async ({ page, hasTouch }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const veil = page.locator('[data-section-veil]')
   await veil.evaluate(element => {
@@ -46,7 +46,13 @@ test('Como funciona cobre a troca de seção e revela o destino no celular', asy
   await expect(page).toHaveURL(/#como-funciona$/)
   await expect(veil).toHaveAttribute('data-covered', '')
   await expect(veil).toHaveCSS('opacity', '0')
-  await expect(page.locator('#como-funciona')).toBeFocused()
+  const destination = page.locator('#como-funciona')
+  await expect(destination).toBeFocused()
+  await expect(destination).toHaveCSS('outline-width', '0px')
+  if (!hasTouch) {
+    await page.keyboard.press('Tab')
+    await expect(destination.locator(':focus')).toHaveCSS('outline-style', 'solid')
+  }
 })
 
 test('menu estreito protege a rolagem e devolve foco e navegação', async ({ page }) => {
