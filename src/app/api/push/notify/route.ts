@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { sendPushNotification } from '@/lib/webpush'
 import { createAdminClient } from '@/lib/supabase/server'
 import type { Tables } from '@/types/database.types'
+import { classifyPushSendError, getPushStatusCode } from '@/features/notifications/lib/pushSendErrors'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -76,17 +77,22 @@ export async function POST(request: Request) {
       )
       sent++
     } catch (sendError) {
-      const statusCode =
-        typeof sendError === 'object' &&
-        sendError &&
-        'statusCode' in sendError &&
-        typeof (sendError as { statusCode?: unknown }).statusCode === 'number'
-          ? (sendError as { statusCode: number }).statusCode
-          : null
+      const statusCode = getPushStatusCode(sendError)
+      const failure = classifyPushSendError(sendError)
 
-      if (statusCode === 404 || statusCode === 410) {
+      if (failure === 'gone') {
         await supabase.from('push_subscriptions').delete().eq('id', row.id)
         removed++
+        continue
+      }
+
+      if (failure === 'vapid_mismatch') {
+        // Inscrição criada com outra chave VAPID: para de tentar até o app reinscrever.
+        await supabase
+          .from('push_subscriptions')
+          .update({ enabled: false, updated_at: new Date().toISOString() })
+          .eq('id', row.id)
+        console.warn('Push desativado: chave VAPID diferente da inscrição', { subscriptionId: row.id })
         continue
       }
 
