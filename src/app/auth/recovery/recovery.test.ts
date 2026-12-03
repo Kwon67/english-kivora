@@ -3,10 +3,12 @@ import { NextRequest } from 'next/server'
 import { GET } from './route'
 import { finishRecovery } from './actions'
 
-const { jar, auth } = vi.hoisted(() => ({
+const { jar, auth, isPasswordPwned } = vi.hoisted(() => ({
   jar: new Map<string, { value: string }>(),
   auth: { exchangeCodeForSession: vi.fn(), verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() },
+  isPasswordPwned: vi.fn(),
 }))
+vi.mock('@/features/auth/lib/pwnedPassword', () => ({ isPasswordPwned, PWNED_PASSWORD_MESSAGE: 'pwned' }))
 vi.mock('next/headers', () => ({ cookies: async () => ({
   get: (name: string) => jar.get(name), set: (name: string, value: string) => jar.set(name, { value }),
 }) }))
@@ -23,6 +25,16 @@ beforeEach(() => {
   vi.resetAllMocks()
   jar.clear()
   auth.updateUser.mockResolvedValue({ error: null })
+  isPasswordPwned.mockResolvedValue(false)
+})
+it('refuses a leaked password and keeps the recovery ticket for another try', async () => {
+  isPasswordPwned.mockResolvedValue(true)
+  jar.set('kv-recovery-ticket', { value: 'code' })
+  jar.set('kv-recovery-code-verifier', { value: 'verifier' })
+  expect(await finishRecovery('', form())).toBe('pwned')
+  expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+  expect(auth.updateUser).not.toHaveBeenCalled()
+  expect(jar.get('kv-recovery-ticket')?.value).toBe('code')
 })
 it('requires the original browser for PKCE and strips redirect parameters and codes', () => {
   const input = url + '?code=single-use&next=https://other.invalid'

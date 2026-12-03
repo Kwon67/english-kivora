@@ -8,6 +8,7 @@ import { createMember } from '@/app/actions'
 import ModalPortal from '@/components/ui/ModalPortal'
 import { useAnimatedDismiss } from '@/components/motion/useAnimatedDismiss'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { SIGNUP_MIN_PASSWORD_LENGTH } from '@/features/auth/lib/signupValidation'
 import {
   fieldClass,
   fieldLabel,
@@ -131,8 +132,9 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
                       name="password"
                       type={showPass ? 'text' : 'password'}
                       required
-                      minLength={6}
-                      placeholder="Mínimo 6 caracteres"
+                      minLength={SIGNUP_MIN_PASSWORD_LENGTH}
+                      maxLength={72}
+                      placeholder={`Mínimo ${SIGNUP_MIN_PASSWORD_LENGTH} caracteres`}
                       autoComplete="new-password"
                       className={`${fieldClass} pr-12`}
                     />

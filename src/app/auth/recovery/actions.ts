@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/config'
 import { SIGNUP_MIN_PASSWORD_LENGTH } from '@/features/auth/lib/signupValidation'
+import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from '@/features/auth/lib/pwnedPassword'
 
 const invalid = 'Link inválido, expirado ou já utilizado. Peça outro link neste navegador.'
 const verifier = 'kv-recovery-code-verifier'
@@ -46,6 +47,8 @@ export async function finishRecovery(_: string, form: FormData) {
   if (typeof password !== 'string' || password.length < SIGNUP_MIN_PASSWORD_LENGTH || Buffer.byteLength(password) > 72)
     return 'Use pelo menos 12 caracteres e até 72 bytes.'
   if (form.get('confirmation') !== password) return 'As senhas não conferem.'
+  // Checked before the single-use ticket is consumed, so the person can pick another password with the same link.
+  if (await isPasswordPwned(password)) return PWNED_PASSWORD_MESSAGE
   const { client, jar } = await recoveryClient()
   const code = jar.get('kv-recovery-ticket')?.value
   if (!code || (!code.startsWith('hash:') && !jar.get(verifier)?.value)) return invalid

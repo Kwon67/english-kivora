@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { getClientIp, hashSecurityValue, isRateLimited, recordSecurityEvent } from '@/features/security/lib/security'
 import { SIGNUP_MIN_PASSWORD_LENGTH, SIGNUP_USERNAME_PATTERN } from '@/features/auth/lib/signupValidation'
+import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from '@/features/auth/lib/pwnedPassword'
 
 const signupEmail = z.string().trim().toLowerCase().pipe(z.email({ error: 'Informe um e-mail válido.' }).max(254))
 const SIGNUP_SCHEMA = z.object({
@@ -64,6 +65,9 @@ export async function requestSignupVerification(input: unknown): Promise<SignupR
   if (await signupLimited(ip, email)) {
     return { ok: false, error: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.' }
   }
+
+  // Supabase's own leaked-password check needs the Pro plan, so the app does it.
+  if (await isPasswordPwned(password)) return { ok: false, error: PWNED_PASSWORD_MESSAGE }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signUp({
