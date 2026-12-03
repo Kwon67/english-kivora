@@ -1,7 +1,7 @@
 # Preserve the existing security overrides during the lockfile migration.
 overrides:
   # Serve the same local WASM as the Rive runtime behind the React adapter.
-  '@rive-app/react-canvas@4.41.0>@rive-app/canvas': 2.54.0
+  '@rive-app/react-canvas@4.41.0>@rive-app/canvas': 2.57.1
   # These two consumers use the named matcher API, which minimatch 11 still exposes.
   '@ts-morph/common@0.27.0>minimatch': 11.0.9
   '@typescript-eslint/typescript-estree@8.60.0>minimatch': 11.0.9
