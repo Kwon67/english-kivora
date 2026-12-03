@@ -35,6 +35,8 @@ import { parseTtsVoice } from '@/lib/tts'
 import { z } from 'zod'
 
 import { resolveLoginEmail } from '@/features/auth/lib/resolveLoginEmail'
+import { SIGNUP_MIN_PASSWORD_LENGTH } from '@/features/auth/lib/signupValidation'
+import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from '@/features/auth/lib/pwnedPassword'
 import {
   getAdminSecret,
   getStandardAuthError,
@@ -1381,8 +1383,10 @@ export async function createMember(formData: FormData): Promise<ActionResult> {
   const password = (formData.get('password') as string || '').trim()
 
   if (!username || username.length < 3) return { success: false, error: 'Username deve ter pelo menos 3 caracteres' }
-  if (!password || password.length < 6) return { success: false, error: 'Senha deve ter pelo menos 6 caracteres' }
+  if (!password || password.length < SIGNUP_MIN_PASSWORD_LENGTH) return { success: false, error: `Senha deve ter pelo menos ${SIGNUP_MIN_PASSWORD_LENGTH} caracteres` }
+  if (Buffer.byteLength(password) > 72) return { success: false, error: 'A senha ultrapassa o tamanho máximo permitido.' }
   if (!/^[a-z0-9_]+$/.test(username)) return { success: false, error: 'Username só pode conter letras, números e _' }
+  if (await isPasswordPwned(password)) return { success: false, error: PWNED_PASSWORD_MESSAGE }
 
   const result = await callAdminManageUser({ action: 'create', username, password })
   if (result.error) return result

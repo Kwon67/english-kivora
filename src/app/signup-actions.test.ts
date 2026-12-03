@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { signUp, resend, isRateLimited } = vi.hoisted(() => ({
+const { signUp, resend, isRateLimited, isPasswordPwned } = vi.hoisted(() => ({
   signUp: vi.fn(),
   resend: vi.fn(),
   isRateLimited: vi.fn(),
+  isPasswordPwned: vi.fn(),
+}))
+
+vi.mock('@/features/auth/lib/pwnedPassword', () => ({
+  isPasswordPwned,
+  PWNED_PASSWORD_MESSAGE: 'pwned',
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -30,6 +36,21 @@ beforeEach(() => {
   resend.mockReset().mockResolvedValue({ error: null })
   signUp.mockReset().mockResolvedValue({ error: null })
   isRateLimited.mockReset().mockResolvedValue(false)
+  isPasswordPwned.mockReset().mockResolvedValue(false)
+})
+
+describe('leaked passwords', () => {
+  it('refuses a password found in known breaches before calling Supabase Auth', async () => {
+    isPasswordPwned.mockResolvedValue(true)
+    expect(await requestSignupVerification(credentials)).toEqual({ ok: false, error: 'pwned' })
+    expect(signUp).not.toHaveBeenCalled()
+  })
+
+  it('still signs up when the breach check is unavailable', async () => {
+    isPasswordPwned.mockResolvedValue(null)
+    expect(await requestSignupVerification(credentials)).toEqual({ ok: true })
+    expect(signUp).toHaveBeenCalledOnce()
+  })
 })
 
 describe('public registration', () => {
