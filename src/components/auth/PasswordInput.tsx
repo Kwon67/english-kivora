@@ -22,7 +22,7 @@ export default function PasswordInput() {
         <div data-layer="Link" className="Link inline-flex flex-col justify-start items-start">
           <Link
             href="/forgot-password"
-            className="Forgot justify-center text-xs font-semibold leading-4 cursor-pointer text-brand-dark underline underline-offset-4 focus:outline-none"
+            className="Forgot relative justify-center text-xs font-semibold leading-4 cursor-pointer text-brand-dark underline underline-offset-4 focus:outline-none after:absolute after:-inset-x-3 after:-top-3.5 after:-bottom-1.5 after:content-['']"
           >
             Esqueceu?
           </Link>
@@ -54,9 +54,9 @@ export default function PasswordInput() {
         >
           <span data-svg-wrapper data-layer="Container" className="inline-flex items-center justify-center">
             {showPassword ? (
-              <Eye className="h-5 w-5" aria-hidden="true" />
-            ) : (
               <EyeOff className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Eye className="h-5 w-5" aria-hidden="true" />
             )}
           </span>
         </button>
