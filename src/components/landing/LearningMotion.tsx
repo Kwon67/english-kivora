@@ -1,11 +1,7 @@
 'use client'
 
 import { useRef, type ReactNode } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap'
 
 export default function LearningMotion({ children, className, hero = false }: { children: ReactNode; className?: string; hero?: boolean }) {
   const root = useRef<HTMLDivElement>(null)

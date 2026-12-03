@@ -18,7 +18,7 @@ function buildContentSecurityPolicy(landingScenes = false) {
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https://*.supabase.co",
     "font-src 'self' data:",
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${landingScenes ? ' https://assets.unicorn.studio' : ''}${analyticsOrigin ? ` ${analyticsOrigin}` : ''}`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${analyticsOrigin ? ` ${analyticsOrigin}` : ''}`,
     landingScenes ? "worker-src 'self' blob:" : "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

@@ -44,22 +44,6 @@ As versões abaixo são as resolvidas pelo pnpm. As dependências diretas fora d
 | `lenis` | 1.3.27 | Removido | Rolagem nativa do navegador |
 | `@rive-app/canvas` | 2.51.0 | 2.51.0 | Ilustrações e embeds |
 | `@rive-app/react-canvas` | — | 4.39.0 | Ilustrações e embeds |
-| `@lottiefiles/dotlottie-react` | — | 0.22.3 | Ilustrações e embeds |
-| `@lottiefiles/dotlottie-web` | — | 0.83.2 | Ilustrações e embeds |
-| `@splinetool/react-spline` | — | 4.2.0 | Ilustrações e embeds |
-| `@splinetool/runtime` | — | 2.0.196 | Ilustrações e embeds |
-| `unicornstudio` | — | 2.6.0 | Ilustrações e embeds |
-| `three` | — | 0.187.0 | Cena e física |
-| `@types/three` | — | 0.187.0 | Cena e física · dev |
-| `@react-three/fiber` | — | 9.8.2 | Cena e física |
-| `@react-three/drei` | — | 10.7.9 | Cena e física |
-| `@react-three/postprocessing` | — | 3.2.2 | Cena e física |
-| `postprocessing` | — | 6.39.6 | Cena e física |
-| `@react-three/rapier` | — | 2.2.0 | Cena e física |
-| `leva` | — | 0.10.1 | Cena e física |
-| `@theatre/core` | — | 0.7.2 | Timeline |
-| `@theatre/r3f` | — | 0.7.2 | Timeline |
-| `@theatre/studio` | — | 0.7.2 | Timeline · dev |
 | `@gltf-transform/cli` | — | 4.5.1 | Pipeline GLB · dev |
 | `@gltf-transform/functions` | — | 4.5.1 | Pipeline GLB · dev |
 | `meshoptimizer` | — | 1.3.0 | Pipeline GLB |
@@ -70,9 +54,8 @@ As versões abaixo são as resolvidas pelo pnpm. As dependências diretas fora d
 ### Compatibilidade
 
 - Next e React já estavam nas versões estáveis solicitadas. O Tailwind já estava na série 4. O React Compiler usa `compilationMode: "annotation"` e a diretiva `"use memo"` no explorador de níveis.
-- A landing usa rolagem nativa. O ScrollTrigger dispara as animações de seção do GSAP. O player dotLottie usa o pacote distinto `@lottiefiles/dotlottie-web`. A landing usa o adaptador React do Rive e continua servindo o WASM da mesma origem. O override restrito ao adaptador mantém o canvas e o binário em 2.51.0.
-- Theatre R3F 0.7.2 declara Fiber 8 como peer. O projeto usa uma única instalação de Fiber 9.8.2. O ensaio com `SheetProvider` e `editable.mesh` montou um objeto Theatre junto de um material TSL e uma textura comprimida. A compatibilidade oficial do adaptador com toda a API do Fiber 9 continua em aberto.
-- O perfil CSP específico de `/` permite WASM, workers locais/blob dos decoders e leitura de projetos publicados em assets.unicorn.studio. A política das outras rotas mantém seus valores anteriores. A configuração do compilador está no arquivo central do Next.
+- A landing usa rolagem nativa. O ScrollTrigger dispara as animações de seção do GSAP. A landing usa o adaptador React do Rive e continua servindo o WASM da mesma origem. O override restrito ao adaptador mantém o canvas e o binário em 2.51.0.
+- O perfil CSP específico de `/` permite WASM e workers locais/blob do Rive. A política das outras rotas mantém seus valores anteriores. A configuração do compilador está no arquivo central do Next.
 
 ## Componentes e composição
 
@@ -84,11 +67,9 @@ As versões abaixo são as resolvidas pelo pnpm. As dependências diretas fora d
 | `JourneyRive` | Passe `src`, um poster como filho e, quando o arquivo oferecer uma máquina de estados, `stateMachine`. O poster entra no HTML. O canvas carrega após decodificação e tempo ocioso, pausa ao sair da janela e libera a instância pelo hook do Rive. Os três arquivos atuais animam os ornamentos. Os personagens e o globo permanecem nas artes originais. Piscar e acenar exigiriam um rig separado. |
 | `scenes/LandingScene` | Passe `src` (GLB), `label`, `style` com dimensões e um `fallback` estático. Também aceita filhos R3F. O Canvas carrega quando entra na tela, inicializa WebGPURenderer de forma assíncrona e usa o backend WebGL2 quando necessário. Alterna entre renderização contínua, sob demanda com movimento reduzido e pausa fora da tela. O carregador configura Draco, Meshopt e KTX2, cancela o carregamento ao desmontar e libera os recursos do modelo. |
 | `scenes/PaletteMaterial` | Dentro de um `mesh`, use `<PaletteMaterial tint="#8ed462" />` com uma geometria. O material usa um nó TSL. Para física opcional, monte `Physics` e `RigidBody` de Rapier dentro do Canvas. O EffectComposer de postprocessing precisa de um renderer WebGL compatível. |
-| `scenes/SceneTools` e Theatre | Monte `<SceneTools />` como um irmão DOM do Canvas em uma página de autoria. Leva e Studio são carregados em desenvolvimento. Para reproduzir uma timeline exportada, use `getProject(nome, { state }).sheet(nomeDaSheet)` de Theatre Core e passe a sheet ao `SheetProvider` de Theatre R3F dentro do Canvas. |
-| `scenes/designer.tsx` | `LottieScene` recebe `src` de um .lottie/JSON. `SplineScene` recebe `src` de um .splinecode hospedado na própria aplicação. `UnicornScene` recebe `projectId` e aceita `jsonFilePath` para export local. Os três recebem `style` com dimensões e `poster`. O SDK oficial Unicorn carrega o script por import assíncrono. Em movimento reduzido, aparece o poster. |
 | `lib/sanity.ts` | No servidor, importe `sanity` e `sanityImages`. O client precisa de `NEXT_PUBLIC_SANITY_PROJECT_ID` e `NEXT_PUBLIC_SANITY_DATASET`. Sem o par, os exports valem null. O conteúdo publicado de `/` continua vindo do código. |
 
-A composição usa um grid de 12 colunas de até 1.344 px. O CTA permanece ao alcance do polegar no celular. O pin das cenas alternadas depende de largura e altura suficientes. A planta usa um recorte do próprio poster e o balão tem texto completo acessível. O ranking e o combo são exemplos locais. O Pro exibe os recursos comuns ao Free e a indisponibilidade de novas assinaturas. Os modelos Three, controles de desenvolvimento e embeds de designer estão disponíveis para futuras cenas.
+A composição usa um grid de 12 colunas de até 1.344 px. O CTA permanece ao alcance do polegar no celular. O pin das cenas alternadas depende de largura e altura suficientes. A planta usa um recorte do próprio poster e o balão tem texto completo acessível. O ranking e o combo são exemplos locais. O Pro exibe os recursos comuns ao Free e a indisponibilidade de novas assinaturas. Three, Lottie, Spline, Unicorn e Theatre foram removidos em dezembro de 2026; as regras de movimento estão no CLAUDE.md.
 
 ## Modelos
 

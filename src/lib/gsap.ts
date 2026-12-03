@@ -11,6 +11,8 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip, ScrambleTextPlugin, CustomEase, DrawSVGPlugin)
+  // iOS Safari fires resize when the URL bar collapses; recalculating every trigger mid-scroll makes them jump.
+  ScrollTrigger.config({ ignoreMobileResize: true })
 }
 
 // Designer interactions can await this before creating their first timeline.
