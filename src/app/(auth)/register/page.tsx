@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import RegisterFormClient from '@/components/auth/RegisterFormClient'
 import AuthShell from '@/components/auth/AuthShell'
+import AuthSwitchLink from '@/components/auth/AuthSwitchLink'
 
 export const metadata: Metadata = {
   title: 'Criar conta',
@@ -13,16 +13,12 @@ export default function RegisterPage() {
     <AuthShell
       eyebrow="Sua jornada começa aqui"
       title="Criar conta"
-      scene="field"
       current="/register"
-      sticker={{ en: 'Hello!', pt: 'Olá!' }}
       description={
         <>
-          Já tem uma conta? <Link href="/login">Entrar</Link>
+          Já tem uma conta? <AuthSwitchLink href="/login">Entrar</AuthSwitchLink>
         </>
       }
-
-
     >
       <RegisterFormClient />
     </AuthShell>

@@ -12,7 +12,7 @@ export default async function MFAPage({ searchParams }: { searchParams: Promise<
   const mfa = await readMfaState(() => supabase.auth.mfa.listFactors())
   if (mfa.status === 'signed-out') redirect('/login')
   if (mfa.status === 'unavailable') {
-    return <AuthShell eyebrow="Acesso seguro" title="Verifique seu acesso" scene="dusk" description="O serviço de autenticação está temporariamente indisponível.">
+    return <AuthShell eyebrow="Acesso seguro" title="Verifique seu acesso" description="O serviço de autenticação está temporariamente indisponível.">
       <a className="product-text-link" href={destination ? '/login/mfa?next=' + encodeURIComponent(destination) : '/login/mfa'}>Tentar verificar novamente</a>
     </AuthShell>
   }
@@ -22,11 +22,7 @@ export default async function MFAPage({ searchParams }: { searchParams: Promise<
     <AuthShell
       eyebrow="Acesso seguro"
       title="Verifique seu acesso"
-      scene="dusk"
-      sticker={{ en: 'Almost there!', pt: 'Quase lá!' }}
       description="Digite o código do seu aplicativo autenticador."
-
-
     >
       <MFAVerification factorId={mfa.factorId} destination={destination ?? '/home'} />
     </AuthShell>

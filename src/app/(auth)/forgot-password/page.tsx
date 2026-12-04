@@ -13,15 +13,11 @@ export default function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Vamos ajudar você"
       title="Recuperar senha"
-      scene="lake"
-      sticker={{ en: 'No worries!', pt: 'Sem problemas!' }}
       description={
         <>
           Lembrou sua senha? <Link href="/login">Entrar</Link>
         </>
       }
-
-
     >
       <ForgotPasswordFormClient />
     </AuthShell>

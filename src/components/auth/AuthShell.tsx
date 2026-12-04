@@ -1,29 +1,80 @@
-import type { ReactNode } from 'react'
-import type { SceneName } from '@/components/landing/kivora/Scenery'
+import { ViewTransition, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
+import LandingWordmark from '@/components/landing/LandingWordmark'
 import RiseWords from '@/components/landing/kivora/RiseWords'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
-import GranolaFrame from '@/components/public/granola/GranolaFrame'
-import GranolaStage from '@/components/public/granola/GranolaStage'
-import styles from '@/components/public/granola/Granola.module.css'
+import page from '@/components/landing/MindmarketLanding.module.css'
+import { publicFonts } from '@/components/public/publicFonts'
+import GranolaLite from '@/components/public/granola/GranolaLite'
+import AuthMotion from './AuthMotion'
+import AuthSwitchLink from './AuthSwitchLink'
+import styles from './AuthShell.module.css'
 
-/** Sign-in pages in the landing's look: the form sits in a paper window over a painted scene, an English word floating by. */
-export default function AuthShell({ title, eyebrow, description, children, scene = 'dawn', sticker, current }: {
+/** Login and sign-up trade places in a shared morph; every other way in keeps its own entrance. */
+const morph = { 'kivora-auth-switch': 'kivora-auth-morph', default: 'none' }
+const switches = {
+  '/login': { lead: 'Novo no Kivora?', href: '/register', label: 'Criar conta' },
+  '/register': { lead: 'Já tem uma conta?', href: '/login', label: 'Entrar' },
+} as const
+
+/**
+ * Every way into an account, in the landing's quiet register: paper, a small badge, a big serif title, one muted
+ * line, and the form on a single sheet. No scenery, no stickers, no menu: the page is only about getting in.
+ * Every move is transform or opacity, so the compositor plays it at the screen's own rate (120 Hz on iPhone).
+ */
+export default function AuthShell({ title, eyebrow, description, children, current }: {
   title: string
   eyebrow: string
   description: ReactNode
   children: ReactNode
-  scene?: SceneName
-  sticker?: { en: string; pt: string }
   current?: '/login' | '/register'
 }) {
+  const other = current ? switches[current] : null
   return (
-    <GranolaFrame current={current}>
-      <GranolaStage scene={scene} sticker={sticker} labelledBy="auth-title">
-        <p className={landing.kicker}>{eyebrow}</p>
-        <h1 id="auth-title" className={styles.title}><RiseWords text={title} /></h1>
-        <div className={styles.description}>{description}</div>
-        <div className={styles.fields}>{children}</div>
-      </GranolaStage>
-    </GranolaFrame>
+    <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`}>
+      <GranolaLite />
+      <div className={styles.ambient} aria-hidden="true"><div data-auth-ambient><i /><i /><i /></div></div>
+
+      <header className={styles.bar}>
+        <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>
+        <ViewTransition name="auth-switch" default="none" share={morph}>
+          <div className={styles.switch}>
+            {other ? <>
+              <span>{other.lead}</span>
+              <AuthSwitchLink href={other.href} className={styles.switchLink}>
+                {other.label} <ArrowUpRight size={15} aria-hidden="true" />
+              </AuthSwitchLink>
+            </> : <Link href="/" className={styles.switchLink}>Voltar ao início</Link>}
+          </div>
+        </ViewTransition>
+      </header>
+
+      <main id="main-content" className={styles.main}>
+        <section className={styles.panel} aria-labelledby="auth-title">
+          <p className={styles.badge}><i aria-hidden="true" />{eyebrow}</p>
+          <ViewTransition name="auth-title" default="none" share={morph}>
+            <h1 id="auth-title" className={styles.title}><RiseWords text={title} /></h1>
+          </ViewTransition>
+          <div className={styles.description}>{description}</div>
+          <ViewTransition name="auth-card" default="none" share={morph}>
+            <div className={styles.card} data-auth-card>
+              <span className={styles.spot} data-auth-spot aria-hidden="true" />
+              <div className={styles.fields}>{children}</div>
+            </div>
+          </ViewTransition>
+        </section>
+      </main>
+
+      <footer className={styles.foot}>
+        <span>© {new Date().getFullYear()} Kivora English</span>
+        <nav aria-label="Rodapé">
+          <Link href="/terms">Termos</Link>
+          <Link href="/privacy">Privacidade</Link>
+          <Link href="/contato">Contato</Link>
+        </nav>
+      </footer>
+      <AuthMotion />
+    </div>
   )
 }

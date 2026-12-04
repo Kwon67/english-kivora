@@ -39,7 +39,7 @@ export default function TermsPage() {
     <GranolaHero kicker="Termos de uso" title="Regras simples para aprender melhor">
       <p>Estes termos resumem as condições principais para usar o Kivora English. O objetivo é manter a experiência clara, segura e focada em aprendizado.</p>
     </GranolaHero>
-    <GranolaStage scene="field" variant="doc" labelledBy="page-title">
+    <GranolaStage labelledBy="page-title">
       <div className={styles.doc}>
         {terms.map((item, index) => (
           <section key={item.title} className={styles.item} data-rise>

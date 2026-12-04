@@ -21,11 +21,11 @@ const links = [
  * goodbye footer and the same motion (rising copy, magnetic buttons). Same stylesheet as the landing, so a visit
  * from the landing finds it already loaded.
  */
-export default function GranolaFrame({ children, current }: { children: ReactNode; current?: '/login' | '/register' }) {
+export default function GranolaFrame({ children }: { children: ReactNode }) {
   return (
     <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`}>
       <GranolaLite />
-      <LandingNavigation links={links} headerClassName={landing.header} navClassName={landing.nav} current={current} />
+      <LandingNavigation links={links} headerClassName={landing.header} navClassName={landing.nav} />
       <main id="main-content" className={styles.main}>{children}</main>
       <Footer base="/" />
       <LandingMotion />

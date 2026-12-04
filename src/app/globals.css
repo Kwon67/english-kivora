@@ -2228,6 +2228,25 @@ html.kivora-landing-scroll {
     animation:kivora-auth-cover 180ms cubic-bezier(.55,0,.25,1) both;
   }
 }
+/* Login and sign-up trade places: the title, the sheet and the door in the bar morph into their new selves while
+   the old ones fade, and the page around them holds still. Transform and opacity only, on the compositor. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.kivora-landing-lite)::view-transition-group(.kivora-auth-morph) {
+    animation-duration:640ms;
+    animation-timing-function:cubic-bezier(.22,1,.36,1);
+  }
+  html:not(.kivora-landing-lite)::view-transition-old(.kivora-auth-morph) { animation:kivora-auth-fade-out 220ms ease both; }
+  html:not(.kivora-landing-lite)::view-transition-new(.kivora-auth-morph) { animation:kivora-auth-fade-in 420ms 120ms ease both; }
+  html:not(.kivora-landing-lite)::view-transition-image-pair(.kivora-auth-morph) { isolation:auto; }
+}
+html.kivora-landing-lite::view-transition-group(.kivora-auth-morph),
+html.kivora-landing-lite::view-transition-old(.kivora-auth-morph),
+html.kivora-landing-lite::view-transition-new(.kivora-auth-morph) { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(.kivora-auth-morph), ::view-transition-old(.kivora-auth-morph), ::view-transition-new(.kivora-auth-morph) { animation:none; }
+}
+@keyframes kivora-auth-fade-out { to { opacity:0; } }
+@keyframes kivora-auth-fade-in { from { opacity:0; } }
 @keyframes kivora-auth-cover { to { opacity:0; transform:translateY(-12px); } }
 @keyframes kivora-auth-curtain {
   0%, 40% { clip-path:inset(0); }
