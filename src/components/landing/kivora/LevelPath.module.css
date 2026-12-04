@@ -17,7 +17,7 @@
   box-shadow: 0 0 0 6px rgb(214 238 124 / .55), 0 12px 22px -10px rgb(29 32 25 / .7);
 }
 .stop {
-  position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; min-height: 64px; padding: 0 0 6px;
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; min-height: 68px; padding: 0 0 6px;
   border: 0; background: none; color: var(--k-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   font: 600 14px/1 var(--landing-sans), sans-serif; letter-spacing: .02em;
 }
@@ -67,7 +67,7 @@
 .label { display: grid; gap: 3px; margin: 0; }
 .label strong { color: var(--k-ink); font-size: 15px; font-weight: 650; }
 .label span { color: var(--k-muted); font-size: 13px; }
-.phrase { position: relative; margin: 4px 0 0; color: var(--k-ink); font: 400 clamp(28px, 3vw, 36px)/1.12 var(--k-serif); letter-spacing: -.025em; }
+.slide .phrase { position: relative; margin: 4px 0 0; color: var(--k-ink); font: 400 clamp(28px, 3vw, 36px)/1.12 var(--k-serif); letter-spacing: -.025em; }
 .phrase > span { display: inline-block; }
 .goal { position: relative; max-width: 30em; margin: 0; color: var(--k-ink-2, var(--k-muted)); font-size: 15.5px; line-height: 1.55; }
 
