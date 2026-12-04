@@ -1,0 +1,115 @@
+/* Level picker as a trail. Colours come from the Kivora page tokens (--k-*), which cascade from the page. */
+.path { --spring: cubic-bezier(.34, 1.56, .64, 1); --expo: cubic-bezier(.16, 1, .3, 1); display: grid; gap: 14px; min-width: 0; }
+
+/* The trail: six stops on a line. */
+.track { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 6px; }
+.rail { position: absolute; top: 24px; left: calc(100% / 12); right: calc(100% / 12); height: 2px; border-radius: 2px; background: var(--k-line-strong); }
+.rail i {
+  position: absolute; inset: 0; border-radius: inherit; background: var(--k-olive);
+  transform-origin: 0 50%; scale: var(--p) 1; transition: scale .9s var(--expo);
+}
+.thumbLane {
+  position: absolute; top: 6px; left: 0; width: calc(100% / 6); height: 38px; display: grid; place-items: center; pointer-events: none;
+  translate: calc(var(--i) * 100%) 0; transition: translate .72s var(--spring);
+}
+.thumb {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--k-dark);
+  box-shadow: 0 0 0 6px rgb(214 238 124 / .55), 0 12px 22px -10px rgb(29 32 25 / .7);
+}
+.stop {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; min-height: 68px; padding: 0 0 6px;
+  border: 0; background: none; color: var(--k-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: 600 14px/1 var(--landing-sans), sans-serif; letter-spacing: .02em;
+}
+.dot {
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, var(--k-paper) 0 5px, var(--k-line-strong) 5.5px 6.5px, transparent 7px);
+  transition: scale .25s var(--expo);
+}
+.stop[data-passed] .dot { background: radial-gradient(circle, var(--k-olive) 0 6.5px, transparent 7px); }
+.stop[aria-pressed='true'] .dot { background: radial-gradient(circle, var(--k-lime) 0 5px, transparent 5.5px); }
+.code { transition: color .3s; }
+.stop[aria-pressed='true'] { color: var(--k-ink); }
+.stop[aria-pressed='true'] .code { font-weight: 700; }
+.stop:active .dot { scale: .86; }
+.stop:focus-visible { outline: none; }
+.stop:focus-visible .dot { box-shadow: 0 0 0 2px var(--k-paper), 0 0 0 4px var(--k-olive-dark); }
+
+/* The three stages under the trail. */
+.bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: -4px; }
+.bands span {
+  position: relative; padding-top: 8px; text-align: center; color: var(--k-muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  opacity: .55; transition: opacity .4s;
+}
+.bands span::before {
+  content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 2px; border-radius: 2px; background: var(--k-olive);
+  transform-origin: 50% 50%; scale: 0 1; transition: scale .6s var(--expo);
+}
+.bands span[data-on] { opacity: 1; color: var(--k-ink); }
+.bands span[data-on]::before { scale: 1 1; }
+
+/* The example: each level slides over the last one. */
+.stage {
+  position: relative; display: grid; overflow: hidden; margin-top: 6px; border-radius: 22px; background: var(--k-paper);
+  box-shadow: inset 0 0 0 1px var(--k-line); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.layer { grid-area: 1 / 1; min-width: 0; }
+.layer[data-out] { pointer-events: none; }
+.slide { position: relative; display: grid; gap: 14px; align-content: start; min-height: 268px; padding: 22px 22px 26px; }
+.ghost {
+  position: absolute; right: -.06em; bottom: -.2em; z-index: 0; color: var(--k-olive); opacity: .07; pointer-events: none;
+  font: italic 400 clamp(150px, 20vw, 210px)/1 var(--k-serif); letter-spacing: -.06em;
+}
+.slideHead { position: relative; display: flex; align-items: center; gap: 12px; }
+.stamp { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 16px; color: var(--k-olive-dark); background: var(--k-lime-soft); }
+.slide[data-level^='B'] .stamp { background: var(--k-sky); }
+.slide[data-level^='C'] .stamp { background: var(--k-sand); }
+.label { display: grid; gap: 3px; margin: 0; }
+.label strong { color: var(--k-ink); font-size: 15px; font-weight: 650; }
+.label span { color: var(--k-muted); font-size: 13px; }
+.slide .phrase { position: relative; margin: 4px 0 0; color: var(--k-ink); font: 400 clamp(28px, 3vw, 36px)/1.12 var(--k-serif); letter-spacing: -.025em; }
+.phrase > span { display: inline-block; }
+.goal { position: relative; max-width: 30em; margin: 0; color: var(--k-ink-2, var(--k-muted)); font-size: 15.5px; line-height: 1.55; }
+
+/* A thin line along the bottom of the example counts down to the next level while it walks by itself. */
+.timer { position: absolute; left: 22px; right: 22px; bottom: 12px; height: 2px; border-radius: 2px; background: rgb(64 85 47 / .1); overflow: hidden; opacity: 0; transition: opacity .4s; }
+.timer i { position: absolute; inset: 0; background: var(--k-olive); transform-origin: 0 50%; transform: scaleX(0); }
+.timer[data-walking] { opacity: 1; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.start {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 20px; border-radius: 999px;
+  background: var(--k-dark); color: #fff; font: 600 15px/1 var(--landing-sans), sans-serif; transition: scale .25s var(--expo);
+}
+.start:active { scale: .96; }
+.start:focus-visible { outline: 2px solid var(--k-olive-dark); outline-offset: 3px; }
+.startLevel { display: inline-block; color: var(--k-lime); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb { animation: level-thumb-pop .6s var(--spring); }
+  .timer[data-walking] i { animation: level-timer 5.2s linear forwards; }
+  .startLevel { animation: level-flip .5s var(--expo); }
+  .slide[data-entering] .stamp { animation: level-stamp .7s var(--spring) .06s both; }
+  .slide[data-entering] .label { animation: level-rise .6s var(--expo) .08s both; }
+  .slide[data-entering] .phrase > span { animation: level-rise .75s var(--expo) calc(.12s + var(--i) * .045s) both; }
+  .slide[data-entering] .goal { animation: level-rise .7s var(--expo) .3s both; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .stop:hover:not([aria-pressed='true']) .dot { scale: 1.18; }
+  .stop:hover { color: var(--k-ink); }
+  .start:hover { scale: 1.03; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail i, .thumbLane, .bands span::before { transition: none; }
+}
+@media (max-width: 420px) {
+  .slide { min-height: 292px; padding: 20px 18px 26px; }
+  .timer { left: 18px; right: 18px; }
+  .stop { font-size: 13px; }
+}
+
+@keyframes level-thumb-pop { 0% { scale: .7; } 55% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes level-timer { to { transform: scaleX(1); } }
+@keyframes level-flip { from { opacity: 0; translate: 0 .5em; } }
+@keyframes level-stamp { from { opacity: 0; scale: .5; rotate: -40deg; } }
+@keyframes level-rise { from { opacity: 0; translate: 0 .45em; } }

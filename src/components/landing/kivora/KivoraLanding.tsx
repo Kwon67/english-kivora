@@ -1,0 +1,290 @@
+import Link from 'next/link'
+import { ArrowRight, ArrowUpRight, Check, MonitorSmartphone } from 'lucide-react'
+import JourneyMotion from '../JourneyMotion'
+import LandingNavigation from '../LandingNavigation'
+import LandingFAQ from '../LandingFAQ'
+import LevelPath from './LevelPath'
+import BlitzGame from './BlitzGame'
+import HeroFlashcard from '../HeroFlashcard'
+import PracticePreview from '../PracticePreview'
+import TutorQuiz from './TutorQuiz'
+import AppPhone from './AppPhone'
+import HeroDemo from './HeroDemo'
+import ListenWave from './ListenWave'
+import ReviewDeck from './ReviewDeck'
+import ModeChat from './ModeChat'
+import FeatureStory from './FeatureStory'
+import PhraseRows from './PhraseRows'
+import ParallaxScene from './ParallaxScene'
+import Scenery from './Scenery'
+import RisingStatement from './RisingStatement'
+import LandingMotion from './LandingMotion'
+import TutorFix from './TutorFix'
+import MemoryCard from './MemoryCard'
+import DayCards from './DayCards'
+import Footer from './Footer'
+import RiseWords from './RiseWords'
+import LandingTracking from './LandingTracking'
+import styles from './KivoraLanding.module.css'
+
+const links = [
+  { href: '#como-funciona', label: 'Como funciona' },
+  { href: '#seu-caminho', label: 'Níveis' },
+  { href: '#blitz', label: 'Blitz' },
+  { href: '#faq', label: 'Dúvidas' },
+]
+
+const faqs = [
+  ['Preciso saber inglês para começar?', 'Você pode começar do zero, no A1, ou escolher seu nível.'],
+  ['O que torna as revisões inteligentes?', 'Você indica o que lembrou. A Kivora usa seu histórico para trazer as palavras difíceis de volta mais cedo.'],
+  ['Como funciona o tutor de IA?', 'Escolha uma situação e converse por texto ou voz. O tutor dá dicas durante a conversa. O modo de voz depende do navegador.'],
+  ['Posso assinar o Pro agora?', 'Por enquanto, os novos cadastros são pelo plano gratuito.'],
+  ['Funciona no celular?', 'Sim. Abra no navegador ou adicione a Kivora à tela inicial.'],
+]
+
+const facts = [
+  { value: 'A1 → C2', label: 'seis níveis, do zero à fluência' },
+  { value: 'Voz e texto', label: 'conversas com o tutor de IA' },
+  { value: 'Revisão espaçada', label: 'cada palavra volta na hora certa' },
+  { value: 'Blitz', label: 'rodadas rápidas e ranking semanal' },
+  { value: 'Áudio', label: 'ouça cada frase antes de falar' },
+  { value: 'R$ 0', label: 'plano gratuito para começar' },
+]
+
+/** The one way in. Every signup button on the page reads the same and goes to the same place. */
+const primaryLabel = 'Começar grátis'
+
+function Cta({ id, tone = 'solid', at }: { id?: string; tone?: 'solid' | 'light'; at?: string }) {
+  return (
+    <Link id={id} href="/register" transitionTypes={['kivora-auth']} className={styles.cta} data-tone={tone} data-magnetic data-cta={at}>
+      {primaryLabel}<ArrowUpRight size={18} strokeWidth={1.9} aria-hidden="true" />
+    </Link>
+  )
+}
+
+/** The same button again where a section ends, so the next step is always one tap away. */
+function NextStep({ note, align = 'center' }: { note: string; align?: 'center' | 'start' }) {
+  return (
+    <div className={styles.nextStep} data-align={align} data-rise=".1">
+      <Cta />
+      <p>{note}</p>
+    </div>
+  )
+}
+
+function Hero() {
+  return (
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.heroCopy} data-hero-copy>
+        <a href="#blitz" className={styles.chip}><span className={styles.chipTag}>Novo</span>Blitz: o desafio semanal <ArrowRight size={14} aria-hidden="true" /></a>
+        <h1 id="hero-title" data-split><RiseWords text="Aprenda inglês" /> <span className={styles.mark}><RiseWords text="conversando." from={2} /></span></h1>
+        <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. Do A1 ao C2, de graça.</p>
+        <div className={styles.heroActions} data-hero-actions>
+          <Cta id="hero-signup" at="hero" />
+          <p className={styles.heroNote}><MonitorSmartphone size={16} strokeWidth={1.6} aria-hidden="true" /> No navegador e no celular</p>
+        </div>
+      </div>
+      <figure className={styles.heroArt} data-hero-art><HeroDemo /></figure>
+    </section>
+  )
+}
+
+function Proof() {
+  return (
+    <>
+      <RisingStatement>Para quem quer falar.</RisingStatement>
+      <section className={styles.band} aria-labelledby="band-title">
+        <h2 id="band-title">Tudo que você precisa pra destravar o inglês</h2>
+        <ul className={styles.facts} data-facts>
+          {facts.map(fact => <li key={fact.value}><strong>{fact.value}</strong><span>{fact.label}</span></li>)}
+        </ul>
+      </section>
+    </>
+  )
+}
+
+function HowItWorks() {
+  return (
+    <section id="como-funciona" className={styles.how} aria-labelledby="how-title">
+      <h2 data-reveal-lines id="how-title">A Kivora te acompanha antes, durante e depois de cada prática.</h2>
+      <FeatureStory steps={[
+        { id: 'praticar', label: 'Praticar', scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
+        { id: 'revisar', label: 'Revisar', scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
+        { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
+      ]} />
+      <NextStep note="Pratique, revise e converse no mesmo lugar." />
+    </section>
+  )
+}
+
+function Memory() {
+  return (
+    <section id="revisao" className={styles.memory} aria-labelledby="memory-title">
+      <div className={styles.memoryInner}>
+        <div>
+          <p className={styles.kicker} data-rise>Revisão espaçada</p>
+          <h2 data-reveal-lines id="memory-title">Memória <em>perfeita</em> para cada palavra.</h2>
+          <p data-rise=".1">Você diz o quanto lembrou. A Kivora traz de volta o que você está quase esquecendo, na hora certa.</p>
+          <NextStep align="start" note="Flashcards e revisões no plano gratuito." />
+        </div>
+        <MemoryCard />
+      </div>
+    </section>
+  )
+}
+
+function Day() {
+  return (
+    <section id="seu-dia" className={styles.day} aria-labelledby="day-title">
+      <div className={styles.dayHead}>
+        <p className={styles.kicker} data-rise>Sessões curtas</p>
+        <h2 data-reveal-lines id="day-title">Inglês em qualquer <em>brecha</em> do dia.</h2>
+      </div>
+      <DayCards />
+    </section>
+  )
+}
+
+function Phrases() {
+  return (
+    <section id="frases" className={styles.phraseSection} aria-labelledby="phrases-title">
+      <div className={styles.phraseHead}>
+        <p className={styles.kicker} data-rise>Inglês da vida real</p>
+        <h2 data-reveal-lines id="phrases-title">Frases que você vai usar <em>amanhã.</em></h2>
+      </div>
+      <PhraseRows />
+      <NextStep note="Frases com áudio, do A1 ao C2." />
+    </section>
+  )
+}
+
+function Levels() {
+  return (
+    <section id="seu-caminho" className={styles.split} aria-labelledby="levels-title">
+      <div className={styles.splitCopy}>
+        <p className={styles.kicker} data-rise>Do A1 ao C2</p>
+        <h2 data-reveal-lines id="levels-title">Escolha seu nível e siga sua trilha.</h2>
+        <p data-rise=".1">Explore as frases de cada etapa antes de criar a conta.</p>
+      </div>
+      <div className={styles.paperCard} data-rise=".15"><LevelPath /></div>
+    </section>
+  )
+}
+
+function Blitz() {
+  return (
+    <section id="blitz" className={styles.blitz} aria-labelledby="blitz-title">
+      <ParallaxScene className={styles.blitzScene}><Scenery name="dusk" /></ParallaxScene>
+      <span className={styles.blitzComet} aria-hidden="true" />
+      <div className={styles.blitzCopy}>
+        <p data-blitz-line className={styles.kicker}>Desafio semanal</p>
+        <h2 data-blitz-word id="blitz-title" className={styles.blitzWord}>Blitz</h2>
+        <p data-blitz-line>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
+      </div>
+      <div data-blitz-card className={styles.blitzCard}>
+        <BlitzGame />
+        <p className={styles.demoNote}>Prévia: os pontos não entram no ranking.</p>
+      </div>
+      <div data-blitz-line className={`${styles.inlineLinks} ${styles.blitzCta}`}>
+        <Cta tone="light" />
+        <span className={styles.inlineNote}>Crie a conta e entre no ranking.</span>
+      </div>
+    </section>
+  )
+}
+
+function Features() {
+  return (
+    <section id="recursos" className={styles.features} aria-labelledby="features-title">
+      <div className={styles.featuresHead}>
+        <p className={styles.kicker} data-rise>Recursos</p>
+        <h2 data-reveal-lines id="features-title">Do jeito que você estuda.</h2>
+        <Cta />
+      </div>
+      <div className={styles.featureGrid}>
+        <article>
+          <h3 data-rise>Vira app no celular</h3>
+          <p data-rise=".08">Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
+          <AppPhone />
+        </article>
+        <article>
+          <h3 data-rise>Ouça antes de falar</h3>
+          <p data-rise=".08">As frases têm áudio para treinar o ouvido e a pronúncia.</p>
+          <ListenWave />
+        </article>
+        <article>
+          <h3 data-rise>Revisões que se adaptam</h3>
+          <p data-rise=".08">Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
+          <ReviewDeck />
+        </article>
+        <article>
+          <h3 data-rise>Do seu jeito</h3>
+          <p data-rise=".08">Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
+          <ModeChat />
+        </article>
+      </div>
+    </section>
+  )
+}
+
+function Questions() {
+  return (
+    <section id="faq" className={styles.split} aria-labelledby="faq-title">
+      <div className={styles.splitCopy}>
+        <p className={styles.kicker} data-rise>Dúvidas</p>
+        <h2 data-reveal-lines id="faq-title">Perguntas frequentes</h2>
+      </div>
+      <LandingFAQ items={faqs} />
+    </section>
+  )
+}
+
+function FinalCall() {
+  return (
+    <section id="precos" className={styles.final} aria-labelledby="final-title">
+      <ParallaxScene className={styles.finalScene}><Scenery name="dawn" /></ParallaxScene>
+      <div className={`${styles.finalInner} ${styles.finalWindow}`} data-final-window>
+        <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
+        <p className={styles.kicker}>Comece hoje</p>
+        <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en">hello</em> começa aqui.</h2>
+        <p>Plano gratuito com flashcards, tutor de IA, Blitz e acompanhamento do seu progresso.</p>
+        <div className={styles.finalActions}>
+          <Cta at="final" />
+          <Link href="/login" transitionTypes={['kivora-auth']} className={styles.ghost}>Já tenho conta</Link>
+        </div>
+        <ul className={styles.finalPoints}>
+          {['Plano gratuito', 'Do A1 ao C2', 'No navegador e no celular'].map(point => (
+            <li key={point}><Check size={16} strokeWidth={2.2} aria-hidden="true" />{point}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export default function KivoraLanding({ fontClasses }: { fontClasses: string }) {
+  return (
+    <JourneyMotion fontClasses={fontClasses} sectionMotion={false}>
+      <div className={styles.root}>
+        <LandingNavigation links={links} headerClassName={styles.header} navClassName={styles.nav} />
+        <main id="main-content" className={styles.main}>
+          <Hero />
+          <TutorFix />
+          <Proof />
+          <HowItWorks />
+          <Memory />
+          <Phrases />
+          <Day />
+          <Levels />
+          <Blitz />
+          <Features />
+          <Questions />
+          <FinalCall />
+        </main>
+        <Footer />
+        <LandingMotion />
+        <LandingTracking />
+      </div>
+    </JourneyMotion>
+  )
+}

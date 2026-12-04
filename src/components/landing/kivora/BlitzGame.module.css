@@ -1,0 +1,160 @@
+/* Blitz preview as a game: a dark scoreboard, a round clock, a 2x2 board of answer tiles. */
+.game {
+  --expo: cubic-bezier(.16, 1, .3, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  position: relative; display: flex; flex-direction: column; color: var(--k-ink);
+}
+
+/* Scoreboard */
+.board {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
+  padding: 14px 18px; background: var(--k-dark); color: #f3f2e8;
+}
+.mode { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--k-lime); font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.pips { display: flex; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pips li { position: relative; width: 28px; height: 6px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .16); }
+.pips li::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--k-lime);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--expo);
+}
+.pips li[data-state='now']::after { transform: scaleX(.3); opacity: .6; }
+.pips li[data-state='right']::after { transform: scaleX(1); }
+.pips li[data-state='wrong']::after { transform: scaleX(1); background: #e6c98f; }
+.score { flex: none; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 5px; min-width: 4.2em; color: var(--k-lime); font: 400 26px/1 var(--k-serif); font-variant-numeric: tabular-nums; }
+.score > span { display: inline-block; }
+.score small { color: rgb(214 238 124 / .6); font: 650 11px/1 var(--landing-sans, system-ui), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Round clock: one bar the browser shrinks by itself; a warmer layer fades in for the last seconds */
+.clock { position: relative; height: 4px; overflow: hidden; background: rgb(29 32 25 / .08); }
+.clock i { position: absolute; inset: 0; background: var(--k-olive); transform-origin: 0 50%; animation: blitz-tick var(--round) linear both; }
+.clock i::after { content: ''; position: absolute; inset: 0; background: #d98a3d; opacity: 0; animation: blitz-warn var(--round) linear both; }
+.clock i[data-stopped], .clock i[data-stopped]::after,
+[data-offscreen] .clock i, [data-offscreen] .clock i::after { animation-play-state: paused; }
+
+.stage { position: relative; display: flex; flex-direction: column; min-height: 292px; padding: 16px 18px 18px; }
+
+/* Ready */
+.ready { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.readyTitle { margin: 0; font: 400 clamp(30px, 3.4vw, 40px)/1.05 var(--k-serif); letter-spacing: -.025em; }
+.readyText { max-width: 28ch; margin: 10px 0 0; color: var(--k-muted); font-size: 15px; line-height: 1.45; }
+.play, .replay {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--k-dark); color: var(--k-lime);
+  font-size: 16px; font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.play { margin-top: 22px; }
+.playHalo { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--k-lime); opacity: 0; pointer-events: none; }
+
+/* 3, 2, 1 */
+.count { display: grid; flex: 1; place-items: center; margin: 0; color: var(--k-olive); font: italic 400 112px/1 var(--k-serif); letter-spacing: -.04em; }
+.count span { display: inline-block; }
+
+/* A round */
+.round { display: flex; flex: 1; flex-direction: column; }
+.roundTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; color: var(--k-muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.combo { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--k-lime); color: var(--k-ink); font-size: 12px; letter-spacing: .02em; text-transform: none; }
+.phrase { margin: 6px 0 16px; font: 400 clamp(32px, 3.8vw, 44px)/1.08 var(--k-serif); letter-spacing: -.025em; outline: none; }
+.phrase span { display: inline-block; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: auto; }
+.tile {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 10px 12px;
+  border: 1px solid var(--k-line-strong); border-radius: 16px; background: #fff; color: var(--k-ink);
+  box-shadow: 0 3px 0 var(--k-line); font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile kbd {
+  display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  background: var(--k-sage); color: var(--k-olive-dark); font: 700 12px/1 var(--landing-sans, system-ui), system-ui, sans-serif;
+}
+.tile[aria-disabled='true'] { cursor: default; }
+.tile[data-result='right'] { border-color: var(--k-olive); background: var(--k-olive); color: #fbfaf5; box-shadow: 0 3px 0 var(--k-olive-dark); }
+.tile[data-result='right'] kbd { background: var(--k-lime); color: var(--k-ink); }
+.tile[data-result='wrong'] { border-color: #e2cfb0; background: var(--k-sand); color: var(--k-ink-2); }
+.tile[data-result='wrong'] kbd { background: #b9a88a; color: #fff; }
+.tile[data-result='rest'] { opacity: .45; }
+
+.gain { position: absolute; top: 62px; right: 20px; color: var(--k-olive); font: italic 400 34px/1 var(--k-serif); opacity: 0; pointer-events: none; }
+.timeUp {
+  position: absolute; top: 42%; left: 50%; padding: 10px 18px; border-radius: 999px; background: var(--k-dark); color: var(--k-lime);
+  font-weight: 650; translate: -50% -50%; pointer-events: none;
+}
+
+/* Result: the shared celebration, set in this card's type */
+.resultTitle { margin: 0; font: 400 clamp(30px, 3.4vw, 40px)/1.05 var(--k-serif); letter-spacing: -.025em; outline: none; }
+
+.game .phrase:focus, .game .phrase:focus-visible, .game .resultTitle:focus, .game .resultTitle:focus-visible { outline: none; }
+
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Phones: no keyboard to hint at, so the A to D keys give way to the answer text; the check or cross lands as a
+   corner badge instead. The card hugs its content, so there is no gap between the phrase and the board. */
+@media (hover: none) and (pointer: coarse), (max-width: 560px) {
+  .tile { gap: 0; min-height: 58px; padding: 10px 14px; font-size: 16px; }
+  .tile kbd { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 99px; box-shadow: 0 0 0 3px var(--k-paper); }
+  .tile:not([data-result='right']):not([data-result='wrong']) kbd { display: none; }
+}
+@media (max-width: 560px) {
+  .board { gap: 10px; padding: 12px 14px; }
+  .mode { font-size: 12px; }
+  .pips { gap: 5px; }
+  .pips li { width: 20px; }
+  .score { min-width: 0; font-size: 24px; }
+  .stage { min-height: 252px; padding: 14px 14px 16px; }
+  .readyTitle { font-size: 30px; }
+  .play { margin-top: 18px; }
+  .count { font-size: 96px; }
+  .phrase { margin: 4px 0 14px; font-size: clamp(32px, 9vw, 40px); }
+  .tiles { margin-top: 0; }
+  .gain { top: 52px; right: 14px; font-size: 30px; }
+}
+
+@media (hover: hover) {
+  .tile { transition: transform .2s var(--expo), border-color .2s ease; }
+  .tile:not([aria-disabled='true']):hover { border-color: var(--k-olive); transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play, .replay { transition: transform .2s var(--expo); }
+  .play:active, .replay:active, .tile:not([aria-disabled='true']):active { transform: scale(.96); }
+  .playHalo { animation: blitz-halo 2.2s var(--expo) infinite; }
+  .ready > * { animation: blitz-rise .8s var(--expo) backwards; }
+  .ready > :nth-child(2) { animation-delay: .06s; }
+  .ready > :nth-child(3) { animation-delay: .12s; }
+  .count span { animation: blitz-count .62s var(--expo) both; }
+  .bump { animation: blitz-bump .55s var(--spring); }
+  .combo { animation: blitz-pop .5s var(--spring) both; }
+  .phrase span { animation: blitz-word .7s var(--expo) both; }
+  .tile { animation: blitz-tile .6s var(--expo) calc(.1s + var(--i) * .05s) backwards; }
+  .tile[data-result='right'] { animation: blitz-right .55s var(--spring) both; }
+  .tile[data-result='wrong'] { animation: blitz-shake .5s cubic-bezier(.36, .07, .19, .97) both; }
+  .tile[data-result] kbd { animation: blitz-pop .45s var(--spring) both; }
+  .gain { animation: blitz-gain 1.1s var(--expo) both; }
+  .timeUp { animation: blitz-pop .45s var(--spring) both; }
+  [data-offscreen] .playHalo { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gain { opacity: 1; }
+}
+
+@keyframes blitz-tick { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes blitz-warn { 0%, 70% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes blitz-halo { 0% { opacity: .5; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.32, 1.6); } }
+@keyframes blitz-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes blitz-count {
+  0% { opacity: 0; transform: scale(1.9); }
+  30% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; transform: scale(.94); }
+  100% { opacity: 0; transform: scale(.7); }
+}
+@keyframes blitz-bump { 0% { transform: scale(1); } 35% { transform: scale(1.35) translateY(-2px); } 100% { transform: scale(1); } }
+@keyframes blitz-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes blitz-word { from { opacity: 0; transform: translateY(.35em) rotate(3deg); } }
+@keyframes blitz-tile { from { opacity: 0; transform: translateY(16px) scale(.95); } }
+@keyframes blitz-right { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes blitz-shake { 0%, 100% { transform: translateX(0); } 18% { transform: translateX(-8px); } 36% { transform: translateX(7px); } 54% { transform: translateX(-5px); } 72% { transform: translateX(3px); } 88% { transform: translateX(-1px); } }
+@keyframes blitz-gain {
+  0% { opacity: 0; transform: translateY(12px) scale(.7); }
+  22% { opacity: 1; transform: translateY(0) scale(1.08); }
+  70% { opacity: 1; transform: translateY(-14px) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(.96); }
+}
