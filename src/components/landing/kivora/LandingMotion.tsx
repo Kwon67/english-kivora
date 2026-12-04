@@ -3,6 +3,7 @@
 import { gsap, useGSAP, SplitText } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
+import styles from './KivoraLanding.module.css'
 
 /**
  * Page-wide flourishes that only need transforms and opacity: headings that
@@ -55,14 +56,66 @@ export default function LandingMotion() {
         }))
       }
 
+      // Blitz: the word snaps in letter by letter, the copy follows, then the game card swings up out of the
+      // scene in 3D. All CSS transitions started once, so they run on the compositor at the screen's rate.
+      const blitzWord = document.querySelector<HTMLElement>('[data-blitz-word]')
+      if (blitzWord) {
+        const run = () => {
+          if (!live) return
+          const split = SplitText.create(blitzWord, { type: 'chars' })
+          splits.push(split)
+          cleanups.push(cssEnter(split.chars as HTMLElement[], {
+            from: 'translate3d(0, .42em, 0) rotate(9deg) scale(.86)', opacity: 0, origin: '0% 100%',
+            duration: 1.2, ease: easeOutExpo, stagger: .075, trigger: blitzWord, start: 'top 82%', onDone: () => split.revert(),
+          }))
+        }
+        document.fonts.ready.then(run)
+        cleanups.push(cssEnter(Array.from(document.querySelectorAll<HTMLElement>('[data-blitz-line]')), {
+          from: 'translate3d(0, 28px, 0)', opacity: 0, duration: 1, ease: easeOutCubic, stagger: .09, delay: .2,
+          trigger: blitzWord, start: 'top 82%',
+        }))
+      }
+      const blitzCard = document.querySelector<HTMLElement>('[data-blitz-card]')
+      if (blitzCard) {
+        cleanups.push(cssEnter([blitzCard], {
+          from: 'perspective(1400px) translate3d(0, 110px, 0) rotateX(22deg) scale(.92)',
+          to: 'perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
+          opacity: 0, origin: '50% 0%', duration: 1.5, ease: easeOutExpo, delay: .15, trigger: blitzCard, start: 'top 90%',
+        }))
+      }
+
+      // Without scroll-driven CSS (Safari before it shipped), the feature visuals play their entrance on a clock instead.
+      if (!CSS.supports('animation-timeline: view()')) {
+        const grid = document.querySelector<HTMLElement>(`.${styles.featureGrid}`)
+        const pick = (selector: string) => Array.from(grid?.querySelectorAll<HTMLElement>(selector) ?? [])
+        if (grid) {
+          cleanups.push(
+            cssEnter(pick(`.${styles.visualPhone} span`), { from: 'translate3d(0, 90px, 0)', duration: 1.2, ease: easeOutExpo, trigger: grid, start: 'top 80%' }),
+            cssEnter(pick(`.${styles.visualWave} i`), { from: 'scaleY(.12)', duration: .9, ease: easeOutExpo, stagger: .025, trigger: grid, start: 'top 80%' }),
+            cssEnter(pick(`.${styles.visualGrades} span`), { from: 'scale(.7)', opacity: 0, duration: .8, ease: 'cubic-bezier(.34, 1.56, .64, 1)', stagger: .08, delay: .2, trigger: grid, start: 'top 80%' }),
+            cssEnter(pick(`.${styles.visualModes} span:first-child`), { from: 'translate3d(-60px, 0, 0) rotate(-6deg)', opacity: 0, duration: 1, ease: easeOutExpo, delay: .25, trigger: grid, start: 'top 80%' }),
+            cssEnter(pick(`.${styles.visualModes} span:last-child`), { from: 'translate3d(60px, 0, 0) rotate(6deg)', opacity: 0, duration: 1, ease: easeOutExpo, delay: .3, trigger: grid, start: 'top 80%' }),
+          )
+        }
+      }
+
       return () => {
         live = false
         cleanups.forEach(cleanup => cleanup())
       }
     })
 
-    // The footer name climbs with the scroll on mouse screens; touch screens get the same climb from CSS
-    // scroll-driven animation, which follows a 120 Hz scroll where a JS scrub (60 Hz on iPhone Safari) can't.
+    // Touch screens: the footer name climbs out of the floor once, letter by letter, on a clock.
+    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+      const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
+      if (!giant) return
+      return cssEnter(Array.from(giant.children) as HTMLElement[], {
+        from: 'translate3d(0, 75%, 0) rotate(4deg)', origin: '0% 100%', duration: 1.4, ease: easeOutExpo, stagger: .08,
+        trigger: giant, start: 'top 95%',
+      })
+    })
+
+    // The footer name climbs with the scroll on mouse screens.
     media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
       if (giant) {

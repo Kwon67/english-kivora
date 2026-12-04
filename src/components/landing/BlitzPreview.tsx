@@ -44,7 +44,7 @@ export default function BlitzPreview() {
         <span key={score} className={score ? styles.scoreEarned : undefined}>{score} {score === 1 ? 'ponto' : 'pontos'}</span>
       </div>
       <p data-round-content ref={prompt} tabIndex={-1} className={styles.blitzPrompt} aria-live="polite">
-        {question ? <span lang="en">{question.phrase}</span> : `Você acertou ${score} de ${rounds.length}.`}
+        {question ? <span key={round} lang="en">{question.phrase}</span> : `Você acertou ${score} de ${rounds.length}.`}
       </p>
       {question ? (
         <>

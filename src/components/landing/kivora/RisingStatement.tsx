@@ -1,19 +1,10 @@
 'use client'
 
-import { useRef, type CSSProperties } from 'react'
+import { useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
+import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
 import styles from './KivoraLanding.module.css'
-
-/**
- * Where each word lights up on touch screens, as a slice of the statement's scroll (CSS scroll-driven animation).
- * Matches the desktop scrub: each word takes one step and the next starts .3 of a step later.
- */
-function wordRange(index: number, count: number) {
-  const total = 1 + .3 * (count - 1)
-  const at = (step: number) => `${(6 + 46 * step / total).toFixed(2)}%`
-  return { '--from': at(.3 * index), '--to': at(.3 * index + 1) } as CSSProperties
-}
 
 /** Oversized statement that lights up word by word, then sinks behind the dark band as you scroll. */
 export default function RisingStatement({ children }: { children: string }) {
@@ -41,12 +32,22 @@ export default function RisingStatement({ children }: { children: string }) {
         scrollTrigger: { trigger: wrap.current, start: 'top 92%', end: 'center 45%', scrub: .5 },
       })
     })
+    // Touch screens: the line rises and lights up word by word once, on a clock (CSS transitions, 120 Hz on iPhone).
+    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+      const line = wrap.current!.querySelector('p')!
+      const words = Array.from(wrap.current!.querySelectorAll<HTMLElement>('[data-word]'))
+      const cleanups = [
+        cssEnter([line], { from: 'translate3d(0, 18%, 0)', duration: 1.6, ease: easeOutExpo, trigger: wrap.current!, start: 'top 85%' }),
+        cssEnter(words, { from: 'translate3d(0, .18em, 0)', opacity: .14, duration: 1.1, ease: easeOutCubic, stagger: .11, delay: .15, trigger: wrap.current!, start: 'top 85%' }),
+      ]
+      return () => cleanups.forEach(cleanup => cleanup())
+    })
     return () => media.revert()
   }, { scope: wrap, dependencies: [lite], revertOnUpdate: true })
 
   return (
     <div ref={wrap} className={styles.statement} aria-hidden="true">
-      <p>{words.map((word, index) => <span key={index}><span data-word style={wordRange(index, words.length)}>{word}</span>{index < words.length - 1 && ' '}</span>)}</p>
+      <p>{words.map((word, index) => <span key={index}><span data-word>{word}</span>{index < words.length - 1 && ' '}</span>)}</p>
     </div>
   )
 }

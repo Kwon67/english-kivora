@@ -26,7 +26,10 @@ const rows: Phrase[][] = [
   ],
 ]
 
-/** Two rows of phrase cards that slide in opposite directions with the scroll. */
+/**
+ * Two rows of phrase cards that slide in opposite directions: with the scroll on mouse screens (GSAP below),
+ * and as an endless CSS loop on touch screens, which the compositor plays at the screen's rate.
+ */
 export default function PhraseRows() {
   const root = useRef<HTMLDivElement>(null)
   const lite = useLandingLite()
@@ -57,13 +60,14 @@ export default function PhraseRows() {
     <div ref={root} className={styles.phrases}>
       {rows.map((row, index) => (
         <ul key={index} data-phrase-row className={styles.phraseRow}>
-          {row.map(phrase => (
-            <li key={phrase.en} data-tone={phrase.tone} className={styles.phraseCard}>
+          {/* The second pass is a copy for the endless loop on touch screens; CSS hides it everywhere else. */}
+          {[false, true].flatMap(copy => row.map(phrase => (
+            <li key={`${copy ? 'copy-' : ''}${phrase.en}`} data-tone={phrase.tone} data-copy={copy || undefined} aria-hidden={copy || undefined} className={styles.phraseCard}>
               <span className={styles.phraseTag}>{phrase.tag}</span>
               <strong lang="en">{phrase.en}</strong>
               <span>{phrase.pt}</span>
             </li>
-          ))}
+          )))}
         </ul>
       ))}
     </div>

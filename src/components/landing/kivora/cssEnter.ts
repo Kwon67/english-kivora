@@ -8,6 +8,10 @@ type EnterOptions = {
   duration: number
   ease: string
   stagger?: number
+  /** Seconds to wait before the first element moves. */
+  delay?: number
+  /** Transform the elements end on; leave out to end on none. Give the same functions as `from` for 3D moves. */
+  to?: string
   origin?: string
   trigger: Element
   start: string
@@ -23,8 +27,8 @@ export const easeOutCubic = 'cubic-bezier(.22, 1, .36, 1)'
  * next to the 120 Hz scroll; transform and opacity transitions run on the compositor at the screen's full rate.
  * ScrollTrigger only decides when to start. Returns a cleanup that restores the elements.
  */
-export function cssEnter(targets: HTMLElement[], options: EnterOptions) {
-  const { from, opacity, duration, ease, stagger = 0, origin, trigger, start, onDone } = options
+export function cssEnter(targets: Array<HTMLElement | SVGElement>, options: EnterOptions) {
+  const { from, to = '', opacity, duration, ease, stagger = 0, delay: wait = 0, origin, trigger, start, onDone } = options
   let timer = 0
   let frame = 0
 
@@ -47,21 +51,22 @@ export function cssEnter(targets: HTMLElement[], options: EnterOptions) {
 
   const play = () => {
     targets.forEach((element, index) => {
-      const delay = stagger * index
+      const delay = wait + stagger * index
       element.style.transition = `transform ${duration}s ${ease} ${delay}s, opacity ${duration * .6}s ease-out ${delay}s`
     })
     // Two frames: the first paints the start state, the second lets the transition run from it.
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         for (const element of targets) {
-          element.style.transform = ''
+          element.style.transform = to
           element.style.opacity = ''
         }
-        timer = window.setTimeout(() => { reset(); onDone?.() }, (duration + stagger * targets.length) * 1000 + 120)
+        timer = window.setTimeout(() => { reset(); onDone?.() }, (wait + duration + stagger * targets.length) * 1000 + 120)
       })
     })
   }
 
+  if (!targets.length) return () => {}
   const watch = ScrollTrigger.create({ trigger, start, once: true, onEnter: play })
 
   return () => {

@@ -9,7 +9,6 @@ import BlitzPreview from '../BlitzPreview'
 import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview, { ConversationPreview } from '../PracticePreview'
 import BrandMark from '@/components/ui/BrandMark'
-import type { CSSProperties } from 'react'
 import HeroDemo from './HeroDemo'
 import FeatureStory from './FeatureStory'
 import PhraseRows from './PhraseRows'
@@ -166,16 +165,17 @@ function Blitz() {
   return (
     <section id="blitz" className={styles.blitz} aria-labelledby="blitz-title">
       <ParallaxScene className={styles.blitzScene}><Scenery name="dusk" /></ParallaxScene>
+      <span className={styles.blitzComet} aria-hidden="true" />
       <div className={styles.blitzCopy}>
-        <p className={styles.kicker}>Desafio semanal</p>
-        <h2 id="blitz-title" className={styles.blitzWord}>Blitz</h2>
-        <p>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
-        <div className={styles.inlineLinks}>
+        <p data-blitz-line className={styles.kicker}>Desafio semanal</p>
+        <h2 data-blitz-word id="blitz-title" className={styles.blitzWord}>Blitz</h2>
+        <p data-blitz-line>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
+        <div data-blitz-line className={styles.inlineLinks}>
           <Cta tone="light">Criar conta para jogar</Cta>
           <Link href="/blitz" transitionTypes={['kivora-auth']} className={styles.textLink}>Abrir o Blitz <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
-      <div className={styles.blitzCard}>
+      <div data-blitz-card className={styles.blitzCard}>
         <BlitzPreview />
         <p className={styles.demoNote}>Prévia sem pontos no ranking.</p>
       </div>
@@ -262,7 +262,7 @@ function Footer() {
         </nav>
       </div>
       <div className={styles.footerBottom}><span>© {year} Kivora English</span><span>Feito no Brasil</span></div>
-      <p className={styles.footerGiant} data-footer-giant aria-hidden="true">{Array.from('Kivora', (letter, index) => <span key={index} style={{ '--from': `${(index * 8 / 1.4).toFixed(2)}%`, '--to': `${((index * .08 + 1) / 1.4 * 100).toFixed(2)}%` } as CSSProperties}>{letter}</span>)}</p>
+      <p className={styles.footerGiant} data-footer-giant aria-hidden="true">{Array.from('Kivora', (letter, index) => <span key={index}>{letter}</span>)}</p>
     </footer>
   )
 }

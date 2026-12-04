@@ -12,9 +12,11 @@ const palettes: Record<SceneName, Palette> = {
   dusk: { sky: ['#2b3124', '#5b6b3c'], sun: '#e8f59b', far: '#4c5a33', mid: '#36412a', near: '#1f241b' },
 }
 
+const stars = [[90, 70], [170, 140], [260, 60], [340, 120], [420, 40], [680, 90], [730, 170], [120, 210], [470, 150], [600, 40], [210, 100], [760, 60]]
+
 /** One painted layer. Each sits in its own box, so moving it shifts a ready-made picture instead of repainting the scene. */
-function Layer({ depth, children }: { depth?: string; children: ReactNode }) {
-  return <svg data-depth={depth} className={styles.sceneLayer} viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">{children}</svg>
+function Layer({ depth, twinkle, children }: { depth?: string; twinkle?: string; children: ReactNode }) {
+  return <svg data-depth={depth} data-twinkle={twinkle} className={styles.sceneLayer} viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">{children}</svg>
 }
 
 /**
@@ -50,6 +52,14 @@ function Scenery({ name, className = '' }: { name: SceneName; className?: string
         <circle cx="560" cy="210" r="210" fill={`url(#${glow})`} />
         <circle cx="560" cy="210" r="54" fill={p.sun} />
       </Layer>
+      {/* Stars sit in two layers of their own, so each set can twinkle as a whole picture (opacity only, no repaint). */}
+      {name === 'dusk' && ['a', 'b'].map((group, set) => (
+        <Layer key={group} depth="far" twinkle={group}>
+          <g fill="#f4f7e4" opacity=".75">
+            {stars.filter((_, index) => index % 2 === set).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={x % 3 ? 1.6 : 2.4} />)}
+          </g>
+        </Layer>
+      ))}
       <Layer depth="far">
         <defs>
           <linearGradient id={haze} x1="0" y1="0" x2="0" y2="1">
@@ -57,11 +67,6 @@ function Scenery({ name, className = '' }: { name: SceneName; className?: string
             <stop offset="1" stopColor={p.sky[1]} stopOpacity=".55" />
           </linearGradient>
         </defs>
-        {name === 'dusk' && (
-          <g fill="#f4f7e4" opacity=".7">
-            {[[90, 70], [170, 140], [260, 60], [340, 120], [420, 40], [680, 90], [730, 170], [120, 210], [470, 150]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={x % 3 ? 1.6 : 2.4} />)}
-          </g>
-        )}
         <path fill={p.far} d="M-20 360 C 80 300 160 280 250 318 S 420 250 520 290 S 700 240 830 300 L 830 640 L -20 640 Z" />
         <rect y="300" width="800" height="340" fill={`url(#${haze})`} />
       </Layer>

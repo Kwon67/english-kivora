@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
+import { cssEnter, easeOutExpo } from './cssEnter'
 import Scenery, { type SceneName } from './Scenery'
 import styles from './KivoraLanding.module.css'
 
@@ -46,6 +47,23 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
           // Small screens show the whole window, so it only settles into place instead of running past the edge.
           .fromTo(select('[data-scene-window]'), { y: wide ? 70 : 36 }, wide ? { y: -24, ease: 'none', duration: 1 } : { y: 0, ease: 'power2.out', duration: .45 }, 0)
       }
+    })
+    // Touch screens: each card settles in once as it arrives, its painted layers landing one after another
+    // like a parallax played on a clock. CSS transitions, so the iPhone runs them at 120 Hz.
+    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+      const cleanups: (() => void)[] = []
+      for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
+        const select = gsap.utils.selector(card)
+        const enter = (targets: Array<HTMLElement | SVGElement>, from: string, duration: number, delay: number, opacity?: number) =>
+          cleanups.push(cssEnter(targets, { from, duration, delay, opacity, ease: easeOutExpo, trigger: card, start: 'top 88%' }))
+        enter([card], 'translate3d(0, 56px, 0) scale(.9)', 1.4, 0)
+        enter(select('[data-depth="near"]'), 'translate3d(0, 40px, 0)', 1.5, .08)
+        enter(select('[data-depth="mid"]'), 'translate3d(0, 70px, 0)', 1.8, .12)
+        enter(select('[data-depth="far"]'), 'translate3d(0, 100px, 0)', 2.1, .16)
+        enter(select('[data-depth="sun"]'), 'translate3d(0, 160px, 0) scale(.8)', 2.6, .2)
+        enter(select('[data-scene-window]'), 'translate3d(0, 90px, 0) rotate(-2deg)', 1.5, .28, 0)
+      }
+      return () => cleanups.forEach(cleanup => cleanup())
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
