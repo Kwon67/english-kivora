@@ -17,8 +17,8 @@ export default function RisingStatement({ children }: { children: string }) {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const line = wrap.current!.querySelector('p')
       const spans = wrap.current!.querySelectorAll('[data-word]')
-      gsap.fromTo(line, { yPercent: -18 }, {
-        yPercent: 12,
+      gsap.fromTo(line, { yPercent: -14 }, {
+        yPercent: 0,
         ease: 'none',
         scrollTrigger: { trigger: wrap.current, start: 'top bottom', end: 'bottom top', scrub: .6 },
       })

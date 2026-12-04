@@ -30,7 +30,9 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add({ wide: '(min-width: 1024px)', motion: '(prefers-reduced-motion: no-preference)' }, context => {
+      const { wide, motion } = context.conditions as { wide: boolean; motion: boolean }
+      if (!motion) return
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
         const select = gsap.utils.selector(card)
         gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .7 } })
@@ -38,7 +40,8 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
           .fromTo(select('[data-depth="sun"]'), { y: 60 }, { y: -30, ease: 'none', duration: 1 }, 0)
           .fromTo(select('[data-depth="far"]'), { y: 30 }, { y: -12, ease: 'none', duration: 1 }, 0)
           .fromTo(select('[data-depth="near"]'), { y: -10 }, { y: 26, ease: 'none', duration: 1 }, 0)
-          .fromTo(select('[data-scene-window]'), { y: 70 }, { y: -24, ease: 'none', duration: 1 }, 0)
+          // Small screens show the whole window, so it only settles into place instead of running past the edge.
+          .fromTo(select('[data-scene-window]'), { y: wide ? 70 : 36 }, wide ? { y: -24, ease: 'none', duration: 1 } : { y: 0, ease: 'power2.out', duration: .45 }, 0)
       }
     })
     return () => media.revert()
