@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { gsap, useGSAP, SplitText } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
@@ -12,6 +13,24 @@ import styles from './KivoraLanding.module.css'
  */
 export default function LandingMotion() {
   const lite = useLandingLite()
+
+  // Time-based CSS loops (floats, waves, marquees, twinkles) pause while their section is off screen, so the
+  // compositor only spends frames on what the reader can see. CSS keys the pause off data-offscreen.
+  useEffect(() => {
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>('main > *, footer'))
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const block = entry.target as HTMLElement
+        if (entry.isIntersecting) delete block.dataset.offscreen
+        else block.dataset.offscreen = ''
+      }
+    }, { rootMargin: '160px 0px' })
+    blocks.forEach(block => observer.observe(block))
+    return () => {
+      observer.disconnect()
+      blocks.forEach(block => { delete block.dataset.offscreen })
+    }
+  }, [])
 
   useGSAP(() => {
     if (lite) return

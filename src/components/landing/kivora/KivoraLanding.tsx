@@ -8,7 +8,6 @@ import LevelExplorer from '../LevelExplorer'
 import BlitzPreview from '../BlitzPreview'
 import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview, { ConversationPreview } from '../PracticePreview'
-import BrandMark from '@/components/ui/BrandMark'
 import HeroDemo from './HeroDemo'
 import ListenWave from './ListenWave'
 import ReviewDeck from './ReviewDeck'
@@ -22,6 +21,7 @@ import LandingMotion from './LandingMotion'
 import TutorFix from './TutorFix'
 import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
+import Footer from './Footer'
 import PerfProbe from './PerfProbe'
 import styles from './KivoraLanding.module.css'
 
@@ -246,27 +246,6 @@ function FinalCall() {
         </div>
       </div>
     </section>
-  )
-}
-
-function Footer() {
-  const year = new Date().getUTCFullYear()
-  return (
-    <footer className={styles.footer}>
-      <div className={styles.footerTop}>
-        <div className={styles.footerBrand}>
-          <BrandMark compact tone="light" />
-          <p>Inglês do A1 ao C2, praticado todo dia.</p>
-        </div>
-        <nav aria-label="Rodapé" className={styles.footerCols}>
-          <div><p>Produto</p><a href="#como-funciona">Como funciona</a><a href="#seu-caminho">Níveis</a><a href="#blitz">Blitz</a><a href="#precos">Plano gratuito</a></div>
-          <div><p>Conta</p><Link href="/login" transitionTypes={['kivora-auth']}>Entrar</Link><Link href="/register" transitionTypes={['kivora-auth']}>Criar conta</Link></div>
-          <div><p>Kivora</p><Link href="/contato">Contato</Link><Link href="/privacy">Privacidade</Link><Link href="/terms">Termos de uso</Link></div>
-        </nav>
-      </div>
-      <div className={styles.footerBottom}><span>© {year} Kivora English</span><span>Feito no Brasil</span></div>
-      <p className={styles.footerGiant} data-footer-giant aria-hidden="true">{Array.from('Kivora', (letter, index) => <span key={index}>{letter}</span>)}</p>
-    </footer>
   )
 }
 

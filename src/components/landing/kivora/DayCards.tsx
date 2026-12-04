@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { Bus, MessageCircle, Moon, Sun, Utensils, Zap } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
+import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './KivoraLanding.module.css'
 
 const moments = [
@@ -17,20 +18,22 @@ export default function DayCards() {
   const root = useRef<HTMLOListElement>(null)
   const lite = useLandingLite()
 
+  // The deal plays once on a clock as CSS transitions, so it stays on the compositor at the screen's own rate.
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray<HTMLElement>('[data-day-card]', root.current)
-      gsap.from(cards, {
-        y: 90, rotate: (index: number) => (index - 1) * 5, opacity: 0, duration: 1.1, stagger: .12, ease: 'expo.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: root.current, start: 'top 82%', once: true },
+      const row = root.current!
+      const cards = Array.from(row.querySelectorAll<HTMLElement>('[data-day-card]'))
+      const enters = cards.map((card, index) => cssEnter([card], {
+        from: `translate3d(0, 90px, 0) rotate(${(index - 1) * 5}deg)`, opacity: 0, duration: 1.1, ease: easeOutExpo,
+        delay: index * .12, trigger: row, start: 'top 82%',
+      }))
+      const lines = cssEnter(Array.from(row.querySelectorAll<HTMLElement>('[data-day-line]')), {
+        from: 'scaleX(0)', origin: '0 50%', duration: 1.2, ease: 'cubic-bezier(.65, 0, .35, 1)', stagger: .12, delay: .2,
+        trigger: row, start: 'top 82%',
       })
-      gsap.from(gsap.utils.toArray('[data-day-line]', root.current), {
-        scaleX: 0, transformOrigin: '0 50%', duration: 1.2, ease: 'power3.inOut', stagger: .12,
-        scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
-      })
+      return () => { enters.forEach(cleanup => cleanup()); lines() }
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })

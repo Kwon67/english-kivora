@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { CalendarDays, Mic, MonitorSmartphone, Signal, Sparkles, Wand2 } from 'lucide-react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import styles from './KivoraLanding.module.css'
 
@@ -20,9 +20,8 @@ export default function TutorFix() {
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
-    media.add({ wide: '(min-width: 1024px)', narrow: '(max-width: 1023px)', motion: '(prefers-reduced-motion: no-preference)' }, context => {
-      const { wide, motion } = context.conditions as { wide: boolean; motion: boolean }
-      if (!motion) return
+    // Mouse screens with room: the window pins and the scroll scrubs the correction.
+    media.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       const select = gsap.utils.selector(root)
       const typed = select('[data-fix-typed]')[0] as HTMLElement
       const points = select('[data-fix-point]')
@@ -32,9 +31,7 @@ export default function TutorFix() {
       gsap.set(points, { opacity: .32 })
       gsap.timeline({
         defaults: { ease: 'power2.out', duration: .5 },
-        scrollTrigger: wide
-          ? { trigger: select('[data-fix-track]')[0], start: 'top top', end: 'bottom bottom', scrub: .5 }
-          : { trigger: select('[data-fix-window]')[0], start: 'top 72%', once: true },
+        scrollTrigger: { trigger: select('[data-fix-track]')[0], start: 'top top', end: 'bottom bottom', scrub: .5 },
       })
         .to(points[0], { opacity: 1, duration: .3 }, 0)
         .fromTo(proxy, { chars: 0 }, { chars: draft.length, duration: 1.4, ease: 'none', onUpdate: write }, .1)
@@ -52,6 +49,43 @@ export default function TutorFix() {
         .to({}, { duration: .4 })
 
       return () => { typed.textContent = draft }
+    })
+    // Everywhere else the exchange plays once on arrival, on a clock: JS only flips attributes and CSS transitions
+    // on transform and opacity do the moving, so it runs at the screen's own rate (120 Hz on iPhone).
+    media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference), (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)', () => {
+      const section = root.current!
+      const one = (query: string) => section.querySelector<HTMLElement>(query)!
+      const typed = one('[data-fix-typed]')
+      const points = Array.from(section.querySelectorAll<HTMLElement>('[data-fix-point]'))
+      const timers: number[] = []
+      const at = (ms: number, step: () => void) => { timers.push(window.setTimeout(step, ms)) }
+      const on = (query: string) => () => { one(query).dataset.on = '' }
+      const point = (index: number) => () => points.forEach((item, other) => { if (other === index) item.dataset.on = ''; else delete item.dataset.on })
+
+      section.dataset.fixPlay = ''
+      typed.textContent = ''
+      const play = () => {
+        at(0, point(0))
+        for (let char = 1; char <= draft.length; char++) at(100 + char * (1400 / draft.length), () => { typed.textContent = draft.slice(0, char) })
+        at(1500, on('[data-fix-press]'))
+        at(2000, () => { one('[data-fix-press]').dataset.pulse = '' })
+        at(2200, point(1))
+        at(2300, on('[data-fix-strike]'))
+        at(2550, on('[data-fix-result]'))
+        at(3000, on('[data-fix-highlight]'))
+        at(3300, on('[data-fix-tip]'))
+        at(3900, point(2))
+        at(4000, on('[data-fix-reply]'))
+      }
+      const watch = ScrollTrigger.create({ trigger: one('[data-fix-window]'), start: 'top 72%', once: true, onEnter: play })
+
+      return () => {
+        watch.kill()
+        timers.forEach(window.clearTimeout)
+        delete section.dataset.fixPlay
+        typed.textContent = draft
+        section.querySelectorAll<HTMLElement>('[data-on], [data-pulse]').forEach(item => { delete item.dataset.on; delete item.dataset.pulse })
+      }
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })

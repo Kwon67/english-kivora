@@ -56,9 +56,17 @@ export default function BlitzCelebration({ score, total, results, titleRef, titl
         <span className={styles.glow} />
         {tier === 'perfect' && <span className={styles.rays} />}
         <span className={styles.disc}>
+          {/* Track, arc and notches are separate layers: the arc swings into place as a whole picture, so the
+              compositor turns it instead of the page redrawing a dash offset every frame. */}
           <svg className={styles.ring} viewBox="0 0 120 120">
             <circle className={styles.track} cx="60" cy="60" r="52" pathLength={1} />
-            {score > 0 && <circle className={styles.arc} cx="60" cy="60" r="52" pathLength={1} />}
+          </svg>
+          {score > 0 && (
+            <svg className={`${styles.ring} ${styles.arcRing}`} viewBox="0 0 120 120">
+              <circle className={styles.arc} cx="60" cy="60" r="52" pathLength={1} />
+            </svg>
+          )}
+          <svg className={styles.ring} viewBox="0 0 120 120">
             {Array.from({ length: total }, (_, index) => (
               <line key={index} className={styles.notch} x1="60" y1="3" x2="60" y2="13"
                 transform={`rotate(${(index / total) * 360} 60 60)`} />

@@ -39,6 +39,7 @@
 .ring circle { fill: none; stroke-width: 5; }
 .track { stroke: rgb(255 255 255 / .13); }
 .arc { stroke: var(--lime); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--fill)); filter: drop-shadow(0 0 4px rgb(214 238 124 / .55)); }
+.arcRing { will-change: transform; }
 .notch { stroke: var(--olive-dark); stroke-width: 3; }
 
 .count { position: relative; display: flex; align-items: baseline; color: var(--lime); font: 400 58px/1 var(--k-serif, Georgia), Georgia, serif; letter-spacing: -.03em; }
@@ -88,7 +89,7 @@
   .glow { animation: fade-in .8s ease .2s both, glow-breathe 3.6s ease-in-out 1.4s infinite alternate; }
   .rays { animation: rays-in 1.2s var(--expo) .9s both, rays-turn 26s linear 0s infinite; }
   .track { animation: fade-in .6s ease .2s both; }
-  .arc { animation: arc-draw 1.25s var(--expo) .4s both; }
+  .arcRing { animation: arc-swing 1.25s var(--expo) .4s both; }
   .digits > span { animation: count-roll 1.35s var(--spring) .5s both; }
   .count small { animation: fade-in .6s ease .9s both; }
   .result[data-tier='perfect'] .disc::after { animation: shine 1.1s cubic-bezier(.4, 0, .2, 1) 1.25s both; }
@@ -112,7 +113,8 @@
 @keyframes glow-breathe { from { transform: scale(1); } to { transform: scale(1.1); } }
 @keyframes rays-in { from { opacity: 0; transform: scale(.7); } }
 @keyframes rays-turn { to { rotate: 1turn; } }
-@keyframes arc-draw { from { stroke-dashoffset: 1; } }
+[data-offscreen] :is(.glow, .rays, .sparkle) { animation-play-state: paused !important; }
+@keyframes arc-swing { from { opacity: 0; rotate: -150deg; scale: .9; } }
 @keyframes count-roll { from { transform: translateY(0); } }
 @keyframes shine { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 1; transform: translateX(120%); } }
 @keyframes burst {
