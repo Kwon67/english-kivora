@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Keyboard, Mic, MonitorSmartphone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MonitorSmartphone } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
@@ -12,6 +12,7 @@ import BrandMark from '@/components/ui/BrandMark'
 import HeroDemo from './HeroDemo'
 import ListenWave from './ListenWave'
 import ReviewDeck from './ReviewDeck'
+import ModeChat from './ModeChat'
 import FeatureStory from './FeatureStory'
 import PhraseRows from './PhraseRows'
 import ParallaxScene from './ParallaxScene'
@@ -212,7 +213,7 @@ function Features() {
         <article>
           <h3>Do seu jeito</h3>
           <p>Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
-          <div className={styles.visualModes}><span><Mic size={18} strokeWidth={1.7} /> Falar</span><span><Keyboard size={18} strokeWidth={1.7} /> Digitar</span></div>
+          <ModeChat />
         </article>
       </div>
     </section>

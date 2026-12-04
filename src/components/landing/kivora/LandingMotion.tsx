@@ -93,8 +93,7 @@ export default function LandingMotion() {
             cssEnter(pick(`.${styles.visualPhone} span`), { from: 'translate3d(0, 90px, 0)', duration: 1.2, ease: easeOutExpo, trigger: grid, start: 'top 80%' }),
             cssEnter(pick(`.${styles.visualWave} i`), { from: 'scaleY(.12)', duration: .9, ease: easeOutExpo, stagger: .025, trigger: grid, start: 'top 80%' }),
             cssEnter(pick(`.${styles.reviewGrades} button`), { from: 'scale(.7)', opacity: 0, duration: .8, ease: 'cubic-bezier(.34, 1.56, .64, 1)', stagger: .08, delay: .2, trigger: grid, start: 'top 80%' }),
-            cssEnter(pick(`.${styles.visualModes} span:first-child`), { from: 'translate3d(-60px, 0, 0) rotate(-6deg)', opacity: 0, duration: 1, ease: easeOutExpo, delay: .25, trigger: grid, start: 'top 80%' }),
-            cssEnter(pick(`.${styles.visualModes} span:last-child`), { from: 'translate3d(60px, 0, 0) rotate(6deg)', opacity: 0, duration: 1, ease: easeOutExpo, delay: .3, trigger: grid, start: 'top 80%' }),
+            cssEnter(pick(`.${styles.modeToggle}`), { from: 'translate3d(0, 40px, 0) scale(.92)', opacity: 0, duration: 1, ease: easeOutExpo, delay: .25, trigger: grid, start: 'top 80%' }),
           )
         }
       }
