@@ -4,7 +4,7 @@ import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
 import LevelPath from './LevelPath'
-import BlitzPreview from '../BlitzPreview'
+import BlitzGame from './BlitzGame'
 import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview from '../PracticePreview'
 import TutorQuiz from './TutorQuiz'
@@ -191,14 +191,14 @@ function Blitz() {
         <p data-blitz-line className={styles.kicker}>Desafio semanal</p>
         <h2 data-blitz-word id="blitz-title" className={styles.blitzWord}>Blitz</h2>
         <p data-blitz-line>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
-        <div data-blitz-line className={styles.inlineLinks}>
-          <Cta tone="light" />
-          <span className={styles.inlineNote}>Crie a conta e entre no ranking.</span>
-        </div>
       </div>
       <div data-blitz-card className={styles.blitzCard}>
-        <BlitzPreview />
-        <p className={styles.demoNote}>Prévia sem pontos no ranking.</p>
+        <BlitzGame />
+        <p className={styles.demoNote}>Prévia: os pontos não entram no ranking.</p>
+      </div>
+      <div data-blitz-line className={`${styles.inlineLinks} ${styles.blitzCta}`}>
+        <Cta tone="light" />
+        <span className={styles.inlineNote}>Crie a conta e entre no ranking.</span>
       </div>
     </section>
   )
