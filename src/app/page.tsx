@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { publicSiteOrigin } from '@/lib/publicSite'
 import { publicFonts } from '@/components/public/publicFonts'
-import MindmarketLanding from '@/components/landing/MindmarketLanding'
+import KivoraLanding from '@/components/landing/kivora/KivoraLanding'
 
 const socialImage = {
   url: publicSiteOrigin + '/images/kivora-social-2026.png?v=5',
@@ -36,5 +36,5 @@ export const metadata: Metadata = {
 }
 
 export default function LandingPage() {
-  return <MindmarketLanding fontClasses={publicFonts} />
+  return <KivoraLanding fontClasses={publicFonts} />
 }

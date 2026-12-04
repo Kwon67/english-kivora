@@ -1,0 +1,78 @@
+'use client'
+
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { useLandingLite } from '../useLandingLite'
+import Scenery, { type SceneName } from './Scenery'
+import styles from './KivoraLanding.module.css'
+
+export type StoryStep = { id: string; label: string; title: string; text: string; scene: SceneName; window: string; demo: ReactNode }
+
+/**
+ * Sticky step list on the left, scene cards on the right. Each card rises and
+ * its landscape drifts in layers while it crosses the viewport.
+ */
+export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
+  const root = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(steps[0].id)
+  const lite = useLandingLite()
+
+  useEffect(() => {
+    const items = root.current?.querySelectorAll<HTMLElement>('[data-story-step]')
+    if (!items?.length) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id.replace('etapa-', ''))
+    }, { rootMargin: '-45% 0px -50% 0px' })
+    items.forEach(item => observer.observe(item))
+    return () => observer.disconnect()
+  }, [])
+
+  useGSAP(() => {
+    if (lite) return
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
+        const select = gsap.utils.selector(card)
+        gsap.timeline({ scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .7 } })
+          .fromTo(card, { scale: .9, y: 40 }, { scale: 1, y: 0, ease: 'power2.out', duration: .4 }, 0)
+          .fromTo(select('[data-depth="sun"]'), { y: 60 }, { y: -30, ease: 'none', duration: 1 }, 0)
+          .fromTo(select('[data-depth="far"]'), { y: 30 }, { y: -12, ease: 'none', duration: 1 }, 0)
+          .fromTo(select('[data-depth="near"]'), { y: -10 }, { y: 26, ease: 'none', duration: 1 }, 0)
+          .fromTo(select('[data-scene-window]'), { y: 70 }, { y: -24, ease: 'none', duration: 1 }, 0)
+      }
+    })
+    return () => media.revert()
+  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+
+  return (
+    <div ref={root} className={styles.story}>
+      <nav className={styles.storyNav} aria-label="Etapas da prática">
+        <ol>
+          {steps.map((step, index) => (
+            <li key={step.id}>
+              <a href={`#etapa-${step.id}`} aria-current={active === step.id ? 'step' : undefined}>
+                <span className={styles.storyIndex}>0{index + 1}</span>{step.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className={styles.storySteps}>
+        {steps.map(step => (
+          <article key={step.id} id={`etapa-${step.id}`} data-story-step className={styles.storyStep}>
+            <p className={styles.storyLabel}>{step.label}</p>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            <div data-scene-card className={styles.sceneCard}>
+              <Scenery name={step.scene} />
+              <div data-scene-window className={styles.sceneWindow}>
+                <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>{step.window}</span></div>
+                <div className={styles.sceneDemo}>{step.demo}</div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}

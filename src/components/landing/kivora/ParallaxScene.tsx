@@ -1,0 +1,27 @@
+'use client'
+
+import { useRef, type ReactNode } from 'react'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { useLandingLite } from '../useLandingLite'
+
+/** Moves the painted layers inside it at different speeds while it scrolls past. The sun rises. */
+export default function ParallaxScene({ className, children }: { className?: string; children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  const lite = useLandingLite()
+
+  useGSAP(() => {
+    if (lite) return
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const select = gsap.utils.selector(root)
+      gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom 60%', scrub: .9 } })
+        .fromTo(select('[data-depth="sun"]'), { y: 150 }, { y: 0, ease: 'none' }, 0)
+        .fromTo(select('[data-depth="far"]'), { y: 50 }, { y: 0, ease: 'none' }, 0)
+        .fromTo(select('[data-depth="mid"]'), { y: 30 }, { y: 0, ease: 'none' }, 0)
+        .fromTo(select('[data-depth="near"]'), { y: 10 }, { y: 0, ease: 'none' }, 0)
+    })
+    return () => media.revert()
+  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+
+  return <div ref={root} className={className}>{children}</div>
+}

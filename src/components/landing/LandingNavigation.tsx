@@ -10,7 +10,7 @@ import LandingWordmark from './LandingWordmark'
 import styles from './MindmarketLanding.module.css'
 
 
-export default function LandingNavigation({ links }: { links: { href: string; label: string }[] }) {
+export default function LandingNavigation({ links, headerClassName = '', navClassName = '' }: { links: { href: string; label: string }[]; headerClassName?: string; navClassName?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const animation = useRef<gsap.core.Timeline | null>(null)
@@ -88,8 +88,8 @@ export default function LandingNavigation({ links }: { links: { href: string; la
   }
 
   return <>
-    <header className={styles.header}>
-      <nav aria-label="Navegação principal" className={styles.nav}>
+    <header className={`${styles.header} ${headerClassName}`.trim()}>
+      <nav aria-label="Navegação principal" className={`${styles.nav} ${navClassName}`.trim()}>
         <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>
         <div className={styles.navLinks}>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>
         <div className={styles.navActions}>
