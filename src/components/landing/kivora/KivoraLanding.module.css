@@ -522,6 +522,8 @@
 
 /* Tablet */
 @media (max-width: 1023px) {
+  .dayTime { flex-wrap: wrap; row-gap: 12px; }
+  .dayTime span { flex-basis: 100%; }
   .story { grid-template-columns: 1fr; }
   .storyNav { display: none; }
   .split, .blitz { grid-template-columns: 1fr; }
@@ -564,6 +566,8 @@
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain;
   }
   .dayRow::-webkit-scrollbar { display: none; }
+  .dayTime { flex-wrap: nowrap; }
+  .dayTime span { flex-basis: auto; }
   .dayCard { flex: none; width: min(82vw, 340px); min-height: 330px; scroll-snap-align: start; }
   .finalWindow { border-radius: 22px; }
   .final { padding-inline: 12px; }
