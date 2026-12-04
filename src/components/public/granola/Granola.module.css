@@ -56,6 +56,8 @@
   .hero > .lead { animation: granola-in 1s cubic-bezier(.16, 1, .3, 1) .4s backwards; }
   .stage[data-variant="card"] > * { animation: granola-in 1s cubic-bezier(.16, 1, .3, 1) calc(.52s + var(--n, 0) * .08s) backwards; }
   .stage[data-variant="card"] > :nth-child(2) { --n: 1; }
+  /* Reached through a view transition: hold the first frame until the transition ends, then arrive. */
+  :global(html:active-view-transition) :is(.badge, .hero h1 span span, .hero > .lead, .stage[data-variant="card"] > *) { animation-play-state: paused; }
   .copy { transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
   .copy:active { transform: scale(.97); }
 }

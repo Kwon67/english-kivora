@@ -195,6 +195,12 @@
   :global(html[data-auth-switch]) :is(.bar, .badge, .description, .card, .foot, .title span span, .fields :global(fieldset) > *, .fields > :not(form)) {
     animation-delay: -10s;
   }
+  /* Arrived through any other view transition (the landing's curtain): the page sits at its first frame under the
+     transition and only starts its entrance once the transition ends, so the arrival is seen, not played unseen
+     beneath the snapshot (Safari) on a client-side navigation. */
+  :global(html:active-view-transition) :is(.bar, .badge, .description, .card, .foot, .title span span, .fields :global(fieldset) > *, .fields > :not(form)) {
+    animation-play-state: paused;
+  }
 
 
   .fields [role="alert"] { animation: auth-shake .55s cubic-bezier(.36, .07, .19, .97) both; }
