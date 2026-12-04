@@ -156,18 +156,19 @@
 .tipLine svg { flex: none; }
 .pillDock { display: flex; justify-content: center; margin-top: clamp(20px, 2.4vw, 30px); }
 .pill {
-  position: relative; display: grid; height: 40px; overflow: hidden; border-radius: 999px; background: #fff; color: var(--k-ink-2);
+  position: relative; height: 40px; overflow: hidden; border-radius: 999px; background: #fff; color: var(--k-ink-2);
   border: 1px solid var(--k-line); box-shadow: 0 12px 26px -16px rgb(29 32 25 / .5);
   font-size: 13px; font-weight: 550; contain: layout paint;
 }
 .pill[data-state="fix"] { background: var(--k-ink); border-color: var(--k-ink); color: #fff; }
 .pill[data-state="done"] { background: #f1efe6; }
-.pillState { grid-area: 1 / 1; justify-self: center; align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; white-space: nowrap; opacity: 0; }
+.pillState { position: absolute; top: 0; left: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 16px; white-space: nowrap; opacity: 0; }
 .pill[data-state="listen"] [data-pill-state="listen"], .pill[data-state="fix"] [data-pill-state="fix"],
 .pill[data-state="work"] [data-pill-state="work"], .pill[data-state="done"] [data-pill-state="done"] { opacity: 1; }
 .pillState svg { color: var(--k-lime); }
 .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(107 125 42 / .2); border-top-color: var(--k-olive); }
-.toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; padding: 3px; }
+/* The toggle stays in flow so the pill keeps its size when nothing animates it. */
+.pillState.toggle { position: relative; left: auto; translate: none; display: grid; grid-template-columns: 1fr 1fr; width: max-content; padding: 3px; }
 .toggle span { position: relative; z-index: 1; display: grid; place-items: center; padding: 0 13px; }
 .toggle span:first-of-type { color: var(--k-muted); }
 .toggle span:last-of-type { color: var(--k-ink); }

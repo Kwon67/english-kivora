@@ -221,7 +221,7 @@ export default function HeroDemo() {
         </div>
       </div>
       <div data-tile className={styles.tile}>
-        <p className={styles.tileLabel}>Revisão de amanhã <span data-tile-badge className={styles.tileBadge}>nova</span></p>
+        <p className={styles.tileLabel}>Para revisar <span data-tile-badge className={styles.tileBadge}>nova</span></p>
         <p data-tile-word className={styles.tileWord} lang="en">{reviewAfter.word}</p>
         <p data-tile-meaning className={styles.tileMeaning}>{reviewAfter.meaning}</p>
         <div className={styles.tileProgress}><span data-tile-bar style={{ transform: `scaleX(${reviewAfter.progress})` }} /></div>
