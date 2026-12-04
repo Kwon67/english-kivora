@@ -19,7 +19,7 @@ const switches = {
 } as const
 
 /**
- * Every way into an account, in the landing's quiet register: paper, a small badge, a big serif title, one muted
+ * Every way into an account, in the landing's quiet register: flat paper with no gradients, a small badge, a big serif title, one muted
  * line, and the form on a single sheet. No scenery, no stickers, no menu: the page is only about getting in.
  * Every move is transform or opacity, so the compositor plays it at the screen's own rate (120 Hz on iPhone).
  */
@@ -34,7 +34,6 @@ export default function AuthShell({ title, eyebrow, description, children, curre
   return (
     <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`}>
       <GranolaLite />
-      <div className={styles.ambient} aria-hidden="true"><div data-auth-ambient><i /><i /><i /></div></div>
 
       <header className={styles.bar}>
         <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>
@@ -58,9 +57,10 @@ export default function AuthShell({ title, eyebrow, description, children, curre
           </ViewTransition>
           <div className={styles.description}>{description}</div>
           <ViewTransition name="auth-card" default="none" share={morph}>
-            <div className={styles.card} data-auth-card>
-              <span className={styles.spot} data-auth-spot aria-hidden="true" />
-              <div className={styles.fields}>{children}</div>
+            <div className={styles.tilt} data-auth-tilt>
+              <div className={styles.card} data-auth-card>
+                <div className={styles.fields}>{children}</div>
+              </div>
             </div>
           </ViewTransition>
         </section>

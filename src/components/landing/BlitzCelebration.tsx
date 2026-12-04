@@ -53,7 +53,6 @@ export default function BlitzCelebration({ score, total, results, titleRef, titl
   return (
     <div className={styles.result} data-tier={tier} style={{ '--fill': score / total, '--n': score } as CSSProperties}>
       <div className={styles.seal} aria-hidden="true">
-        <span className={styles.glow} />
         {tier === 'perfect' && <span className={styles.rays} />}
         <span className={styles.disc}>
           {/* Track, arc and notches are separate layers: the arc swings into place as a whole picture, so the

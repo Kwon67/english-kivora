@@ -175,7 +175,6 @@ function Blitz() {
   return (
     <section id="blitz" className={styles.blitz} aria-labelledby="blitz-title">
       <ParallaxScene className={styles.blitzScene}><Scenery name="dusk" /></ParallaxScene>
-      <span className={styles.blitzComet} aria-hidden="true" />
       <div className={styles.blitzCopy}>
         <p data-blitz-line className={styles.kicker}>Desafio semanal</p>
         <h2 data-blitz-word id="blitz-title" className={styles.blitzWord}>Blitz</h2>

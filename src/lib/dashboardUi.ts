@@ -22,4 +22,4 @@ export const glassTile =
   'home-glass-tile render-contained relative overflow-hidden rounded-container border border-border-muted/22 bg-bg-card shadow-sm'
 
 export const cardSheen =
-  'home-card-sheen pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(227,236,194,0.55),rgba(251,252,242,0)_48%)]'
+  'home-card-sheen pointer-events-none absolute inset-0'

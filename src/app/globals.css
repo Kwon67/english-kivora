@@ -401,38 +401,10 @@ select {
 
 /* Trust bar marquee — edge fade (animated with GSAP in 04TrustBar) */
 .landing-trust-marquee {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 5%,
-    #000 95%,
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 5%,
-    #000 95%,
-    transparent
-  );
 }
 
 @media (min-width: 640px) {
   .landing-trust-marquee {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 8%,
-      #000 92%,
-      transparent
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 8%,
-      #000 92%,
-      transparent
-    );
   }
 }
 
@@ -905,15 +877,8 @@ select:focus-visible {
 }
 
 .app-shell {
-  /* Uses oklch interpolation when supported — produces richer, more saturated
-     color transitions than the default srgb interpolation. */
-  background:
-    linear-gradient(
-      180deg var(--in-oklch),
-      var(--color-surface-container-lowest) 0%,
-      var(--color-surface) 42%,
-      var(--color-surface-container-low) 100%
-    );
+  /* Flat on purpose: no gradients anywhere in Kivora. */
+  background: var(--color-surface);
 }
 
 .glass,
@@ -961,18 +926,13 @@ select:focus-visible {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.7) 50%,
-    transparent 100%
-  );
-  transform: translateX(-100%);
-  animation: skeleton-sweep 1.6s infinite;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
-@keyframes skeleton-sweep {
-  to { transform: translateX(100%); }
+@keyframes skeleton-pulse {
+  50% { opacity: 1; }
 }
 
 /* Skeleton animado é movimento repetitivo e periférico — exatamente o que dispara desconforto em
@@ -989,13 +949,7 @@ select:focus-visible {
 }
 
 @utility animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.15) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  background-size: 200% 100%;
+  background: rgba(255, 255, 255, 0.08);
   animation: shimmer 2.5s infinite linear;
 }
 
@@ -1469,12 +1423,6 @@ html[data-scroll-lock='true'] body {
 .landing-frosted-surface,
 .mobile-frosted-chrome {
   background-color: rgba(244, 243, 248, 0.46);
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.5),
-    rgba(255, 255, 255, 0.12) 48%,
-    rgba(113, 53, 255, 0.08)
-  );
   border-color: rgba(255, 255, 255, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -1484,16 +1432,6 @@ html[data-scroll-lock='true'] body {
   backdrop-filter: blur(24px) saturate(150%);
 }
 
-.home-frosted-surface-soft,
-.landing-frosted-surface-soft,
-.mobile-frosted-chrome {
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.5),
-    rgba(255, 255, 255, 0.12) 48%,
-    rgba(113, 53, 255, 0.025)
-  );
-}
 
 /* Fixed mobile navigation needs the same material as the Home cards, with its
    elevation pointing toward the page content. The desktop header remains solid. */
@@ -1527,12 +1465,6 @@ html[data-scroll-lock='true'] body {
    deslocamento sólido que o separa da página e lhe dá peso. Aqui as duas coisas convivem. */
 .home-frosted-modal {
   background-color: rgba(244, 243, 248, 0.72);
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.5),
-    rgba(255, 255, 255, 0.12) 48%,
-    rgba(113, 53, 255, 0.06)
-  );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 0 0 1px rgba(28, 25, 21, 0.1),
@@ -1552,12 +1484,6 @@ html[data-scroll-lock='true'] body {
 .home-frosted-subtle,
 .landing-frosted-subtle {
   background-color: rgba(244, 243, 248, 0.58);
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.38),
-    rgba(255, 255, 255, 0.08) 52%,
-    rgba(113, 53, 255, 0.06)
-  );
   border-color: rgba(255, 255, 255, 0.56);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
@@ -1570,23 +1496,12 @@ html[data-scroll-lock='true'] body {
    back to an opaque lime tile. */
 .review-frosted-accent {
   background-color: rgba(113, 53, 255, 0.24);
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(113, 53, 255, 0.12) 52%,
-    rgba(113, 53, 255, 0.2)
-  );
 }
 
 /* The public page uses a quieter highlight on the Pro plan while keeping the
    translucent material and the plan hierarchy visible. */
 .landing-frosted-highlight {
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.52),
-    rgba(113, 53, 255, 0.1) 54%,
-    rgba(113, 53, 255, 0.14)
-  );
+  background-color: rgba(236, 232, 248, 0.7);
 }
 
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -1727,15 +1642,7 @@ html[data-scroll-lock='true'] body {
   inset: 0;
   z-index: 0;
   min-height: 30rem;
-  background:
-    radial-gradient(circle at 18% 0%, rgba(224, 215, 251, 0.55), transparent 36%),
-    linear-gradient(
-      180deg,
-      rgba(228, 222, 250, 0.42) 0%,
-      rgba(244, 243, 248, 0.55) 38%,
-      rgba(244, 243, 248, 0.12) 62%,
-      transparent 82%
-    );
+  background: rgba(244, 243, 248, 0.4);
 }
 
 /* Superfície dos modos de jogo — múltipla escolha, flashcard, digitação, listening,
@@ -1756,12 +1663,6 @@ html[data-scroll-lock='true'] body {
   border-radius: var(--kivora-card-radius);
   border: 1px solid rgba(255, 255, 255, 0.56);
   background-color: rgba(244, 243, 248, 0.58);
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.38),
-    rgba(255, 255, 255, 0.08) 52%,
-    rgba(113, 53, 255, 0.06)
-  );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
     inset 0 0 0 1px rgba(28, 25, 21, 0.14);
@@ -1776,30 +1677,18 @@ html[data-scroll-lock='true'] body {
 }
 
 .game-ambient-speaking {
-  background-image:
-    radial-gradient(ellipse at top, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 50%);
 }
 
 .game-ambient-listening {
-  background-image:
-    radial-gradient(ellipse at top, color-mix(in srgb, var(--color-secondary) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 50%);
 }
 
 .game-ambient-matching {
-  background-image:
-    radial-gradient(ellipse at top, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
-    radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 50%);
 }
 
 .game-ambient-typing,
 .game-ambient-multiple_choice,
 .game-ambient-flashcard,
 .game-ambient-default {
-  background-image:
-    radial-gradient(ellipse at top, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 70%),
-    radial-gradient(ellipse at bottom right, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 50%);
 }
 
 /* ════════════════════════════════════════════════════════════════
