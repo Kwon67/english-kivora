@@ -30,7 +30,7 @@
   width: 46vmax; height: 46vmax; right: -18vmax; bottom: -26vmax; --dx: -5vmax; --dy: -6vmax;
   background: radial-gradient(closest-side, rgb(242 228 204 / .95), rgb(242 228 204 / 0));
 }
-.ambient::after { content: ''; position: absolute; inset: 0; background: var(--k-grain); opacity: .1; }
+.ambient::after { content: ''; position: absolute; inset: 0; background: var(--k-grain); opacity: .06; }
 
 /* Top bar: the mark, and the one other door (sign up from login, login from sign up). */
 .bar {
@@ -192,9 +192,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .bar { animation: auth-down .9s var(--ease) .04s backwards; }
   .badge { animation: auth-pop .8s var(--spring) .08s backwards; }
-  .description { animation: auth-up 1s var(--ease) .36s backwards; }
-  .card { animation: auth-card 1.15s var(--ease) .44s backwards; }
-  .fields :global(fieldset) > *, .fields > :not(form) { animation: auth-up .85s var(--ease) calc(.62s + var(--n, 0) * .055s) backwards; }
+  .description { animation: auth-up .9s var(--ease) .3s backwards; }
+  .card { animation: auth-card 1s var(--ease) .36s backwards; }
+  .fields :global(fieldset) > *, .fields > :not(form) { animation: auth-up .7s var(--ease) calc(.48s + var(--n, 0) * .05s) backwards; }
   .fields :global(fieldset) > :nth-child(2), .fields > :not(form):nth-child(2) { --n: 1; }
   .fields :global(fieldset) > :nth-child(3), .fields > :not(form):nth-child(3) { --n: 2; }
   .fields :global(fieldset) > :nth-child(4) { --n: 3; }
@@ -202,7 +202,7 @@
   .fields :global(fieldset) > :nth-child(6) { --n: 5; }
   .fields :global(fieldset) > :nth-child(7) { --n: 6; }
   .fields :global(fieldset) > :nth-child(n + 8) { --n: 7; }
-  .foot { animation: auth-fade 1.2s ease .8s backwards; }
+  .foot { animation: auth-fade 1s ease .7s backwards; }
   /* Arrived through the morph: everything is already in place (the view transition did the moving). */
   :global(html[data-auth-switch]) :is(.bar, .badge, .description, .card, .foot, .title span span, .fields :global(fieldset) > *, .fields > :not(form)) {
     animation-delay: -10s;
