@@ -59,6 +59,7 @@ export default function AuthShell({ title, eyebrow, description, children, curre
           <ViewTransition name="auth-card" default="none" share={morph}>
             <div className={styles.tilt} data-auth-tilt>
               <div className={styles.card} data-auth-card>
+                <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>Kivora / {title}</span></div>
                 <div className={styles.fields}>{children}</div>
               </div>
             </div>
