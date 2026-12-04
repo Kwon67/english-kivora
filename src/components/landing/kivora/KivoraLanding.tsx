@@ -10,6 +10,7 @@ import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview, { ConversationPreview } from '../PracticePreview'
 import BrandMark from '@/components/ui/BrandMark'
 import HeroDemo from './HeroDemo'
+import ListenWave from './ListenWave'
 import FeatureStory from './FeatureStory'
 import PhraseRows from './PhraseRows'
 import ParallaxScene from './ParallaxScene'
@@ -200,7 +201,7 @@ function Features() {
         <article>
           <h3>Ouça antes de falar</h3>
           <p>As frases têm áudio para treinar o ouvido e a pronúncia.</p>
-          <div className={styles.visualWave}>{Array.from({ length: 28 }, (_, index) => <i key={index} style={{ height: `${18 + ((index * 37) % 62)}%` }} />)}</div>
+          <ListenWave />
         </article>
         <article>
           <h3>Revisões que se adaptam</h3>
