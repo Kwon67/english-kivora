@@ -33,7 +33,7 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
         const select = gsap.utils.selector(card)
-        gsap.timeline({ scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .7 } })
+        gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .7 } })
           .fromTo(card, { scale: .9, y: 40 }, { scale: 1, y: 0, ease: 'power2.out', duration: .4 }, 0)
           .fromTo(select('[data-depth="sun"]'), { y: 60 }, { y: -30, ease: 'none', duration: 1 }, 0)
           .fromTo(select('[data-depth="far"]'), { y: 30 }, { y: -12, ease: 'none', duration: 1 }, 0)

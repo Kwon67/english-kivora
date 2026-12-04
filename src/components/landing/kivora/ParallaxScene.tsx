@@ -14,7 +14,7 @@ export default function ParallaxScene({ className, children }: { className?: str
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const select = gsap.utils.selector(root)
-      gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom 60%', scrub: .9 } })
+      gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom 60%', scrub: .9 } })
         .fromTo(select('[data-depth="sun"]'), { y: 150 }, { y: 0, ease: 'none' }, 0)
         .fromTo(select('[data-depth="far"]'), { y: 50 }, { y: 0, ease: 'none' }, 0)
         .fromTo(select('[data-depth="mid"]'), { y: 30 }, { y: 0, ease: 'none' }, 0)

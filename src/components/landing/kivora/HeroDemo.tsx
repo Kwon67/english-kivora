@@ -37,7 +37,7 @@ export default function HeroDemo() {
         .from(select('[data-tile]'), { scale: .9, opacity: .3, duration: .6, clearProps: 'transform,opacity' }, 3)
 
       // Layers drift apart as the hero scrolls away.
-      gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
+      gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
         .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
         .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
         .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)

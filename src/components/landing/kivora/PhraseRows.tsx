@@ -36,9 +36,17 @@ export default function PhraseRows() {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const [first, second] = gsap.utils.toArray<HTMLElement>('[data-phrase-row]', root.current)
-      gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: .8 } })
-        .fromTo(first, { xPercent: 4 }, { xPercent: -22, ease: 'none' }, 0)
-        .fromTo(second, { xPercent: -24 }, { xPercent: 2, ease: 'none' }, 0)
+      // The rows lean into fast scrolls and settle back when the page stops.
+      const lean = gsap.quickTo([first, second], 'skewX', { duration: .6, ease: 'power3.out' })
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: .8,
+          onUpdate: self => lean(gsap.utils.clamp(-7, 7, self.getVelocity() / -260)),
+          onLeave: () => lean(0), onLeaveBack: () => lean(0),
+        },
+      })
+        .fromTo(first, { xPercent: 4 }, { xPercent: -22, ease: 'none', force3D: true }, 0)
+        .fromTo(second, { xPercent: -24 }, { xPercent: 2, ease: 'none', force3D: true }, 0)
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
