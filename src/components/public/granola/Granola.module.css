@@ -37,6 +37,7 @@
 .description a:hover, .fields a:not([data-cta]):hover, .doc a:hover { color: var(--k-olive-dark); }
 
 /* Forms: the landing's inputs are white pills of paper, its buttons the olive CTA. */
+.fields :global(form) { max-width: none; width: 100%; }
 .fields { margin-top: clamp(22px, 3vw, 30px); }
 .fields label { color: var(--k-ink-2); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
 .fields :global(.Input) {

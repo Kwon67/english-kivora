@@ -4,7 +4,7 @@ import ForgotPasswordFormClient from '@/components/auth/ForgotPasswordFormClient
 import AuthShell from '@/components/auth/AuthShell'
 
 export const metadata: Metadata = {
-  title: 'Recuperar senha | Kivora English',
+  title: 'Recuperar senha',
   description:
     'Receba um link de recuperação de senha para voltar ao Kivora English.',
 }
