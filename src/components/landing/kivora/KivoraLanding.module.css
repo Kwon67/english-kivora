@@ -453,7 +453,7 @@
 .msg[data-from='me'][data-state='draft'] { color: var(--k-ink); }
 .msg[data-from='tutor'] { border-bottom-left-radius: 6px; background: #fffdf8; color: var(--k-ink); box-shadow: 0 16px 30px -22px rgb(47 63 34 / .6); transform-origin: 0 100%; }
 .msg[data-reply] strong { display: block; margin-top: 3px; font: 400 19px/1.25 var(--k-serif); letter-spacing: -.01em; }
-.voiceText > span { display: inline-block; white-space: pre; }
+.voiceText > span { display: inline-block; }
 .msg[data-voice='live'] .voiceText { opacity: 0; }
 .voiceWave { position: absolute; inset: 0; display: flex; align-items: center; gap: 3px; padding: 0 14px; color: var(--k-lime); }
 .voiceWave svg { flex: none; margin-right: 6px; }

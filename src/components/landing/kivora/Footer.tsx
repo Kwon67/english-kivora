@@ -17,9 +17,11 @@ const goodbyes = [
   { en: 'Talk soon.', pt: 'Até breve.' },
 ]
 
-const words = (line: string) => line.split(' ').map((word, index) => (
-  <span key={index} style={{ '--i': index } as CSSProperties}>{word} </span>
-))
+// Words sit in their own boxes so each can move; the spaces stay between the boxes, where the line keeps them.
+const words = (line: string) => line.split(' ').flatMap((word, index) => [
+  ...(index ? [' '] : []),
+  <span key={index} style={{ '--i': index } as CSSProperties}>{word}</span>,
+])
 
 /**
  * The page signs off in English: a goodbye that changes on a clock and shows its translation on a tap, links that
