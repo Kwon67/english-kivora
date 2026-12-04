@@ -199,7 +199,7 @@
   :global(html:not(.kivora-landing-lite)) .stage [data-panel] { animation: kivora-hero-panel 1.2s cubic-bezier(.16, 1, .3, 1) .26s both; }
   :global(html:not(.kivora-landing-lite)) .stage [data-panel="halftone"] { animation-delay: .36s; }
   :global(html:not(.kivora-landing-lite)) .stage [data-sticker] { animation: kivora-hero-sticker .7s cubic-bezier(.34, 1.56, .64, 1) .75s both; }
-  :global(html:not(.kivora-landing-lite)) .stage .tile { animation: kivora-hero-panel .9s cubic-bezier(.16, 1, .3, 1) .6s both, kivora-float 5.8s ease-in-out 2s infinite alternate-reverse; }
+  :global(html:not(.kivora-landing-lite)) .stage .tile { animation: kivora-hero-panel .9s cubic-bezier(.16, 1, .3, 1) .6s both, kivora-float 5.8s ease-in-out 2s infinite alternate-reverse backwards; }
 
   [data-live] .pill::before, [data-live] .pill::after { transition: opacity .35s ease; }
   [data-live] .pillState { translate: 0 8px; transition: opacity .22s ease-in, translate .36s cubic-bezier(.22, 1, .36, 1); }
@@ -718,7 +718,9 @@
   .heroActions { animation: kivora-hero-in 1s cubic-bezier(.16, 1, .3, 1) .48s both; }
   .mark::before { animation: kivora-mark .9s cubic-bezier(.2, .8, .2, 1) .62s both; }
   .sticker span { animation: kivora-float 4.6s ease-in-out 1.4s infinite alternate; }
-  .tile { animation: kivora-float 5.8s ease-in-out 2s infinite alternate-reverse; }
+  /* The tile floats out of phase with the sticker, so its loop starts at the top of the drift. Held there from the
+     first paint (backwards), it glides down when the loop begins instead of snapping 10px up two seconds in. */
+  .tile { animation: kivora-float 5.8s ease-in-out 2s infinite alternate-reverse backwards; }
   .caret { animation: kivora-blink 1s steps(1) 4; }
   .pill[data-state="listen"] .bars i { animation: kivora-bars .45s ease-in-out infinite alternate; }
   .pill[data-state="work"] .spinner { animation: kivora-spin .7s linear infinite; }
