@@ -1,0 +1,76 @@
+/*
+ * Granola look for the signed-in app, rolled out two routes at a time.
+ * Same register as the landing and the auth pages: flat paper, big serif titles, lime mono stickers, black pill
+ * buttons with an arrow, white "window" sheets with three dots, numbered colour squares, torn paper edges.
+ * No gradients anywhere (Bruce's rule). Every animation moves only transform or opacity, so the compositor plays it
+ * at the screen's own rate (120 Hz on ProMotion iPhones).
+ *
+ * Scope: the menu is shared, so it changes everywhere. Page rules sit under [data-granola] (set on each converted
+ * page's root) so pages not converted yet keep their current look until their pair comes up.
+ */
+:root {
+  --g-paper: #fbfaf5;
+  --g-sheet: #ffffff;
+  --g-ink: #1d2019;
+  --g-ink-2: #474d40;
+  --g-muted: #676d5d;
+  --g-olive: #40552f;
+  --g-lime: #d6ee7c;
+  --g-lime-soft: #eef6cf;
+  --g-yellow: #f1cd5c;
+  --g-peach: #f2b89a;
+  --g-sky: #cfe3e4;
+  --g-line: #e4e1d5;
+  --g-line-strong: #cfcdc0;
+  --g-serif: var(--landing-serif), Georgia, serif;
+  --g-sans: var(--landing-sans), var(--font-kivora), system-ui, sans-serif;
+  --g-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --g-ease: cubic-bezier(.16, 1, .3, 1);
+  --g-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --g-torn: polygon(0 0, 100% 0, 100% 62%, 97.5% 88%, 95% 58%, 92% 92%, 89.5% 64%, 86% 96%, 83% 60%, 80% 86%, 77% 56%, 74% 94%, 70.5% 62%, 67% 90%, 64% 58%, 61% 96%, 58% 64%, 54.5% 88%, 51% 56%, 48% 94%, 45% 62%, 42% 90%, 38.5% 58%, 35% 96%, 32% 64%, 29% 86%, 26% 56%, 23% 94%, 19.5% 62%, 16% 90%, 13% 58%, 10% 96%, 7% 64%, 4% 88%, 1.5% 60%, 0 84%);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Menu (shared by every signed-in page)
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace] .workspace-navigation {
+  background: var(--g-paper); border-bottom: 1px solid var(--g-line); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.premium-theme [data-kivora-workspace] .workspace-navigation-bar { min-height: 72px; }
+.premium-theme [data-kivora-workspace] .workspace-desktop-navigation { gap: 4px; padding: 5px; border: 1px solid var(--g-line); border-radius: 999px; background: var(--g-sheet); }
+.premium-theme [data-kivora-workspace] .workspace-navigation-link {
+  min-height: 40px; padding: 0 16px; border-radius: 999px; corner-shape: round; color: var(--g-ink-2);
+  font: 600 14px/1 var(--g-sans); transition: none;
+}
+.premium-theme [data-kivora-workspace] .workspace-navigation-link:hover { background: var(--g-paper); color: var(--g-ink); }
+.premium-theme [data-kivora-workspace] .workspace-navigation-link:is([aria-current='page'], [data-current='true']) { background: var(--g-ink); color: var(--g-paper); }
+.premium-theme [data-kivora-workspace] .workspace-account-trigger { border-radius: 999px; corner-shape: round; border-color: var(--g-line-strong); background: var(--g-sheet); }
+.premium-theme [data-kivora-workspace] .workspace-account-initial { background: var(--g-lime); color: var(--g-ink); border-radius: 50%; corner-shape: round; font: 500 13px/1 var(--g-mono); }
+.premium-theme [data-kivora-workspace] .workspace-navigation-menu { background: var(--g-ink); color: var(--g-paper); border-radius: 999px; corner-shape: round; }
+
+/* Phone dock: a floating white pill, the current page in a black pill. */
+.premium-theme [data-kivora-workspace] .workspace-navigation-dock {
+  background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 0 12px max(10px, env(safe-area-inset-bottom, 0px)); pointer-events: none;
+}
+.premium-theme [data-kivora-workspace] .workspace-dock-items {
+  pointer-events: auto; max-width: 440px; padding: 6px; gap: 4px; border: 1px solid rgb(29 32 25 / .1); border-radius: 999px; corner-shape: round;
+  background: rgb(255 255 255 / .94); box-shadow: 0 14px 34px -20px rgb(29 32 25 / .45);
+}
+.premium-theme [data-kivora-workspace] .workspace-dock-link {
+  min-height: 50px; gap: 2px; border: 0; border-radius: 999px; corner-shape: round; color: var(--g-ink-2); font: 600 11px/1.1 var(--g-sans);
+}
+.premium-theme [data-kivora-workspace] .workspace-dock-link:is([aria-current='page'], [data-current='true']) { background: var(--g-ink); color: var(--g-paper); border: 0; box-shadow: none; }
+
+/* Drawer and pop-ups share the paper. */
+body.premium-theme .workspace-navigation-sheet[data-slot='sheet-content'] { background: var(--g-paper); }
+body.premium-theme .workspace-navigation-sheet [data-slot='sheet-title'] { font: 400 40px/1 var(--g-serif); letter-spacing: -.035em; color: var(--g-ink); }
+body.premium-theme .workspace-navigation-groups h2 { font: 500 11px/1 var(--g-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--g-muted); }
+body.premium-theme .workspace-menu-destination[aria-current='page'] { background: var(--g-lime-soft); }
+body.premium-theme .learner-menu-icon { background: var(--g-sheet); border: 1px solid var(--g-line); border-radius: 10px; }
+body.premium-theme .workspace-navigation-popup { background: var(--g-paper); border-color: var(--g-line-strong); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme [data-kivora-workspace] .workspace-dock-link { transition: transform .22s var(--g-ease); }
+  .premium-theme [data-kivora-workspace] .workspace-dock-link:active { transform: scale(.94); }
+}
