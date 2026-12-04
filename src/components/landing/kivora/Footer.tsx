@@ -100,7 +100,6 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
 
   return (
     <footer ref={root} className={styles.footer}>
-      <span className={styles.footerGlow} aria-hidden="true" />
 
       <div className={styles.footerHello}>
         <p className={styles.kicker} data-footer-rise>Até a próxima</p>

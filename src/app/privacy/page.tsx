@@ -40,7 +40,7 @@ export default function PrivacyPage() {
     <GranolaHero kicker="Privacidade" title="Suas práticas, seus dados, seu ritmo">
       <p>Esta página resume como pensamos privacidade no Kivora English. Mantemos a coleta enxuta, usamos dados para personalização e protegemos seu histórico de aprendizado por design.</p>
     </GranolaHero>
-    <GranolaStage scene="lake" variant="doc" labelledBy="page-title">
+    <GranolaStage labelledBy="page-title">
       <div className={styles.doc}>
         {practices.map((item, index) => (
           <section key={item.title} className={styles.item} data-rise>

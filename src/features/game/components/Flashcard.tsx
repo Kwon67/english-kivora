@@ -178,7 +178,7 @@ export default function Flashcard({
             {/* Acertei Overlay */}
             <div ref={rightHint}
               style={{ opacity: 0 }}
-              className="absolute inset-0 z-10 flex items-center justify-end bg-gradient-to-l from-[var(--color-primary)]/20 to-transparent pr-8 pointer-events-none"
+              className="absolute inset-0 z-10 flex items-center justify-end bg-[var(--color-primary)]/10 pr-8 pointer-events-none"
             >
               <div className="rounded-full bg-primary p-4 text-on-primary shadow-lg transform rotate-12">
                 <ThumbsUp className="h-10 w-10" />
@@ -188,7 +188,7 @@ export default function Flashcard({
             {/* Errei Overlay */}
             <div ref={leftHint}
               style={{ opacity: 0 }}
-              className="absolute inset-0 z-10 flex items-center justify-start bg-gradient-to-r from-[var(--color-error)]/20 to-transparent pl-8 pointer-events-none"
+              className="absolute inset-0 z-10 flex items-center justify-start bg-[var(--color-error)]/10 pl-8 pointer-events-none"
             >
               <div className="rounded-full bg-[var(--color-error)] p-4 text-[var(--color-on-error)] shadow-lg transform -rotate-12">
                 <ThumbsDown className="h-10 w-10" />

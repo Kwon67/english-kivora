@@ -1,0 +1,237 @@
+/*
+ * The ways into an account, in the landing's quiet register. Flat paper, a badge, a big
+ * serif title, one muted line and the form on one white sheet. Rules sit under .page so they beat the landing's
+ * single classes and the app's utilities whatever order the stylesheets load in.
+ *
+ * Performance: every animation here moves only transform or opacity, so the compositor plays it at the display's
+ * own refresh rate (120 Hz on ProMotion iPhones) without layout or paint on the main thread. Colour changes on
+ * hover and focus are instant swaps, never transitions. Loops pause in lite mode and with reduced motion.
+ */
+.page {
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  position: relative; isolation: isolate; min-height: 100svh;
+  display: grid; grid-template-rows: auto 1fr auto;
+}
+
+/* No gradients anywhere (Bruce's rule): flat paper, flat white sheet, flat olive button. */
+
+/* Top bar: the mark, and the one other door (sign up from login, login from sign up). */
+.bar {
+  width: min(1180px, calc(100% - 2 * var(--gutter))); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: max(env(safe-area-inset-top, 0px), clamp(14px, 2.2vw, 26px)) 0 0;
+}
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.switch { display: flex; align-items: center; gap: 14px; color: var(--k-muted); font-size: 14px; }
+.page .switchLink {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 15px 0 18px; border-radius: 999px;
+  border: 1px solid var(--k-line-strong); background: rgb(255 255 255 / .74); color: var(--k-ink);
+  font: 600 14px/1 var(--landing-sans), sans-serif; text-decoration: none; animation: none;
+  box-shadow: 0 6px 16px -12px rgb(29 32 25 / .4);
+}
+.page .switchLink:hover { background: #fff; text-decoration: none; }
+.switchLink svg { transition: transform .4s var(--spring); }
+
+/* The panel: badge, title, one line, the sheet. The app paints every main#main-content with paper; here the light
+   behind has to show through. */
+.page.page > :global(main#main-content) { background: transparent; }
+.main { display: grid; justify-items: center; align-content: start; padding: clamp(30px, 7.5vh, 92px) var(--gutter) clamp(48px, 9vh, 112px); }
+.panel { width: 100%; display: grid; justify-items: center; text-align: center; }
+
+/* A sticker: flat lime, typewriter caps, stuck on a little crooked. */
+.badge {
+  display: inline-flex; align-items: center; margin: 0; padding: 7px 10px 6px;
+  border-radius: 3px; background: var(--k-lime); color: var(--k-ink);
+  font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  transform: rotate(-2.5deg);
+}
+.badge i { display: none; }
+
+.page h1.title {
+  margin: clamp(18px, 2.4vw, 28px) 0 clamp(14px, 1.8vw, 22px); max-width: 12ch; color: var(--k-ink);
+  font: 400 clamp(56px, 9.4vw, 132px)/.9 var(--k-serif); letter-spacing: -.052em;
+}
+.description { max-width: 30em; color: var(--k-muted); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; }
+.description > p { margin: 0; }
+.page .description a {
+  color: var(--k-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgb(29 32 25 / .28); text-underline-offset: 4px; animation: none;
+}
+.page .description a:hover { text-decoration-color: currentColor; }
+
+/* The sheet. Under a mouse it leans a little toward the pointer (AuthMotion writes the wrapper's transform). */
+.tilt { width: min(100%, 468px); margin-top: clamp(30px, 4.2vw, 48px); transform-style: preserve-3d; }
+.card {
+  position: relative; isolation: isolate; overflow: clip; width: 100%;
+  padding: 0 clamp(22px, 3vw, 34px) clamp(22px, 3vw, 34px); border: 1px solid var(--k-line); border-radius: 22px;
+  background: #fff; text-align: left;
+  box-shadow: 0 2px 0 rgb(29 32 25 / .04), 0 30px 60px -40px rgb(29 32 25 / .45);
+}
+/* The sheet reads as a little app window: three flat dots and the page's name in typewriter caps. */
+.windowBar {
+  display: flex; align-items: center; gap: 7px; margin: 0 calc(-1 * clamp(22px, 3vw, 34px)) clamp(20px, 2.6vw, 28px);
+  padding: 14px clamp(18px, 2.4vw, 22px); border-bottom: 1px solid var(--k-line);
+}
+.windowBar i { width: 11px; height: 11px; border-radius: 50%; background: #ec8b6c; }
+.windowBar i:nth-child(2) { background: #f1cd5c; }
+.windowBar i:nth-child(3) { background: #a9c95a; }
+.windowBar span { margin-left: auto; color: var(--k-muted); font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* Fields */
+.fields { display: grid; }
+.fields :global(form) { width: 100%; max-width: none; }
+.fields :global(fieldset) { gap: 18px; }
+.fields label { color: var(--k-ink); font: 600 13px/1.4 var(--landing-sans), sans-serif; letter-spacing: .005em; }
+.fields label:has(> input) { display: grid; gap: 7px; }
+
+.fields :global(.Input) {
+  position: relative; overflow: visible; min-height: 54px; align-items: center;
+  border: 1px solid var(--k-line-strong); border-style: solid; border-radius: 15px; background: var(--k-paper);
+  box-shadow: none; transition: none;
+}
+.fields :global(.Input):hover { border-color: #b7b6a8; }
+.fields :global(.Input):focus-within { border-color: transparent; background: #fff; box-shadow: none; }
+/* The focus ring is its own layer, so it can glide in with opacity and scale alone. */
+.fields div:global(.Input)::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1.5px solid var(--k-olive); box-shadow: 0 0 0 4px rgb(214 238 124 / .55);
+  opacity: 0; transform: scale(.97); transition: opacity .2s ease, transform .4s var(--spring);
+}
+.fields div:global(.Input):focus-within::after { opacity: 1; transform: none; }
+.fields input:global(.Input) { padding-inline: 16px; }
+.fields input:global(.Input):focus { border-color: var(--k-olive); box-shadow: 0 0 0 4px rgb(214 238 124 / .55); }
+.page :is(a, button, input) { transition: none; }
+.fields :global(.Input) input, .fields input:global(.Input) { color: var(--k-ink); font: 400 16px/1.4 var(--landing-sans), sans-serif; }
+.fields :global(.Input) input:focus, .fields input:global(.Input):focus { outline: 0; }
+.fields input::placeholder { color: #9ea292; }
+/* Show/hide password buttons sit over the field's ring, centred on it. */
+.fields :global(.Input) ~ button { z-index: 1; inset-block: 0; height: auto; color: var(--k-muted); }
+.fields div:global(.Input):has(~ .match) { padding-right: 76px; }
+.fields :global(.Input) ~ button:hover { color: var(--k-ink); }
+.fields :global(.Input) ~ button svg { transition: transform .35s var(--spring); }
+.fields :global(.Input) ~ button:active svg { transform: scale(.86); }
+
+.page .fields a:not([data-cta]) {
+  color: var(--k-ink-2); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgb(29 32 25 / .28); text-underline-offset: 4px; animation: none;
+}
+.page .fields a:not([data-cta]):hover { color: var(--k-ink); text-decoration-color: currentColor; }
+.fields p { color: var(--k-muted); }
+
+/* The one button: a flat black pill that lifts under a mouse while its arrow nudges forward. */
+.fields button[type="submit"] {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 2px;
+  padding: 0 26px; border: 0; border-radius: 999px; background: var(--k-ink); color: #fff;
+  font: 600 16px/1.2 var(--landing-sans), sans-serif; letter-spacing: .005em; text-decoration: none; cursor: pointer;
+  box-shadow: 0 14px 26px -16px rgb(29 32 25 / .9);
+}
+.fields button[type="submit"]:enabled:hover { background: #000; }
+.fields button[type="submit"]:disabled { opacity: .62; cursor: default; }
+.fields button[type="submit"] svg { flex: none; }
+
+.fields :is([role="alert"], [role="status"]) {
+  width: 100%; margin: 0; padding: 12px 16px; border: 1px solid var(--k-line); border-radius: 15px;
+  background: var(--k-lime-soft); color: var(--k-olive-dark); font: 500 14px/1.5 var(--landing-sans), sans-serif; text-align: left;
+}
+.fields [role="alert"] { border-color: #ecc4b9; background: #fbece7; color: #9b3b2a; }
+
+/* Sign-up: a four-step strength meter and a quiet match check for the repeat. */
+.meter { display: grid; gap: 8px; width: 100%; margin-top: -6px; }
+.meterBars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.meterBars i { height: 4px; border-radius: 999px; background: var(--k-line); overflow: hidden; }
+.meterBars i::after {
+  content: ''; display: block; height: 100%; border-radius: inherit; background: var(--tone, var(--k-olive));
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease);
+}
+.meterBars i[data-on]::after { transform: none; }
+.meter[data-level="1"] { --tone: #c9785f; }
+.meter[data-level="2"] { --tone: #c7a043; }
+.meter[data-level="3"] { --tone: #7f9a4a; }
+.meter[data-level="4"] { --tone: var(--k-olive); }
+.meter p { margin: 0; font-size: 12.5px; line-height: 1.4; }
+.match {
+  position: absolute; right: 44px; top: 50%; display: grid; place-items: center; width: 22px; height: 22px; margin-top: -11px;
+  border-radius: 50%; background: var(--k-lime); color: var(--k-olive-dark); pointer-events: none;
+  opacity: 0; transform: scale(.4);
+  transition: opacity .2s ease, transform .45s var(--spring);
+}
+.match[data-on] { opacity: 1; transform: none; }
+
+/* The foot: a black band torn off like paper, with the legal pages and a way to reach us. */
+.foot {
+  position: relative; margin-top: clamp(48px, 7vw, 88px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
+  padding: 26px max(var(--gutter), calc((100% - 1180px) / 2)) max(env(safe-area-inset-bottom, 0px), 30px);
+  background: var(--k-ink); color: #b9bcae; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.foot::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 18px; background: var(--k-ink);
+  clip-path: polygon(0.0% 12px, 2.08% 6px, 4.17% 14px, 6.25% 2px, 8.33% 4px, 10.42% 4px, 12.5% 12px, 14.58% 2px, 16.67% 8px, 18.75% 2px, 20.83% 4px, 22.92% 14px, 25.0% 14px, 27.08% 4px, 29.17% 8px, 31.25% 4px, 33.33% 14px, 35.42% 2px, 37.5% 4px, 39.58% 8px, 41.67% 2px, 43.75% 14px, 45.83% 2px, 47.92% 8px, 50.0% 2px, 52.08% 6px, 54.17% 10px, 56.25% 14px, 58.33% 6px, 60.42% 4px, 62.5% 10px, 64.58% 6px, 66.67% 4px, 68.75% 8px, 70.83% 12px, 72.92% 4px, 75.0% 4px, 77.08% 2px, 79.17% 8px, 81.25% 16px, 83.33% 14px, 85.42% 12px, 87.5% 16px, 89.58% 16px, 91.67% 12px, 93.75% 10px, 95.83% 8px, 97.92% 6px, 100.0% 8px, 100% 100%, 0 100%);
+}
+.foot nav { display: flex; gap: 22px; }
+.page .foot a { color: inherit; text-decoration: none; animation: none; }
+.page .foot a:hover { color: var(--k-lime); text-decoration: none; }
+
+/* Arrival: the bar settles, the badge pops, the title rises word by word (RiseWords), the line and the sheet lift,
+   then the fields follow one by one. Backwards fill, so nothing flashes in place before its turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar { animation: auth-down .9s var(--ease) .04s backwards; }
+  .badge { animation: auth-pop .8s var(--spring) .08s backwards; }
+  .description { animation: auth-up .9s var(--ease) .3s backwards; }
+  .card { animation: auth-card 1s var(--ease) .36s backwards; }
+  .fields :global(fieldset) > *, .fields > :not(form) { animation: auth-up .7s var(--ease) calc(.48s + var(--n, 0) * .05s) backwards; }
+  .fields :global(fieldset) > :nth-child(2), .fields > :not(form):nth-child(2) { --n: 1; }
+  .fields :global(fieldset) > :nth-child(3), .fields > :not(form):nth-child(3) { --n: 2; }
+  .fields :global(fieldset) > :nth-child(4) { --n: 3; }
+  .fields :global(fieldset) > :nth-child(5) { --n: 4; }
+  .fields :global(fieldset) > :nth-child(6) { --n: 5; }
+  .fields :global(fieldset) > :nth-child(7) { --n: 6; }
+  .fields :global(fieldset) > :nth-child(n + 8) { --n: 7; }
+  .foot { animation: auth-fade 1s ease .7s backwards; }
+  /* Arrived through the morph: everything is already in place (the view transition did the moving). */
+  :global(html[data-auth-switch]) :is(.bar, .badge, .description, .card, .foot, .title span span, .fields :global(fieldset) > *, .fields > :not(form)) {
+    animation-delay: -10s;
+  }
+
+
+  .fields [role="alert"] { animation: auth-shake .55s cubic-bezier(.36, .07, .19, .97) both; }
+  .fields button[aria-busy="true"] [data-submit-icon] svg { animation: auth-spin .8s linear infinite; }
+
+  .fields button[type="submit"] { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .fields button[type="submit"]:enabled:active { transform: scale(.975); transition-duration: .1s; }
+  .fields button[type="submit"] [data-submit-icon] { display: inline-flex; transition: transform .4s var(--spring); }
+  .page .switchLink { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .page .switchLink:active { transform: scale(.96); }
+  @media (hover: hover) {
+    .fields button[type="submit"]:enabled:hover { transform: translateY(-2px); }
+    .fields button[type="submit"]:enabled:hover [data-submit-icon] { transform: translateX(4px); }
+    .switchLink:hover svg { transform: translate(2px, -2px); }
+  }
+}
+
+@keyframes auth-down { from { opacity: 0; transform: translate3d(0, -14px, 0); } }
+@keyframes auth-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+@keyframes auth-fade { from { opacity: 0; } }
+@keyframes auth-pop { from { opacity: 0; transform: translate3d(0, 10px, 0) rotate(-10deg) scale(.7); } }
+@keyframes auth-card { from { opacity: 0; transform: translate3d(0, 46px, 0) scale(.965); } }
+@keyframes auth-spin { to { transform: rotate(1turn); } }
+@keyframes auth-shake {
+  0% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  25% { opacity: 1; transform: translate3d(-7px, 0, 0); }
+  45% { transform: translate3d(6px, 0, 0); }
+  65% { transform: translate3d(-3px, 0, 0); }
+  85% { transform: translate3d(2px, 0, 0); }
+  100% { transform: none; }
+}
+
+/* Tablet and phone: the switch keeps only its button, the sheet takes the width. */
+@media (max-width: 600px) {
+  .switch > span { display: none; }
+  .page h1.title { font-size: clamp(50px, 14.5vw, 72px); }
+  .card { border-radius: 20px; padding: 0 18px 24px; }
+  .windowBar { margin-inline: -18px; padding-inline: 16px; }
+  .foot { flex-direction: column; justify-content: center; text-align: center; }
+}

@@ -1,4 +1,4 @@
-import { memo, useId, type ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import styles from './KivoraLanding.module.css'
 
 export type SceneName = 'dawn' | 'field' | 'lake' | 'dusk'
@@ -24,32 +24,15 @@ function Layer({ depth, twinkle, children }: { depth?: string; twinkle?: string;
  * parent timeline can move them at different speeds; the scene is decorative.
  */
 function Scenery({ name, className = '' }: { name: SceneName; className?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const p = palettes[name]
-  const sky = `${id}sky`
-  const glow = `${id}glow`
-  const haze = `${id}haze`
 
   return (
     <div className={`${styles.scenery} ${className}`.trim()} data-scene={name} aria-hidden="true">
       <Layer>
-        <defs>
-          <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={p.sky[0]} />
-            <stop offset="1" stopColor={p.sky[1]} />
-          </linearGradient>
-        </defs>
-        <rect width="800" height="600" fill={`url(#${sky})`} />
+        <rect width="800" height="600" fill={p.sky[0]} />
       </Layer>
       <Layer depth="sun">
-        <defs>
-          <radialGradient id={glow}>
-            <stop offset="0" stopColor={p.sun} stopOpacity=".95" />
-            <stop offset=".35" stopColor={p.sun} stopOpacity=".55" />
-            <stop offset="1" stopColor={p.sun} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="560" cy="210" r="210" fill={`url(#${glow})`} />
+        <circle cx="560" cy="210" r="96" fill={p.sun} opacity=".28" />
         <circle cx="560" cy="210" r="54" fill={p.sun} />
       </Layer>
       {/* Stars sit in two layers of their own, so each set can twinkle as a whole picture (opacity only, no repaint). */}
@@ -61,14 +44,7 @@ function Scenery({ name, className = '' }: { name: SceneName; className?: string
         </Layer>
       ))}
       <Layer depth="far">
-        <defs>
-          <linearGradient id={haze} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={p.sky[1]} stopOpacity="0" />
-            <stop offset="1" stopColor={p.sky[1]} stopOpacity=".55" />
-          </linearGradient>
-        </defs>
         <path fill={p.far} d="M-20 360 C 80 300 160 280 250 318 S 420 250 520 290 S 700 240 830 300 L 830 640 L -20 640 Z" />
-        <rect y="300" width="800" height="340" fill={`url(#${haze})`} />
       </Layer>
       <Layer depth="mid">
         <path fill={p.mid} d="M-20 430 C 70 380 150 372 240 400 S 400 352 500 392 S 690 360 830 402 L 830 640 L -20 640 Z" />

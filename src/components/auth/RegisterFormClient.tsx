@@ -3,11 +3,12 @@
 import HydratedAuthForm from '@/components/auth/HydratedAuthForm'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
 import ResendConfirmation from './ResendConfirmation'
+import styles from './AuthShell.module.css'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { takeRegistrationEmail } from '@/features/auth/lib/registrationEmailDraft'
 import Link from 'next/link'
-import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Mail } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Eye, EyeOff, LoaderCircle, Mail } from 'lucide-react'
 import { requestSignupVerification } from '@/app/signup-actions'
 import { SIGNUP_MIN_PASSWORD_LENGTH } from '@/features/auth/lib/signupValidation'
 import { landingInputClass , landingRadiusLg} from '@/lib/landingStyles'
@@ -19,8 +20,23 @@ function inputShellClass(hasTrailingIcon = false) {
   ].join(' ')
 }
 
-const submitButtonClass =
-  'inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-container border border-brand-dark bg-brand-accent px-6 py-3 font-heading text-lg font-bold text-brand-dark transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand-dark/20 disabled:cursor-not-allowed disabled:opacity-50'
+/** 0 is empty; 1 is still short of the minimum, whatever it mixes; 2 to 4 add letters with digits, then symbols or length. */
+function passwordLevel(value: string) {
+  if (!value) return 0
+  if (value.length < SIGNUP_MIN_PASSWORD_LENGTH) return 1
+  let level = 2
+  if (/[a-z]/i.test(value) && /\d/.test(value)) level++
+  if (/[^a-z0-9]/i.test(value) || value.length >= SIGNUP_MIN_PASSWORD_LENGTH + 6) level++
+  return level
+}
+
+const levelHint = [
+  `Use pelo menos ${SIGNUP_MIN_PASSWORD_LENGTH} caracteres.`,
+  `Ainda curta: use pelo menos ${SIGNUP_MIN_PASSWORD_LENGTH} caracteres.`,
+  'Boa. Misture letras, números ou símbolos para ficar mais forte.',
+  'Forte.',
+  'Muito forte.',
+]
 
 const labelClass = 'cursor-pointer text-xs font-semibold leading-5 text-brand-secondary'
 const inputClass =
@@ -38,6 +54,8 @@ export default function RegisterFormClient() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [details, setDetails] = useState({ email: '', username: '' })
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false)
 
@@ -67,6 +85,8 @@ export default function RegisterFormClient() {
       setDetails({ username, email })
       setShowPassword(false)
       setShowConfirmPassword(false)
+      setPassword('')
+      setConfirmation('')
       setAwaitingConfirmation(true)
     } catch {
       setError('Não foi possível enviar o link. Tente novamente em instantes.')
@@ -75,6 +95,9 @@ export default function RegisterFormClient() {
       setLoading(false)
     }
   }
+
+  const level = passwordLevel(password)
+  const matches = confirmation.length > 0 && confirmation === password
 
   if (awaitingConfirmation) {
     return (
@@ -179,6 +202,8 @@ export default function RegisterFormClient() {
               placeholder="Crie uma senha"
               minLength={SIGNUP_MIN_PASSWORD_LENGTH}
               maxLength={72}
+              aria-describedby="register-password-hint"
+              onChange={(event) => setPassword(event.target.value)}
               data-testid="register-password"
               className={inputClass}
             />
@@ -192,6 +217,13 @@ export default function RegisterFormClient() {
             {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
           </button>
         </div>
+      </div>
+
+      <div className={styles.meter} data-level={level}>
+        <div className={styles.meterBars} aria-hidden="true">
+          {[1, 2, 3, 4].map((step) => <i key={step} data-on={level >= step || undefined} />)}
+        </div>
+        <p id="register-password-hint" aria-live="polite">{levelHint[level]}</p>
       </div>
 
       <div className="flex w-full flex-col items-start gap-1.5">
@@ -209,10 +241,12 @@ export default function RegisterFormClient() {
               placeholder="Repita sua senha"
               minLength={SIGNUP_MIN_PASSWORD_LENGTH}
               maxLength={72}
+              onChange={(event) => setConfirmation(event.target.value)}
               data-testid="register-confirm-password"
               className={inputClass}
             />
           </div>
+          <span className={styles.match} data-on={matches || undefined} aria-hidden="true"><Check size={14} strokeWidth={2.6} /></span>
           <button
             type="button"
             onClick={() => setShowConfirmPassword((current) => !current)}
@@ -224,9 +258,6 @@ export default function RegisterFormClient() {
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-brand-secondary">
-        Use uma senha com pelo menos {SIGNUP_MIN_PASSWORD_LENGTH} caracteres.
-      </p>
       {error && (
         <div role="alert" className={`${statusBaseClass} border-error/30 bg-error-soft text-[var(--color-error)]`} data-testid="register-error">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -238,10 +269,10 @@ export default function RegisterFormClient() {
         type="submit"
         disabled={loading}
         data-testid="register-submit"
-        className={submitButtonClass}
+        aria-busy={loading}
       >
-        {loading ? 'Enviando link…' : 'Criar conta'}
-        {loading ? <Loader2 className="h-4 w-4 animate-spin text-current" /> : <CheckCircle2 className="h-5 w-5 text-current" strokeWidth={1.5} />}
+        <span>{loading ? 'Enviando link…' : 'Criar conta'}</span>
+        <span data-submit-icon aria-hidden="true">{loading ? <LoaderCircle size={20} /> : <ArrowRight size={22} />}</span>
       </button>
 
       <p className="w-full text-center text-xs leading-5 text-brand-secondary">
