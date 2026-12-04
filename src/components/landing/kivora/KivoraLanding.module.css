@@ -368,10 +368,12 @@
 }
 .fixPress svg { color: var(--k-lime); }
 .fixResult { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: var(--k-lime-soft); }
-.fixResult > p { margin: 0; font: 400 clamp(22px, 2vw, 30px)/1.15 var(--k-serif); letter-spacing: -.02em; }
+.fixResult > p { margin: 0; }
+.fixResult > p:first-child { font: 400 clamp(22px, 2vw, 30px)/1.15 var(--k-serif); letter-spacing: -.02em; }
 .fixRight { position: relative; z-index: 0; white-space: nowrap; }
 .fixRight i { position: absolute; z-index: -1; left: -.08em; right: -.08em; bottom: .04em; height: .42em; border-radius: .1em; background: var(--k-lime); }
 .fixTip { color: #33461f; font-size: 14px; line-height: 1.45; }
+.fixTip strong { font-weight: 650; }
 .fixTip em { font-style: normal; font-weight: 650; }
 
 /* Memory: a full-width lime room for spaced review */
@@ -484,7 +486,7 @@
 }
 /* On large screens with motion the tutor window pins and the scroll plays the correction. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  :global(html:not(.kivora-landing-lite)) .fixTrack { height: 250vh; }
+  :global(html:not(.kivora-landing-lite)) .fixTrack { height: 280vh; }
   :global(html:not(.kivora-landing-lite)) .fixSticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 90px; }
 }
 /* Layers that scroll moves get their own surface up front, so each frame only slides finished pictures. */
