@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
+import type React from 'react'
 import { Search } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
@@ -23,15 +24,30 @@ export default function MemoryCard() {
     if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const select = gsap.utils.selector(root)
-      const typed = select('[data-ask]')[0] as HTMLElement
+      const card = root.current
+      if (!card) return
+      const typed = card.querySelector<HTMLElement>('[data-ask]')
+      if (!typed) return
+      // The rows, chips and meter enter on CSS transitions (compositor-driven, smooth on iOS while the page scrolls);
+      // JS only types the question and flips one attribute.
+      card.dataset.armed = 'true'
+      typed.textContent = ''
       const proxy = { chars: 0 }
-      gsap.timeline({ defaults: { ease: 'power3.out' }, scrollTrigger: { trigger: root.current, start: 'top 75%', once: true } })
-        .fromTo(proxy, { chars: 0 }, { chars: ask.length, duration: 1.1, ease: 'none', onUpdate: () => { typed.textContent = ask.slice(0, Math.round(proxy.chars)) } })
-        .from(select('[data-word-row]'), { y: 26, opacity: 0, duration: .7, stagger: .1 }, '+=.15')
-        .from(select('[data-due]'), { scale: .6, opacity: 0, duration: .45, stagger: .1, ease: 'back.out(2.2)' }, '<.25')
-        .from(select('[data-meter]'), { scaleX: 0, transformOrigin: '0 50%', duration: 1, ease: 'power2.inOut' }, '<.2')
-      return () => { typed.textContent = ask }
+      let shown = 0
+      gsap.to(proxy, {
+        chars: ask.length, duration: .8, ease: 'none',
+        scrollTrigger: { trigger: card, start: 'top 80%', once: true },
+        onUpdate: () => {
+          const next = Math.round(proxy.chars)
+          if (next !== shown) { shown = next; typed.textContent = ask.slice(0, next) }
+        },
+        onComplete: () => { card.dataset.in = 'true' },
+      })
+      return () => {
+        typed.textContent = ask
+        delete card.dataset.armed
+        delete card.dataset.in
+      }
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
@@ -40,8 +56,8 @@ export default function MemoryCard() {
     <div ref={root} className={styles.memoryCard} aria-hidden="true">
       <p className={styles.memoryAsk}><Search size={20} strokeWidth={1.7} /><span><span data-ask>{ask}</span><i className={styles.caret} /></span></p>
       <ul className={styles.memoryList}>
-        {words.map(word => (
-          <li key={word.en} data-word-row>
+        {words.map((word, index) => (
+          <li key={word.en} data-word-row style={{ '--i': index } as React.CSSProperties}>
             <strong lang="en">{word.en}</strong>
             <span>{word.pt}</span>
             <em data-due data-tone={word.tone}>{word.due}</em>

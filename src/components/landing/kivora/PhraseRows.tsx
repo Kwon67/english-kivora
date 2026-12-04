@@ -34,7 +34,9 @@ export default function PhraseRows() {
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+      // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
+      // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
       const [first, second] = gsap.utils.toArray<HTMLElement>('[data-phrase-row]', root.current)
       // The rows lean into fast scrolls and settle back when the page stops.
       const lean = gsap.quickTo([first, second], 'skewX', { duration: .6, ease: 'power3.out' })

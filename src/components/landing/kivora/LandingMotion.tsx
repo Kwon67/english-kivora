@@ -2,6 +2,7 @@
 
 import { gsap, useGSAP, SplitText } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
+import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
 
 /**
  * Page-wide flourishes that only need transforms and opacity: headings that
@@ -16,42 +17,53 @@ export default function LandingMotion() {
     const media = gsap.matchMedia()
     const splits: SplitText[] = []
 
-    media.add('(prefers-reduced-motion: no-preference)', context => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       const fold = window.innerHeight * .88
 
+      const cleanups: (() => void)[] = []
+
       // Headings: split once the fonts have their final metrics, so lines break where the reader will see them.
-      const revealHeadings = context.add(() => {
+      // The rise itself is a CSS transition (see cssEnter), so it stays smooth on 120 Hz iPhones.
+      const revealHeadings = () => {
         for (const heading of document.querySelectorAll<HTMLElement>('[data-reveal-lines]')) {
           if (heading.getBoundingClientRect().top <= fold) continue
           const split = SplitText.create(heading, { type: 'lines', mask: 'lines' })
           splits.push(split)
-          gsap.from(split.lines, {
-            yPercent: 105, rotate: 1.5, duration: 1, stagger: .09, ease: 'expo.out',
-            transformOrigin: '0% 0%',
-            scrollTrigger: { trigger: heading, start: 'top 86%', once: true },
-            onComplete: () => split.revert(),
-          })
+          cleanups.push(cssEnter(split.lines as HTMLElement[], {
+            from: 'translate3d(0, 105%, 0) rotate(1.5deg)', origin: '0% 0%', duration: 1, ease: easeOutExpo, stagger: .09,
+            trigger: heading, start: 'top 86%', onDone: () => split.revert(),
+          }))
         }
-      }) as unknown as () => void
-      document.fonts.ready.then(() => revealHeadings())
+      }
+      let live = true
+      document.fonts.ready.then(() => { if (live) revealHeadings() })
 
       const facts = document.querySelector<HTMLElement>('[data-facts]')
       if (facts && facts.getBoundingClientRect().top > fold) {
-        gsap.from(facts.children, {
-          y: 34, opacity: 0, duration: .8, stagger: .07, ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: facts, start: 'top 84%', once: true },
-        })
+        cleanups.push(cssEnter(Array.from(facts.children) as HTMLElement[], {
+          from: 'translate3d(0, 34px, 0)', opacity: 0, duration: .8, ease: easeOutCubic, stagger: .07,
+          trigger: facts, start: 'top 84%',
+        }))
       }
 
       // The closing window lifts onto the scene once, on a clock, so nothing large keeps moving under the scroll.
       const closing = document.querySelector<HTMLElement>('[data-final-window]')
       if (closing && closing.getBoundingClientRect().top > fold) {
-        gsap.from(closing, {
-          y: 90, scale: .9, opacity: 0, duration: 1.3, ease: 'expo.out', force3D: true, clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: closing, start: 'top 88%', once: true },
-        })
+        cleanups.push(cssEnter([closing], {
+          from: 'translate3d(0, 90px, 0) scale(.9)', opacity: 0, duration: 1.3, ease: easeOutExpo,
+          trigger: closing, start: 'top 88%',
+        }))
       }
 
+      return () => {
+        live = false
+        cleanups.forEach(cleanup => cleanup())
+      }
+    })
+
+    // The footer name climbs with the scroll on mouse screens; touch screens get the same climb from CSS
+    // scroll-driven animation, which follows a 120 Hz scroll where a JS scrub (60 Hz on iPhone Safari) can't.
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
       if (giant) {
         gsap.fromTo(giant.children, { yPercent: 70 }, {

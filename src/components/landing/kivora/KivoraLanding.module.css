@@ -421,9 +421,33 @@
 .memory h2 em { font-style: italic; }
 .memoryInner > div > p:not(.kicker) { max-width: 27em; margin: 0; color: #2f3a20; font-size: clamp(17px, 1.4vw, 19px); }
 .memoryCard {
+  position: relative; isolation: isolate;
   padding: clamp(18px, 2.4vw, 28px); border-radius: 28px; background: #fffdf8;
-  box-shadow: 0 50px 90px -46px rgb(29 32 25 / .65), 0 2px 0 rgb(255 255 255 / .8) inset;
+  box-shadow: 0 2px 0 rgb(255 255 255 / .8) inset;
 }
+/* The big soft shadow lives on its own layer, so typing and row entrances never repaint the blur (costly on Safari). */
+.memoryCard::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 50px 90px -46px rgb(29 32 25 / .65); transform: translateZ(0);
+}
+/* Entrance, armed by MemoryCard only when motion is on: transform and opacity only, staggered by --i. */
+.memoryCard[data-armed] [data-word-row] {
+  opacity: 0; transform: translate3d(0, 22px, 0);
+  transition: opacity .55s ease-out, transform .7s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.memoryCard[data-armed] [data-due] {
+  opacity: 0; transform: scale(.6);
+  transition: opacity .3s ease-out, transform .5s cubic-bezier(.34, 1.56, .64, 1);
+  transition-delay: calc(var(--i, 0) * 80ms + 220ms);
+}
+.memoryCard[data-armed] [data-meter] {
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .9s cubic-bezier(.65, 0, .35, 1) .45s;
+}
+.memoryCard[data-armed][data-in] [data-word-row],
+.memoryCard[data-armed][data-in] [data-due],
+.memoryCard[data-armed][data-in] [data-meter] { opacity: 1; transform: none; }
 .memoryAsk {
   display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 14px 18px; border-radius: 999px;
   border: 1px solid var(--k-line); background: #fff; font-size: clamp(15px, 1.3vw, 17px); font-weight: 550;
@@ -530,6 +554,71 @@
   :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
   :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: opacity; }
 }
+/*
+ * Touch screens: everything that moves with the scroll is a CSS scroll-driven animation, which the browser runs
+ * off the main thread at the screen's own rate (120 Hz on ProMotion iPhones). The same motion is a GSAP scrub
+ * on mouse screens; on iPhone Safari a JS scrub only gets 60 frames a second and stutters against the scroll.
+ */
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  @supports (animation-timeline: view()) {
+    /* Hero layers drift apart as the stage leaves the screen. */
+    :global(html:not(.kivora-landing-lite)) .stage { view-timeline: --kivora-hero block; }
+    :global(html:not(.kivora-landing-lite)) :is(.panelLime, .panelHalftone, .sticker) {
+      animation: kivora-drift linear both; animation-timeline: --kivora-hero; animation-range: exit 0% exit 100%;
+    }
+    :global(html:not(.kivora-landing-lite)) .panelLime { --drift: -70px; }
+    :global(html:not(.kivora-landing-lite)) .panelHalftone { --drift: -30px; }
+    :global(html:not(.kivora-landing-lite)) .sticker { --drift: -130px; }
+    /* The tile already floats on translate, so the drift is added on top of it. */
+    :global(html:not(.kivora-landing-lite)) .tile {
+      --drift: -100px;
+      animation: kivora-float 5.8s ease-in-out 2s infinite alternate-reverse, kivora-drift linear both;
+      animation-composition: replace, add;
+      animation-timeline: auto, --kivora-hero;
+      animation-range: normal, exit 0% exit 100%;
+    }
+
+    /* The statement lights up word by word and sinks behind the dark band. */
+    :global(html:not(.kivora-landing-lite)) .statement { view-timeline: --kivora-statement block; }
+    :global(html:not(.kivora-landing-lite)) .statement p { animation: kivora-sink linear both; animation-timeline: --kivora-statement; animation-range: cover 0% cover 100%; }
+    :global(html:not(.kivora-landing-lite)) .statement [data-word] {
+      animation: kivora-light linear both; animation-timeline: --kivora-statement;
+      animation-range: cover var(--from, 6%) cover var(--to, 52%);
+    }
+
+    /* The two phrase rows slide past each other. */
+    :global(html:not(.kivora-landing-lite)) .phrases { view-timeline: --kivora-phrases block; }
+    :global(html:not(.kivora-landing-lite)) .phraseRow { animation: kivora-row-a linear both; animation-timeline: --kivora-phrases; animation-range: cover 0% cover 100%; }
+    :global(html:not(.kivora-landing-lite)) .phraseRow + .phraseRow { animation-name: kivora-row-b; }
+
+    /* Scene cards settle in while their painted layers move at different speeds. */
+    :global(html:not(.kivora-landing-lite)) .sceneCard {
+      view-timeline: --kivora-scene block;
+      animation: kivora-card-in linear both; animation-timeline: --kivora-scene; animation-range: cover 0% cover 40%;
+    }
+    :global(html:not(.kivora-landing-lite)) .sceneCard [data-depth] { animation: kivora-depth linear both; animation-timeline: --kivora-scene; animation-range: cover 0% cover 100%; }
+    :global(html:not(.kivora-landing-lite)) .sceneCard [data-depth="sun"] { --depth-from: 60px; --depth-to: -30px; }
+    :global(html:not(.kivora-landing-lite)) .sceneCard [data-depth="far"] { --depth-from: 30px; --depth-to: -12px; }
+    :global(html:not(.kivora-landing-lite)) .sceneCard [data-depth="near"] { --depth-from: -10px; --depth-to: 26px; }
+    :global(html:not(.kivora-landing-lite)) .sceneCard [data-depth="mid"] { animation: none; }
+    :global(html:not(.kivora-landing-lite)) .sceneWindow { animation: kivora-window-in linear both; animation-timeline: --kivora-scene; animation-range: cover 0% cover 45%; }
+
+    /* Painted scenes behind Blitz and the closing card: the sun rises. */
+    :global(html:not(.kivora-landing-lite)) [data-parallax] { view-timeline: --kivora-parallax block; }
+    :global(html:not(.kivora-landing-lite)) [data-parallax] [data-depth] { --depth-to: 0px; animation: kivora-depth linear both; animation-timeline: --kivora-parallax; animation-range: cover 0% cover 70%; }
+    :global(html:not(.kivora-landing-lite)) [data-parallax] [data-depth="sun"] { --depth-from: 150px; }
+    :global(html:not(.kivora-landing-lite)) [data-parallax] [data-depth="far"] { --depth-from: 50px; }
+    :global(html:not(.kivora-landing-lite)) [data-parallax] [data-depth="mid"] { --depth-from: 30px; }
+    :global(html:not(.kivora-landing-lite)) [data-parallax] [data-depth="near"] { --depth-from: 10px; }
+
+    /* The big Kivora in the footer rises letter by letter. */
+    :global(html:not(.kivora-landing-lite)) .footer { view-timeline: --kivora-footer block; }
+    :global(html:not(.kivora-landing-lite)) .footerGiant span {
+      animation: kivora-giant linear both; animation-timeline: --kivora-footer;
+      animation-range: entry var(--from, 0%) entry var(--to, 100%);
+    }
+  }
+}
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .cta[data-magnetic] { transition: background-color .18s ease, box-shadow .2s ease; }
   .cta[data-magnetic]:hover, .cta[data-magnetic]:active { transform: none; }
@@ -555,6 +644,15 @@
 @keyframes kivora-spin { to { transform: rotate(1turn); } }
 @keyframes kivora-bars { to { transform: scaleY(1); } }
 @keyframes kivora-wave { from { transform: scaleY(.12); } }
+@keyframes kivora-drift { from { translate: 0 0; } to { translate: 0 var(--drift, 0px); } }
+@keyframes kivora-sink { from { translate: 0 -14%; } to { translate: 0 0; } }
+@keyframes kivora-light { from { opacity: .14; } to { opacity: 1; } }
+@keyframes kivora-row-a { from { translate: 4% 0; } to { translate: -22% 0; } }
+@keyframes kivora-row-b { from { translate: -24% 0; } to { translate: 2% 0; } }
+@keyframes kivora-card-in { from { scale: .9; translate: 0 40px; } to { scale: 1; translate: 0 0; } }
+@keyframes kivora-depth { from { translate: 0 var(--depth-from, 0px); } to { translate: 0 var(--depth-to, 0px); } }
+@keyframes kivora-window-in { from { translate: 0 36px; } to { translate: 0 0; } }
+@keyframes kivora-giant { from { translate: 0 70%; } to { translate: 0 0; } }
 @keyframes kivora-lift { from { opacity: .4; transform: translateY(14px); } }
 
 /* Tablet */

@@ -9,6 +9,7 @@ import BlitzPreview from '../BlitzPreview'
 import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview, { ConversationPreview } from '../PracticePreview'
 import BrandMark from '@/components/ui/BrandMark'
+import type { CSSProperties } from 'react'
 import HeroDemo from './HeroDemo'
 import FeatureStory from './FeatureStory'
 import PhraseRows from './PhraseRows'
@@ -261,7 +262,7 @@ function Footer() {
         </nav>
       </div>
       <div className={styles.footerBottom}><span>© {year} Kivora English</span><span>Feito no Brasil</span></div>
-      <p className={styles.footerGiant} data-footer-giant aria-hidden="true">{Array.from('Kivora', (letter, index) => <span key={index}>{letter}</span>)}</p>
+      <p className={styles.footerGiant} data-footer-giant aria-hidden="true">{Array.from('Kivora', (letter, index) => <span key={index} style={{ '--from': `${(index * 8 / 1.4).toFixed(2)}%`, '--to': `${((index * .08 + 1) / 1.4 * 100).toFixed(2)}%` } as CSSProperties}>{letter}</span>)}</p>
     </footer>
   )
 }

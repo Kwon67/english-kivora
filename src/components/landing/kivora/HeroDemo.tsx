@@ -28,6 +28,7 @@ export default function HeroDemo() {
     if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       const select = gsap.utils.selector(root)
       const one = (query: string) => select(query)[0] as HTMLElement
       const pill = one('[data-pill]')
@@ -128,12 +129,15 @@ export default function HeroDemo() {
       const watch = ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top', onToggle: self => { visible = self.isActive; sync() } })
       document.addEventListener('visibilitychange', sync)
 
-      // Layers drift apart as the hero scrolls away.
-      gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
-        .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
-        .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
-        .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
-        .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      // Layers drift apart as the hero scrolls away: scrubbed here on mouse screens, from CSS scroll-driven
+      // animation on touch screens (120 Hz scroll on iPhone outruns a 60 Hz JS scrub).
+      if (finePointer) {
+        gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
+          .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
+          .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
+          .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
+          .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      }
 
       return () => {
         document.removeEventListener('visibilitychange', sync)

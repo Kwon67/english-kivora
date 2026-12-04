@@ -12,7 +12,9 @@ export default function ParallaxScene({ className, children }: { className?: str
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+      // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
+      // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
       const select = gsap.utils.selector(root)
       gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom 60%', scrub: .9 } })
         .fromTo(select('[data-depth="sun"]'), { y: 150 }, { y: 0, ease: 'none' }, 0)
@@ -23,5 +25,5 @@ export default function ParallaxScene({ className, children }: { className?: str
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
 
-  return <div ref={root} className={className}>{children}</div>
+  return <div ref={root} data-parallax className={className}>{children}</div>
 }

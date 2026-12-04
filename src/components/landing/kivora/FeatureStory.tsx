@@ -30,7 +30,10 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
-    media.add({ wide: '(min-width: 1024px)', motion: '(prefers-reduced-motion: no-preference)' }, context => {
+    media.add({ wide: '(min-width: 1024px)', motion: '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)' }, context => {
+      // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
+      // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
+
       const { wide, motion } = context.conditions as { wide: boolean; motion: boolean }
       if (!motion) return
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
