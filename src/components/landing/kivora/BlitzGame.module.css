@@ -7,11 +7,11 @@
 
 /* Scoreboard */
 .board {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;
   padding: 14px 18px; background: var(--k-dark); color: #f3f2e8;
 }
-.mode { display: inline-flex; align-items: center; gap: 6px; color: var(--k-lime); font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
-.pips { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mode { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--k-lime); font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.pips { display: flex; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pips li { position: relative; width: 28px; height: 6px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .16); }
 .pips li::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--k-lime);
@@ -20,7 +20,7 @@
 .pips li[data-state='now']::after { transform: scaleX(.3); opacity: .6; }
 .pips li[data-state='right']::after { transform: scaleX(1); }
 .pips li[data-state='wrong']::after { transform: scaleX(1); background: #e6c98f; }
-.score { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 5px; min-width: 4.2em; color: var(--k-lime); font: 400 26px/1 var(--k-serif); font-variant-numeric: tabular-nums; }
+.score { flex: none; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 5px; min-width: 4.2em; color: var(--k-lime); font: 400 26px/1 var(--k-serif); font-variant-numeric: tabular-nums; }
 .score > span { display: inline-block; }
 .score small { color: rgb(214 238 124 / .6); font: 650 11px/1 var(--landing-sans, system-ui), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 
@@ -55,7 +55,7 @@
 .combo { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--k-lime); color: var(--k-ink); font-size: 12px; letter-spacing: .02em; text-transform: none; }
 .phrase { margin: 6px 0 16px; font: 400 clamp(32px, 3.8vw, 44px)/1.08 var(--k-serif); letter-spacing: -.025em; outline: none; }
 .phrase span { display: inline-block; }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: auto; }
 .tile {
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 10px 12px;
   border: 1px solid var(--k-line-strong); border-radius: 16px; background: #fff; color: var(--k-ink);
@@ -85,6 +85,28 @@
 .game .phrase:focus, .game .phrase:focus-visible, .game .resultTitle:focus, .game .resultTitle:focus-visible { outline: none; }
 
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Phones: no keyboard to hint at, so the A to D keys give way to the answer text; the check or cross lands as a
+   corner badge instead. The card hugs its content, so there is no gap between the phrase and the board. */
+@media (hover: none) and (pointer: coarse), (max-width: 560px) {
+  .tile { gap: 0; min-height: 58px; padding: 10px 14px; font-size: 16px; }
+  .tile kbd { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 99px; box-shadow: 0 0 0 3px var(--k-paper); }
+  .tile:not([data-result='right']):not([data-result='wrong']) kbd { display: none; }
+}
+@media (max-width: 560px) {
+  .board { gap: 10px; padding: 12px 14px; }
+  .mode { font-size: 12px; }
+  .pips { gap: 5px; }
+  .pips li { width: 20px; }
+  .score { min-width: 0; font-size: 24px; }
+  .stage { min-height: 252px; padding: 14px 14px 16px; }
+  .readyTitle { font-size: 30px; }
+  .play { margin-top: 18px; }
+  .count { font-size: 96px; }
+  .phrase { margin: 4px 0 14px; font-size: clamp(32px, 9vw, 40px); }
+  .tiles { margin-top: 0; }
+  .gain { top: 52px; right: 14px; font-size: 30px; }
+}
 
 @media (hover: hover) {
   .tile { transition: transform .2s var(--expo), border-color .2s ease; }
