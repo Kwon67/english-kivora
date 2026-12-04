@@ -20,31 +20,33 @@ function goToAnchor(target: HTMLElement, hash: string) {
   target.scrollIntoView({ behavior: 'instant' })
 }
 
-export default function JourneyMotion({ children, fontClasses }: { children: ReactNode; fontClasses: string }) {
+/** `sectionMotion={false}` leaves the hero and section entrances to the page itself, so two animation systems never move the same block. */
+export default function JourneyMotion({ children, fontClasses, sectionMotion = true }: { children: ReactNode; fontClasses: string; sectionMotion?: boolean }) {
   const root = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
   const anchorTransition = useRef<gsap.core.Timeline | null>(null)
   const lite = useLandingLite()
 
   useGSAP(() => {
+    if (!sectionMotion) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => setupHeroMotion(root.current!))
     return () => media.revert()
-  }, { scope: root })
+  }, { scope: root, dependencies: [sectionMotion] })
 
   useGSAP(() => {
     const html = document.documentElement
     html.classList.add('kivora-landing-scroll')
     html.classList.toggle('kivora-landing-lite', lite)
     const media = gsap.matchMedia()
-    if (!lite) {
+    if (!lite && sectionMotion) {
       media.add('(prefers-reduced-motion: no-preference)', () => setupSectionMotion(root.current!))
     }
     return () => {
       media.revert()
       html.classList.remove('kivora-landing-scroll', 'kivora-landing-lite')
     }
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root, dependencies: [lite, sectionMotion], revertOnUpdate: true })
 
   const { contextSafe } = useGSAP(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')

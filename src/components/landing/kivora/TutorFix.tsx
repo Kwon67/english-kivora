@@ -62,6 +62,8 @@ export default function TutorFix() {
       const on = (query: string) => () => { one(query).dataset.on = '' }
       const point = (index: number) => () => points.forEach((item, other) => { if (other === index) item.dataset.on = ''; else delete item.dataset.on })
 
+      // Already on screen (a reload that kept the scroll): show the finished exchange rather than blank it and replay it.
+      if (one('[data-fix-window]').getBoundingClientRect().top <= window.innerHeight * .72) return
       section.dataset.fixPlay = ''
       typed.textContent = ''
       const play = () => {

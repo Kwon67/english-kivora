@@ -117,9 +117,9 @@ function Memory() {
     <section id="revisao" className={styles.memory} aria-labelledby="memory-title">
       <div className={styles.memoryInner}>
         <div>
-          <p className={styles.kicker}>Revisão espaçada</p>
+          <p className={styles.kicker} data-rise>Revisão espaçada</p>
           <h2 data-reveal-lines id="memory-title">Memória <em>perfeita</em> para cada palavra.</h2>
-          <p>Você diz o quanto lembrou. A Kivora traz de volta o que você está quase esquecendo, na hora certa.</p>
+          <p data-rise=".1">Você diz o quanto lembrou. A Kivora traz de volta o que você está quase esquecendo, na hora certa.</p>
         </div>
         <MemoryCard />
       </div>
@@ -131,7 +131,7 @@ function Day() {
   return (
     <section id="seu-dia" className={styles.day} aria-labelledby="day-title">
       <div className={styles.dayHead}>
-        <p className={styles.kicker}>Sessões curtas</p>
+        <p className={styles.kicker} data-rise>Sessões curtas</p>
         <h2 data-reveal-lines id="day-title">Inglês em qualquer <em>brecha</em> do dia.</h2>
       </div>
       <DayCards />
@@ -143,7 +143,7 @@ function Phrases() {
   return (
     <section id="frases" className={styles.phraseSection} aria-labelledby="phrases-title">
       <div className={styles.phraseHead}>
-        <p className={styles.kicker}>Inglês da vida real</p>
+        <p className={styles.kicker} data-rise>Inglês da vida real</p>
         <h2 data-reveal-lines id="phrases-title">Frases que você vai usar <em>amanhã.</em></h2>
       </div>
       <PhraseRows />
@@ -155,11 +155,11 @@ function Levels() {
   return (
     <section id="seu-caminho" className={styles.split} aria-labelledby="levels-title">
       <div className={styles.splitCopy}>
-        <p className={styles.kicker}>Do A1 ao C2</p>
+        <p className={styles.kicker} data-rise>Do A1 ao C2</p>
         <h2 data-reveal-lines id="levels-title">Escolha seu nível e siga sua trilha.</h2>
-        <p>Explore as frases de cada etapa antes de criar a conta.</p>
+        <p data-rise=".1">Explore as frases de cada etapa antes de criar a conta.</p>
       </div>
-      <div className={styles.paperCard}><LevelExplorer /></div>
+      <div className={styles.paperCard} data-rise=".15"><LevelExplorer /></div>
     </section>
   )
 }
@@ -190,29 +190,29 @@ function Features() {
   return (
     <section id="recursos" className={styles.features} aria-labelledby="features-title">
       <div className={styles.featuresHead}>
-        <p className={styles.kicker}>Recursos</p>
+        <p className={styles.kicker} data-rise>Recursos</p>
         <h2 data-reveal-lines id="features-title">Do jeito que você estuda.</h2>
         <Cta>Começar grátis</Cta>
       </div>
       <div className={styles.featureGrid}>
         <article>
-          <h3>Vira app no celular</h3>
-          <p>Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
+          <h3 data-rise>Vira app no celular</h3>
+          <p data-rise=".08">Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
           <div className={styles.visualPhone}><span><Image src="/brand/kivora-mark.svg" alt="" width={44} height={52} unoptimized /></span></div>
         </article>
         <article>
-          <h3>Ouça antes de falar</h3>
-          <p>As frases têm áudio para treinar o ouvido e a pronúncia.</p>
+          <h3 data-rise>Ouça antes de falar</h3>
+          <p data-rise=".08">As frases têm áudio para treinar o ouvido e a pronúncia.</p>
           <ListenWave />
         </article>
         <article>
-          <h3>Revisões que se adaptam</h3>
-          <p>Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
+          <h3 data-rise>Revisões que se adaptam</h3>
+          <p data-rise=".08">Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
           <ReviewDeck />
         </article>
         <article>
-          <h3>Do seu jeito</h3>
-          <p>Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
+          <h3 data-rise>Do seu jeito</h3>
+          <p data-rise=".08">Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
           <ModeChat />
         </article>
       </div>
@@ -224,7 +224,7 @@ function Questions() {
   return (
     <section id="faq" className={styles.split} aria-labelledby="faq-title">
       <div className={styles.splitCopy}>
-        <p className={styles.kicker}>Dúvidas</p>
+        <p className={styles.kicker} data-rise>Dúvidas</p>
         <h2 data-reveal-lines id="faq-title">Perguntas frequentes</h2>
       </div>
       <LandingFAQ items={faqs} />
@@ -251,7 +251,7 @@ function FinalCall() {
 
 export default function KivoraLanding({ fontClasses }: { fontClasses: string }) {
   return (
-    <JourneyMotion fontClasses={fontClasses}>
+    <JourneyMotion fontClasses={fontClasses} sectionMotion={false}>
       <div className={styles.root}>
         <LandingNavigation links={links} headerClassName={styles.header} navClassName={styles.nav} />
         <main id="main-content" className={styles.main}>

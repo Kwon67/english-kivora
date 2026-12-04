@@ -49,19 +49,18 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
       }
     })
     // Touch screens: each card settles in once as it arrives, its painted layers landing one after another
-    // like a parallax played on a clock. CSS transitions, so the iPhone runs them at 120 Hz.
+    // like a parallax played on a clock. Browser-run animations, so the iPhone plays them at 120 Hz.
     media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
       const cleanups: (() => void)[] = []
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
         const select = gsap.utils.selector(card)
         const enter = (targets: Array<HTMLElement | SVGElement>, from: string, duration: number, delay: number, opacity?: number) =>
           cleanups.push(cssEnter(targets, { from, duration, delay, opacity, ease: easeOutExpo, trigger: card, start: 'top 88%' }))
-        enter([card], 'translate3d(0, 56px, 0) scale(.9)', 1.4, 0)
-        enter(select('[data-depth="near"]'), 'translate3d(0, 40px, 0)', 1.5, .08)
-        enter(select('[data-depth="mid"]'), 'translate3d(0, 70px, 0)', 1.8, .12)
-        enter(select('[data-depth="far"]'), 'translate3d(0, 100px, 0)', 2.1, .16)
-        enter(select('[data-depth="sun"]'), 'translate3d(0, 160px, 0) scale(.8)', 2.6, .2)
-        enter(select('[data-scene-window]'), 'translate3d(0, 90px, 0) rotate(-2deg)', 1.5, .28, 0)
+        // Three layers per card, not six: every moving layer inside a rounded, clipped card is one more surface the
+        // phone has to paint as the card arrives, and that is where Safari drops frames.
+        enter([card], 'translate3d(0, 56px, 0) scale(.92)', 1.4, 0)
+        enter(select('[data-depth="near"]'), 'translate3d(0, 48px, 0)', 1.6, .08)
+        enter(select('[data-scene-window]'), 'translate3d(0, 90px, 0) rotate(-2deg)', 1.5, .22, 0)
       }
       return () => cleanups.forEach(cleanup => cleanup())
     })
@@ -84,9 +83,9 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
       <div className={styles.storySteps}>
         {steps.map(step => (
           <article key={step.id} id={`etapa-${step.id}`} data-story-step className={styles.storyStep}>
-            <p className={styles.storyLabel}>{step.label}</p>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
+            <p className={styles.storyLabel} data-rise>{step.label}</p>
+            <h3 data-rise=".06">{step.title}</h3>
+            <p data-rise=".12">{step.text}</p>
             <div data-scene-card className={styles.sceneCard}>
               <Scenery name={step.scene} />
               <div data-scene-window className={styles.sceneWindow}>

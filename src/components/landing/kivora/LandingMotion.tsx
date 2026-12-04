@@ -43,7 +43,7 @@ export default function LandingMotion() {
       const cleanups: (() => void)[] = []
 
       // Headings: split once the fonts have their final metrics, so lines break where the reader will see them.
-      // The rise itself is a CSS transition (see cssEnter), so it stays smooth on 120 Hz iPhones.
+      // The rise itself is a browser-run animation (see cssEnter), so it stays smooth on 120 Hz iPhones.
       const revealHeadings = () => {
         for (const heading of document.querySelectorAll<HTMLElement>('[data-reveal-lines]')) {
           if (heading.getBoundingClientRect().top <= fold) continue
@@ -57,6 +57,15 @@ export default function LandingMotion() {
       }
       let live = true
       document.fonts.ready.then(() => { if (live) revealHeadings() })
+
+      // Copy without an entrance of its own (kickers, captions, panels) rises once as it arrives. The value of
+      // data-rise is a delay, so neighbours that arrive together still land one after another.
+      for (const element of document.querySelectorAll<HTMLElement>('[data-rise]')) {
+        cleanups.push(cssEnter([element], {
+          from: 'translate3d(0, 26px, 0)', opacity: 0, duration: 1, ease: easeOutExpo, delay: Number(element.dataset.rise) || 0,
+          trigger: element, start: 'top 92%',
+        }))
+      }
 
       const facts = document.querySelector<HTMLElement>('[data-facts]')
       if (facts && facts.getBoundingClientRect().top > fold) {
@@ -76,7 +85,7 @@ export default function LandingMotion() {
       }
 
       // Blitz: the word snaps in letter by letter, the copy follows, then the game card swings up out of the
-      // scene in 3D. All CSS transitions started once, so they run on the compositor at the screen's rate.
+      // scene in 3D. All browser-run animations started once, so they run on the compositor at the screen's rate.
       const blitzWord = document.querySelector<HTMLElement>('[data-blitz-word]')
       if (blitzWord) {
         const run = () => {

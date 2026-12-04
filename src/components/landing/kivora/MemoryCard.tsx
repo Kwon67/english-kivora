@@ -28,6 +28,8 @@ export default function MemoryCard() {
       if (!card) return
       const typed = card.querySelector<HTMLElement>('[data-ask]')
       if (!typed) return
+      // Already on screen (a reload that kept the scroll): leave it typed out rather than blank it and play it again.
+      if (card.getBoundingClientRect().top <= window.innerHeight * .8) return
       // The rows, chips and meter enter on CSS transitions (compositor-driven, smooth on iOS while the page scrolls);
       // JS only types the question and flips one attribute.
       card.dataset.armed = 'true'
