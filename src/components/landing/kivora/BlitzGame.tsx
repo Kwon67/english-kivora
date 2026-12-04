@@ -93,6 +93,7 @@ export default function BlitzGame() {
       if (round === rounds.length - 1) {
         const score = [...history, right].filter(Boolean).length
         landingTrack('blitz_finished', { score, total: rounds.length })
+        setOutcome(null)
         setStage('done')
         requestAnimationFrame(() => prompt.current?.focus({ preventScroll: true }))
         return
