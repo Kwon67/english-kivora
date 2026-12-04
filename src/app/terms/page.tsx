@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
-import PublicFrame from '@/components/public/PublicFrame'
-import styles from '@/components/public/PublicFrame.module.css'
+import GranolaFrame from '@/components/public/granola/GranolaFrame'
+import GranolaHero from '@/components/public/granola/GranolaHero'
+import GranolaStage from '@/components/public/granola/GranolaStage'
+import styles from '@/components/public/granola/Granola.module.css'
 
 export const metadata: Metadata = {
   title: {
@@ -33,14 +35,18 @@ const terms = [
 ]
 
 export default function TermsPage() {
-  return <PublicFrame backHref="/register" backLabel="Voltar para criar conta">
-    <article className={styles.article}>
-      <header>
-        <p className={styles.kicker}>Termos de uso</p>
-        <h1>Regras simples para aprender melhor</h1>
-        <p>Estes termos resumem as condições principais para usar o Kivora English. O objetivo é manter a experiência clara, segura e focada em aprendizado.</p>
-      </header>
-      {terms.map(item => <section key={item.title}><h2>{item.title}</h2><p>{item.description}</p></section>)}
-    </article>
-  </PublicFrame>
+  return <GranolaFrame>
+    <GranolaHero kicker="Termos de uso" title="Regras simples para aprender melhor">
+      <p>Estes termos resumem as condições principais para usar o Kivora English. O objetivo é manter a experiência clara, segura e focada em aprendizado.</p>
+    </GranolaHero>
+    <GranolaStage scene="field" variant="doc" labelledBy="page-title">
+      <div className={styles.doc}>
+        {terms.map((item, index) => (
+          <section key={item.title} className={styles.item} data-rise>
+            <span>{String(index + 1).padStart(2, '0')}</span><h2>{item.title}</h2><p>{item.description}</p>
+          </section>
+        ))}
+      </div>
+    </GranolaStage>
+  </GranolaFrame>
 }

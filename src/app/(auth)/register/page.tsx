@@ -11,8 +11,11 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthShell
-      eyebrow="SUA JORNADA COMEÇA AQUI"
+      eyebrow="Sua jornada começa aqui"
       title="Criar conta"
+      scene="field"
+      current="/register"
+      sticker={{ en: 'Hello!', pt: 'Olá!' }}
       description={
         <>
           Já tem uma conta? <Link href="/login">Entrar</Link>

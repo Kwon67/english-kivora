@@ -28,7 +28,8 @@ const words = (line: string) => line.split(' ').flatMap((word, index) => [
  * underline as you reach them, and the name that answers the pointer. Every move is transform or opacity, played
  * by CSS; the clock only swaps the line, and it stops while the footer is off screen.
  */
-export default function Footer() {
+/** `base` is '/' away from the landing, so the product links lead back to its sections. */
+export default function Footer({ base = '' }: { base?: '' | '/' }) {
   const root = useRef<HTMLElement>(null)
   const lite = useLandingLite()
   const [index, setIndex] = useState(0)
@@ -126,7 +127,7 @@ export default function Footer() {
           <p>Inglês do A1 ao C2, praticado todo dia.</p>
         </div>
         <nav aria-label="Rodapé" className={styles.footerCols}>
-          <div data-footer-col><p>Produto</p><a href="#como-funciona">Como funciona</a><a href="#seu-caminho">Níveis</a><a href="#blitz">Blitz</a><a href="#precos">Plano gratuito</a></div>
+          <div data-footer-col><p>Produto</p><a href={`${base}#como-funciona`}>Como funciona</a><a href={`${base}#seu-caminho`}>Níveis</a><a href={`${base}#blitz`}>Blitz</a><a href={`${base}#precos`}>Plano gratuito</a></div>
           <div data-footer-col><p>Conta</p><Link href="/login" transitionTypes={['kivora-auth']}>Entrar</Link><Link href="/register" transitionTypes={['kivora-auth']}>Criar conta</Link></div>
           <div data-footer-col><p>Kivora</p><Link href="/contato">Contato</Link><Link href="/privacy">Privacidade</Link><Link href="/terms">Termos de uso</Link></div>
         </nav>

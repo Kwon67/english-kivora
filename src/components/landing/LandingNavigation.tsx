@@ -10,7 +10,9 @@ import LandingWordmark from './LandingWordmark'
 import styles from './MindmarketLanding.module.css'
 
 
-export default function LandingNavigation({ links, headerClassName = '', navClassName = '' }: { links: { href: string; label: string }[]; headerClassName?: string; navClassName?: string }) {
+/** `current` names the page the bar sits on, so it never offers a link to the page itself. Away from the landing there is
+ * no hero button to wait for, so the signup button shows from the start. */
+export default function LandingNavigation({ links, headerClassName = '', navClassName = '', current }: { links: { href: string; label: string }[]; headerClassName?: string; navClassName?: string; current?: '/login' | '/register' }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const animation = useRef<gsap.core.Timeline | null>(null)
@@ -62,7 +64,7 @@ export default function LandingNavigation({ links, headerClassName = '', navClas
 
   useEffect(() => {
     const signup = document.getElementById('hero-signup')
-    if (!signup) return
+    if (!signup) { setPastHeroSignup(true); return }
     const observer = new IntersectionObserver(([entry]) => {
       setPastHeroSignup(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0)
     })
@@ -93,8 +95,8 @@ export default function LandingNavigation({ links, headerClassName = '', navClas
         <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>
         <div className={styles.navLinks}>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>
         <div className={styles.navActions}>
-          <Link href="/login" transitionTypes={['kivora-auth']} className={styles.login}>Entrar <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          <Link href="/register" transitionTypes={['kivora-auth']} data-past-hero={pastHeroSignup} className={styles.navCta}>Começar grátis <span className={styles.menuCtaIcon}><ArrowUpRight size={17} aria-hidden="true" /></span></Link>
+          {current !== '/login' && <Link href="/login" transitionTypes={['kivora-auth']} className={styles.login}>Entrar <ArrowUpRight size={15} aria-hidden="true" /></Link>}
+          {current !== '/register' && <Link href="/register" transitionTypes={['kivora-auth']} data-past-hero={pastHeroSignup} className={styles.navCta}>Começar grátis <span className={styles.menuCtaIcon}><ArrowUpRight size={17} aria-hidden="true" /></span></Link>}
           <button ref={trigger} className={styles.menuTrigger} aria-label="Abrir menu" aria-expanded={open} aria-controls="kivora-mobile-menu" onClick={show}>Menu <span className={styles.menuGlyph} aria-hidden="true" /></button>
         </div>
       </nav>
@@ -127,10 +129,10 @@ export default function LandingNavigation({ links, headerClassName = '', navClas
           ))}
         </nav>
         <div className={styles.menuBottom} data-menu-item>
-          <Link href="/login" transitionTypes={['kivora-auth']} onClick={event => navigate(event, '/login')}>Já tenho uma conta <ArrowRight size={19} aria-hidden="true" /></Link>
-          <Link href="/register" transitionTypes={['kivora-auth']} onClick={event => navigate(event, '/register')} className={styles.navCta}>
+          {current !== '/login' && <Link href="/login" transitionTypes={['kivora-auth']} onClick={event => navigate(event, '/login')}>Já tenho uma conta <ArrowRight size={19} aria-hidden="true" /></Link>}
+          {current !== '/register' && <Link href="/register" transitionTypes={['kivora-auth']} onClick={event => navigate(event, '/register')} className={styles.navCta}>
             Começar grátis <span className={styles.menuCtaIcon}><ArrowUpRight size={20} aria-hidden="true" /></span>
-          </Link>
+          </Link>}
         </div>
         <p className={styles.menuNote} data-menu-item>Seu próximo <span lang="en">hello</span> começa aqui.</p>
       </div>

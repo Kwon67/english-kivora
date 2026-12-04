@@ -23,6 +23,7 @@ import TutorFix from './TutorFix'
 import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
 import Footer from './Footer'
+import RiseWords from './RiseWords'
 import LandingTracking from './LandingTracking'
 import styles from './KivoraLanding.module.css'
 
@@ -69,17 +70,6 @@ function NextStep({ note, align = 'center' }: { note: string; align?: 'center' |
       <p>{note}</p>
     </div>
   )
-}
-
-/** Words that rise out of their own line on first paint. Plain CSS, so the title shows up without waiting for scripts. */
-function RiseWords({ text, from = 0 }: { text: string; from?: number }) {
-  const words = text.split(' ')
-  return words.map((word, index) => (
-    <span key={index}>
-      <span className={styles.riseWord}><span style={{ '--i': from + index } as React.CSSProperties}>{word}</span></span>
-      {index < words.length - 1 && ' '}
-    </span>
-  ))
 }
 
 function Hero() {

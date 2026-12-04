@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import PublicFrame from '@/components/public/PublicFrame'
-import styles from '@/components/public/PublicFrame.module.css'
+import GranolaFrame from '@/components/public/granola/GranolaFrame'
+import GranolaHero from '@/components/public/granola/GranolaHero'
+import GranolaStage from '@/components/public/granola/GranolaStage'
+import styles from '@/components/public/granola/Granola.module.css'
 
 export const metadata: Metadata = {
   title: {
@@ -34,15 +36,22 @@ const practices = [
 ]
 
 export default function PrivacyPage() {
-  return <PublicFrame backHref="/#como-funciona" backLabel="Voltar para a landing">
-    <article className={styles.article}>
-      <header>
-        <p className={styles.kicker}>Privacidade</p>
-        <h1>Suas práticas, seus dados, seu ritmo</h1>
-        <p>Esta página resume como pensamos privacidade no Kivora English. Mantemos a coleta enxuta, usamos dados para personalização e protegemos seu histórico de aprendizado por design.</p>
-      </header>
-      {practices.map(item => <section key={item.title}><h2>{item.title}</h2><p>{item.description}</p></section>)}
-      <section><h2>Contato</h2><p>Para dúvidas sobre privacidade, <Link href="/contato">fale conosco</Link>.</p></section>
-    </article>
-  </PublicFrame>
+  return <GranolaFrame>
+    <GranolaHero kicker="Privacidade" title="Suas práticas, seus dados, seu ritmo">
+      <p>Esta página resume como pensamos privacidade no Kivora English. Mantemos a coleta enxuta, usamos dados para personalização e protegemos seu histórico de aprendizado por design.</p>
+    </GranolaHero>
+    <GranolaStage scene="lake" variant="doc" labelledBy="page-title">
+      <div className={styles.doc}>
+        {practices.map((item, index) => (
+          <section key={item.title} className={styles.item} data-rise>
+            <span>{String(index + 1).padStart(2, '0')}</span><h2>{item.title}</h2><p>{item.description}</p>
+          </section>
+        ))}
+        <section className={styles.item} data-rise>
+          <span>{String(practices.length + 1).padStart(2, '0')}</span><h2>Contato</h2>
+          <p>Para dúvidas sobre privacidade, <Link href="/contato">fale conosco</Link>.</p>
+        </section>
+      </div>
+    </GranolaStage>
+  </GranolaFrame>
 }

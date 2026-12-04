@@ -8,8 +8,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { confirmation, next } = await searchParams
   return (
     <AuthShell
-      eyebrow="BOM TER VOCÊ DE VOLTA"
+      eyebrow="Bom ter você de volta"
       title="Entrar"
+      scene="dawn"
+      current="/login"
+      sticker={{ en: 'Welcome back!', pt: 'Que bom te ver!' }}
       description={
         <>
           Novo no Kivora? <Link href="/register">Criar conta</Link>
