@@ -81,7 +81,7 @@ export default function ModeChat() {
   }, [])
 
   function choose(mode: Mode) {
-    quietUntil.current = Date.now() + 9000
+    quietUntil.current = Date.now() + 14000
     idle.current = false
     setPlay(current => ({ mode, run: current.run + 1 }))
   }
