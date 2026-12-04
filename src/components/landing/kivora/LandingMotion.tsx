@@ -43,6 +43,15 @@ export default function LandingMotion() {
         })
       }
 
+      // The closing window lifts onto the scene once, on a clock, so nothing large keeps moving under the scroll.
+      const closing = document.querySelector<HTMLElement>('[data-final-window]')
+      if (closing && closing.getBoundingClientRect().top > fold) {
+        gsap.from(closing, {
+          y: 90, scale: .9, opacity: 0, duration: 1.3, ease: 'expo.out', force3D: true, clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: closing, start: 'top 88%', once: true },
+        })
+      }
+
       const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
       if (giant) {
         gsap.fromTo(giant.children, { yPercent: 70 }, {

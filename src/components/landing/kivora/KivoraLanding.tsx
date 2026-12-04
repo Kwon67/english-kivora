@@ -232,7 +232,7 @@ function FinalCall() {
   return (
     <section id="precos" className={styles.final} aria-labelledby="final-title">
       <ParallaxScene className={styles.finalScene}><Scenery name="dawn" /></ParallaxScene>
-      <div className={`${styles.finalInner} ${styles.finalWindow}`}>
+      <div className={`${styles.finalInner} ${styles.finalWindow}`} data-final-window>
         <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
         <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en">hello</em> começa aqui.</h2>
         <p>Plano gratuito com flashcards, tutor de IA, Blitz e acompanhamento do seu progresso.</p>

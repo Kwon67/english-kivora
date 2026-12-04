@@ -487,17 +487,9 @@
   :global(html:not(.kivora-landing-lite)) .fixTrack { height: 250vh; }
   :global(html:not(.kivora-landing-lite)) .fixSticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 90px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    :global(html:not(.kivora-landing-lite)) .finalWindow { animation: kivora-window-in linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
-    :global(html:not(.kivora-landing-lite)) .memory h2 em { display: inline-block; animation: kivora-tilt linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
-  }
-}
-@keyframes kivora-window-in { from { opacity: .3; scale: .84; translate: 0 90px; } }
-@keyframes kivora-tilt { from { rotate: -8deg; translate: 0 .3em; } }
 /* Layers that scroll moves get their own surface up front, so each frame only slides finished pictures. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile, .finalWindow) { will-change: transform; }
+  :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
   :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: opacity; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {

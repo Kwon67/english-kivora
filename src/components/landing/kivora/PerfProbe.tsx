@@ -8,10 +8,10 @@ export default function PerfProbe() {
     const params = new URLSearchParams(location.search)
     if (!params.has('perf')) return
     const speed = Number(params.get('perf')) || 1400
-    const longTasks: number[] = []
+    const longTasks: { start: number; duration: number }[] = []
     let observer: PerformanceObserver | undefined
     try {
-      observer = new PerformanceObserver(list => { for (const entry of list.getEntries()) longTasks.push(Math.round(entry.duration)) })
+      observer = new PerformanceObserver(list => { for (const entry of list.getEntries()) longTasks.push({ start: entry.startTime, duration: Math.round(entry.duration) }) })
       observer.observe({ type: 'longtask', buffered: false })
     } catch {}
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > div, footer'))
@@ -23,11 +23,11 @@ export default function PerfProbe() {
     const timer = setTimeout(() => {
       scrollTo(0, 0)
       const max = document.documentElement.scrollHeight - innerHeight
-      const frames: { dt: number; where: string }[] = []
+      const frames: { dt: number; at: number; where: string }[] = []
       let start = 0, last = 0
       const step = (now: number) => {
         if (!start) { start = last = now; requestAnimationFrame(step); return }
-        frames.push({ dt: now - last, where: label(scrollY) })
+        frames.push({ dt: now - last, at: now, where: label(scrollY) })
         last = now
         const y = Math.min(max, (now - start) / 1000 * speed)
         scrollTo(0, y)
@@ -41,7 +41,7 @@ export default function PerfProbe() {
         setText([
           `${innerWidth}x${innerHeight} cores ${navigator.hardwareConcurrency} lite ${document.documentElement.classList.contains('kivora-landing-lite')}`,
           `frames ${frames.length} fps ${(frames.length / total * 1000).toFixed(1)} p50 ${dts[dts.length >> 1].toFixed(1)} p95 ${dts[Math.floor(dts.length * .95)].toFixed(1)} max ${dts[dts.length - 1].toFixed(0)}`,
-          `slow>25ms ${slow.length} (${(slow.length / frames.length * 100).toFixed(1)}%) longtasks ${longTasks.length} [${longTasks.slice(0, 8).join(',')}]`,
+          `slow>25ms ${slow.length} (${(slow.length / frames.length * 100).toFixed(1)}%) longtasks ${longTasks.length} [${longTasks.slice(0, 8).map(task => `${task.duration}@${frames.find(frame => frame.at >= task.start)?.where ?? (task.start < start ? 'before' : 'after')}`).join(', ')}]`,
           ...Object.entries(bySection).map(([where, [count, bad]]) => `${where}: ${bad}/${count}`),
         ].join('\n'))
       }
