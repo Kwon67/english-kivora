@@ -36,6 +36,7 @@ export default function ModeChat() {
     if (!inView.current || document.hidden) { idle.current = true; return }
     const wait = quietUntil.current - Date.now()
     if (wait > 0) { retry.current = window.setTimeout(advance, wait); return }
+    idle.current = false
     setPlay(current => ({ mode: other(current.mode), run: current.run + 1 }))
   }, [])
 
@@ -81,6 +82,7 @@ export default function ModeChat() {
 
   function choose(mode: Mode) {
     quietUntil.current = Date.now() + 9000
+    idle.current = false
     setPlay(current => ({ mode, run: current.run + 1 }))
   }
 
