@@ -581,7 +581,7 @@
   .panelLime { top: 0; width: 64%; height: 72%; border-radius: 24px; }
   .panelHalftone { top: 18%; width: 58%; height: 66%; border-radius: 24px; }
   .sticker { left: -2px; top: 4px; }
-  .window { position: relative; left: auto; top: auto; width: 100%; padding-top: 14px; border-radius: 20px; }
+  .window { position: relative; left: auto; top: auto; width: 100%; padding-top: 14px; padding-bottom: 48px; border-radius: 20px; }
   .windowTitle { margin-top: 16px; }
   .speaker { width: 42px; }
   .tile { position: relative; right: auto; bottom: auto; width: 74%; margin: -28px 0 0 auto; }
