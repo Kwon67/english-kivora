@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, MonitorSmartphone } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
-import LevelExplorer from '../LevelExplorer'
+import LevelPath from './LevelPath'
 import BlitzPreview from '../BlitzPreview'
 import HeroFlashcard from '../HeroFlashcard'
 import PracticePreview, { ConversationPreview } from '../PracticePreview'
@@ -159,7 +159,7 @@ function Levels() {
         <h2 data-reveal-lines id="levels-title">Escolha seu nível e siga sua trilha.</h2>
         <p data-rise=".1">Explore as frases de cada etapa antes de criar a conta.</p>
       </div>
-      <div className={styles.paperCard} data-rise=".15"><LevelExplorer /></div>
+      <div className={styles.paperCard} data-rise=".15"><LevelPath /></div>
     </section>
   )
 }
