@@ -374,6 +374,7 @@
 .nextStep[data-align="start"] { justify-content: flex-start; width: auto; margin-top: clamp(28px, 3vw, 40px); }
 .nextStep p { margin: 0; color: var(--k-muted); font-size: 14px; }
 .how .nextStep { width: auto; }
+.memory .nextStep p { color: #3d4a2a; }
 
 .demoNote { margin: 12px 0 0; color: var(--k-muted); font-size: 13px; text-align: center; }
 
