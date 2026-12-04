@@ -27,6 +27,9 @@
   overflow-x: clip;
 }
 .root h1, .root h2, .root h3 { font-weight: 400; text-wrap: balance; }
+.root p, .root li { text-wrap: pretty; }
+/* The app theme gives every box a squircle corner, which flattens pills; the landing uses round corners. */
+.root, .root * { corner-shape: round; }
 .main { display: block; }
 
 /* Floating pill navigation */
@@ -151,7 +154,7 @@
   font: 400 clamp(48px, 9.6vw, 196px)/.9 var(--k-serif); letter-spacing: -.055em;
 }
 .band {
-  position: relative; z-index: 1; margin-top: calc(-1 * clamp(26px, 4.6vw, 92px));
+  position: relative; z-index: 1; margin-top: calc(-1 * clamp(12px, 2vw, 40px));
   padding: clamp(64px, 8vw, 116px) var(--gutter); color: #eeede2;
   background: var(--k-grain), var(--k-dark); background-blend-mode: overlay, normal;
 }
@@ -203,6 +206,7 @@
   background: #fffdf8; border-radius: 22px 22px 0 0; box-shadow: 0 -24px 70px -26px rgb(29 32 25 / .45);
 }
 .sceneDemo { margin-top: 16px; min-width: 0; container: practice / inline-size; }
+.sceneDemo > :first-child { margin-inline: 0; }
 
 /* Phrase rows */
 .phraseSection { margin-top: var(--k-space); overflow: hidden; padding-bottom: 12px; }
@@ -246,7 +250,7 @@
 .blitzScene { position: absolute; inset: 0; z-index: -1; }
 .blitz .kicker { color: var(--k-lime); }
 .blitz :focus-visible { outline-color: var(--k-lime); }
-.blitzWord { margin: 10px 0 18px; color: var(--k-lime); font: italic 400 clamp(96px, 15vw, 232px)/.8 var(--k-serif); letter-spacing: -.055em; }
+.blitz .blitzWord { font-synthesis: style; margin: 10px 0 18px; color: var(--k-lime); font: italic 400 clamp(96px, 15vw, 232px)/.8 var(--k-serif); letter-spacing: -.055em; }
 .blitzCopy > p:not(.kicker) { max-width: 25em; margin: 0; color: #d9dccd; font-size: 17px; }
 .inlineLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 30px; }
 .textLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #f3f2e8; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; }
@@ -348,9 +352,11 @@
   }
 }
 :global(html.kivora-landing-lite) .mark::before { animation: none; }
-:global(html.kivora-landing-lite) .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; }
+:global(html.kivora-landing-lite) .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+:global(html.kivora-landing-lite) .phraseRow + .phraseRow { margin-left: 0; }
+:global(html.kivora-landing-lite) .phraseCard { scroll-snap-align: start; }
 @media (prefers-reduced-motion: reduce) {
-  .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .phraseRow + .phraseRow { margin-left: 0; }
   .phraseCard { scroll-snap-align: start; }
 }
@@ -382,10 +388,12 @@
   .listening { top: 12px; right: 12px; }
   .speaker { width: 42px; }
   .tile { position: relative; right: auto; bottom: auto; width: 74%; margin: -28px 0 0 auto; }
+  .hero h1 { font-size: clamp(48px, 13vw, 96px); }
   .statement p { white-space: normal; font-size: 15vw; line-height: .92; }
   .facts { grid-template-columns: repeat(2, 1fr); }
   .facts li { padding-inline: 12px; border: 0 !important; border-bottom: 1px dashed rgb(255 255 255 / .14) !important; }
   .facts li::after { display: none; }
+  .facts li:nth-last-child(-n + 2) { border-bottom: 0 !important; }
   .sceneCard { min-height: 0; padding-top: 44px; border-radius: 24px; }
   .featureGrid { grid-template-columns: 1fr; }
   .footerCols { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }

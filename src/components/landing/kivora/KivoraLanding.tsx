@@ -125,7 +125,7 @@ function Blitz() {
       <div className={styles.blitzCopy}>
         <p className={styles.kicker}>Desafio semanal</p>
         <h2 id="blitz-title" className={styles.blitzWord}>Blitz</h2>
-        <p>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui do lado.</p>
+        <p>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
         <div className={styles.inlineLinks}>
           <Cta tone="light">Criar conta para jogar</Cta>
           <Link href="/blitz" transitionTypes={['kivora-auth']} className={styles.textLink}>Abrir o Blitz <ArrowUpRight size={16} aria-hidden="true" /></Link>
