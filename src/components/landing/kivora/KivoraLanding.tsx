@@ -15,6 +15,7 @@ import PhraseRows from './PhraseRows'
 import ParallaxScene from './ParallaxScene'
 import Scenery from './Scenery'
 import RisingStatement from './RisingStatement'
+import PerfProbe from './PerfProbe'
 import styles from './KivoraLanding.module.css'
 
 const links = [
@@ -239,6 +240,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
           <FinalCall />
         </main>
         <Footer />
+        <PerfProbe />
       </div>
     </JourneyMotion>
   )

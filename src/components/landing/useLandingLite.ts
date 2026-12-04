@@ -6,6 +6,7 @@ type DeviceNavigator = Navigator & { deviceMemory?: number; connection?: EventTa
 const getConnection = () => (navigator as DeviceNavigator).connection
 
 export function isLandingLite() {
+  if (new URLSearchParams(location.search).get('motion') === 'full') return false // PROBE: remove before merge
   const { hardwareConcurrency, deviceMemory } = navigator as DeviceNavigator
   const connection = getConnection()
   return Boolean((hardwareConcurrency > 0 && hardwareConcurrency <= 2)
