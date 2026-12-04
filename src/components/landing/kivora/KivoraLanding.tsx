@@ -23,7 +23,6 @@ import TutorFix from './TutorFix'
 import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
 import Footer from './Footer'
-import PerfProbe from './PerfProbe'
 import LandingTracking from './LandingTracking'
 import styles from './KivoraLanding.module.css'
 
@@ -294,7 +293,6 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         </main>
         <Footer />
         <LandingMotion />
-        <PerfProbe />
         <LandingTracking />
       </div>
     </JourneyMotion>
