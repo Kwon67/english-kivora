@@ -22,11 +22,12 @@ export default function DashboardOverview({ username, level, estimatedLevel, com
 
   return <div className="focus-home courses-overview">
     <header className="focus-home-header">
-      <div><p className="editorial-eyebrow">Seu espaço</p><h1>Vamos praticar, <span>{name}?</span></h1></div>
+      <div className="g-head"><p className="g-sticker">Seu espaço</p><h1 className="g-title">Vamos praticar, <em>{name}?</em></h1></div>
       <div className="focus-streak"><Flame size={18} aria-hidden="true" /><strong>{streak}</strong><span>{streak === 1 ? 'dia' : 'dias'} seguidos</span></div>
     </header>
     <div className="focus-main-grid">
       <section className="focus-session" aria-labelledby="next-step-title">
+        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Próximo passo</span><span>Trilha · {level}</span></div>
         <div className="focus-session-top"><span>{kicker}</span><CourseIcon size={24} aria-hidden="true" /></div>
         <h2 id="next-step-title">{action.title}</h2>
         <div className="focus-session-bottom">
@@ -35,6 +36,7 @@ export default function DashboardOverview({ username, level, estimatedLevel, com
         </div>
       </section>
       <section className="focus-today" aria-labelledby="today-title">
+        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Plano de hoje</span><span>{dailyPercent}%</span></div>
         <div className="focus-section-label"><h2 id="today-title">Hoje</h2><span>{dailyPercent}%</span></div>
         <Progress value={dailyPercent} label="Plano diário concluído" />
         <dl className="focus-today-stats"><div><dt>Para revisar</dt><dd>{due}</dd></div><div><dt>Revisadas</dt><dd>{reviewed}</dd></div></dl>

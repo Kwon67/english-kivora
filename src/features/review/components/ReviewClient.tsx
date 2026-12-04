@@ -1,12 +1,10 @@
 'use client'
 
-import SpotIllustration from '@/components/illustrations/SpotIllustration'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
-import StudioHero from '@/components/learning/StudioHero'
-import { ArrowRight, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
 import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -133,21 +131,27 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
   })
-  if (initialLoadStatus !== 'ok' && !active) return <ProductMotion className="study-desk"><div className="study-finish"><RotateCcw size={32} /><h1>Não foi possível<br />abrir a revisão.</h1><button className="product-primary" onClick={() => window.location.reload()}>Tentar novamente</button><Link href="/library">Abrir coleção</Link></div></ProductMotion>
-  if (!active && pending.length) return <ProductMotion className="study-desk"><div className="study-finish" role="status"><SpotIllustration motif="moon" className="mx-auto h-10 w-10" /><span className="product-kicker">PAUSA PARA FIXAR</span><h1>Mais uma chance<br />em instantes.</h1><p>Próxima revisão prevista para {new Date(Math.min(...pending.map(item => item.dueAt))).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Ela volta automaticamente enquanto esta página estiver aberta.</p><Link className="product-text-link" href="/library">Abrir coleção <ArrowRight size={16} /></Link></div><PracticeRoutes /></ProductMotion>
-  if (!active) return <div className="study-desk study-desk--review">
-    <StudioHero ornament={completed ? 'sunflower' : 'sun'} label={completed ? 'Sessão concluída' : 'Revisão em dia'} title={completed ? 'Bom trabalho.' : 'Tudo em dia.'}
-      description={completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}.` : 'Sua revisão está em dia. Experimente usar o inglês em uma situação nova.'}>
-      <Link href="/today">Praticar em contexto <ArrowRight size={16} /></Link>
-      <Link href="/library">Abrir coleção</Link>
-      {completed > 0 && <button onClick={() => window.location.reload()}>Ver próximas revisões</button>}
-    </StudioHero><PracticeRoutes />
+  if (initialLoadStatus !== 'ok' && !active) return <div className="study-desk" data-granola="review"><header className="g-head"><p className="g-sticker">Revisão</p><h1 className="g-title">Não abriu agora.</h1><p className="g-lead">Não foi possível carregar sua fila. Tente de novo em instantes.</p><div className="g-actions"><button type="button" className="g-pill" onClick={() => window.location.reload()}>Tentar novamente <RotateCcw size={16} aria-hidden="true" /></button><Link href="/library" className="g-pill g-pill--ghost">Abrir coleção</Link></div></header></div>
+  if (!active && pending.length) return <div className="study-desk" data-granola="review"><header className="g-head" role="status"><p className="g-sticker">Pausa para fixar</p><h1 className="g-title">Mais uma chance em instantes.</h1><p className="g-lead">A próxima volta às {new Date(Math.min(...pending.map(item => item.dueAt))).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, sozinha, enquanto esta página estiver aberta.</p><div className="g-actions"><Link href="/library" className="g-pill g-pill--ghost">Abrir coleção <ArrowRight size={16} aria-hidden="true" /></Link></div></header><PracticeRoutes /></div>
+  if (!active) return <div className="study-desk study-desk--review" data-granola="review">
+    <header className="g-head">
+      <p className="g-sticker">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
+      <h1 className="g-title">{completed ? 'Bom trabalho.' : 'Tudo em dia.'}</h1>
+      <p className="g-lead">{completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}. As próximas voltam no momento certo.` : 'Sua revisão está em dia. Experimente usar o inglês em uma situação nova.'}</p>
+      <div className="g-actions">
+        <Link href="/today" className="g-pill">Praticar em contexto <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <Link href="/library" className="g-pill g-pill--ghost">Abrir coleção</Link>
+        {completed > 0 && <button type="button" className="g-pill g-pill--ghost" onClick={() => window.location.reload()}>Ver próximas revisões</button>}
+      </div>
+    </header>
+    <PracticeRoutes />
   </div>
-  return <div ref={reviewRoot} className="study-desk study-desk--review" data-testid="review-page">
+  return <div ref={reviewRoot} className="study-desk study-desk--review" data-testid="review-page" data-granola="review">
     <div className="review-session">
-      <StudioHero title="Revisão" ornament="pencil" compact>
-        <Link href="/add"><Plus size={16} />Adicionar palavra</Link>
-      </StudioHero>
+      <header className="g-head g-head--row">
+        <div><p className="g-sticker">{sessionTitle || 'Sua sessão de hoje'}</p><h1 className="g-title">Revisão.</h1></div>
+        <Link href="/add" className="g-pill g-pill--ghost g-pill--small"><Plus size={16} aria-hidden="true" />Adicionar palavra</Link>
+      </header>
       <div className="study-session-line"><span>{sessionTitle || 'Sua sessão de hoje'}</span><span aria-live="polite">{completed} / {total} respostas</span><Link href="/library" aria-label="Pausar revisão" aria-disabled={saving} onClick={e => { if (saving) e.preventDefault() }}><X size={19} /></Link></div>
       <div className="study-progress" role="progressbar" aria-label="Revisão diária" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={total}><span style={{ transform: `scaleX(${total ? completed / total : 0})` }} /></div>
     </div>
@@ -157,6 +161,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
         <button type="button" aria-pressed={isCloze} disabled={revealed || saving || !challenge} onClick={() => setMode('cloze')}>Completar frase</button>
       </div>}
       <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="memory-card review-card" subtle>
+        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>{isCloze ? 'Completar frase' : 'Flashcard'}</span><span>{completed + 1} / {total}</span></div>
         <div className="memory-card-top"><span className="tone-chip" data-tone={active.isNew ? 'vocabulary' : 'review'}>{active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} variant="game" />}</div>
         {isCloze && challenge ? <>
           <span className="product-kicker">COMPLETE A FRASE ORIGINAL</span>

@@ -629,7 +629,7 @@ export default async function HomePage({
   }
 
   return (
-    <div className={homeShellClass}>
+    <div className={homeShellClass} data-granola="courses">
       <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
       <div className="relative z-10 space-y-6 pb-8">
         <HomeRealtime />
