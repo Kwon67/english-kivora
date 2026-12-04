@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import styles from './MindmarketLanding.module.css'
+import { landingTrack } from './kivora/landingTrack'
 
 export default function HeroFlashcard() {
   const card = useRef<HTMLDivElement>(null)
@@ -32,6 +33,7 @@ export default function HeroFlashcard() {
   async function playPhrase() {
     const player = audio.current
     if (!player) return
+    landingTrack('audio_play', { where: 'como-funciona' })
     try {
       if (player.error) player.load()
       player.currentTime = 0

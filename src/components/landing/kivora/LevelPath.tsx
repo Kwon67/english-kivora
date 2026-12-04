@@ -7,6 +7,7 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './LevelPath.module.css'
+import { landingTrack } from './landingTrack'
 
 type Level = { level: string, band: string, label: string, phrase: string, goal: string, Icon: LucideIcon }
 
@@ -68,6 +69,7 @@ export default function LevelPath() {
       resume.current = window.setTimeout(() => setAuto(true), 12000)
     }
     if (target === index) return
+    if (byHand) landingTrack('level_chosen', { level: levels[target].level })
     direction.current = target > index ? 1 : -1
     setLeaving({ index, run })
     setIndex(target)
@@ -179,8 +181,8 @@ export default function LevelPath() {
       </div>
 
       <div className={styles.foot}>
-        <Link href="/register" transitionTypes={['kivora-auth']} className={styles.start}>
-          Começar no <span key={current.level} className={styles.startLevel}>{current.level}</span>
+        <Link href="/register" transitionTypes={['kivora-auth']} className={styles.start} data-level={current.level}>
+          Começar grátis no <span key={current.level} className={styles.startLevel}>{current.level}</span>
           <ArrowUpRight size={17} strokeWidth={1.9} aria-hidden="true" />
         </Link>
       </div>

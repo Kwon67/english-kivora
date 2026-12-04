@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEven
 import { ArrowRight, Check, Lightbulb, X } from 'lucide-react'
 import { easeOutExpo } from './cssEnter'
 import styles from './TutorQuiz.module.css'
+import { landingTrack } from './landingTrack'
 
 type Example = { phrase: string, answer: string, other: string, tip: string }
 
@@ -97,6 +98,7 @@ export default function TutorQuiz() {
     const middle = button ? { x: button.offsetWidth / 2, y: button.offsetHeight / 2 } : { x: 0, y: 0 }
     setSpots(current => ({ ...current, [option]: spot ?? middle }))
     const right = option === 0
+    landingTrack('tutor_quiz_answer', { correct: right })
     setAnswer(right ? 'right' : 'wrong')
     if (right) requestAnimationFrame(() => next.current?.focus({ preventScroll: true }))
   }

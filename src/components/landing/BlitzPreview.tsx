@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import BlitzCelebration from './BlitzCelebration'
+import { landingTrack } from './kivora/landingTrack'
 import styles from './LandingSpread.module.css'
 
 const rounds = [
@@ -33,7 +34,10 @@ export default function BlitzPreview() {
   }, { scope: card, dependencies: [round], revertOnUpdate: true })
 
   function advance() {
-    if (round === rounds.length - 1) setResultHeight(card.current?.offsetHeight)
+    if (round === rounds.length - 1) {
+      setResultHeight(card.current?.offsetHeight)
+      landingTrack('blitz_finished', { score, total: rounds.length })
+    }
     prompt.current?.focus()
     setAnswer(null)
     setRound(round + 1)
@@ -58,6 +62,7 @@ export default function BlitzPreview() {
                   data-result={answer === null ? undefined : index === question.correct ? 'correct' : index === answer ? 'incorrect' : undefined}
                   onClick={() => {
                     if (answer !== null) return
+                    if (round === 0) landingTrack('blitz_played')
                     setAnswer(index)
                     setResults([...results, index === question.correct])
                     if (index === question.correct) setScore(score + 1)

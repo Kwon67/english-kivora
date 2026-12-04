@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
 import styles from './KivoraLanding.module.css'
+import { landingTrack } from './landingTrack'
 
 const phrase = 'Is this seat taken?'
 const bars = Array.from({ length: 28 }, (_, index) => {
@@ -38,6 +39,7 @@ export default function ListenWave() {
   function listen() {
     if (speaking) return stop()
     setSpeaking(true)
+    landingTrack('audio_play', { where: 'recursos' })
     // A safety net in case the browser never reports the end of speech.
     timer.current = window.setTimeout(() => setSpeaking(false), 'speechSynthesis' in window ? 6000 : 2600)
     if (!('speechSynthesis' in window)) return

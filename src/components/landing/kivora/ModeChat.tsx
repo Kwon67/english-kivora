@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import Image from 'next/image'
 import { Keyboard, Mic } from 'lucide-react'
 import styles from './KivoraLanding.module.css'
+import { landingTrack } from './landingTrack'
 
 type Mode = 'voice' | 'text'
 
@@ -81,6 +82,7 @@ export default function ModeChat() {
   }, [])
 
   function choose(mode: Mode) {
+    landingTrack('mode_toggle', { mode })
     quietUntil.current = Date.now() + 14000
     idle.current = false
     setPlay(current => ({ mode, run: current.run + 1 }))

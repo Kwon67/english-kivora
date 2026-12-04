@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, MonitorSmartphone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, MonitorSmartphone } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
@@ -24,6 +24,7 @@ import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
 import Footer from './Footer'
 import PerfProbe from './PerfProbe'
+import LandingTracking from './LandingTracking'
 import styles from './KivoraLanding.module.css'
 
 const links = [
@@ -50,11 +51,24 @@ const facts = [
   { value: 'R$ 0', label: 'plano gratuito para começar' },
 ]
 
-function Cta({ id, children, tone = 'solid' }: { id?: string; children: React.ReactNode; tone?: 'solid' | 'light' }) {
+/** The one way in. Every signup button on the page reads the same and goes to the same place. */
+const primaryLabel = 'Começar grátis'
+
+function Cta({ id, tone = 'solid', at }: { id?: string; tone?: 'solid' | 'light'; at?: string }) {
   return (
-    <Link id={id} href="/register" transitionTypes={['kivora-auth']} className={styles.cta} data-tone={tone} data-magnetic>
-      {children}<ArrowUpRight size={18} strokeWidth={1.9} aria-hidden="true" />
+    <Link id={id} href="/register" transitionTypes={['kivora-auth']} className={styles.cta} data-tone={tone} data-magnetic data-cta={at}>
+      {primaryLabel}<ArrowUpRight size={18} strokeWidth={1.9} aria-hidden="true" />
     </Link>
+  )
+}
+
+/** The same button again where a section ends, so the next step is always one tap away. */
+function NextStep({ note, align = 'center' }: { note: string; align?: 'center' | 'start' }) {
+  return (
+    <div className={styles.nextStep} data-align={align} data-rise=".1">
+      <Cta />
+      <p>{note}</p>
+    </div>
   )
 }
 
@@ -77,7 +91,7 @@ function Hero() {
         <h1 id="hero-title" data-split><RiseWords text="Aprenda inglês" /> <span className={styles.mark}><RiseWords text="conversando." from={2} /></span></h1>
         <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. Do A1 ao C2, de graça.</p>
         <div className={styles.heroActions} data-hero-actions>
-          <Cta id="hero-signup">Começar grátis</Cta>
+          <Cta id="hero-signup" at="hero" />
           <p className={styles.heroNote}><MonitorSmartphone size={16} strokeWidth={1.6} aria-hidden="true" /> No navegador e no celular</p>
         </div>
       </div>
@@ -109,6 +123,7 @@ function HowItWorks() {
         { id: 'revisar', label: 'Revisar', scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
         { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
       ]} />
+      <NextStep note="Pratique, revise e converse no mesmo lugar." />
     </section>
   )
 }
@@ -121,6 +136,7 @@ function Memory() {
           <p className={styles.kicker} data-rise>Revisão espaçada</p>
           <h2 data-reveal-lines id="memory-title">Memória <em>perfeita</em> para cada palavra.</h2>
           <p data-rise=".1">Você diz o quanto lembrou. A Kivora traz de volta o que você está quase esquecendo, na hora certa.</p>
+          <NextStep align="start" note="Flashcards e revisões no plano gratuito." />
         </div>
         <MemoryCard />
       </div>
@@ -148,6 +164,7 @@ function Phrases() {
         <h2 data-reveal-lines id="phrases-title">Frases que você vai usar <em>amanhã.</em></h2>
       </div>
       <PhraseRows />
+      <NextStep note="Frases com áudio, do A1 ao C2." />
     </section>
   )
 }
@@ -175,8 +192,8 @@ function Blitz() {
         <h2 data-blitz-word id="blitz-title" className={styles.blitzWord}>Blitz</h2>
         <p data-blitz-line>Rodadas rápidas de inglês valendo pontos no ranking da semana. Jogue uma prévia aqui mesmo.</p>
         <div data-blitz-line className={styles.inlineLinks}>
-          <Cta tone="light">Criar conta para jogar</Cta>
-          <Link href="/blitz" transitionTypes={['kivora-auth']} className={styles.textLink}>Abrir o Blitz <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Cta tone="light" />
+          <span className={styles.inlineNote}>Crie a conta e entre no ranking.</span>
         </div>
       </div>
       <div data-blitz-card className={styles.blitzCard}>
@@ -193,7 +210,7 @@ function Features() {
       <div className={styles.featuresHead}>
         <p className={styles.kicker} data-rise>Recursos</p>
         <h2 data-reveal-lines id="features-title">Do jeito que você estuda.</h2>
-        <Cta>Começar grátis</Cta>
+        <Cta />
       </div>
       <div className={styles.featureGrid}>
         <article>
@@ -239,12 +256,18 @@ function FinalCall() {
       <ParallaxScene className={styles.finalScene}><Scenery name="dawn" /></ParallaxScene>
       <div className={`${styles.finalInner} ${styles.finalWindow}`} data-final-window>
         <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
+        <p className={styles.kicker}>Comece hoje</p>
         <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en">hello</em> começa aqui.</h2>
         <p>Plano gratuito com flashcards, tutor de IA, Blitz e acompanhamento do seu progresso.</p>
         <div className={styles.finalActions}>
-          <Cta>Começar grátis</Cta>
+          <Cta at="final" />
           <Link href="/login" transitionTypes={['kivora-auth']} className={styles.ghost}>Já tenho conta</Link>
         </div>
+        <ul className={styles.finalPoints}>
+          {['Plano gratuito', 'Do A1 ao C2', 'No navegador e no celular'].map(point => (
+            <li key={point}><Check size={16} strokeWidth={2.2} aria-hidden="true" />{point}</li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -272,6 +295,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         <Footer />
         <LandingMotion />
         <PerfProbe />
+        <LandingTracking />
       </div>
     </JourneyMotion>
   )

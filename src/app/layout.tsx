@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Inter } from 'next/font/google';
 import { Toaster } from 'sonner';
 import AnalyticsProvider from '@/components/layout/AnalyticsProvider';
+import SiteAnalytics from '@/components/layout/SiteAnalytics';
 import SitePointer from '@/components/layout/SitePointer';
 import PWAExperience from '@/features/pwa/components/PWAExperience';
 import { BRAND_PAPER } from '@/lib/brandColors';
@@ -121,6 +122,7 @@ export default async function RootLayout({
 	          {children}
 	          <SitePointer />
 	          <AnalyticsProvider />
+	          <SiteAnalytics />
 	          <PWAExperience publicVapidKey={publicVapidKey} />
 	          <Toaster
 	            position="bottom-center"
