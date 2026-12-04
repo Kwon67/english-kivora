@@ -123,11 +123,12 @@
 .screen[data-step='flip'] .progress i { transform: scaleX(.38); }
 .screen[data-step='next'] .progress i { transform: scaleX(.5); }
 .screen[data-step='flip2'] .progress i { transform: scaleX(.88); }
+.screen[data-step='done'] .progress i { transform: scaleX(1); }
 .screen[data-step='flip'] .card[data-card='1'] { rotate: y 180deg; transition: rotate .7s cubic-bezier(.3, 1.25, .45, 1); }
-.screen:is([data-step='next'], [data-step='flip2']) .card[data-card='1'] { rotate: y 180deg; translate: -150% 0; opacity: 0; transition: translate .5s cubic-bezier(.5, 0, .75, .2), opacity .4s .1s; }
+.screen:is([data-step='next'], [data-step='flip2'], [data-step='done']) .card[data-card='1'] { rotate: y 180deg; translate: -150% 0; opacity: 0; transition: translate .5s cubic-bezier(.5, 0, .75, .2), opacity .4s .1s; }
 .screen[data-step='next'] .card[data-card='2'] { translate: 0 0; opacity: 1; transition: translate .7s var(--expo) .15s, opacity .3s .15s; }
-.screen[data-step='flip2'] .card[data-card='2'] { translate: 0 0; opacity: 1; rotate: y 180deg; transition: rotate .7s cubic-bezier(.3, 1.25, .45, 1); }
-.screen:is([data-step='flip'], [data-step='flip2']) .grades span { opacity: 1; translate: 0 0; transition: opacity .3s calc(.35s + var(--n) * .05s), translate .5s var(--expo) calc(.35s + var(--n) * .05s); }
+.screen:is([data-step='flip2'], [data-step='done']) .card[data-card='2'] { translate: 0 0; opacity: 1; rotate: y 180deg; transition: rotate .7s cubic-bezier(.3, 1.25, .45, 1); }
+.screen:is([data-step='flip'], [data-step='flip2'], [data-step='done']) .grades span { opacity: 1; translate: 0 0; transition: opacity .3s calc(.35s + var(--n) * .05s), translate .5s var(--expo) calc(.35s + var(--n) * .05s); }
 .grades span:nth-child(1) { --n: 0; } .grades span:nth-child(2) { --n: 1; } .grades span:nth-child(3) { --n: 2; } .grades span:nth-child(4) { --n: 3; }
 
 @media (prefers-reduced-motion: no-preference) {
