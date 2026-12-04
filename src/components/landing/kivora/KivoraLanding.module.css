@@ -381,14 +381,9 @@
 .featureGrid h3 { grid-area: title; margin: 0; font: 400 clamp(30px, 3.2vw, 48px)/1.02 var(--k-serif); letter-spacing: -.03em; }
 .featureGrid article > p { grid-area: text; max-width: 30em; margin: 0; padding-top: .4em; color: var(--k-ink-2); font-size: 17px; }
 .featureGrid article > div { grid-area: visual; }
-.visualPhone, .visualWave, .visualReview, .visualModes {
+.visualWave, .visualReview, .visualModes {
   position: relative; display: flex; align-items: center; justify-content: center; height: clamp(260px, 30vw, 420px); margin-top: clamp(24px, 3vw, 40px); overflow: hidden;
   border-radius: 28px; background-blend-mode: soft-light, normal;
-}
-.visualPhone { background: var(--k-grain), linear-gradient(180deg, #e6f0ef, #bcd6d5); align-items: flex-end; }
-.visualPhone span {
-  display: grid; place-items: center; width: 136px; height: 200px; margin-bottom: -24px; border-radius: 28px 28px 0 0;
-  background: #fffdf8; border: 7px solid var(--k-dark); border-bottom: 0; box-shadow: 0 30px 50px -20px rgb(29 32 25 / .5);
 }
 .visualWave { gap: 5px; padding: 0 30px; align-items: center; background: var(--k-grain), var(--k-lime); }
 .visualWave { padding-bottom: 46px; }
@@ -737,18 +732,15 @@
   @media (hover: hover) {
     .cta:hover, .chip:hover { transform: translateY(-2px); }
     .phraseCard:hover { transform: translateY(-6px) rotate(-.6deg); }
-    .featureGrid article:hover .visualPhone span { transform: translateY(-14px); }
   }
   .storyNav a { transition: color .2s ease; }
   .storyNav a::after { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
-  .visualPhone span { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 
   @supports (animation-timeline: view()) {
     .visualWave i { animation: kivora-wave linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; transform-origin: center; }
     .visualWave i:nth-child(3n) { animation-range: entry 15% entry 100%; }
     .visualWave i:nth-child(4n) { animation-range: entry 5% entry 80%; }
     .phraseCard strong { animation: kivora-lift linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
-    .visualPhone span { animation: kivora-phone linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
     .reviewGrades button { animation: kivora-pop linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
     .reviewGrades button:nth-child(2) { animation-range: entry 18% entry 78%; }
     .reviewGrades button:nth-child(3) { animation-range: entry 26% entry 86%; }
@@ -848,7 +840,7 @@
   .voiceWave i, .chatCaret, .typingDots i, .blitzComet, .scenery [data-depth="sun"], .scenery [data-twinkle], .footerGlow, .footerHintDot),
 [data-offscreen] .modeMic::before, [data-offscreen] .cta::after { animation-play-state: paused !important; }
 :global(html.kivora-landing-lite) .mark::before { animation: none; }
-:global(html.kivora-landing-lite) :is(.sticker span, .tile, .visualWave i, .phraseCard strong, .visualPhone span, .reviewGrades button, .modeToggle, .voiceWave i, .modeMic::before) { animation: none; }
+:global(html.kivora-landing-lite) :is(.sticker span, .tile, .visualWave i, .phraseCard strong, .reviewGrades button, .modeToggle, .voiceWave i, .modeMic::before) { animation: none; }
 :global(html.kivora-landing-lite) .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 :global(html.kivora-landing-lite) .phraseRow + .phraseRow { margin-left: 0; }
 :global(html.kivora-landing-lite) .phraseCard { scroll-snap-align: start; }
@@ -860,7 +852,6 @@
 @keyframes kivora-hero-in { from { opacity: 0; translate: 0 22px; } }
 @keyframes kivora-rise { from { transform: translateY(110%) rotate(5deg); } }
 @keyframes kivora-float { to { translate: 0 -10px; } }
-@keyframes kivora-phone { from { translate: 0 90px; } }
 @keyframes kivora-pop { from { opacity: 0; scale: .7; } }
 @keyframes kivora-from-left { from { opacity: 0; translate: -60px 0; rotate: -6deg; } }
 @keyframes kivora-from-right { from { opacity: 0; translate: 60px 0; rotate: 6deg; } }

@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, MonitorSmartphone } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
@@ -7,7 +6,9 @@ import LandingFAQ from '../LandingFAQ'
 import LevelPath from './LevelPath'
 import BlitzPreview from '../BlitzPreview'
 import HeroFlashcard from '../HeroFlashcard'
-import PracticePreview, { ConversationPreview } from '../PracticePreview'
+import PracticePreview from '../PracticePreview'
+import TutorQuiz from './TutorQuiz'
+import AppPhone from './AppPhone'
 import HeroDemo from './HeroDemo'
 import ListenWave from './ListenWave'
 import ReviewDeck from './ReviewDeck'
@@ -106,7 +107,7 @@ function HowItWorks() {
       <FeatureStory steps={[
         { id: 'praticar', label: 'Praticar', scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
         { id: 'revisar', label: 'Revisar', scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
-        { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <ConversationPreview /> },
+        { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
       ]} />
     </section>
   )
@@ -198,7 +199,7 @@ function Features() {
         <article>
           <h3 data-rise>Vira app no celular</h3>
           <p data-rise=".08">Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
-          <div className={styles.visualPhone}><span><Image src="/brand/kivora-mark.svg" alt="" width={44} height={52} unoptimized /></span></div>
+          <AppPhone />
         </article>
         <article>
           <h3 data-rise>Ouça antes de falar</h3>
