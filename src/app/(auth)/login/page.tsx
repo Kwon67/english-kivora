@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import LoginFormClient from '@/components/auth/LoginFormClient'
 import styles from './Login.module.css'
 import AuthShell from '@/components/auth/AuthShell'
 import { studyReturnPath } from '@/features/auth/lib/studyReturnPath'
+
+export const metadata: Metadata = {
+  title: 'Entrar',
+  description: 'Entre na sua conta do Kivora English para continuar seus estudos.',
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ confirmation?: string; next?: string }> }) {
   const { confirmation, next } = await searchParams

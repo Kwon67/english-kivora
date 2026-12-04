@@ -6,6 +6,7 @@
  */
 .page { min-height: 100svh; display: flex; flex-direction: column; }
 .main { flex: 1; display: block; padding-top: clamp(14px, 2vw, 24px); }
+.page > footer { margin-top: clamp(20px, 4vw, 48px); }
 
 /* Scene and window */
 .page .stage {
@@ -159,5 +160,5 @@
   .hero h1 { font-size: clamp(46px, 13vw, 72px); }
   .item { grid-template-columns: minmax(0, 1fr); }
   .item > span { grid-row: auto; padding: 0 0 4px; }
-  .actions > * { flex: 1 1 100%; }
+  .actions > * { flex: 1 1 100%; justify-content: center; }
 }

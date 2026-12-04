@@ -4,7 +4,7 @@ import RegisterFormClient from '@/components/auth/RegisterFormClient'
 import AuthShell from '@/components/auth/AuthShell'
 
 export const metadata: Metadata = {
-  title: 'Criar conta | Kivora English',
+  title: 'Criar conta',
   description:
     'Crie sua conta gratuita no Kivora English para começar sua rotina de estudos.',
 }
