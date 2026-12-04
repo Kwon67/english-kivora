@@ -219,6 +219,13 @@ export default function RegisterFormClient() {
         </div>
       </div>
 
+      <div className={styles.meter} data-level={level}>
+        <div className={styles.meterBars} aria-hidden="true">
+          {[1, 2, 3, 4].map((step) => <i key={step} data-on={level >= step || undefined} />)}
+        </div>
+        <p id="register-password-hint" aria-live="polite">{levelHint[level]}</p>
+      </div>
+
       <div className="flex w-full flex-col items-start gap-1.5">
         <label htmlFor="register-confirm-password" className={labelClass}>
           Confirmar senha
@@ -251,12 +258,6 @@ export default function RegisterFormClient() {
         </div>
       </div>
 
-      <div className={styles.meter} data-level={level}>
-        <div className={styles.meterBars} aria-hidden="true">
-          {[1, 2, 3, 4].map((step) => <i key={step} data-on={level >= step || undefined} />)}
-        </div>
-        <p id="register-password-hint" aria-live="polite">{levelHint[level]}</p>
-      </div>
       {error && (
         <div role="alert" className={`${statusBaseClass} border-error/30 bg-error-soft text-[var(--color-error)]`} data-testid="register-error">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

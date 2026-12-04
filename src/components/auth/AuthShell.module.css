@@ -30,7 +30,7 @@
   width: 46vmax; height: 46vmax; right: -18vmax; bottom: -26vmax; --dx: -5vmax; --dy: -6vmax;
   background: radial-gradient(closest-side, rgb(242 228 204 / .95), rgb(242 228 204 / 0));
 }
-.ambient::after { content: ''; position: absolute; inset: 0; background: var(--k-grain); opacity: .16; }
+.ambient::after { content: ''; position: absolute; inset: 0; background: var(--k-grain); opacity: .1; }
 
 /* Top bar: the mark, and the one other door (sign up from login, login from sign up). */
 .bar {
@@ -49,7 +49,9 @@
 .page .switchLink:hover { background: #fff; text-decoration: none; }
 .switchLink svg { transition: transform .4s var(--spring); }
 
-/* The panel: badge, title, one line, the sheet. */
+/* The panel: badge, title, one line, the sheet. The app paints every main#main-content with paper; here the light
+   behind has to show through. */
+.page.page > :global(main#main-content) { background: transparent; }
 .main { display: grid; justify-items: center; align-content: start; padding: clamp(30px, 7.5vh, 92px) var(--gutter) clamp(48px, 9vh, 112px); }
 .panel { width: 100%; display: grid; justify-items: center; text-align: center; }
 
@@ -62,7 +64,7 @@
 .badge i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--k-olive); }
 .badge i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--k-olive); opacity: 0; }
 
-.title {
+.page h1.title {
   margin: clamp(18px, 2.4vw, 28px) 0 clamp(14px, 1.8vw, 22px); max-width: 12ch; color: var(--k-ink);
   font: 400 clamp(56px, 9.4vw, 132px)/.9 var(--k-serif); letter-spacing: -.052em;
 }
@@ -111,6 +113,7 @@
 .fields div:global(.Input):focus-within::after { opacity: 1; transform: none; }
 .fields input:global(.Input) { padding-inline: 16px; }
 .fields input:global(.Input):focus { border-color: var(--k-olive); box-shadow: 0 0 0 4px rgb(214 238 124 / .55); }
+.page :is(a, button, input) { transition: none; }
 .fields :global(.Input) input, .fields input:global(.Input) { color: var(--k-ink); font: 400 16px/1.4 var(--landing-sans), sans-serif; }
 .fields :global(.Input) input:focus, .fields input:global(.Input):focus { outline: 0; }
 .fields input::placeholder { color: #9ea292; }
@@ -216,8 +219,8 @@
   .fields button[type="submit"] { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
   .fields button[type="submit"]:enabled:active { transform: scale(.975); transition-duration: .1s; }
   .fields button[type="submit"] [data-submit-icon] { display: inline-flex; transition: transform .4s var(--spring); }
-  .switchLink { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-  .switchLink:active { transform: scale(.96); }
+  .page .switchLink { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .page .switchLink:active { transform: scale(.96); }
   @media (hover: hover) {
     .fields button[type="submit"]:enabled:hover { transform: translateY(-2px); }
     .fields button[type="submit"]:enabled:hover::before { transform: translateX(110%); transition: transform 1s var(--ease); }
@@ -246,7 +249,7 @@
 /* Tablet and phone: the switch keeps only its button, the sheet takes the width. */
 @media (max-width: 600px) {
   .switch > span { display: none; }
-  .title { font-size: clamp(50px, 14.5vw, 72px); }
+  .page h1.title { font-size: clamp(50px, 14.5vw, 72px); }
   .card { border-radius: 26px; padding: 22px 18px 24px; }
   .foot { justify-content: center; text-align: center; }
 }
