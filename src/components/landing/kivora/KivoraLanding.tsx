@@ -11,6 +11,7 @@ import PracticePreview, { ConversationPreview } from '../PracticePreview'
 import BrandMark from '@/components/ui/BrandMark'
 import HeroDemo from './HeroDemo'
 import ListenWave from './ListenWave'
+import ReviewDeck from './ReviewDeck'
 import FeatureStory from './FeatureStory'
 import PhraseRows from './PhraseRows'
 import ParallaxScene from './ParallaxScene'
@@ -206,7 +207,7 @@ function Features() {
         <article>
           <h3>Revisões que se adaptam</h3>
           <p>Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
-          <div className={styles.visualGrades}><span>De novo</span><span>Difícil</span><span data-on>Lembrei</span><span>Fácil</span></div>
+          <ReviewDeck />
         </article>
         <article>
           <h3>Do seu jeito</h3>
