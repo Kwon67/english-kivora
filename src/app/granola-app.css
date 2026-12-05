@@ -20,6 +20,12 @@
   --g-yellow: #f1cd5c;
   --g-peach: #f2b89a;
   --g-sky: #cfe3e4;
+  --g-olive-cta: #56661f;
+  --g-olive-cta-press: #47551a;
+  --g-mustard: #d8c56e;
+  --g-clay: #c4674f;
+  --g-lime-panel: #c6d65f;
+  --g-periwinkle: #b6c6ef;
   --g-line: #e4e1d5;
   --g-line-strong: #cfcdc0;
   --g-serif: var(--landing-serif), Georgia, serif;
@@ -27,6 +33,7 @@
   --g-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --g-ease: cubic-bezier(.16, 1, .3, 1);
   --g-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --g-torn-top: polygon(0% 1px, 3.5% 11px, 6.6% 0px, 9.9% 3px, 12.6% 0px, 16.1% 5px, 18.4% 1px, 21.2% 5px, 23.5% 1px, 25.8% 13px, 28.2% 0px, 31.3% 13px, 34.8% 2px, 37.8% 3px, 41.4% 0px, 44.4% 5px, 47% 0px, 50% 13px, 52.6% 2px, 55.1% 13px, 58.1% 0px, 60.8% 13px, 64% 2px, 66.3% 5px, 69.2% 2px, 72% 8px, 74.9% 1px, 77.6% 5px, 80.9% 2px, 84.2% 3px, 87.2% 2px, 90.1% 8px, 93.3% 1px, 96.4% 3px, 98.8% 1px, 100% 4px, 100% 100%, 0 100%);
   --g-torn: polygon(0 0, 100% 0, 100% 62%, 97.5% 88%, 95% 58%, 92% 92%, 89.5% 64%, 86% 96%, 83% 60%, 80% 86%, 77% 56%, 74% 94%, 70.5% 62%, 67% 90%, 64% 58%, 61% 96%, 58% 64%, 54.5% 88%, 51% 56%, 48% 94%, 45% 62%, 42% 90%, 38.5% 58%, 35% 96%, 32% 64%, 29% 86%, 26% 56%, 23% 94%, 19.5% 62%, 16% 90%, 13% 58%, 10% 96%, 7% 64%, 4% 88%, 1.5% 60%, 0 84%);
 }
 
@@ -597,4 +604,95 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
   .premium-theme [data-granola='practice'] .competency-next .product-primary { width: 100%; justify-content: space-between; }
   .premium-theme [data-granola='practice'] .competency-unit-action { margin-top: 6px; }
   .premium-theme [data-granola='practice'] .competency-session-nav { align-items: flex-start; gap: 12px; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Round 2, from Bruce's granola.ai prints (Dec 5): olive main action, the menu as a floating white pill,
+ * flat colour panels behind the main window, serif accordions with hairlines and a chevron. Still no gradients.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/* Main action in olive, as on granola.ai. Ghost stays on the paper, --ink keeps the black pill. */
+.premium-theme [data-granola] :where(.g-pill, .product-primary):not(.g-pill--ghost, .g-pill--ink) {
+  border-color: var(--g-olive-cta); background: var(--g-olive-cta); color: #fff;
+}
+.premium-theme [data-granola] :where(.g-pill, .product-primary):not(.g-pill--ghost, .g-pill--ink):hover:not(:disabled) { border-color: var(--g-olive-cta-press); background: var(--g-olive-cta-press); }
+
+/* Menu: the whole bar is a white pill floating over the page. */
+.premium-theme [data-kivora-workspace] .workspace-navigation {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) clamp(10px, 2.4vw, 24px) 0; border-bottom: 0; background: transparent; pointer-events: none;
+}
+.premium-theme [data-kivora-workspace] .workspace-navigation > * { pointer-events: auto; }
+.premium-theme [data-kivora-workspace] .workspace-navigation-bar {
+  min-height: 62px; max-width: 1240px; margin-inline: auto; padding: 7px 7px 7px clamp(14px, 2vw, 22px);
+  border: 1px solid rgb(29 32 25 / .08); border-radius: 999px; corner-shape: round; background: var(--g-sheet);
+  box-shadow: 0 12px 32px -24px rgb(29 32 25 / .5);
+}
+.premium-theme [data-kivora-workspace] .workspace-desktop-navigation { padding: 0; border: 0; background: transparent; }
+.premium-theme [data-kivora-workspace] .workspace-navigation-link:is([aria-current='page'], [data-current='true']) { background: var(--g-olive-cta); color: #fff; }
+.premium-theme [data-kivora-workspace] .workspace-dock-link:is([aria-current='page'], [data-current='true']) { background: var(--g-olive-cta); color: #fff; }
+.premium-theme [data-kivora-workspace] .workspace-navigation-menu { background: var(--g-paper); color: var(--g-ink); border: 1px solid var(--g-line); }
+
+/* A flat colour panel with the window sitting on it (the cards in the mobile print). Optional torn second colour. */
+[data-granola] .g-stage {
+  --g-stage: var(--g-mustard);
+  position: relative; isolation: isolate; display: grid; padding: clamp(26px, 5vw, 60px) clamp(12px, 4.4vw, 56px) clamp(12px, 3.6vw, 44px);
+  border-radius: 26px; background: var(--g-stage); overflow: clip;
+}
+[data-granola] .g-stage[data-tone='sky'] { --g-stage: var(--g-periwinkle); }
+[data-granola] .g-stage[data-tone='lime'] { --g-stage: var(--g-lime-panel); }
+[data-granola] .g-stage[data-split]::before {
+  content: ''; position: absolute; inset: 52% 0 0; z-index: -1; background: var(--g-clay); clip-path: var(--g-torn-top); pointer-events: none;
+}
+.premium-theme [data-kivora-workspace] [data-granola] .g-stage > :is(.review-card, .today-work, .today-loading-sheet, .focus-today) {
+  margin: 0; border-color: rgb(29 32 25 / .1); box-shadow: 0 32px 60px -34px rgb(29 32 25 / .55);
+}
+[data-granola='courses'] .g-stage > .focus-today { height: 100%; }
+
+/* Accordions: serif question, hairlines, a chevron that turns. No box. */
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) {
+  margin-top: 28px; padding: 0; border: 0; border-block: 1px solid var(--g-line); border-radius: 0; background: transparent; color: var(--g-ink);
+}
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) + :is(.study-insight, .competency-support) { margin-top: 0; border-top: 0; }
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) > summary {
+  display: flex; align-items: center; gap: 16px; min-height: 66px; padding: 10px 2px; color: var(--g-ink); list-style: none;
+  font: 400 clamp(19px, 2vw, 23px)/1.25 var(--g-serif); letter-spacing: -.012em;
+}
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) > summary > svg { display: none; }
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) > summary::-webkit-details-marker { display: none; }
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) > summary::after {
+  content: ''; flex: none; display: block; width: 9px; height: 9px; margin: -5px 8px 0 auto; padding: 0;
+  border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; border-radius: 0; background: transparent; transform: rotate(45deg);
+}
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav))[open] > summary::after { transform: translate3d(0, 5px, 0) rotate(-135deg); }
+.premium-theme [data-granola] :is(.study-insight, .competency-support) > :not(summary) { color: var(--g-ink-2); font-size: 15px; line-height: 1.6; }
+.premium-theme [data-granola] :is(.study-insight, .competency-support)[open] { padding-bottom: 18px; }
+
+/* Hoje: the resources become that list, without the sheet or the numbers. */
+.premium-theme [data-granola='today'] .today-resources { margin-top: clamp(28px, 4vw, 44px); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.premium-theme [data-granola='today'] .today-resources > .study-insight { margin: 0; border-top: 1px solid var(--g-line); border-bottom: 0; }
+.premium-theme [data-granola='today'] .today-resources > :last-child { border-bottom: 1px solid var(--g-line); }
+.premium-theme [data-granola='today'] .today-resources > .study-insight > summary { min-height: 66px; font: 400 clamp(19px, 2vw, 23px)/1.25 var(--g-serif); }
+.premium-theme [data-granola='today'] .today-resources > .study-insight > summary::before { content: none; display: none; }
+.premium-theme [data-granola='today'] .today-resources > .study-insight > summary::after {
+  display: block; width: 9px; height: 9px; border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; border-radius: 0; background: transparent; color: inherit; font-size: 0;
+}
+.premium-theme [data-granola='today'] .today-resources > .study-insight[open] > summary::after { background: transparent; border-color: var(--g-ink); transform: translate3d(0, 5px, 0) rotate(-135deg); }
+
+/* Section headings over a list sit centred, as on granola.ai. */
+.premium-theme [data-granola] .practice-routes > .product-kicker,
+.premium-theme [data-kivora-workspace] [data-granola='practice'] .competency-section-heading { text-align: center; text-wrap: balance; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-granola] .g-stage { animation: g-in .8s var(--g-ease) .14s backwards; }
+  [data-granola] .g-stage[data-split]::before { animation: g-tear .9s var(--g-ease) .3s backwards; }
+  [data-granola] .g-stage > :is(.today-work, .today-loading-sheet, .focus-today) { animation: g-rise .8s var(--g-ease) .3s backwards; }
+  :root:active-view-transition [data-granola] :is(.g-stage, .g-stage > *) { animation-play-state: paused; }
+  :root:active-view-transition [data-granola] .g-stage[data-split]::before { animation-play-state: paused; }
+  .premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) > summary::after { transition: transform .35s var(--g-spring); }
+}
+@keyframes g-tear { from { transform: translate3d(0, 40%, 0); } }
+
+@media (max-width: 760px) {
+  [data-granola] .g-stage { border-radius: 22px; }
+  .premium-theme [data-kivora-workspace] .workspace-navigation-bar { min-height: 56px; padding-block: 5px; }
 }
