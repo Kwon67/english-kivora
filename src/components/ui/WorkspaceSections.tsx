@@ -6,6 +6,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -71,6 +72,7 @@ export default function WorkspaceSections({
 }) {
   const uid = useId()
   const root = useRef<HTMLDivElement>(null)
+  const tablist = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState(defaultValue ?? tabs[0].id)
   const [activatedTab, setActivatedTab] = useState<string | null>(null)
   const active = value ?? selected
@@ -85,6 +87,27 @@ export default function WorkspaceSections({
     setSelected(id)
     onValueChange?.(id)
   }
+
+  // A single ink line slides under the active tab (styled only on the minimal pages).
+  useLayoutEffect(() => {
+    const list = tablist.current
+    if (!list) return
+    const place = () => {
+      const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      if (!tab) return
+      list.style.setProperty('--tab-x', `${tab.offsetLeft}px`)
+      list.style.setProperty('--tab-w', `${tab.offsetWidth}`)
+      if (!list.dataset.indicator) requestAnimationFrame(() => { list.dataset.indicator = 'ready' })
+      if (list.scrollWidth > list.clientWidth) {
+        const left = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2
+        list.scrollTo({ left, behavior: list.dataset.indicator ? 'smooth' : 'instant' })
+      }
+    }
+    place()
+    const resize = new ResizeObserver(place)
+    resize.observe(list)
+    return () => resize.disconnect()
+  }, [active])
 
   useEffect(() => {
     let frame = 0
@@ -159,6 +182,7 @@ export default function WorkspaceSections({
   return (
     <div ref={root} className="workspace-sections">
       <div
+        ref={tablist}
         className="workspace-section-tabs"
         role="tablist"
         aria-label={label}
@@ -202,6 +226,7 @@ export default function WorkspaceSections({
             </button>
           )
         })}
+        <span className="workspace-section-indicator" aria-hidden />
       </div>
       {tabs.map((tab, index) => (
         <Activity key={tab.id} mode={active === tab.id ? 'visible' : 'hidden'}>

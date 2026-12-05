@@ -40,12 +40,12 @@ export default function SessionErrorsViewer({
   // Fechado, o mb-4 é margem embaixo de nada: só reserva espaço quando há lista aberta.
   return (
     <div
-      className={`${open ? 'mb-4' : ''} mt-2 overflow-hidden rounded-container border-2 border-brand-dark bg-bg-card shadow-offset-sm`}
+      className={`gm-errors ${open ? 'mb-4' : ''} mt-2 overflow-hidden rounded-container border-2 border-brand-dark bg-bg-card shadow-offset-sm`}
     >
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between border-b border-brand-border px-4 py-3 font-body text-sm font-semibold text-brand-dark transition-colors hover:bg-bg-primary"
+        className="gm-errors-toggle flex w-full items-center justify-between border-b border-brand-border px-4 py-3 font-body text-sm font-semibold text-brand-dark transition-colors hover:bg-bg-primary"
       >
         <div className="flex items-center gap-2 text-left">
           <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
@@ -58,20 +58,20 @@ export default function SessionErrorsViewer({
       </button>
 
       {open && (
-        <div className="px-3 pb-4 pt-1 sm:px-4">
-          <p className="mb-3 px-1 font-body text-sm text-brand-secondary">
+        <div className="gm-errors-body px-3 pb-4 pt-1 sm:px-4">
+          <p className="gm-errors-intro mb-3 px-1 font-body text-sm text-brand-secondary">
             Todos os erros desta partida aparecem abaixo em ordem cronológica.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="gm-errors-list grid gap-3 sm:grid-cols-2">
             {sortedErrors.map((err, idx) => (
-              <div key={err.id || idx} className="rounded-xl border border-brand-border bg-bg-primary p-4">
+              <div key={err.id || idx} className="gm-error rounded-xl border border-brand-border bg-bg-primary p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex-1">
-                    <p className="mb-1.5 font-heading text-2xs font-bold uppercase tracking-widest text-brand-dark">
+                    <p className="gm-error-index mb-1.5 font-heading text-2xs font-bold uppercase tracking-widest text-brand-dark">
                       Falha {idx + 1}
                     </p>
                     <div className="flex items-start gap-2">
-                      <p className="font-body text-base font-semibold leading-tight text-brand-dark">
+                      <p className="gm-error-en font-body text-base font-semibold leading-tight text-brand-dark">
                         {err.cards?.english_phrase ?? 'Carta deletada'}
                       </p>
                       {(err.cards?.audio_url || err.cards?.english_phrase) && (
@@ -82,7 +82,7 @@ export default function SessionErrorsViewer({
                       {err.cards?.portuguese_translation ?? 'Desconhecido'}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center self-start gap-1.5 rounded-label border border-brand-border bg-bg-card px-2.5 py-1 font-heading text-2xs font-bold text-brand-secondary">
+                  <div className="gm-error-time flex shrink-0 items-center self-start gap-1.5 rounded-label border border-brand-border bg-bg-card px-2.5 py-1 font-heading text-2xs font-bold text-brand-secondary">
                     <Clock className="h-3 w-3" strokeWidth={1.5} />
                     {formatAppDateTime(err.created_at, {
                       hour: '2-digit',

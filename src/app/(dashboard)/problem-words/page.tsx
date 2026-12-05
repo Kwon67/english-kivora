@@ -1,22 +1,14 @@
-import WorkspaceSections from '@/components/ui/WorkspaceSections'
-import type { LucideIcon } from 'lucide-react'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AlertCircle, AlertTriangle, Brain, CheckCircle2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import ProblemWordsList from '@/features/review/components/ProblemWordsList'
 import { createClient } from '@/lib/supabase/server'
+import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { formatAppDateTime, getAppDayStartUtcIso, getAppDateString, shiftAppDate } from '@/lib/timezone'
-import {
-  getProblemWordSeverity,
-  problemWordsPanel,
-  problemWordsSectionTitle,
-  problemWordsShell,
-  problemWordsTelemetryBand,
-  problemWordsTelemetryCell,
-} from '@/features/review/lib/problemWordsUi'
-import ProblemWordsHeader from './ProblemWordsHeader'
+import { getProblemWordSeverity } from '@/features/review/lib/problemWordsUi'
 import LeechSection from './LeechSection'
 import { getLeechCards } from '@/features/review/lib/leechCards'
-import { ProblemWordsMotionItem, ProblemWordsMotionSection } from './ProblemWordsMotion'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -44,26 +36,6 @@ type ReviewCard = {
     english_phrase: string
     portuguese_translation: string
   } | null
-}
-
-function TelemetryMetric({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string
-  value: string | number
-  icon: LucideIcon
-}) {
-  return (
-    <div className={problemWordsTelemetryCell}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">{label}</p>
-        <Icon className="h-3.5 w-3.5 shrink-0 text-brand-dark" strokeWidth={1.5} aria-hidden />
-      </div>
-      <p className="font-heading text-xl font-bold tabular-nums leading-none text-brand-dark sm:text-2xl">{value}</p>
-    </div>
-  )
 }
 
 export default async function ProblemWordsPage() {
@@ -128,81 +100,91 @@ export default async function ProblemWordsPage() {
     .filter((review) => review.cards && review.repetitions >= 2 && review.quality >= 3)
     .slice(0, 4)
 
+  const criticalIds = topProblemWords
+    .filter((word) => getProblemWordSeverity(word.count) === 'CRÍTICO')
+    .map((word) => word.id)
+  const practiceHref = criticalIds.length ? `/review?source=problem&cards=${criticalIds.join(',')}` : '/review'
+
   return (
-    <div className={problemWordsShell}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-3xl space-y-6 pb-12 animate-fade-in sm:space-y-8">
-        <ProblemWordsMotionSection>
-          <ProblemWordsHeader />
-        </ProblemWordsMotionSection>
+    <div className="gm gm-problems" data-granola="problems">
+      <header>
+        <p className="gm-eyebrow">Dificuldades · últimos 30 dias</p>
+        <h1 className="gm-display">Onde você <em>tropeça.</em></h1>
+        <p className="gm-sub">
+          Os termos que você mais errou nas sessões recentes, do mais frequente ao mais raro. Pratique cada um até sair da lista.
+        </p>
+        <div className="gm-actions">
+          <Link href={practiceHref} transitionTypes={navForwardTransitionTypes} className="g-pill">
+            {criticalIds.length ? 'Praticar os críticos' : 'Revisão geral'}
+            <ArrowRight size={17} aria-hidden />
+          </Link>
+          <a href="#termos" className="gm-link">Ver termos</a>
+        </div>
+      </header>
 
-        <ProblemWordsMotionSection className={problemWordsTelemetryBand} stagger>
-          <ProblemWordsMotionItem>
-            <TelemetryMetric label="Em foco" value={topProblemWords.length} icon={Brain} />
-          </ProblemWordsMotionItem>
-          <ProblemWordsMotionItem>
-            <TelemetryMetric label="Críticos" value={criticalCount} icon={AlertTriangle} />
-          </ProblemWordsMotionItem>
-          <ProblemWordsMotionItem>
-            <TelemetryMetric label="Médios" value={mediumCount} icon={AlertCircle} />
-          </ProblemWordsMotionItem>
-          <ProblemWordsMotionItem>
-            <TelemetryMetric label="Quase dominados" value={almostMastered.length} icon={CheckCircle2} />
-          </ProblemWordsMotionItem>
-        </ProblemWordsMotionSection>
+      <dl className="gm-stats gm-stats--four" aria-label="Resumo das dificuldades">
+        <div><dt>Em foco</dt><dd>{topProblemWords.length}</dd></div>
+        <div><dt>Críticos</dt><dd>{criticalCount}</dd></div>
+        <div><dt>Médios</dt><dd>{mediumCount}</dd></div>
+        <div><dt>Quase lá</dt><dd>{almostMastered.length}</dd></div>
+      </dl>
 
-        <WorkspaceSections label="Organização das dificuldades" tabs={[
-          {id:'recovery',label:'Recuperar',description:'Frases que pedem outra abordagem',icon:'book'},
-          {id:'terms',label:'Erros recentes',description:'Termos para praticar',icon:'target',anchors:['termos']},
-          {id:'consolidate',label:'Consolidar',description:'O que está quase dominado',icon:'medal'},
-        ]} defaultValue="terms">
+      <WorkspaceSections label="Organização das dificuldades" tabs={[
+        { id: 'recovery', label: 'Recuperar', description: 'Frases que pedem outra abordagem.', icon: 'book' },
+        { id: 'terms', label: 'Erros recentes', description: 'Termos para praticar agora.', icon: 'target', anchors: ['termos'] },
+        { id: 'consolidate', label: 'Consolidar', description: 'O que está quase dominado.', icon: 'medal' },
+      ]} defaultValue="terms">
         <div>
-          <LeechSection cards={leechCards} />
-          {!leechCards.length && <p className="py-4 text-brand-secondary">Nenhuma frase com dificuldade persistente.</p>}
+          {leechCards.length ? (
+            <LeechSection cards={leechCards} />
+          ) : (
+            <div className="gm-empty">
+              <h3 className="gm-h2">Nada <em>travado.</em></h3>
+              <p className="gm-note">Nenhuma frase com dificuldade persistente.</p>
+            </div>
+          )}
         </div>
 
-        <ProblemWordsMotionSection id="termos">
-          <div className="mb-4 sm:mb-5">
-            <h2 className={`${problemWordsSectionTitle}`}>Pratique onde você erra</h2>
-            <p className="mt-2 max-w-xl font-body text-sm text-brand-secondary">
-              Ordenados por frequência de erro nos últimos 30 dias. A barra lateral indica a severidade.
-            </p>
-          </div>
+        <section id="termos" aria-labelledby="problem-terms-title">
+          <h2 id="problem-terms-title" className="gm-h2">Pratique onde <em>você erra.</em></h2>
+          <p className="gm-note">Ordenados por frequência de erro nos últimos 30 dias. O número à esquerda é quantas vezes errou.</p>
           <ProblemWordsList
             words={topProblemWords.map((word) => ({
               ...word,
               lastSeenLabel: formatAppDateTime(word.lastSeen),
             }))}
           />
-        </ProblemWordsMotionSection>
+        </section>
 
-        <div>{almostMastered.length > 0 ? (
-          <ProblemWordsMotionSection className={problemWordsPanel} stagger>
-            <h2 className={`${problemWordsSectionTitle}`}>Consolidação leve</h2>
-            <p className="mt-2 max-w-xl font-body text-sm text-brand-secondary">
-              Termos com boa retenção — uma revisão rápida pode fixá-los de vez.
-            </p>
-            <ul className="problem-words-rows mt-4" role="list">
-              {almostMastered.map((review) => (
-                <li key={review.card_id}>
-                  <div className="py-4">
-                    <div className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-dark" strokeWidth={1.5} />
-                      <div className="min-w-0">
-                        <p lang="en" className="font-heading text-sm font-semibold text-brand-dark">{review.cards?.english_phrase}</p>
-                        <p className="mt-1 font-body text-sm text-brand-secondary">{review.cards?.portuguese_translation}</p>
-                        <p className="mt-3 font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                          Próxima revisão: {formatAppDateTime(review.next_review_date)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </ProblemWordsMotionSection>
-        ) : <p className="py-4 text-brand-secondary">Ainda não há termos nesta etapa de consolidação.</p>}</div>
-        </WorkspaceSections>
-      </div>
+        <div>
+          {almostMastered.length > 0 ? (
+            <section aria-labelledby="problem-consolidate-title">
+              <h2 id="problem-consolidate-title" className="gm-h2">Consolidação <em>leve.</em></h2>
+              <p className="gm-note">Termos com boa retenção. Uma revisão rápida pode fixá-los de vez.</p>
+              <ol className="gm-rows gm-problem-rows">
+                {almostMastered.map((review, index) => (
+                  <li key={review.card_id} className="gm-row gm-row--static">
+                    <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="gm-row-copy">
+                      <span lang="en" className="gm-row-title">{review.cards?.english_phrase}</span>
+                      <span className="gm-row-meta">{review.cards?.portuguese_translation}</span>
+                    </span>
+                    <span className="gm-row-end gm-row-end--stack">
+                      <small>Próxima revisão</small>
+                      {formatAppDateTime(review.next_review_date)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : (
+            <div className="gm-empty">
+              <h3 className="gm-h2">Ainda <em>nada aqui.</em></h3>
+              <p className="gm-note">Ainda não há termos nesta etapa de consolidação.</p>
+            </div>
+          )}
+        </div>
+      </WorkspaceSections>
     </div>
   )
 }
