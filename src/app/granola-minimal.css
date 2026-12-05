@@ -416,3 +416,68 @@
 @media (max-width: 479px) {
   .premium-theme .gm-practice .gm-actions > .g-pill { width: 100%; justify-content: space-between; }
 }
+
+/* Tutor (/tutor, /tutor/[id]) ------------------------------------------------------------------------------- */
+.premium-theme .gm-tutor-index { margin-top: 24px; }
+.premium-theme .gm-tutor-group { scroll-margin-top: 6rem; }
+.premium-theme .gm-row-tags { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--g-muted); font: 500 .75rem/1.3 var(--g-mono); letter-spacing: .01em; }
+.premium-theme .gm-row-tags > span:first-child { color: var(--g-olive); }
+
+/* The room keeps its fixed height (set in learning-workspace.css); this only changes how it reads. */
+.premium-theme .gm-room { max-width: 44rem; background: transparent; color: var(--g-ink); font-family: var(--g-sans); }
+.premium-theme .gm-room .tutor-room-header { gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--g-line); }
+.premium-theme .gm-room .tutor-back { min-height: 44px; padding: 0; gap: 6px; border-radius: 0; color: var(--g-muted); font: 500 .9375rem/1 var(--g-sans); }
+.premium-theme .gm-room .tutor-back:hover { background: transparent; color: var(--g-ink); }
+.premium-theme .gm-room-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--g-muted); font: 500 .75rem/1.4 var(--g-mono); letter-spacing: .01em; }
+.premium-theme .gm-room-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 28%, transparent); }
+.premium-theme [data-kivora-workspace] .gm-room .tutor-room-context h1, .premium-theme .gm-room .tutor-room-context h1 {
+  margin-top: 4px; color: var(--g-ink); font: 400 clamp(22px, 5vw, 32px)/1.08 var(--g-serif); letter-spacing: -.025em;
+}
+.premium-theme .gm-room .tutor-room-context p.gm-room-eyebrow { margin-top: 0; }
+.premium-theme .gm-room .tutor-icon-button {
+  width: 44px; min-height: 44px; border: 1px solid var(--g-line-strong); border-radius: 50%; background: transparent; color: var(--g-ink);
+}
+.premium-theme .gm-room .tutor-icon-button:hover:not(:disabled) { border-color: var(--g-ink); background: transparent; }
+.premium-theme .gm-room .tutor-icon-button[data-recording] { border-color: #a2482f; background: #a2482f; color: var(--g-paper); }
+.premium-theme .gm-room .tutor-message-heading .tutor-icon-button { width: 32px; min-height: 32px; border-color: var(--g-line); }
+
+.premium-theme .gm-room .tutor-history { gap: clamp(22px, 5vw, 34px); padding: clamp(20px, 5vw, 32px) 0; }
+.premium-theme .gm-room .tutor-turn { max-width: min(92%, 36rem); }
+.premium-theme .gm-room .tutor-message-heading { gap: 0 10px; margin-bottom: 6px; }
+.premium-theme .gm-room .tutor-message-heading > span { color: var(--g-muted); font: 500 .75rem/1 var(--g-mono); letter-spacing: .01em; }
+.premium-theme .gm-room .tutor-turn[data-speaker='assistant'] .tutor-message p { color: var(--g-ink); font: 400 clamp(19px, 4.4vw, 22px)/1.45 var(--g-serif); letter-spacing: -.006em; }
+.premium-theme .gm-room .tutor-turn[data-speaker='user'] .tutor-message-heading { justify-content: flex-end; }
+.premium-theme .gm-room .tutor-turn[data-speaker='user'] .tutor-message { padding: 0; background: transparent; border-radius: 0; text-align: right; }
+.premium-theme .gm-room .tutor-turn[data-speaker='user'] .tutor-message p {
+  display: inline-block; padding: 12px 16px; border: 1px solid var(--g-line-strong); border-radius: 18px 18px 4px 18px;
+  background: var(--g-sheet); color: var(--g-ink); font-size: 1rem; line-height: 1.5; text-align: left;
+}
+.premium-theme .gm-room .tutor-language-tip {
+  gap: 10px; margin-top: 14px; padding: 12px 0 0; border-top: 1px solid var(--g-line); border-radius: 0; background: transparent;
+  color: var(--g-ink-2); font-size: .875rem; line-height: 1.55;
+}
+.premium-theme .gm-room .tutor-language-tip::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: .5em; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px var(--g-olive); }
+
+.premium-theme .gm-room .tutor-composer { gap: 8px; padding: 14px 0 4px; border-top: 1px solid var(--g-line); }
+.premium-theme .gm-room .tutor-compose-row { gap: 8px; }
+.premium-theme .gm-room .tutor-compose-row input {
+  min-height: 48px; padding: 0 18px; border: 1px solid var(--g-line-strong); border-radius: 999px; background: var(--g-sheet); color: var(--g-ink); font: 400 1rem/1 var(--g-sans);
+}
+.premium-theme .gm-room .tutor-compose-row input:focus-visible { border-color: var(--g-ink); outline: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--g-lime) 70%, transparent); }
+.premium-theme .gm-room .tutor-icon-button + input { margin-left: 0; }
+.premium-theme .gm-room .tutor-send {
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--g-olive-cta); color: var(--g-paper); font: 600 .9375rem/1 var(--g-sans);
+}
+.premium-theme .gm-room .tutor-send:hover:not(:disabled) { background: var(--g-olive-cta-press); }
+.premium-theme .gm-room .tutor-send:disabled { opacity: .35; }
+.premium-theme .gm-room .tutor-composer-meta, .premium-theme .gm-room .tutor-retry { color: var(--g-muted); font: 500 .75rem/1.5 var(--g-mono); letter-spacing: .01em; }
+.premium-theme .gm-room .tutor-retry { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.premium-theme .gm-room .tutor-error { color: #a2482f; font-size: .875rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm-room .tutor-turn:last-child { animation: g-rise .5s var(--g-ease) backwards; }
+  .premium-theme .gm-room .tutor-room-header { animation: g-rise .6s var(--g-ease) backwards; }
+  .premium-theme .gm-room :is(.tutor-icon-button, .tutor-send) { transition: transform .22s var(--g-ease), background-color .2s, border-color .2s; }
+  .premium-theme .gm-room :is(.tutor-icon-button, .tutor-send):active:not(:disabled) { transform: scale(.94); }
+  :root:active-view-transition .premium-theme .gm-room :is(.tutor-turn, .tutor-room-header) { animation-play-state: paused; }
+}
