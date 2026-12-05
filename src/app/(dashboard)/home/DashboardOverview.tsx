@@ -35,14 +35,16 @@ export default function DashboardOverview({ username, level, estimatedLevel, com
           <span className="focus-session-level">Trilha · {level}</span>
         </div>
       </section>
-      <section className="focus-today" aria-labelledby="today-title">
-        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Plano de hoje</span><span>{dailyPercent}%</span></div>
-        <div className="focus-section-label"><h2 id="today-title">Hoje</h2><span>{dailyPercent}%</span></div>
-        <Progress value={dailyPercent} label="Plano diário concluído" />
-        <dl className="focus-today-stats"><div><dt>Para revisar</dt><dd>{due}</dd></div><div><dt>Revisadas</dt><dd>{reviewed}</dd></div></dl>
-        <div className="focus-plan">{plan}</div>
-        {secondary && <div className="focus-secondary">{secondary}</div>}
-      </section>
+      <div className="g-stage" data-tone="lime">
+        <section className="focus-today" aria-labelledby="today-title">
+          <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Plano de hoje</span><span>{dailyPercent}%</span></div>
+          <div className="focus-section-label"><h2 id="today-title">Hoje</h2><span>{dailyPercent}%</span></div>
+          <Progress value={dailyPercent} label="Plano diário concluído" />
+          <dl className="focus-today-stats"><div><dt>Para revisar</dt><dd>{due}</dd></div><div><dt>Revisadas</dt><dd>{reviewed}</dd></div></dl>
+          <div className="focus-plan">{plan}</div>
+          {secondary && <div className="focus-secondary">{secondary}</div>}
+        </section>
+      </div>
     </div>
     <p className="text-sm text-text-muted">Nível estimado: {estimatedLevel || 'em observação'}. A trilha mostra lições concluídas; evidências de uso do inglês são acompanhadas separadamente.</p>
     <section className="focus-practice" aria-labelledby="practice-title">

@@ -160,25 +160,27 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
         <button type="button" aria-pressed={!isCloze} disabled={revealed || saving} onClick={() => setMode('flashcard')}>Flashcard</button>
         <button type="button" aria-pressed={isCloze} disabled={revealed || saving || !challenge} onClick={() => setMode('cloze')}>Completar frase</button>
       </div>}
-      <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="memory-card review-card" subtle>
-        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>{isCloze ? 'Completar frase' : 'Flashcard'}</span><span>{completed + 1} / {total}</span></div>
-        <div className="memory-card-top"><span className="tone-chip" data-tone={active.isNew ? 'vocabulary' : 'review'}>{active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} variant="game" />}</div>
-        {isCloze && challenge ? <>
-          <span className="product-kicker">COMPLETE A FRASE ORIGINAL</span>
-          <p className="review-cloze-hint">{active.cards.portuguese_translation}</p>
-          <h2 className="review-cloze-sentence" lang="en" aria-live="polite" aria-atomic="true">{challenge.answers.map((answer, index) => <Fragment key={index}>
-            {challenge.segments[index]}
-            {revealed ? <span className="review-cloze-blank">{answer}</span> : <button type="button" className="review-cloze-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
-          </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
-          <div className="review-cloze-options" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
-          <p className="memory-instruction review-cloze-feedback" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Você pode tocar nas lacunas para trocar as palavras ou confirmar sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque em uma lacuna para editá-la.`}</p>
-        </> : <>
-          <span className="product-kicker">COMO VOCÊ DIRIA EM PORTUGUÊS?</span>
-          <h2 lang="en">{active.cards.english_phrase}</h2>
-          <div className="memory-answer" aria-live="polite">{revealed && <p>{active.cards.portuguese_translation}</p>}</div>
-          <p className="memory-instruction">{revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
-        </>}
-      </ProductMotion>
+      <div className="g-stage" data-split="">
+        <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="memory-card review-card" subtle>
+          <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>{isCloze ? 'Completar frase' : 'Flashcard'}</span><span>{completed + 1} / {total}</span></div>
+          <div className="memory-card-top"><span className="tone-chip" data-tone={active.isNew ? 'vocabulary' : 'review'}>{active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} variant="game" />}</div>
+          {isCloze && challenge ? <>
+            <span className="product-kicker">COMPLETE A FRASE ORIGINAL</span>
+            <p className="review-cloze-hint">{active.cards.portuguese_translation}</p>
+            <h2 className="review-cloze-sentence" lang="en" aria-live="polite" aria-atomic="true">{challenge.answers.map((answer, index) => <Fragment key={index}>
+              {challenge.segments[index]}
+              {revealed ? <span className="review-cloze-blank">{answer}</span> : <button type="button" className="review-cloze-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
+            </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
+            <div className="review-cloze-options" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
+            <p className="memory-instruction review-cloze-feedback" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Você pode tocar nas lacunas para trocar as palavras ou confirmar sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque em uma lacuna para editá-la.`}</p>
+          </> : <>
+            <span className="product-kicker">COMO VOCÊ DIRIA EM PORTUGUÊS?</span>
+            <h2 lang="en">{active.cards.english_phrase}</h2>
+            <div className="memory-answer" aria-live="polite">{revealed && <p>{active.cards.portuguese_translation}</p>}</div>
+            <p className="memory-instruction">{revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
+          </>}
+        </ProductMotion>
+      </div>
       <div className="study-response">
         {revealed ? <>
           <div className="study-grades">{grades.map((grade, index) => <button key={grade.value} type="button" disabled={saving || !ready || !isGradeAllowedAfterPractice(grade.value, outcome)} onClick={() => void rate(grade.value)} data-grade={index}><strong>{grade.label}</strong><span>{formatMinutesEstimate(scheduleReview(grade.value, toSchedulingState(active)).intervalMinutes)}</span><kbd aria-hidden="true">{index + 1}</kbd></button>)}</div>
