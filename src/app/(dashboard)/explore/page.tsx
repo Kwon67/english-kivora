@@ -1,7 +1,8 @@
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import EmptyState from '@/components/ui/EmptyState'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { groupPacksByLevel } from '@/features/cards/lib/packFolders'
 import { getNextLearnerLevel } from '@/features/cefr/lib/cefrLevels'
@@ -9,15 +10,6 @@ import { getCurriculumGate } from '@/features/learning/lib/levelGate'
 import { getRoutinePackIds } from '@/features/study/lib/routineAssignments'
 import { getAppDateString } from '@/lib/timezone'
 import SkillTree from './SkillTree'
-import ExploreHeader from './ExploreHeader'
-import {
-  homeSectionTitleClass,
-  homeShellClass,
-} from '@/lib/homeStyles'
-import {
-  exploreFrostedSubtle,
-  exploreFrostedSurface,
-} from '@/features/explore/lib/explorePageUi'
 
 type PackRow = {
   id: string
@@ -70,31 +62,28 @@ export default async function ExplorePage() {
     return lvl.includes('B1') || lvl.includes('B2') || lvl.includes('C1') || lvl.includes('C2')
   }).length
 
-  const featuredPack = typedPacks[0]
-
   return (
-    <div className={homeShellClass}>
-      <div className="discovery-catalog relative z-10 mx-auto max-w-4xl space-y-5 pb-6">
-        <ExploreHeader hasSearch={!catalogLoadFailed && typedPacks.length > 0} featuredPack={catalogLoadFailed ? undefined : featuredPack} />
+    <div className="gm gm-explore" data-granola="explore">
+      <header>
+        <p className="gm-eyebrow">Explorar · {typedPacks.length} coleções</p>
+        <h1 className="gm-display">Encontre o próximo <em>treino certo.</em></h1>
+        <p className="gm-sub">Coleções de frases por nível e por tema. As do seu nível ficam abertas; as seguintes liberam conforme você avança.</p>
+        <div className="gm-actions">
+          <Link href="/home" transitionTypes={navForwardTransitionTypes} className="g-pill">Plano de hoje<ArrowRight size={18} aria-hidden="true" /></Link>
+          {!catalogLoadFailed && typedPacks.length > 0 && <a href="#catalog-search" className="gm-link">Ir para busca</a>}
+        </div>
+      </header>
 
-        {catalogLoadFailed && (
-          <EmptyState
-            imageSrc="/images/mindmarket/discovery.png"
-            imageAlt="Ilustração de erro ao carregar catálogo"
-            title="Não foi possível carregar o catálogo."
-            description="Houve um problema ao buscar os packs públicos. Atualize a página ou tente novamente em instantes."
-            actionHref="/explore"
-            actionLabel="Tentar novamente"
-            transitionTypes={navForwardTransitionTypes}
-            variant="glass"
-            className={`border-error/30 ${exploreFrostedSurface}`}
-            imageWrapClassName={exploreFrostedSubtle}
-          />
-        )}
-
-        <dl className="catalog-summary" aria-label="Resumo do catálogo">
+      {catalogLoadFailed ? (
+        <section className="gm-empty-block" role="alert">
+          <h2 className="gm-h2">Não foi possível <em>carregar o catálogo.</em></h2>
+          <p className="gm-today-copy">Houve um problema ao buscar os packs públicos. Atualize a página ou tente novamente em instantes.</p>
+          <div className="gm-actions"><Link href="/explore" className="g-pill g-pill--ghost">Tentar novamente</Link></div>
+        </section>
+      ) : (
+        <dl className="gm-stats" aria-label="Resumo do catálogo">
           {[
-            { label: 'Packs', value: typedPacks.length },
+            { label: 'Coleções', value: typedPacks.length },
             { label: 'Na rotina', value: subscribedCount },
             { label: 'Iniciante', value: beginnerCount },
             { label: 'B1 em diante', value: intermediateCount },
@@ -102,30 +91,24 @@ export default async function ExplorePage() {
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+      )}
 
-        <section id="packs" className="space-y-4">
-          <header className="catalog-trail-heading">
-            <h2 className={homeSectionTitleClass}>Sua trilha por nível</h2>
-            <p>{levelCount} níveis de proficiência disponíveis.</p>
-            {gate.stretch && <p>Desafios {gate.stretch} disponíveis no seu nível.</p>}
-          </header>
-
-          {catalogLoadFailed ? (
-            <p className="font-body text-sm text-brand-secondary">
-              O catálogo ficará indisponível até a conexão com o servidor ser restabelecida.
-            </p>
-          ) : (
-            <SkillTree
-              packs={typedPacks}
-              subscribedPackIds={Array.from(subscribedPackIds)}
-              gate={gate}
-              recommendedLevel={curriculumLevel}
-              nextStepLevel={getNextLearnerLevel(curriculumLevel) ?? curriculumLevel}
-              assessing={false}
-            />
-          )}
+      {!catalogLoadFailed && (
+        <section id="packs" aria-labelledby="packs-title">
+          <div className="gm-section-head">
+            <h2 id="packs-title">Por nível</h2>
+            <span className="gm-head-meta">{levelCount} níveis{gate.stretch ? ` · desafios ${gate.stretch}` : ''}</span>
+          </div>
+          <SkillTree
+            packs={typedPacks}
+            subscribedPackIds={Array.from(subscribedPackIds)}
+            gate={gate}
+            recommendedLevel={curriculumLevel}
+            nextStepLevel={getNextLearnerLevel(curriculumLevel) ?? curriculumLevel}
+            assessing={false}
+          />
         </section>
-      </div>
+      )}
     </div>
   )
 }

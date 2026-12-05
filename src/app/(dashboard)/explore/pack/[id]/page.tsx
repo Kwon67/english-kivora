@@ -2,14 +2,12 @@ import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { createClient } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight, Check, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react'
 import { getPackFolderLabel } from '@/features/cards/lib/packFolders'
-import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
 import { isPackInRoutine } from '@/features/study/lib/routineAssignments'
 import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate, getPackLockReason } from '@/features/learning/lib/levelGate'
 import { getAppDateString } from '@/lib/timezone'
-import { homeShellClass } from '@/lib/homeStyles'
 
 export default async function PackDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -49,48 +47,43 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
   const StatusIcon = lockReason ? Lock : Check
 
   return (
-    <div className={homeShellClass}>
-      <div className="pack-detail">
-        <StudyBreadcrumb items={[{ label: 'Explorar', href: '/explore' }, { label: pack.name }]} />
-
-        <header className="pack-detail-heading">
-          <p>{pack.level || 'Básico'} · {folderLabel}</p>
-          <h1>{pack.name}</h1>
-          {pack.description && <p>{pack.description}</p>}
-        </header>
-
-        <section className="pack-detail-status" aria-labelledby="pack-status-title">
-          <div>
-            <h2 id="pack-status-title"><StatusIcon size={16} aria-hidden="true" />{status}</h2>
-            <p>{lockReason ?? (isSubscribed
-              ? 'Esta coleção faz parte do seu plano de hoje.'
-              : 'O plano diário pode incluir esta coleção em uma próxima prática.')}</p>
+    <div className="gm gm-pack" data-granola="explore">
+      <Link href="/explore" className="gm-back"><ArrowLeft size={16} aria-hidden="true" />Explorar</Link>
+      <header>
+        <p className="gm-eyebrow">{pack.level || 'Básico'} · {folderLabel}</p>
+        <h1 className="gm-display gm-display--md">{pack.name}</h1>
+        {pack.description && <p className="gm-sub">{pack.description}</p>}
+        <p className="gm-pack-status" data-state={lockReason ? 'locked' : isSubscribed ? 'current' : 'open'}><StatusIcon size={15} aria-hidden="true" />{status}</p>
+        <p className="gm-note">{lockReason ?? (isSubscribed
+          ? 'Esta coleção faz parte do seu plano de hoje.'
+          : 'O plano diário pode incluir esta coleção em uma próxima prática.')}</p>
+        {isSubscribed && !lockReason && (
+          <div className="gm-actions">
+            <Link href="/home" className="g-pill">Abrir plano de hoje<ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
-          {isSubscribed && !lockReason && (
-            <Link href="/home" className="product-primary">
-              Abrir plano de hoje <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          )}
-        </section>
+        )}
+      </header>
 
-        <section aria-labelledby="pack-sample-title">
-          <h2 id="pack-sample-title" className="pack-sample-title">Amostra do conteúdo</h2>
-          {sampleError ? (
-            <p role="alert" className="pack-sample-note">Não foi possível carregar os exemplos. Atualize a página para tentar novamente.</p>
-          ) : cards?.length ? (
-            <ul role="list" className="pack-sample">
-              {cards.map((card, index) => (
-                <li key={index}>
-                  <p lang="en">{card.english_phrase}</p>
-                  <p lang="pt-BR">{card.portuguese_translation}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="pack-sample-note">Esta coleção ainda não tem exemplos disponíveis.</p>
-          )}
-        </section>
-      </div>
+      <section aria-labelledby="pack-sample-title">
+        <div className="gm-section-head"><h2 id="pack-sample-title">Amostra do conteúdo</h2>{cards?.length ? <span className="gm-head-meta">{cards.length} frases</span> : null}</div>
+        {sampleError ? (
+          <p role="alert" className="gm-note">Não foi possível carregar os exemplos. Atualize a página para tentar novamente.</p>
+        ) : cards?.length ? (
+          <ol role="list" className="gm-rows gm-sample">
+            {cards.map((card, index) => (
+              <li key={index} className="gm-row gm-row--sample">
+                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span className="gm-row-copy">
+                  <span className="gm-row-title" lang="en">{card.english_phrase}</span>
+                  <span className="gm-row-meta" lang="pt-BR">{card.portuguese_translation}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="gm-note">Esta coleção ainda não tem exemplos disponíveis.</p>
+        )}
+      </section>
     </div>
   )
 }
