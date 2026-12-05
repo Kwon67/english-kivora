@@ -8,14 +8,12 @@ import {
   Mic,
   MicOff,
   RefreshCcw,
-  Sparkles,
   Square,
   Volume2,
 } from 'lucide-react'
 import { generateTutorResponse } from '@/app/actions'
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
 import Link from 'next/link'
-import EmptyState from '@/components/ui/EmptyState'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import {
   getMicrophoneErrorMessage,
@@ -25,7 +23,6 @@ import {
 import { tutorVoice } from '@/lib/audioRoles'
 import { attachProgressiveAudio } from '../lib/progressiveAudio'
 import { resolvePublishedAudio } from '@/lib/usePublishedAudio'
-import { homeShellClass } from '@/lib/homeStyles'
 
 export default function TutorSession({ userId, scenarioId, premiumSpeech = false }: { userId: string; scenarioId: string; premiumSpeech?: boolean }) {
   const scenario = getTutorScenario(scenarioId)
@@ -286,18 +283,13 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
 
   if (!scenario) {
     return (
-      <div className={`${homeShellClass} flex min-h-[70vh] items-center justify-center`}>
-        <h1 className="sr-only">Cenário não encontrado</h1>
-        <EmptyState
-          imageSrc="/images/mindmarket/discovery.png"
-          imageAlt="Cenário de tutor não encontrado"
-          title="Cenário não encontrado"
-          description="Esse cenário de conversa não existe ou foi removido. Escolha outro no catálogo do tutor."
-          actionHref="/tutor"
-          actionLabel="Ver cenários"
-          transitionTypes={navBackTransitionTypes}
-          className="home-frosted-surface home-frosted-surface-soft w-full max-w-xl"
-        />
+      <div className="gm" data-granola="tutor">
+        <header>
+          <p className="gm-eyebrow">Tutor de conversação</p>
+          <h1 className="gm-display gm-display--md">Cenário <em>não encontrado.</em></h1>
+          <p className="gm-sub">Esse cenário de conversa não existe ou foi removido. Escolha outro no catálogo do tutor.</p>
+          <div className="gm-actions"><Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="g-pill">Ver cenários</Link></div>
+        </header>
       </div>
     )
   }
@@ -316,15 +308,15 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   }
 
   return (
-    <section ref={roomRef} className="tutor-room" aria-labelledby="tutor-room-title">
+    <section ref={roomRef} className="tutor-room gm-room" data-granola="tutor" aria-labelledby="tutor-room-title">
       <header className="tutor-room-header">
         <Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="tutor-back">
           <ArrowLeft size={16} aria-hidden="true" />
           Cenários
         </Link>
         <div className="tutor-room-context">
+          <p className="gm-room-eyebrow">{scenario.level} · {scenario.duration} <span>· {scenario.focus}</span></p>
           <h1 id="tutor-room-title">{scenario.name}</h1>
-          <p>{scenario.level} · {scenario.duration} <span>· {scenario.focus}</span></p>
         </div>
         <button type="button" onClick={restartConversation} className="tutor-icon-button" aria-label="Reiniciar conversa" title="Reiniciar conversa">
           <RefreshCcw size={17} aria-hidden="true" />
@@ -361,7 +353,6 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
               </div>
               {msg.tip && (
                 <aside className="tutor-language-tip" aria-label="Dica de inglês">
-                  <Sparkles size={15} aria-hidden="true" />
                   <p>{msg.tip}</p>
                 </aside>
               )}
@@ -380,7 +371,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
         {pendingReply && !isProcessing && (
           <div className="tutor-retry">
             <p>Sua última mensagem está aguardando resposta.</p>
-            <button type="button" className="product-text-link" onClick={() => {
+            <button type="button" className="gm-link" onClick={() => {
               inputRef.current?.focus()
               void handleUserMessage('', true)
             }}>Tentar resposta novamente</button>
