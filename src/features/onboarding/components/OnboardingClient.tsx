@@ -4,9 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
-  ClipboardList,
   Loader2,
-  Sparkles,
 } from 'lucide-react'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics'
 import {
@@ -33,7 +31,6 @@ import {
   onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
 import { notify } from '@/lib/toast'
-import styles from './Onboarding.module.css'
 import OnboardingGoalsStep from './OnboardingGoalsStep'
 import OnboardingPlacementStep from './OnboardingPlacementStep'
 import OnboardingShell from './OnboardingShell'
@@ -228,8 +225,8 @@ export default function OnboardingClient({
         title="Bem-vindo ao Kivora English"
         subtitle="Encontre seu ponto de partida e configure uma rotina de estudo em cerca de quatro minutos."
       >
-        <div className="space-y-5" data-testid="onboarding-welcome-step">
-          <ul className={styles.welcome}>
+        <div className="gm-ob-step" data-testid="onboarding-welcome-step">
+          <ul className="gm-ob-list">
             <li>Estime seu nível entre A1 e B2 com frases reais, ou faça o teste depois.</li>
             <li>Escolha seus temas e uma meta diária para receber um pack inicial.</li>
           </ul>
@@ -240,7 +237,7 @@ export default function OnboardingClient({
             data-testid="onboarding-welcome-start"
           >
             Começar
-            <ArrowRight className="h-4 w-4 shrink-0" />
+            <ArrowRight size={17} aria-hidden />
           </button>
         </div>
       </OnboardingShell>
@@ -255,7 +252,7 @@ export default function OnboardingClient({
         title="Como quer começar?"
         subtitle="Escolha se quer estimar seu nível agora."
       >
-        <div className="space-y-3" data-testid="onboarding-method-step">
+        <div className="gm-ob-step" data-testid="onboarding-method-step">
           <button
             type="button"
             disabled={loading}
@@ -263,14 +260,12 @@ export default function OnboardingClient({
             className={onboardingMethodOptionClass}
             data-testid="onboarding-method-placement"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-control bg-brand-accent text-brand-dark">
-              <ClipboardList className="h-5 w-5 shrink-0" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-heading text-base font-bold text-brand-dark">
+            <span className="gm-ob-option-index" aria-hidden>01</span>
+            <span className="gm-ob-option-copy">
+              <span className="gm-ob-option-title">
                 Fazer teste adaptativo
               </span>
-              <span className="mt-1 block text-sm leading-snug text-brand-secondary">
+              <span className="gm-ob-option-desc">
                 Até {CAT_MAX_QUESTIONS} frases reais dos packs (A1–B2).
               </span>
             </span>
@@ -283,14 +278,12 @@ export default function OnboardingClient({
             className={onboardingMethodOptionClass}
             data-testid="onboarding-method-skip"
           >
-            <span className="grid size-8 shrink-0 place-items-center text-brand-dark">
-              <Sparkles className="h-5 w-5 shrink-0" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-heading text-base font-bold text-brand-dark">
+            <span className="gm-ob-option-index" aria-hidden>02</span>
+            <span className="gm-ob-option-copy">
+              <span className="gm-ob-option-title">
                 Pular por agora
               </span>
-              <span className="mt-1 block text-sm leading-snug text-brand-secondary">
+              <span className="gm-ob-option-desc">
                 Você pode fazer o teste depois. Sugerimos packs do Básico (A2) enquanto isso.
               </span>
             </span>
@@ -300,15 +293,15 @@ export default function OnboardingClient({
             type="button"
             disabled={loading}
             onClick={() => setStep('welcome')}
-            className={`${onboardingSecondaryButton} mt-2`}
+            className={onboardingSecondaryButton}
           >
             Voltar
           </button>
 
-          {error && <p role="alert" className={styles.feedback}>{error}</p>}
+          {error && <p role="alert" className="gm-alert">{error}</p>}
           {loading ? (
-            <p className="flex items-center gap-2 text-sm text-brand-secondary" aria-live="polite">
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
+            <p className="gm-ob-status" aria-live="polite">
+              <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
               Salvando...
             </p>
           ) : null}

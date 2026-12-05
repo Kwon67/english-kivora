@@ -3,7 +3,6 @@ import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import { getUserOnboardingStatus } from '@/features/onboarding/lib/onboardingStatus'
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
-import styles from './Settings.module.css'
 
 /**
  * Nível, meta diária e sequência.
@@ -55,30 +54,29 @@ export default async function AccountProgress() {
     onboardingStatus.row?.level_source === 'skipped' && !cefrProfile.assessing
 
   return (
-    <section aria-labelledby="account-progress-title">
-      <h2 id="account-progress-title" className={styles.groupLabel}>Seu progresso</h2>
-      <dl className={styles.accountSummary}>
+    <section className="gm-settings-group" aria-labelledby="account-progress-title">
+      <h2 id="account-progress-title" className="gm-h2">Seu <em>progresso.</em></h2>
+      <dl className="gm-figures gm-account-figures">
         <div>
           <dt>Sequência</dt>
-          <dd>{streak} {streak === 1 ? 'dia' : 'dias'}{hasBankedFreeze && <small>Protegida</small>}
-            <small>Recorde: {longestStreak} {longestStreak === 1 ? 'dia' : 'dias'}</small>
-          </dd>
+          <dd>{streak}<small> {streak === 1 ? 'dia' : 'dias'}</small></dd>
+          <p>
+            {hasBankedFreeze ? 'Protegida. ' : ''}Recorde: {longestStreak} {longestStreak === 1 ? 'dia' : 'dias'}
+          </p>
         </div>
         <div>
           <dt>Meta diária</dt>
-          <dd>{dailyGoalMinutes ? `${dailyGoalMinutes} min` : '—'}
-            <small>{dailyGoalMinutes ? 'Definida no onboarding.' : 'Ainda não definida.'}</small>
-          </dd>
+          <dd>{dailyGoalMinutes ?? '—'}{dailyGoalMinutes ? <small> min</small> : null}</dd>
+          <p>{dailyGoalMinutes ? 'Definida no onboarding.' : 'Ainda não definida.'}</p>
         </div>
         <div>
           <dt>{skippedLevelWithoutAssessment ? 'Nível sugerido' : 'Nível detectado'}</dt>
-          <dd><CefrLevelBadge profile={cefrProfile} compact />
-            <small>{skippedLevelWithoutAssessment
-              ? 'Faça o teste quando quiser.'
-              : cefrProfile.nextLevel
-                ? `Próximo: ${cefrProfile.nextLevel} (${cefrProfile.progressToNext ?? 0}%)`
-                : 'Melhora conforme você pratica.'}</small>
-          </dd>
+          <dd className="gm-account-level"><CefrLevelBadge profile={cefrProfile} compact /></dd>
+          <p>{skippedLevelWithoutAssessment
+            ? 'Faça o teste quando quiser.'
+            : cefrProfile.nextLevel
+              ? `Próximo: ${cefrProfile.nextLevel} (${cefrProfile.progressToNext ?? 0}%)`
+              : 'Melhora conforme você pratica.'}</p>
         </div>
       </dl>
     </section>

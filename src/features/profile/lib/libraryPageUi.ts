@@ -33,4 +33,3 @@ export const libraryTelemetryBand = `grid grid-cols-3 gap-2 ${landingRadiusLg} b
 
 export const libraryTelemetryCell = `flex min-w-0 flex-col gap-0.5 ${landingRadiusLg} border border-brand-dark/25 bg-bg-primary px-3 py-2.5 sm:px-4 sm:py-3 ${libraryFrostedSubtle}`
 
-export { accountNavWrap as libraryAccountNavWrap } from '@/features/profile/lib/accountPageUi'

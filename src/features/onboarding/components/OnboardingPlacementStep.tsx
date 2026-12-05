@@ -25,7 +25,6 @@ import {
   onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
 import { notify } from '@/lib/toast'
-import styles from './Onboarding.module.css'
 import OnboardingShell from './OnboardingShell'
 import { onboardingConnectionError } from '../lib/onboardingConnectionError'
 
@@ -186,20 +185,20 @@ export default function OnboardingPlacementStep({
         title="Teste adaptativo de nível"
         subtitle="Uma avaliação curta com frases reais do Kivora para estimar seu ponto de partida (A1–B2)."
       >
-        <div className="space-y-5" data-testid="onboarding-placement-intro">
-          <p className="text-sm leading-relaxed text-brand-secondary">
+        <div className="gm-ob-step" data-testid="onboarding-placement-intro">
+          <p className="gm-ob-text">
             De {CAT_MIN_QUESTIONS} a {CAT_MAX_QUESTIONS} traduções nos dois sentidos. A dificuldade se
             adapta às respostas. Se sair após responder, você pode salvar uma estimativa parcial.
           </p>
 
           <div>
-            <p className="font-heading text-sm font-bold text-brand-dark">
+            <p className="gm-ob-question">
               Há quanto tempo você estuda inglês? (opcional)
             </p>
-            <p className="mt-1 text-sm text-brand-secondary">
+            <p className="gm-ob-hint">
               Isso só ajusta levemente a primeira pergunta. Não define seu nível final.
             </p>
-            <div className="mt-3 space-y-2">
+            <div className="gm-ob-stack gm-ob-stack--spaced">
               {STUDY_EXPERIENCE_OPTIONS.map((option) => {
                 const selected = studyExperience === option.id
                 return (
@@ -230,7 +229,7 @@ export default function OnboardingPlacementStep({
               data-testid="onboarding-placement-start"
             >
               Começar teste
-              <ArrowRight className="h-4 w-4 shrink-0" />
+              <ArrowRight size={17} aria-hidden />
             </button>
             <button type="button" disabled={loading} onClick={onBack} className={onboardingSecondaryButton}>
               Voltar
@@ -247,16 +246,16 @@ export default function OnboardingPlacementStep({
       totalSteps={5}
       title="Teste adaptativo"
     >
-      <div className="space-y-4" data-testid="onboarding-placement-step">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary">
+      <div className="gm-ob-step" data-testid="onboarding-placement-step">
+        <div className="gm-ob-test-head">
+          <p className="gm-prompt-label">
             Pergunta {questionNumber} de até {CAT_MAX_QUESTIONS}
           </p>
           <button
             type="button"
             disabled={loading || isSubmitting || isAdvancing || !!unsavedEstimate}
             onClick={() => void handleAbandonTest()}
-            className="product-text-link min-h-11 text-sm"
+            className="gm-link"
             data-testid="onboarding-placement-abandon"
           >
             Sair do teste
@@ -264,22 +263,19 @@ export default function OnboardingPlacementStep({
         </div>
 
         <div
-          className="h-1.5 overflow-hidden rounded-full bg-brand-border"
+          className="gm-meter gm-ob-meter"
           role="progressbar"
           aria-label="Perguntas respondidas"
           aria-valuemin={0}
           aria-valuemax={CAT_MAX_QUESTIONS}
           aria-valuenow={answeredQuestions}
         >
-          <div
-            className="h-full rounded-full bg-brand-dark transition-[width] duration-300"
-            style={{ width: `${Math.max(4, questionProgress)}%` }}
-          />
+          <span style={{ transform: `scaleX(${Math.max(4, questionProgress) / 100})` }} />
         </div>
 
         {isLoadingQuestion ? (
-          <p className="flex items-center gap-2 text-sm text-brand-secondary" aria-live="polite">
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          <p className="gm-ob-status" aria-live="polite">
+            <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
             Carregando frases do teste...
           </p>
         ) : unsavedEstimate ? (
@@ -289,16 +285,16 @@ export default function OnboardingPlacementStep({
           </button>
         ) : displayItem ? (
           <>
-            <div className="min-w-0 space-y-2">
-              <p className="flex items-center gap-2 text-xs font-semibold text-brand-secondary">
-                <Languages className="h-4 w-4 shrink-0" />
+            <div className="gm-ob-stack">
+              <p className="gm-ob-instruction">
+                <Languages size={15} aria-hidden />
                 {displayItem.instruction}
               </p>
               <h2 ref={prompt} tabIndex={-1} data-onboarding-question className={onboardingPlacementPromptClass}>{displayItem.prompt}</h2>
             </div>
 
             <div
-              className="space-y-2"
+              className="gm-ob-stack"
               role="group"
               aria-label={displayItem.instruction}
             >
@@ -321,23 +317,23 @@ export default function OnboardingPlacementStep({
             </div>
           </>
         ) : !error ? (
-          <p role="status" className="text-sm text-brand-secondary">Preparando próxima pergunta…</p>
+          <p role="status" className="gm-ob-status">Preparando próxima pergunta…</p>
         ) : null}
 
         {error && (
           <div>
-            <p role="alert" className={styles.feedback}>{error}</p>
+            <p role="alert" className="gm-alert">{error}</p>
             {!session && <button type="button" onClick={() => void loadFirstQuestion(studyExperience)} className={onboardingPrimaryButton}>Tentar novamente</button>}
           </div>
         )}
 
         {selectedIndex !== null ? (
-          <p className="flex items-center gap-2 text-sm text-brand-secondary" aria-live="polite">
+          <p className="gm-ob-status" aria-live="polite">
             {displayItem &&
             session &&
             displayItem.options[selectedIndex] ? (
               <>
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
+                <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
                 Registrando resposta...
               </>
             ) : null}
@@ -348,14 +344,14 @@ export default function OnboardingPlacementStep({
           type="button"
           disabled={loading || isAdvancing || isSubmitting}
           onClick={onBack}
-          className={`${onboardingSecondaryButton} mt-2`}
+          className={onboardingSecondaryButton}
         >
           Voltar
         </button>
 
         {isSubmitting ? (
-          <p className="flex items-center gap-2 text-sm text-brand-secondary" aria-live="polite">
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          <p className="gm-ob-status" aria-live="polite">
+            <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
             Salvando resultado e preparando sua rotina...
           </p>
         ) : null}
