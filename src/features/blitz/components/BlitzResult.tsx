@@ -1,7 +1,6 @@
 'use client'
 
 import { publicFonts } from '@/components/public/publicFonts'
-import identity from '@/components/public/StudyIdentity.module.css'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
@@ -212,15 +211,16 @@ export default function BlitzResult({
   return (
     <div
       ref={panel}
-      className={`blitz-result ${publicFonts} ${identity.study}`}
+      className={`blitz-result ${publicFonts}`}
       data-record={isNewRecord}
+      data-granola="blitz"
       role="dialog"
       aria-modal="true"
       aria-labelledby="blitz-result-title"
     >
       <header className="blitz-result-header">
         <div>
-          <p className={blitzKicker}>{isNewRecord ? <Trophy size={15} aria-hidden="true" /> : <Zap size={15} aria-hidden="true" />} Fim de jogo</p>
+          <p className="g-sticker" data-tone={isNewRecord ? 'yellow' : undefined}>{isNewRecord ? <Trophy size={13} aria-hidden="true" /> : <Zap size={13} aria-hidden="true" />} Fim de jogo</p>
           <h1 id="blitz-result-title">{isNewRecord ? 'Novo recorde!' : 'Boa partida!'}</h1>
           <p className="blitz-result-count">
             {cardsAnswered} {cardsAnswered === 1 ? 'desafio respondido' : 'desafios respondidos'}

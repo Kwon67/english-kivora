@@ -54,7 +54,8 @@ export default function BlitzHud({
   return (
     <section className="blitz-hud" aria-label="Placar da partida">
       <div className="blitz-hud-context">
-        <span>{getBlitzModeLabel(mode)}</span>
+        <span className="blitz-hud-dots" aria-hidden="true"><i /><i /><i /></span>
+        <span className="blitz-hud-mode">{getBlitzModeLabel(mode)}</span>
         <div className="blitz-hud-lives" role="img" aria-label={`${lives} de 3 vidas`}>
           {Array.from({ length: 3 }, (_, index) => (
             <Heart key={index} aria-hidden="true" size={17} className={index < lives ? 'blitz-heart' : 'blitz-heart-empty'} />
