@@ -669,3 +669,46 @@
 .premium-theme .gm-folder-head .gm-icon-button:hover { border-color: var(--g-line-strong); }
 .premium-theme .gm-inline-form .gm-icon-button { width: 40px; height: 40px; }
 .premium-theme .gm-add-done .gm-link { margin-left: 0; }
+
+/* Dicionário (/dictionary) and Gerador IA (/generate) ------------------------------------------------------ */
+.premium-theme .gm-lookup-row { display: flex; align-items: flex-end; gap: 18px; margin-top: 10px; }
+.premium-theme .gm-lookup-row .gm-line { flex: 1; min-width: 0; }
+.premium-theme .gm-lookup-row .g-pill { flex: none; margin-bottom: 6px; }
+.premium-theme .gm-lookup .gm-alert, .premium-theme .gm-lookup .gm-searching { margin-top: 18px; }
+@media (max-width: 520px) {
+  .premium-theme .gm-lookup-row { flex-direction: column; align-items: stretch; }
+  .premium-theme .gm-lookup-row .g-pill { align-self: flex-start; margin-bottom: 0; }
+}
+.premium-theme .gm-entry > * + * { margin-top: 26px; }
+.premium-theme .gm-entry > .gm-prompt { margin-top: 0; }
+.premium-theme .gm-translation { display: grid; gap: 8px; padding: 22px 0; border-block: 1px solid var(--g-line); }
+.premium-theme [data-kivora-workspace] .gm-translation strong, .premium-theme .gm-translation strong { color: var(--g-olive); font: italic 400 clamp(26px, 5.4vw, 36px)/1.15 var(--g-serif); letter-spacing: -.02em; }
+.premium-theme .gm-translation small { color: var(--g-muted); font-size: .8125rem; }
+.premium-theme .gm-entry .gm-folds { margin-top: 30px; }
+.premium-theme .gm-fold > summary .gm-ipa { color: var(--g-muted); font: 400 .875rem/1 var(--g-mono); letter-spacing: 0; }
+.premium-theme .gm-senses > li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--g-line); }
+.premium-theme .gm-senses > li > div > * + * { margin-top: 10px; }
+.premium-theme .gm-sense-def { color: var(--g-ink); font: 400 1.125rem/1.45 var(--g-serif); }
+.premium-theme .gm-sense-pt { color: var(--g-ink-2); font-size: .9375rem; }
+.premium-theme .gm-sense-pt span { margin-right: 6px; color: var(--g-muted); font-size: .8125rem; }
+.premium-theme .gm-sense-example { margin: 0; padding: 2px 0 2px 16px; border-left: 2px solid var(--g-lime); }
+.premium-theme .gm-sense-example p:first-child { color: var(--g-ink); font: italic 400 1.0625rem/1.45 var(--g-serif); }
+.premium-theme .gm-sense-example p + p, .premium-theme .gm-sense-example small { display: block; margin-top: 4px; color: var(--g-muted); font-size: .875rem; }
+.premium-theme .gm-phrase-words .gm-filter-chips { margin-top: 12px; }
+.premium-theme .gm-credit { color: var(--g-muted); font-size: .75rem; line-height: 1.6; }
+.premium-theme .gm-credit a { color: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--g-line-strong); }
+
+.premium-theme .gm-generate > * + * { margin-top: 22px; }
+.premium-theme .gm-generate .gm-form { margin-top: 26px; }
+.premium-theme .gm-generate h2:focus { outline: none; }
+@media (min-width: 640px) { .premium-theme .gm-form-row--three { grid-template-columns: 1fr 6rem 1.2fr; } }
+.premium-theme .gm-form-row + .gm-hint { margin-top: -12px; }
+.premium-theme .gm-generate .gm-fold > .gm-choices { margin-top: 22px; }
+.premium-theme .gm-generate .gm-fold > .gm-field-group { margin-top: 4px; }
+.premium-theme .gm-choice-hint { display: block; margin-top: 2px; color: var(--g-muted); font-size: .8125rem; }
+.premium-theme .gm-generate-summary { color: var(--g-muted); font: 500 .75rem/1.4 var(--g-mono); letter-spacing: .02em; }
+.premium-theme [data-kivora-workspace] .gm-generate-topic, .premium-theme .gm-generate-topic { color: var(--g-ink); font: 400 clamp(32px, 6.6vw, 48px)/1.04 var(--g-serif); letter-spacing: -.03em; text-wrap: balance; }
+.premium-theme .gm-generate-topic { margin-top: 10px; }
+.premium-theme .gm-generate-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 14px 0; border-block: 1px solid var(--g-line); }
+.premium-theme .gm-generate-done .gm-flash { margin-top: 0; }
+.premium-theme .gm-filter-chips > button:disabled { opacity: .5; }
