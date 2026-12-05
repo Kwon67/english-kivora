@@ -13,7 +13,6 @@ import {
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import LevelExamClient from '@/features/curriculum/components/LevelExamClient'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
-import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -48,12 +47,7 @@ export default async function LevelExamPage({ params }: { params: Promise<{ leve
   const passed = state.passed.get(level) ?? null
 
   return (
-    <>
-      <StudyBreadcrumb
-        items={[{ label: 'Trilha', href: '/courses#trilha' }, { label: `Prova final do ${level}` }]}
-        className="mb-4 px-1"
-      />
-      <LevelExamClient
+    <LevelExamClient
         level={level}
         levelLabel={CEFR_LEVEL_LABELS[level]}
         nextLevel={getNextCurriculumLevel(level)}
@@ -64,6 +58,5 @@ export default async function LevelExamPage({ params }: { params: Promise<{ leve
         cooldownMinutes={getExamCooldownMinutes(state.lastFailedAt)}
         passedResult={passed ? { score: passed.score, total: passed.total } : null}
       />
-    </>
   )
 }

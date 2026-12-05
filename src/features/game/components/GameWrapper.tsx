@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import TransitionSlot from '@/components/motion/TransitionSlot'
-import { useEntrance } from '@/components/motion/useEntrance'
 import {
   ArrowRight,
   Clock3,
@@ -37,20 +37,12 @@ import {
   isReadingComprehensionPack,
 } from '@/features/game/lib/packPedagogy'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
-import SectionBadge from '@/components/ui/SectionBadge'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
-import {
-  homePrimaryButton,
-  homeSecondaryButton,
-} from '@/lib/homeStyles'
 
 import '@/features/curriculum/components/activity.css'
-
-const gameStatTileClass = 'activity-stat'
-const gameStatLabelClass = 'font-heading text-[11px] font-bold uppercase tracking-widest text-brand-secondary'
 
 const gameModeConfig: Record<string, { label: string; note: string }> = {
   multiple_choice: {
@@ -79,8 +71,50 @@ const gameModeConfig: Record<string, { label: string; note: string }> = {
   },
 }
 
-function GameShell({ children }: { children: ReactNode }) {
-  return <div className="assignment-activity">{children}</div>
+function GameShell({ children, playing = false, wide = false }: { children: ReactNode; playing?: boolean; wide?: boolean }) {
+  return (
+    <div
+      className={`gm gm-play assignment-activity${wide ? ' gm--wide' : ''}`}
+      data-granola="play"
+      data-phase={playing ? 'playing' : 'screen'}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Three short steps for the intro, in the learner's words. */
+const gameModeSteps: Record<string, Array<{ title: string; meta: string }>> = {
+  multiple_choice: [
+    { title: 'Leia a frase', meta: 'Uma frase da lição por vez.' },
+    { title: 'Escolha a tradução', meta: 'Toque na alternativa e confirme.' },
+    { title: 'Veja na hora', meta: 'Os erros voltam para o fim da fila.' },
+  ],
+  flashcard: [
+    { title: 'Veja a frase', meta: 'Tente lembrar o sentido antes de virar.' },
+    { title: 'Toque para revelar', meta: 'A tradução aparece no mesmo cartão.' },
+    { title: 'Diga como foi', meta: 'Arraste ou toque em Acertei ou Errei.' },
+  ],
+  typing: [
+    { title: 'Leia a frase', meta: 'O pedido aparece no topo de cada card.' },
+    { title: 'Escreva de memória', meta: 'Digite a resposta e confirme.' },
+    { title: 'Compare', meta: 'Você vê a referência logo depois.' },
+  ],
+  matching: [
+    { title: 'Toque num termo', meta: 'Inglês de um lado, português do outro.' },
+    { title: 'Ache o par', meta: 'Cada par certo sai do quadro.' },
+    { title: 'Limpe o quadro', meta: 'A lição termina quando todos combinam.' },
+  ],
+  listening: [
+    { title: 'Ouça', meta: 'Pode tocar de novo quantas vezes quiser.' },
+    { title: 'Escreva o que ouviu', meta: 'Em inglês, do jeito que entendeu.' },
+    { title: 'Confira', meta: 'A frase certa aparece logo depois.' },
+  ],
+  speaking: [
+    { title: 'Ouça a frase', meta: 'O áudio toca sozinho no começo.' },
+    { title: 'Repita em voz alta', meta: 'Toque no microfone e fale.' },
+    { title: 'Veja como foi', meta: 'Você confere o que foi entendido.' },
+  ],
 }
 
 export default function GameWrapper({
@@ -138,7 +172,6 @@ export default function GameWrapper({
   const [adaptiveInitialCount, setAdaptiveInitialCount] = useState(0)
   const [adaptiveRetries, setAdaptiveRetries] = useState(0)
   const saveResultPromise = useRef<Promise<boolean> | null>(null)
-  const enterPage = useEntrance(4, 0, 0.2)
 
   const currentCard = activeQueue[activeStep]
   const totalAnswered = correct + wrong
@@ -350,110 +383,115 @@ export default function GameWrapper({
     router.push('/home', { transitionTypes: navBackTransitionTypes })
   }
 
+  const steps = gameModeSteps[playedMode] || gameModeSteps.multiple_choice
+  const total = activeQueue.length
+  const position = Math.min(activeStep + 1, total)
+
   if (phase === 'intro') {
     return (
       <GameShell>
-        <section ref={enterPage} className="practice-intro" aria-labelledby="practice-intro-title">
-          <p className="editorial-eyebrow">{modeConfig.label}</p>
-          <h1 id="practice-intro-title">{packName}</h1>
-          <p className="practice-intro-note">{modeNote}</p>
-          <dl className="practice-intro-meta"><div><dt>Cards</dt><dd>{cards.length}</dd></div><div><dt>Duração estimada</dt><dd>{estimatedMinutes} min</dd></div></dl>
-              <button
-                type="button"
-                onClick={async () => {
-                  setStarting(true)
-                  try {
-                    trackEvent(ANALYTICS_EVENT.SESSION_STARTED, { mode: gameMode, cards: cards.length })
-                    startGame()
-                    if (hasTimer) {
-                      const result = await startAssignmentTimer(assignmentId)
-                      setTimerState({
-                        timeLimitMinutes: result.timeLimitMinutes,
-                        startedAt: result.startedAt,
-                        deadlineAt: result.deadlineAt,
-                      })
-                      setNow(Date.now())
-                    }
-                  } catch (error) {
-                    console.error('Erro ao iniciar cronômetro:', error)
-                  } finally {
-                    setStarting(false)
+        <header>
+          <p className="gm-eyebrow">{modeConfig.label} · Lição</p>
+          <h1 id="practice-intro-title" className="gm-display gm-display--md">{packName}</h1>
+          <p className="gm-sub">{modeNote}</p>
+          <div className="gm-actions">
+            <button
+              type="button"
+              onClick={async () => {
+                setStarting(true)
+                try {
+                  trackEvent(ANALYTICS_EVENT.SESSION_STARTED, { mode: gameMode, cards: cards.length })
+                  startGame()
+                  if (hasTimer) {
+                    const result = await startAssignmentTimer(assignmentId)
+                    setTimerState({
+                      timeLimitMinutes: result.timeLimitMinutes,
+                      startedAt: result.startedAt,
+                      deadlineAt: result.deadlineAt,
+                    })
+                    setNow(Date.now())
                   }
-                }}
-                disabled={starting}
-                data-testid="game-start-button"
-                className={`${homePrimaryButton} practice-intro-start`}
-              >
-                {starting ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    Carregando
-                  </>
-                ) : (
-                  <>
-                    Começar prática
-                    <ArrowRight className="h-5 w-5" strokeWidth={1.5} />
-                  </>
-                )}
-              </button>
-          {hasTimer && timerStarted && <p className="practice-intro-timer" role="status"><Clock3 size={16} aria-hidden="true" />{timerExpired ? 'Tempo encerrado' : `Cronômetro ativo: ${formatRemaining(remainingMs || 0)}`}</p>}
+                } catch (error) {
+                  console.error('Erro ao iniciar cronômetro:', error)
+                } finally {
+                  setStarting(false)
+                }
+              }}
+              disabled={starting}
+              data-testid="game-start-button"
+              className="g-pill"
+            >
+              {starting ? (
+                <>
+                  <Loader2 size={17} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  Carregando
+                </>
+              ) : (
+                <>
+                  Começar prática
+                  <ArrowRight size={17} aria-hidden="true" />
+                </>
+              )}
+            </button>
+            <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="gm-link">
+              Voltar para a trilha
+            </Link>
+          </div>
+          {hasTimer && timerStarted ? (
+            <p className="gm-play-timer" role="status" data-expired={timerExpired}>
+              <Clock3 size={15} aria-hidden="true" />
+              {timerExpired ? 'Tempo encerrado' : `Cronômetro ativo: ${formatRemaining(remainingMs || 0)}`}
+            </p>
+          ) : null}
+        </header>
+
+        <dl className="gm-stats" aria-label="Resumo da lição">
+          <div><dt>Cards</dt><dd>{cards.length}</dd></div>
+          <div><dt>Duração</dt><dd>{estimatedMinutes}<small>min</small></dd></div>
+          <div><dt>{hasTimer ? 'Tempo limite' : 'Formato'}</dt><dd className="gm-play-format">{hasTimer ? <>{timerState.timeLimitMinutes}<small>min</small></> : modeConfig.label}</dd></div>
+        </dl>
+
+        <section aria-labelledby="practice-how">
+          <div className="gm-section-head">
+            <h2 id="practice-how">Como <em>funciona.</em></h2>
+          </div>
+          <ol className="gm-rows">
+            {steps.map((step, index) => (
+              <li key={step.title} className="gm-row gm-row--static">
+                <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="gm-row-copy">
+                  <span className="gm-row-title">{step.title}</span>
+                  <span className="gm-row-meta">{step.meta}</span>
+                </span>
+                <span />
+              </li>
+            ))}
+          </ol>
         </section>
       </GameShell>
     )
   }
 
   if (phase === 'result' && isAdaptiveActive) {
+    const modeName = adaptiveMode === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'
     return (
       <GameShell>
-      <div className="mx-auto w-full max-w-2xl">
-        <div
-          ref={enterPage}
-          className="w-full max-w-4xl"
-        >
-          {!isAdaptiveComplete && currentAdaptiveCard && adaptiveMode ? (
-            <div className="space-y-6">
-              <section className="activity-review-heading">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <SectionBadge label="Reforço adaptativo" />
-                    <h2 className="mt-4 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">
-                      Reforço para voltar à digitação
-                    </h2>
-                    <p className="mt-3 font-body text-sm leading-relaxed text-brand-secondary">
-                      Pratique em {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} antes de retomar a escrita.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={closeAdaptivePractice}
-                    className={homeSecondaryButton}
-                  >
-                    Voltar ao resumo
-                  </button>
-                </div>
-
-                <div className="activity-stats activity-stats-three">
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Modo</p>
-                    <p className="mt-3 font-heading text-2xl font-bold text-brand-dark">
-                      {adaptiveMode === 'flashcard' ? 'Flashcard' : 'Múltipla escolha'}
-                    </p>
-                  </div>
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Restantes</p>
-                    <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">
-                      {adaptiveQueue.length}
-                    </p>
-                  </div>
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Repetições</p>
-                    <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">
-                      {adaptiveRetries}
-                    </p>
-                  </div>
-                </div>
-              </section>
-
+        {!isAdaptiveComplete && currentAdaptiveCard && adaptiveMode ? (
+          <>
+            <header className="gm-play-side">
+              <div>
+                <p className="gm-eyebrow">Reforço adaptativo</p>
+                <h1 className="gm-h2">Reforço para <em>voltar à digitação.</em></h1>
+                <p className="gm-note">Pratique em {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} antes de retomar a escrita.</p>
+              </div>
+              <button type="button" onClick={closeAdaptivePractice} className="gm-link">Voltar ao resumo</button>
+            </header>
+            <dl className="gm-stats gm-play-mini" aria-label="Andamento do reforço">
+              <div><dt>Modo</dt><dd className="gm-play-format">{modeName}</dd></div>
+              <div><dt>Restantes</dt><dd>{adaptiveQueue.length}</dd></div>
+              <div><dt>Repetições</dt><dd>{adaptiveRetries}</dd></div>
+            </dl>
+            <div className="gm-play-stage">
               {adaptiveMode === 'flashcard' ? (
                 <Flashcard
                   key={`adaptive-flashcard-${currentAdaptiveCard.id}-${adaptiveQueue.length}-${adaptiveRetries}`}
@@ -476,32 +514,22 @@ export default function GameWrapper({
                 />
               )}
             </div>
-          ) : (
-            <div className="w-full">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-xl">
-                  <SectionBadge label="Reforço adaptativo concluído" />
-                  <h2 className="mt-5 font-heading text-2xl font-bold leading-[1.1] text-brand-dark sm:text-3xl">
-                    O reforço adaptativo terminou.
-                  </h2>
-                  <p className="mt-4 font-body text-base leading-relaxed text-brand-secondary">
-                    Você fez uma rodada curta de {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} com {adaptiveInitialCount} {adaptiveInitialCount === 1 ? 'card' : 'cards'} mais sensíveis desta sessão.
-                  </p>
-                </div>
-
-              </div>
-
-              <button
-                type="button"
-                onClick={closeAdaptivePractice}
-                className={`${homePrimaryButton} mt-8 w-full py-4 sm:w-auto`}
-              >
+          </>
+        ) : (
+          <header>
+            <p className="gm-eyebrow">Reforço concluído</p>
+            <h1 className="gm-display gm-display--md">Reforço <em>feito.</em></h1>
+            <p className="gm-sub">
+              Você fez uma rodada curta de {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} com {adaptiveInitialCount} {adaptiveInitialCount === 1 ? 'card' : 'cards'} mais sensíveis desta sessão.
+            </p>
+            <div className="gm-actions">
+              <button type="button" onClick={closeAdaptivePractice} className="g-pill">
                 Voltar ao resultado
+                <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
-          )}
-        </div>
-      </div>
+          </header>
+        )}
       </GameShell>
     )
   }
@@ -509,55 +537,22 @@ export default function GameWrapper({
   if (phase === 'result' && isErrorReviewActive) {
     return (
       <GameShell>
-      <div className="mx-auto w-full max-w-2xl">
-        <div
-          ref={enterPage}
-          className="w-full max-w-4xl"
-        >
-          {!isErrorReviewComplete && currentErrorReviewCard ? (
-            <div className="space-y-6">
-              <section className="activity-review-heading">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <SectionBadge label="Revisão de erros" />
-                    <h2 className="mt-4 font-heading text-2xl font-bold text-brand-dark sm:text-3xl">
-                      Revise as respostas incorretas
-                    </h2>
-                    <p className="mt-3 font-body text-sm leading-relaxed text-brand-secondary">
-                      As respostas incorretas voltam para o fim da fila.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={closeErrorReview}
-                    className={homeSecondaryButton}
-                  >
-                    Voltar ao resumo
-                  </button>
-                </div>
-
-                <div className="activity-stats activity-stats-three">
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Restantes</p>
-                    <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">
-                      {errorReviewQueue.length}
-                    </p>
-                  </div>
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Corrigidos</p>
-                    <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">
-                      {errorReviewInitialCount - errorReviewQueue.length}
-                    </p>
-                  </div>
-                  <div className={gameStatTileClass}>
-                    <p className={gameStatLabelClass}>Repetições</p>
-                    <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">
-                      {errorReviewRetries}
-                    </p>
-                  </div>
-                </div>
-              </section>
-
+        {!isErrorReviewComplete && currentErrorReviewCard ? (
+          <>
+            <header className="gm-play-side">
+              <div>
+                <p className="gm-eyebrow">Revisão de erros</p>
+                <h1 className="gm-h2">Revise as <em>respostas incorretas.</em></h1>
+                <p className="gm-note">As respostas incorretas voltam para o fim da fila.</p>
+              </div>
+              <button type="button" onClick={closeErrorReview} className="gm-link">Voltar ao resumo</button>
+            </header>
+            <dl className="gm-stats gm-play-mini" aria-label="Andamento da revisão">
+              <div><dt>Restantes</dt><dd>{errorReviewQueue.length}</dd></div>
+              <div><dt>Corrigidos</dt><dd>{errorReviewInitialCount - errorReviewQueue.length}</dd></div>
+              <div><dt>Repetições</dt><dd>{errorReviewRetries}</dd></div>
+            </dl>
+            <div className="gm-play-stage">
               <Flashcard
                 key={`error-review-${currentErrorReviewCard.id}-${errorReviewQueue.length}-${errorReviewRetries}`}
                 card={currentErrorReviewCard}
@@ -565,32 +560,22 @@ export default function GameWrapper({
                 onWrong={handleErrorReviewWrong}
               />
             </div>
-          ) : (
-            <div className="w-full">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-xl">
-                  <SectionBadge label="Revisão de erros concluída" />
-                  <h2 className="mt-5 font-heading text-2xl font-bold leading-[1.1] text-brand-dark sm:text-3xl">
-                    Revisão concluída
-                  </h2>
-                  <p className="mt-4 font-body text-base leading-relaxed text-brand-secondary">
-                    Você revisou {errorReviewInitialCount} {errorReviewInitialCount === 1 ? 'card' : 'cards'} com erro e precisou de {errorReviewRetries} {errorReviewRetries === 1 ? 'repetição' : 'repetições'} adicionais.
-                  </p>
-                </div>
-
-              </div>
-
-              <button
-                type="button"
-                onClick={closeErrorReview}
-                className={`${homePrimaryButton} mt-8 w-full py-4 sm:w-auto`}
-              >
+          </>
+        ) : (
+          <header>
+            <p className="gm-eyebrow">Revisão de erros concluída</p>
+            <h1 className="gm-display gm-display--md">Erros <em>revisados.</em></h1>
+            <p className="gm-sub">
+              Você revisou {errorReviewInitialCount} {errorReviewInitialCount === 1 ? 'card' : 'cards'} com erro e precisou de {errorReviewRetries} {errorReviewRetries === 1 ? 'repetição' : 'repetições'} adicionais.
+            </p>
+            <div className="gm-actions">
+              <button type="button" onClick={closeErrorReview} className="g-pill">
                 Voltar ao resultado
+                <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
-          )}
-        </div>
-      </div>
+          </header>
+        )}
       </GameShell>
     )
   }
@@ -598,168 +583,152 @@ export default function GameWrapper({
   if (phase === 'result') {
     return (
       <GameShell>
-      <div className="mx-auto w-full max-w-2xl">
-        <div
-          ref={enterPage}
-          className="w-full"
-        >
-          <div className="max-w-xl" aria-busy={saving}>
-              <SectionBadge label={saving ? "Salvando resultado" : saveError ? "Resultado pendente" : "Rodada concluída"} />
-              <h1 ref={resultHeading} tabIndex={-1} className="activity-result-title mt-3 font-heading text-brand-dark">Resultado da prática</h1>
-              <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-brand-secondary">
-                {accuracy >= 80
-                  ? 'Você respondeu com consistência.'
-                  : accuracy >= 60
-                    ? 'Confira o resultado para escolher o que revisar.'
-                    : 'Revise os erros e tente aplicar as frases em outro contexto.'}
-              </p>
-          </div>
-
-          {saveError && <p role="alert" className="product-error mt-6">{saveError}</p>}
-          <div className="activity-stats activity-stats-four">
-              <div className={gameStatTileClass}>
-                <p className={gameStatLabelClass}>Acertos</p>
-                <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">{correct}</p>
-              </div>
-            <div className={gameStatTileClass}>
-              <p className={gameStatLabelClass}>Erros</p>
-              <p className="mt-3 font-heading text-3xl font-bold text-[var(--color-error)]">{wrong}</p>
-            </div>
-            <div className={gameStatTileClass}>
-              <p className={gameStatLabelClass}>Precisão</p>
-              <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">{accuracy}%</p>
-            </div>
-            <div className={gameStatTileClass}>
-              <p className={gameStatLabelClass}>Melhor sequência</p>
-              <p className="mt-3 font-heading text-3xl font-bold text-brand-dark">{maxStreak}</p>
-            </div>
-          </div>
-
-          <div className="activity-actions">
+        <header aria-busy={saving}>
+          <p className="gm-eyebrow">{saving ? 'Salvando resultado' : saveError ? 'Resultado pendente' : 'Rodada concluída'} · {packName}</p>
+          <h1 ref={resultHeading} tabIndex={-1} className="gm-display gm-display--md">
+            {accuracy >= 80 ? <>Muito <em>bem.</em></> : accuracy >= 60 ? <>Bom <em>caminho.</em></> : <>Rodada <em>concluída.</em></>}
+          </h1>
+          <p className="gm-sub">
+            {accuracy >= 80
+              ? 'Você respondeu com consistência.'
+              : accuracy >= 60
+                ? 'Confira o resultado para escolher o que revisar.'
+                : 'Revise os erros e tente aplicar as frases em outro contexto.'}
+          </p>
+          {saveError ? <p role="alert" className="gm-alert">{saveError}</p> : null}
+          <div className="gm-actions">
             <button
               type="button"
               onClick={handleFinish}
               disabled={saving}
               data-testid="game-finish-button"
-              className={`${homePrimaryButton} touch-manipulation w-full py-4 sm:w-auto`}
+              className="g-pill touch-manipulation"
             >
               {saving ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <Loader2 size={17} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   Salvando
                 </>
               ) : (
-                saveError ? 'Tentar salvar novamente' : 'Voltar ao início'
+                <>
+                  {saveError ? 'Tentar salvar novamente' : 'Voltar ao início'}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </>
               )}
             </button>
-            {shouldSuggestAdaptive && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => startAdaptivePractice('flashcard')}
-                  className={`${homeSecondaryButton} touch-manipulation w-full py-4 sm:w-auto`}
-                >
-                  <Layers className="h-5 w-5" strokeWidth={2} />
-                  Reforçar com flashcards
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startAdaptivePractice('multiple_choice')}
-                  className={`${homeSecondaryButton} touch-manipulation w-full py-4 sm:w-auto`}
-                >
-                  <Target className="h-5 w-5" strokeWidth={2} />
-                  Reforçar com múltipla escolha
-                </button>
-              </>
-            )}
-            {errorReviewCards.length > 0 && (
-              <button
-                type="button"
-                onClick={startErrorReview}
-                className={`${homeSecondaryButton} touch-manipulation w-full py-4 sm:w-auto`}
-              >
-                <RotateCcw className="h-5 w-5" strokeWidth={2} />
+            {errorReviewCards.length > 0 ? (
+              <button type="button" onClick={startErrorReview} className="g-pill g-pill--ghost touch-manipulation">
+                <RotateCcw size={16} aria-hidden="true" />
                 Revisar erros ({errorReviewCards.length})
               </button>
-            )}
+            ) : null}
           </div>
-        </div>
-      </div>
+        </header>
+
+        <section aria-label="Placar da rodada">
+          <dl className="gm-stats gm-stats--four">
+            <div><dt>Acertos</dt><dd>{correct}</dd></div>
+            <div><dt>Erros</dt><dd>{wrong}</dd></div>
+            <div><dt>Precisão</dt><dd>{accuracy}<small>%</small></dd></div>
+            <div><dt>Melhor sequência</dt><dd>{maxStreak}</dd></div>
+          </dl>
+          <div className="gm-score-line" aria-hidden="true">
+            <div className="gm-meter"><span style={{ transform: `scaleX(${accuracy / 100})` }} /></div>
+          </div>
+        </section>
+
+        {shouldSuggestAdaptive ? (
+          <section aria-labelledby="practice-boost">
+            <div className="gm-section-head">
+              <h2 id="practice-boost">Reforce <em>antes de voltar.</em></h2>
+            </div>
+            <ol className="gm-rows">
+              <li className="gm-row">
+                <span className="gm-row-index"><Layers size={15} aria-hidden="true" /></span>
+                <span className="gm-row-copy">
+                  <button type="button" onClick={() => startAdaptivePractice('flashcard')} className="gm-row-cover gm-row-title">
+                    Reforçar com flashcards
+                  </button>
+                  <span className="gm-row-meta">Os {errorReviewCards.length} cards que você errou, um de cada vez.</span>
+                </span>
+                <ArrowRight size={17} className="gm-row-arrow" aria-hidden="true" />
+              </li>
+              <li className="gm-row">
+                <span className="gm-row-index"><Target size={15} aria-hidden="true" /></span>
+                <span className="gm-row-copy">
+                  <button type="button" onClick={() => startAdaptivePractice('multiple_choice')} className="gm-row-cover gm-row-title">
+                    Reforçar com múltipla escolha
+                  </button>
+                  <span className="gm-row-meta">Escolha a tradução certa dos mesmos cards.</span>
+                </span>
+                <ArrowRight size={17} className="gm-row-arrow" aria-hidden="true" />
+              </li>
+            </ol>
+          </section>
+        ) : null}
       </GameShell>
     )
   }
 
   return (
-    <GameShell>
-    <div className="pb-4">
-      {hasTimer && timerStarted && (
-        <div className="mx-auto mb-4 flex w-full max-w-[1100px] justify-end">
-          <div className={`inline-flex items-center gap-2 rounded-label border px-4 py-2 font-heading text-sm font-bold ${
-            timerExpired
-              ? 'border-error/30 bg-error-soft text-[var(--color-error)]'
-              : 'border-brand-dark bg-brand-accent text-brand-dark'
-          }`}>
-            <Clock3 className="h-4 w-4" strokeWidth={2} />
-            {timerExpired ? 'Tempo encerrado' : formatRemaining(remainingMs || 0)}
-          </div>
+    <GameShell playing wide={gameMode === 'matching'}>
+      <header className="gm-play-bar">
+        <button
+          type="button"
+          aria-label="Sair da lição"
+          onClick={handleExit}
+          ref={exitButton}
+          className="gm-icon-button gm-play-exit"
+          title="Sair da lição"
+        >
+          <X size={18} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+        <div className="gm-play-title">
+          <p>{modeConfig.label}</p>
+          <h1>{packName}</h1>
         </div>
-      )}
-      <div className="activity-toolbar">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                aria-label="Sair da lição"
-                onClick={handleExit}
-                ref={exitButton}
-                className="activity-exit"
-                title="Sair da lição"
-              >
-                <X className="h-5 w-5" strokeWidth={1.5} />
-              </button>
-
-              <div>
-                <p className={gameStatLabelClass}>{modeConfig.label}</p>
-                <h1 className="activity-lesson-title">{packName}</h1>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="activity-metric">Precisão {accuracy}%</span>
-              <span className="activity-metric">
-                <Flame className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span><span className="sr-only">Sequência: </span>{currentStreak}</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="font-body text-sm text-brand-secondary">
-              Item {Math.min(activeStep + 1, activeQueue.length)} de {activeQueue.length}
-            </div>
-            <div className="w-full sm:max-w-[420px]">
-              <div className="learning-progress" data-tone="grammar" role="progressbar" aria-label="Progresso da lição" aria-valuenow={Math.round(progress)}>
-                <span
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-          </div>
+        <p className="gm-quiz-count">
+          <span className="sr-only">Item {position} de {total}</span>
+          <span aria-hidden="true"><strong>{String(position).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+        </p>
+        <div
+          className="gm-quiz-track"
+          role="progressbar"
+          aria-label="Progresso da lição"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+        >
+          <span style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
-      </div>
+        <dl className="gm-play-metrics">
+          <div>
+            <dt>Precisão</dt>
+            <dd>{accuracy}%</dd>
+          </div>
+          <div>
+            <dt>Sequência</dt>
+            <dd className="gm-play-streak" data-hot={currentStreak >= 3}>
+              <Flame size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span key={currentStreak}>{currentStreak}</span>
+            </dd>
+          </div>
+          {hasTimer && timerStarted ? (
+            <div>
+              <dt>Tempo</dt>
+              <dd className="gm-play-clock" data-expired={timerExpired}>
+                <Clock3 size={14} strokeWidth={1.75} aria-hidden="true" />
+                {timerExpired ? 'Encerrado' : formatRemaining(remainingMs || 0)}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      </header>
 
-      <div
-        className={`activity-exercise mx-auto mt-6 w-full ${
-          gameMode === 'matching' ? 'max-w-[1100px]' : 'max-w-[860px]'
-        }`}
-      >
+      <div className="gm-play-stage activity-exercise">
         <TransitionSlot duration={0.16} enterY={4} ease="expo.out" animateFirst={false}>
           {currentCard && gameMode === 'multiple_choice' && useReadingMode && (
-            <div
-              key={`reading-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
+            <div key={`reading-${currentCard.id}-${activeStep}-${correct + wrong}`}>
               <ReadingComprehension
                 card={currentCard}
                 allCards={cards}
@@ -775,12 +744,9 @@ export default function GameWrapper({
           )}
 
           {currentCard && gameMode === 'multiple_choice' && !useReadingMode && (
-            <div
-              key={`multiple-choice-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
+            <div key={`multiple-choice-${currentCard.id}-${activeStep}-${correct + wrong}`}>
               <MultipleChoice
-                  variant="assignment"
+                variant="assignment"
                 card={currentCard}
                 allCards={cards}
                 onCorrect={() => {
@@ -794,36 +760,19 @@ export default function GameWrapper({
           )}
 
           {currentCard && gameMode === 'flashcard' && (
-            <div
-              key={`flashcard-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
-              <Flashcard
-                card={currentCard}
-                onCorrect={handleCorrect}
-                onWrong={handleWrong}
-              />
+            <div key={`flashcard-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+              <Flashcard card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
 
           {currentCard && gameMode === 'typing' && useGuidedWritingMode && (
-            <div
-              key={`sentence-build-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
-              <SentenceBuildMode
-                card={currentCard}
-                onCorrect={handleCorrect}
-                onWrong={handleWrong}
-              />
+            <div key={`sentence-build-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+              <SentenceBuildMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
 
           {currentCard && gameMode === 'typing' && !useGuidedWritingMode && (
-            <div
-              key={`typing-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
+            <div key={`typing-${currentCard.id}-${activeStep}-${correct + wrong}`}>
               <TypingMode
                 card={currentCard}
                 direction={typingDirection}
@@ -834,28 +783,14 @@ export default function GameWrapper({
           )}
 
           {currentCard && playedMode === 'listening' && (
-            <div
-              key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}
-
-            >
-              {isSpeechFallback ? (
-                <p className="mx-auto mb-3 max-w-[760px] text-center font-body text-xs font-semibold text-brand-secondary">
-                  {SPEECH_FALLBACK_NOTICE}
-                </p>
-              ) : null}
-              <ListeningMode
-                card={currentCard}
-                onCorrect={handleCorrect}
-                onWrong={handleWrong}
-              />
+            <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{SPEECH_FALLBACK_NOTICE}</p> : null}
+              <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
 
           {currentCard && playedMode === 'speaking' && (
-            <div
-              key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}
-
-            >
+            <div key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <SpeakingMode
                 card={currentCard}
                 onCorrect={handleCorrect}
@@ -866,10 +801,7 @@ export default function GameWrapper({
           )}
 
           {gameMode === 'matching' && cards.length > 0 && (
-            <div
-              key={`matching-${assignmentId}`}
-
-            >
+            <div key={`matching-${assignmentId}`}>
               <MatchingGame
                 cards={cards}
                 onCorrect={answerCorrect}
@@ -884,7 +816,8 @@ export default function GameWrapper({
       <Dialog open={showExitModal} onOpenChange={(next) => { if (!next) setShowExitModal(false) }}>
         <DialogContent
           showCloseButton={false}
-          className="gap-0 sm:max-w-md"
+          className="gm-dialog gap-0 sm:max-w-md"
+          data-granola="dialog"
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             keepPlayingButton.current?.focus()
@@ -894,53 +827,36 @@ export default function GameWrapper({
             exitButton.current?.focus()
           }}
         >
-          <DialogTitle className="font-heading text-2xl font-bold text-brand-dark">
-            Sair da lição?
-          </DialogTitle>
-          <DialogDescription className="mt-3 leading-relaxed text-brand-secondary">
+          <DialogTitle className="gm-dialog-title">Sair da <em>lição?</em></DialogTitle>
+          <DialogDescription className="gm-dialog-copy">
             Vamos guardar seus acertos e erros. A lição ficará incompleta até você retomá-la.
           </DialogDescription>
-
-          {/* Resumo do progresso atual */}
-          <div className="activity-stats">
-            <div className={gameStatTileClass}>
-              <p className={gameStatLabelClass}>Acertos</p>
-              <p className="mt-1 font-heading text-2xl font-bold text-brand-dark">{correct}</p>
-            </div>
-            <div className={gameStatTileClass}>
-              <p className={gameStatLabelClass}>Erros</p>
-              <p className="mt-1 font-heading text-2xl font-bold text-[var(--color-error)]">{wrong}</p>
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+          <dl className="gm-stats gm-dialog-stats">
+            <div><dt>Acertos</dt><dd>{correct}</dd></div>
+            <div><dt>Erros</dt><dd>{wrong}</dd></div>
+          </dl>
+          <div className="gm-dialog-actions">
             <button
               type="button"
-              onClick={confirmExit}
-              disabled={saving}
-              className={`${homeSecondaryButton} w-full sm:w-auto`}
+              onClick={() => setShowExitModal(false)}
+              ref={keepPlayingButton}
+              className="g-pill"
             >
+              Continuar lição
+            </button>
+            <button type="button" onClick={confirmExit} disabled={saving} className="g-pill g-pill--ghost">
               {saving ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   Salvando
                 </>
               ) : (
                 'Sair e salvar progresso'
               )}
             </button>
-            <button
-              type="button"
-              onClick={() => setShowExitModal(false)}
-              ref={keepPlayingButton}
-              className={`${homePrimaryButton} w-full sm:w-auto`}
-            >
-              Continuar lição
-            </button>
           </div>
         </DialogContent>
       </Dialog>
-    </div>
     </GameShell>
   )
 }

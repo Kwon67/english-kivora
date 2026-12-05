@@ -1,15 +1,12 @@
-import RouteLoadingSkeleton, { Skeleton, SkeletonText } from '@/components/ui/RouteLoadingSkeleton'
-import '@/features/curriculum/components/activity.css'
-
 export default function Loading() {
   return (
-    <RouteLoadingSkeleton label="Carregando prova">
-      <div className="assessment-screen space-y-5" aria-hidden="true">
-        <Skeleton className="h-4 w-24 rounded-full" />
-        <Skeleton className="h-10 w-3/4 rounded-control" />
-        <SkeletonText className="max-w-sm" />
-        <Skeleton className="h-11 w-36 rounded-control" />
-      </div>
-    </RouteLoadingSkeleton>
+    <div className="gm gm-exam-page" data-granola="exam" role="status" aria-busy="true" aria-label="Carregando prova">
+      <header aria-hidden="true">
+        <p className="gm-eyebrow">Prova final</p>
+        <div className="gm-skeleton gm-skeleton--title" />
+        <div className="gm-skeleton gm-skeleton--line" />
+        <div className="gm-skeleton gm-skeleton--line gm-skeleton--short" />
+      </header>
+    </div>
   )
 }
