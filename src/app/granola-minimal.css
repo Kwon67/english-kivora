@@ -528,3 +528,8 @@
 @media (max-width: 520px) {
   .premium-theme .gm-explore .gm-stats { --gm-cols: 2; row-gap: 22px; }
 }
+
+/* Fixes after the Hoje/Prática preview: headings used as row titles keep the serif; a disabled row action is not a link. */
+.premium-theme [data-kivora-workspace] .gm-row-title { font: 400 1.1875rem/1.25 var(--g-serif); letter-spacing: -.012em; }
+.premium-theme .gm-row-action:disabled { color: var(--g-muted); text-decoration: none; cursor: default; }
+.premium-theme .gm-meter ~ .gm-rows--flush { border-top: 0; margin-top: 8px; }
