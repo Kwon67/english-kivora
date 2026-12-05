@@ -1,15 +1,12 @@
 'use client'
 
 import { useEffect, useId, useMemo, useState, useTransition } from 'react'
-import { BellRing } from 'lucide-react'
 import {
   disablePushSubscriptionAction,
   syncPushSubscriptionAction,
 } from '@/app/pwa-actions'
 import { ensurePushSubscription } from '@/features/notifications/lib/ensurePushSubscription'
-import styles from './Settings.module.css'
 import SettingsSwitch from '@/features/profile/components/SettingsSwitch'
-import { settingsNoteBox, settingsRow, settingsRowIcon } from '@/features/profile/lib/settingsPageUi'
 
 type SerializedPushSubscription = {
   endpoint: string
@@ -202,18 +199,12 @@ export default function PushNotificationPreference({
   const blocked = permission === 'denied'
 
   return (
-    <div>
-      <div className={settingsRow}>
-        <span className={settingsRowIcon}>
-          <BellRing className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-heading text-sm font-bold text-brand-dark">Lembretes push</p>
-          <p className="mt-0.5 font-body text-xs leading-relaxed text-brand-secondary">
-            Avisos no dispositivo: revisão vencida ou sequência em risco.
-          </p>
+    <div className="gm-setting">
+      <div className="gm-setting-row">
+        <div className="gm-setting-copy">
+          <p className="gm-setting-title">Lembretes push</p>
+          <p className="gm-setting-desc">Avisos no dispositivo: revisão vencida ou sequência em risco.</p>
         </div>
-
         <SettingsSwitch
           checked={enabled}
           onChange={handleToggle}
@@ -225,15 +216,13 @@ export default function PushNotificationPreference({
       </div>
 
       {unavailable || blocked ? (
-        <div id={availabilityId} className={settingsNoteBox}>
-          <p className="font-body text-xs leading-relaxed text-brand-secondary">
-            {blocked
-              ? 'As notificações estão bloqueadas no navegador. Libere a permissão nas configurações do site para ativar.'
-              : 'Este navegador ainda não oferece suporte aos lembretes push do Kivora.'}
-          </p>
-        </div>
+        <p id={availabilityId} className="gm-feedback">
+          {blocked
+            ? 'As notificações estão bloqueadas no navegador. Libere a permissão nas configurações do site para ativar.'
+            : 'Este navegador ainda não oferece suporte aos lembretes push do Kivora.'}
+        </p>
       ) : null}
-      {feedback && <p id={feedbackId} className={styles.feedback} role={feedback.state === 'error' ? 'alert' : 'status'} data-state={feedback.state}>{feedback.text}</p>}
+      {feedback && <p id={feedbackId} className="gm-feedback" role={feedback.state === 'error' ? 'alert' : 'status'} data-state={feedback.state}>{feedback.text}</p>}
     </div>
   )
 }
