@@ -138,9 +138,9 @@ export default async function HistoryPage({
   const retentionTotal = progressReport?.phrasesTotal ?? '—'
 
   const retentionData = retentionCounts ? [
-    { name: 'Aprendendo', value: retentionCounts.learning, color: 'var(--streak-accent)' },
-    { name: 'Familiar', value: retentionCounts.familiar, color: 'var(--listening-accent)' },
-    { name: 'Intervalo longo', value: retentionCounts.mastered, color: 'var(--review-accent)' },
+    { name: 'Aprendendo', value: retentionCounts.learning, color: 'var(--g-peach)' },
+    { name: 'Familiar', value: retentionCounts.familiar, color: 'var(--g-sky)' },
+    { name: 'Intervalo longo', value: retentionCounts.mastered, color: 'var(--g-olive)' },
   ].filter((d) => d.value > 0) : []
 
   const studyDays = studyEvidence === null ? null : aggregateStudyDays(studyEvidence)

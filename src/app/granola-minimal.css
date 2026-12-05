@@ -743,7 +743,7 @@
 .premium-theme .gm-skill-bars > li { padding-bottom: 4px; }
 .premium-theme .gm-skill-bars strong { font: 400 1.125rem/1 var(--g-serif); }
 .premium-theme .gm-skill-track { height: 2px; border-radius: 2px; background: var(--g-line); }
-.premium-theme .gm-skill-fill { border-radius: 2px; background: var(--g-ink); }
+.premium-theme .gm-skill-fill { border-radius: 2px; background: var(--g-ink); transform-origin: left center; }
 
 .premium-theme .gm-portfolio > * + * { margin-top: 16px; }
 .premium-theme .gm-portfolio-levels { border-top: 1px solid var(--g-line); }
@@ -1092,3 +1092,20 @@
   .premium-theme .gm-ob-option:active:not(:disabled)::before { opacity: 1; transition-duration: .08s; }
 }
 @keyframes gm-pop { 40% { transform: scale(1.12); } }
+
+/* Charts inside minimal pages: flat landing tones, hairline legend, values behind a quiet link. */
+.premium-theme .gm .gm-split { height: 10px; gap: 3px; margin-block: 18px; border-radius: 0; background: transparent; }
+.premium-theme .gm .gm-split > span { border-radius: 3px; transform-origin: left center; }
+.premium-theme .gm .gm-split-legend { display: block; border-top: 1px solid var(--g-line); }
+.premium-theme .gm .gm-split-legend > li { min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--g-line); color: var(--g-ink-2); font-size: .9375rem; }
+.premium-theme .gm .gm-split-legend > li > span > span { width: 10px; height: 10px; border-radius: 3px; }
+.premium-theme .gm .gm-split-legend strong { color: var(--g-ink); font: 400 1.125rem/1 var(--g-serif); }
+.premium-theme .gm .gm-chart-values > summary {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--g-ink); font-weight: 500; list-style: none;
+  text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--g-line-strong);
+}
+.premium-theme .gm .gm-chart-values > summary::-webkit-details-marker { display: none; }
+.premium-theme .gm .gm-chart-values > summary:hover { text-decoration-color: var(--g-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .gm-chart-values[open] > :not(summary) { animation: gm-unfold .5s var(--g-ease) backwards; }
+}
