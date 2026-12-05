@@ -2,7 +2,6 @@
 import Link from 'next/link'
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import { lessonLines, practiceVoice, WELCOME_TEXT } from '@/lib/audioRoles'
-import StudioHero from '@/components/learning/StudioHero'
 import { saveContextPractice } from '@/app/context-practice-actions'
 import { wordId } from '@/features/words/wordId'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -70,17 +69,16 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
   const next = () => update({ step: Math.min(4, draft.step + 1) })
   const reviewDate = draft.completedAt ? new Date(Date.parse(draft.completedAt) + 2 * 86400000).toLocaleDateString('pt-BR') : null
 
-  return <div className="study-desk study-desk--today" data-testid="today-session">
-    <StudioHero
-      compact
-      label={`Hoje · Faixa ${band}`}
-      title={lesson.title}
-      description={draft.step === 0 ? lesson.preparation : undefined}
-      headingId={draft.step === 0 ? 'today-step-heading' : undefined}
-      headingRef={draft.step === 0 ? heading : undefined}
-    />
+  return <div className="study-desk study-desk--today" data-testid="today-session" data-granola="today">
+    <header className="g-head">
+      <p className="g-sticker">Hoje · Faixa {band}</p>
+      <h1 className="g-title" id={draft.step === 0 ? 'today-step-heading' : undefined} ref={draft.step === 0 ? heading : undefined} tabIndex={draft.step === 0 ? -1 : undefined}>{lesson.title}</h1>
+      {draft.step === 0 && <p className="g-lead">{lesson.preparation}</p>}
+    </header>
 
+    <div className="g-stage" data-tone="sky">
     <div className="today-work">
+      <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Prática em contexto</span><span>{draft.step + 1} / {steps.length}</span></div>
       <div className="today-stage-bar">
         <span className="today-counter">Etapa {draft.step + 1} de {steps.length}</span>
         <strong>{steps[draft.step]}</strong>
@@ -122,6 +120,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
       </section>}
       {draft.step > 0 && draft.step < 4 && <button className="product-text-link today-back" disabled={saving} onClick={() => update({ step: draft.step - 1, hintsUsed: draft.hintsUsed || Boolean(lesson.transfer && draft.step >= 2) })}>Voltar à etapa anterior</button>}
       <p className="today-save-note" role="status">{!ready ? 'Abrindo sua prática…' : storageFailed ? 'Este navegador não conseguiu guardar o rascunho. Copie seu texto antes de sair.' : restored ? 'Rascunho retomado. Alterações ficam neste navegador.' : 'Rascunho salvo somente neste navegador.'}</p>
+    </div>
     </div>
 
     <div className="today-resources">

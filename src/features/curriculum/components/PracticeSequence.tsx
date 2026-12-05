@@ -33,6 +33,7 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
 
   return <>
     <section className="competency-next" aria-labelledby="practice-next-title" aria-busy={!ready}>
+      <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>{next ? 'Próximo passo' : 'Sequência registrada'}</span><span>{completed} / {units.length}</span></div>
       <div className="competency-controls">
         <div className="competency-level">
           <label htmlFor="practice-level">Faixa de prática</label>
@@ -44,7 +45,7 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
       </div>
 
       <div className="competency-next-body">
-        <p className="product-kicker">{next ? 'PRÓXIMO PASSO' : 'SEQUÊNCIA REGISTRADA'} · {level}</p>
+        <p className="g-sticker">{next ? 'Próximo passo' : 'Sequência registrada'} · {level}</p>
         <h2 id="practice-next-title">{next ? next.lesson.title : 'Você registrou todas as práticas'}</h2>
         {next && (
           <button type="button" className="product-primary" disabled={!ready} onClick={() => onOpen(next.lesson.id)}>

@@ -9,6 +9,7 @@
 @import "./product.css"; /* Shared editorial system */
 @import "./workspace-editorial.css";
 @import "./site-surfaces.css";
+@import "./granola-app.css";
 
 @source "../";
 

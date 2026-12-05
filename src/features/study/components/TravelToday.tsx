@@ -34,11 +34,11 @@ export default function TravelToday({ userId, persistenceEnabled = false, initia
     try { localStorage.setItem(key, JSON.stringify({ version: 1, completed: next, updatedAt: new Date().toISOString() })) }
     catch { setStorageError(true) }
   }
-  if (!ready) return <p className="study-save-state" role="status">Retomando sua próxima situação…</p>
+  if (!ready) return <div className="study-desk study-desk--today" data-granola="today"><header className="g-head" role="status"><p className="g-sticker">Hoje</p><p className="g-lead">Retomando sua próxima situação…</p></header></div>
   const lesson = TRAVEL_LESSONS[episode]
   return <>
-    <div className="today-travel-status" data-testid="travel-unit-status">
-      <p>{TRAVEL_UNIT.title} · {Math.min(episode + 1, 3)}/3 episódios{episode === 3 ? ' · transferência' : ''}</p>
+    <div className="today-travel-status" data-testid="travel-unit-status" data-granola="today">
+      <p className="g-sticker" data-tone="yellow">{TRAVEL_UNIT.title} · {Math.min(episode + 1, 3)}/3 episódios{episode === 3 ? ' · transferência' : ''}</p>
       {storageError && <p role="status">O navegador não guardou a sequência. Você pode continuar, mas copie seus textos antes de sair.</p>}
     </div>
     <TodaySession key={lesson.id} userId={userId} level="A2" displayBand={TRAVEL_UNIT.band} lesson={lesson}
