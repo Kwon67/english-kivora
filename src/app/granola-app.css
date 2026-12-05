@@ -96,7 +96,7 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
 .premium-theme [data-granola] .g-sticker[data-tone='peach'] { background: var(--g-peach); }
 .premium-theme [data-kivora-workspace] [data-granola] h1.g-title {
   margin: 0; max-width: 13ch; color: var(--g-ink);
-  font: 400 clamp(52px, 8.2vw, 112px)/.92 var(--g-serif); letter-spacing: -.05em; overflow-wrap: anywhere;
+  font: 400 clamp(52px, 8.2vw, 112px)/.92 var(--g-serif); letter-spacing: -.05em; overflow-wrap: break-word; text-wrap: balance;
 }
 .premium-theme [data-kivora-workspace] [data-granola] h1.g-title em { font-style: italic; color: var(--g-olive); }
 [data-granola] .g-lead { margin: 0; max-width: 34em; color: var(--g-muted); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; }
