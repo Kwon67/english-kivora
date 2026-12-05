@@ -647,6 +647,7 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
   margin: 0; border-color: rgb(29 32 25 / .1); box-shadow: 0 32px 60px -34px rgb(29 32 25 / .55);
 }
 [data-granola='courses'] .g-stage > .focus-today { height: 100%; }
+[data-granola='courses'] .g-stage { padding: clamp(22px, 3vw, 40px) clamp(14px, 2vw, 28px) clamp(14px, 2vw, 28px); }
 
 /* Accordions: serif question, hairlines, a chevron that turns. No box. */
 .premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav)) {
