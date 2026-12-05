@@ -1,9 +1,9 @@
 'use client'
 
 import './globals.css'
-import styles from '@/components/public/PublicFrame.module.css'
 import { publicFonts } from '@/components/public/publicFonts'
 import { useEffect } from 'react'
+import GmStatus from '@/components/ui/GmStatus'
 
 export default function GlobalError({
   error,
@@ -17,15 +17,16 @@ export default function GlobalError({
   }, [error])
 
   return <html lang="pt-BR" suppressHydrationWarning>
-    <body className={`${styles.frame} ${publicFonts}`}>
+    <body className={`premium-theme antialiased ${publicFonts}`}>
       <script async src="/pwa-init.js" />
-      <main className={styles.main}>
-        <section className={styles.feedback}>
-          <p>Erro inesperado</p>
-          <h1>Não foi possível continuar</h1>
-          <p>A aplicação encontrou uma falha temporária. Nenhum detalhe técnico foi exposto.</p>
-          <button type="button" className={styles.action} onClick={retry}>Tentar novamente</button>
-        </section>
+      <main id="main-content">
+        <GmStatus
+          eyebrow="Erro inesperado"
+          title={<>Não foi possível <em>continuar.</em></>}
+          sub="A aplicação encontrou uma falha temporária. Nenhum detalhe técnico foi exposto."
+        >
+          <button type="button" className="g-pill" onClick={retry}>Tentar novamente</button>
+        </GmStatus>
       </main>
     </body>
   </html>

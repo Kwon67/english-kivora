@@ -1,9 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Eye } from 'lucide-react'
-import PressButton from '@/components/motion/PressButton'
-import { useEntrance } from '@/components/motion/useEntrance'
+import { ArrowRight } from 'lucide-react'
 import { buildMultipleChoiceOptions } from '@/features/game/lib/multipleChoiceOptions'
 import MultipleChoice from '@/features/game/components/MultipleChoice'
 import TypingMode, { type TypingDirection } from '@/features/game/components/TypingMode'
@@ -18,12 +16,6 @@ import {
   hasSpeechRecognitionSupport,
   resolvePlayableMode,
 } from '@/features/game/lib/speechSupport'
-import {
-  reviewMeaningCard,
-  reviewPhraseTitle,
-  reviewPill,
-  reviewPrimaryBtn,
-} from '@/features/review/lib/reviewPageUi'
 import type { Card, GameMode } from '@/types/database.types'
 
 type ReviewModePracticeProps = {
@@ -80,58 +72,39 @@ function ReviewFlashcardPractice({
   direction: TypingDirection
   onComplete: () => void
 }) {
-  const enterAnswer = useEntrance(10)
   const [showAnswer, setShowAnswer] = useState(false)
   const recallsEnglish = direction === 'pt-to-en'
 
   return (
-    <div className="flex min-h-[14rem] flex-col sm:min-h-[18rem] md:min-h-[22rem]">
-      <div className="flex items-start justify-between gap-3">
-        <span className={reviewPill}>Flashcard</span>
-        {!recallsEnglish ? (
-          <AudioButton url={card.audio_url} fallbackText={card.english_phrase} autoPlay className="!mt-0 shrink-0" />
+    <div className="gm-review-card gm-mode-flashcard">
+      <div className="gm-review-meta">
+        <span className="gm-tag" data-tone="review">Flashcard</span>
+        {!recallsEnglish || showAnswer ? (
+          <AudioButton url={card.audio_url} fallbackText={card.english_phrase} autoPlay={!recallsEnglish || showAnswer} className="gm-audio" />
         ) : null}
       </div>
-
-      <div className="flex flex-1 flex-col justify-center py-4 text-center sm:py-6 md:py-8">
-        <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary opacity-80">
-          {recallsEnglish ? 'Como se diz em inglês?' : 'Frase do pack'}
-        </p>
-        <h2 className={`${reviewPhraseTitle} mt-3`}>
-          {recallsEnglish ? card.portuguese_translation : card.english_phrase}
-        </h2>
-
+      <p className="gm-prompt-label">{recallsEnglish ? 'Como se diz em inglês?' : 'Frase do pack'}</p>
+      <h2 className="gm-prompt" lang={recallsEnglish ? 'pt-BR' : 'en'}>
+        {recallsEnglish ? card.portuguese_translation : card.english_phrase}
+      </h2>
+      <div className="gm-review-answer" aria-live="polite">
         {showAnswer ? (
-          <div ref={enterAnswer} className={`${reviewMeaningCard} mt-5`}>
-            <p className="font-heading text-[11px] font-bold uppercase tracking-widest text-brand-secondary">
-              {recallsEnglish ? 'Em inglês' : 'Significado'}
-            </p>
-            <p className="mt-1.5 font-body text-base font-semibold leading-relaxed text-brand-secondary sm:text-lg">
-              {recallsEnglish ? card.english_phrase : card.portuguese_translation}
-            </p>
-            {recallsEnglish ? (
-              <AudioButton url={card.audio_url} fallbackText={card.english_phrase} autoPlay variant="game" className="mx-auto mt-3" />
-            ) : null}
-          </div>
+          <p lang={recallsEnglish ? 'en' : 'pt-BR'}>{recallsEnglish ? card.english_phrase : card.portuguese_translation}</p>
         ) : null}
       </div>
-
-      {!showAnswer ? (
-        <PressButton
-          hoverScale={1.02}
-          pressedScale={0.98}
-          type="button"
-          onClick={() => setShowAnswer(true)}
-          className={`${reviewPrimaryBtn} mx-auto mt-4 w-full sm:mt-6 sm:w-auto`}
-        >
-          <Eye className="h-4 w-4" strokeWidth={2} />
-          Mostrar resposta
-        </PressButton>
-      ) : (
-        <button type="button" onClick={onComplete} className={`${reviewPrimaryBtn} mt-2 w-full`}>
-          Continuar
-        </button>
-      )}
+      <div className="gm-review-response">
+        {!showAnswer ? (
+          <button type="button" onClick={() => setShowAnswer(true)} className="g-pill gm-review-reveal">
+            Mostrar resposta
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="button" onClick={onComplete} className="g-pill gm-review-reveal">
+            Continuar
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
@@ -172,22 +145,18 @@ export default function ReviewModePractice({
   const cardPortuguese = (card.portuguese_translation || card.pt || '').trim().toLowerCase()
 
   return (
-    <div className="review-mode-practice space-y-4">
+    <div className="review-mode-practice gm-mode">
       {mode !== 'flashcard' ? (
-        <div className="flex items-center justify-between gap-3">
-          <span className={`${reviewPill} bg-brand-accent`}>{getReviewModeLabel(playedMode)}</span>
-        </div>
+        <p className="gm-tag" data-tone="new">{getReviewModeLabel(playedMode)}</p>
       ) : null}
-      {isSpeechFallback ? (
-        <p className="font-body text-xs font-semibold text-brand-secondary">{SPEECH_FALLBACK_NOTICE}</p>
-      ) : null}
+      {isSpeechFallback ? <p className="gm-note">{SPEECH_FALLBACK_NOTICE}</p> : null}
 
       {mode === 'flashcard' ? (
         <ReviewFlashcardPractice card={card} direction={typingDirection} onComplete={() => advance('unscored')} />
       ) : null}
 
       {mode === 'multiple_choice' && buildMultipleChoiceOptions(card, distractorPool).length < 2 ? (
-        <div><p>Sem alternativas suficientes. Relembre a frase; esta etapa não recebe nota.</p><ReviewFlashcardPractice card={card} direction={typingDirection} onComplete={() => advance('unscored')} /></div>
+        <div><p className="gm-note">Sem alternativas suficientes. Relembre a frase; esta etapa não recebe nota.</p><ReviewFlashcardPractice card={card} direction={typingDirection} onComplete={() => advance('unscored')} /></div>
       ) : mode === 'multiple_choice' ? (
         <MultipleChoice
           key={`review-mc-${card.id}`}
