@@ -19,13 +19,13 @@
   --g-lime-soft: #eef6cf;
   --g-yellow: #f1cd5c;
   --g-peach: #f2b89a;
-  --g-sky: #cfe3e4;
-  --g-olive-cta: #56661f;
-  --g-olive-cta-press: #47551a;
-  --g-mustard: #d8c56e;
-  --g-clay: #c4674f;
-  --g-lime-panel: #c6d65f;
-  --g-periwinkle: #b6c6ef;
+  --g-sky: #d9e8e7;
+  --g-olive-cta: #40552f;
+  --g-olive-cta-press: #2f3f22;
+  --g-mustard: #f1cd5c;
+  --g-clay: #f2b89a;
+  --g-lime-panel: #d6ee7c;
+  --g-periwinkle: #d9e8e7;
   --g-line: #e4e1d5;
   --g-line-strong: #cfcdc0;
   --g-serif: var(--landing-serif), Georgia, serif;
@@ -126,9 +126,9 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
   display: flex; align-items: center; gap: 6px; width: calc(100% + 2 * var(--g-pad, 24px)); margin: calc(-1 * var(--g-pad-top, 24px)) calc(-1 * var(--g-pad, 24px)) 18px;
   padding: 12px 16px; border-bottom: 1px solid var(--g-line); color: var(--g-muted); font: 500 11px/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase;
 }
-[data-granola] .g-window-bar i { width: 9px; height: 9px; border-radius: 50%; background: #e7685a; }
-[data-granola] .g-window-bar i:nth-child(2) { background: #f1c04f; }
-[data-granola] .g-window-bar i:nth-child(3) { background: #7fbf5e; margin-right: 8px; }
+[data-granola] .g-window-bar i { width: 9px; height: 9px; border-radius: 50%; background: #ec8b6c; }
+[data-granola] .g-window-bar i:nth-child(2) { background: #f1cd5c; }
+[data-granola] .g-window-bar i:nth-child(3) { background: #a9c95a; margin-right: 8px; }
 [data-granola] .g-window-bar span + span { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 /* Numbered colour squares (the steps in the reference). */
@@ -721,10 +721,69 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
 }
 
 /* Round 3b: prova final e portfólio sem resto do visual antigo */
-.premium-theme [data-granola='courses'] .study-unit-exam { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; margin: 18px 12px 12px; padding: 18px; text-align: left; background: var(--g-paper, #fbfaf4); border: 1px solid var(--g-line); border-radius: 18px; box-shadow: 0 14px 30px -26px rgb(29 32 25 / .45); }
+.premium-theme [data-granola='courses'] .study-unit-exam { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; margin: 18px 12px 12px; padding: 18px; text-align: left; background: var(--g-paper, var(--g-paper)); border: 1px solid var(--g-line); border-radius: 18px; box-shadow: 0 14px 30px -26px rgb(29 32 25 / .45); }
 .premium-theme [data-granola='courses'] .study-unit-exam > .learning-path-node { grid-row: span 2; width: 52px; height: 52px; border: 0; border-radius: 12px; background: var(--g-mustard); color: var(--g-ink); }
 .premium-theme [data-granola='courses'] .study-unit-exam > .learning-path-node .learning-path-pulse { border-radius: 16px; border-color: var(--g-olive-cta); }
 .premium-theme [data-granola='courses'] .study-unit-exam > div p:first-child { font: 400 22px/1.05 var(--g-serif); letter-spacing: -.02em; color: var(--g-ink); }
 .premium-theme [data-granola='courses'] .study-unit-exam > div p + p { margin-top: 6px; max-width: none; font: 500 13px/1.4 var(--g-sans, inherit); color: var(--g-muted, rgb(29 32 25 / .62)); }
 .premium-theme [data-granola='courses'] .study-unit-exam > a:last-child { grid-column: 1 / -1; justify-self: start; margin-top: 8px; color: var(--g-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.premium-theme [data-granola='practice'] .competency-portfolio { border: 1px solid var(--g-line); background: var(--g-paper, #fbfaf4); box-shadow: 0 14px 30px -26px rgb(29 32 25 / .45); }
+.premium-theme [data-granola='practice'] .competency-portfolio { border: 1px solid var(--g-line); background: var(--g-paper, var(--g-paper)); box-shadow: 0 14px 30px -26px rgb(29 32 25 / .45); }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Round 4: the app takes the landing's own palette, not an adaptation of it.
+ * The old theme painted the page with a grain PNG under a colour wash (#f1ede4) and kept its own ink, lines,
+ * violet-black actions, #8ed462 green, purple and butter. Inside the signed-in app every one of those tokens now
+ * resolves to the landing's values (KivoraLanding.module.css --k-*): flat paper #fbfaf5, white sheets, ink #1d2019,
+ * olive #40552f, lime #d6ee7c, yellow #f1cd5c, peach #f2b89a, sky #d9e8e7, sage #e3ebdd, lines #e4e1d5.
+ * html:has() sets them on the root, so tokens derived there (--color-bg-primary and friends) follow too.
+ * ------------------------------------------------------------------------------------------------------------- */
+html:has([data-kivora-workspace='learning']),
+html:has([data-kivora-workspace='learning']) body.premium-theme,
+.premium-theme .premium-app:has(> [data-kivora-workspace='learning']),
+.premium-theme [data-kivora-workspace='learning'],
+.premium-theme [data-kivora-workspace='learning'] .premium-app {
+  --kivora-paper: #fbfaf5;
+  --paper-wash: #fbfaf5;
+  --paper-background: #fbfaf5;
+  --kivora-canvas: #fbfaf5;
+  --kivora-frame: #fbfaf5;
+  --kivora-surface: #ffffff;
+  --kivora-inset: #f1efe5;
+  --kivora-raised: #e3ebdd;
+  --kivora-ink: #1d2019;
+  --kivora-muted: #676d5d;
+  --kivora-line: #e4e1d5;
+  --kivora-divider: #e4e1d5;
+  --kivora-outline: #1d2019;
+  --kivora-action: #1d2019;
+  --kivora-action-hover: #40552f;
+  --kivora-action-soft: #d6ee7c;
+  --kivora-secondary: #f1efe5;
+  --kivora-on-secondary: #1d2019;
+  --kivora-disabled: #f1efe5;
+  --kivora-success: #40552f;
+  --kivora-success-soft: #eef6cf;
+  --kivora-warning-soft: #f1cd5c;
+  --kivora-error-soft: #f2b89a;
+  --kivora-info-soft: #d9e8e7;
+  --brand-black: #1d2019;
+  --brand-violet: #1d2019;
+  --brand-green: #40552f;
+  --brand-highlight: #d6ee7c;
+  --brand-highlight-hover: #cde56c;
+  --brand-light-purple: #e3ebdd;
+  --brand-yellow: #f1cd5c;
+  --brand-butter: #f1cd5c;
+  --brand-coral: #f2b89a;
+  --brand-sky: #d9e8e7;
+  --brand-gray: #f1efe5;
+  --surface-white: #ffffff;
+  --product-accent: #d6ee7c;
+  --color-bg-primary: #fbfaf5;
+  --color-background: #fbfaf5;
+  background: #fbfaf5;
+  color: #1d2019;
+}
+.premium-theme [data-kivora-workspace] :is(.workspace-account-trigger, .workspace-account-heading) .workspace-account-initial { background: var(--g-lime); color: var(--g-ink); border-radius: 50%; corner-shape: round; }
+.premium-theme [data-kivora-workspace] .workspace-account-trigger { background: #fff; border: 1px solid var(--g-line); border-radius: 999px; }
+html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; color: #1d2019; }
