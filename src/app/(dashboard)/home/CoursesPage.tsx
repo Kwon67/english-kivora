@@ -1,6 +1,5 @@
 import PracticePathEntry from '@/features/curriculum/components/PracticePathEntry'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
-import { Card } from '@/components/shadcn/card'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
@@ -9,7 +8,7 @@ import {
   BookOpen,
   Brain,
   CheckCircle2,
-  Settings,
+  ArrowUpRight,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
@@ -40,7 +39,6 @@ import HomeRealtime from './HomeRealtime'
 import HomeAnalytics from './HomeAnalytics'
 import HomeNotice from './HomeNotice'
 import NavWayfindingHint from '@/components/navigation/NavWayfindingHint'
-import HomeGlassBackdrop from './HomeGlassBackdrop'
 import DailyQuestsWidget from './DailyQuestsWidget'
 import PacksHubCard from './PacksHubCard'
 import LearningPath from '@/features/study/components/LearningPath'
@@ -50,7 +48,6 @@ import {
   type CurriculumPackRow,
 } from '@/features/study/lib/learningPath'
 import { getCurriculumState, type CurriculumState } from '@/features/curriculum/lib/curriculumState'
-import StaggeredFadeIn from '@/components/ui/StaggeredFadeIn'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import FirstDayGuide from './FirstDayGuide'
 import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
@@ -66,13 +63,6 @@ import {
   recordLearningPlanSnapshot,
 } from '@/features/learning-profile/lib/learningPlanHistory'
 import TodaysStudyButton from '@/features/learning-profile/components/TodaysStudyButton'
-import SectionBadge from '@/components/ui/SectionBadge'
-import {
-  homeCardButton,
-  homeCardClass,
-  homeSecondaryButton,
-  homeShellClass,
-} from '@/lib/homeStyles'
 
 /* Narrower and shorter than the old p-6/w-280 tile: these are glanceable stats, so on mobile two
    should peek into view at once rather than each one filling the viewport. */
@@ -250,47 +240,23 @@ function resolvePrimaryHomeAction(options: {
 
 function LearningPathEmpty() {
   return (
-    <div className="relative">
-      <HomeGlassBackdrop />
-      <Card asChild unstyled><article className={`${homeCardClass} home-frosted-surface home-frosted-surface-soft relative z-10 flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:text-left`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagem decorativa com dimensões conhecidas */}
-        <img width={1536} height={1024}
-          src="/images/mindmarket/discovery.png"
-          alt=""
-          aria-hidden="true"
-          className="h-28 w-auto shrink-0 sm:h-32"
-        />
-        <div className="min-w-0">
-          <h3 className="font-heading text-lg font-bold text-brand-dark">
-            Sua trilha começa na primeira lição
-          </h3>
-          <p className="mt-2 max-w-md font-body text-sm leading-relaxed text-brand-secondary">
-            Cada lição que você fizer vira uma bolinha neste caminho, organizada pelo seu nível. Assim
-            você sempre sabe onde parou e pode voltar a qualquer uma.
-          </p>
-        </div>
-      </article></Card>
+    <div className="gm-empty">
+      <h3 className="gm-h2">Sua trilha começa na <em>primeira lição.</em></h3>
+      <p className="gm-note">Cada lição que você fizer entra neste caminho, organizada pelo seu nível. Assim você sempre sabe onde parou e pode voltar a qualquer uma.</p>
     </div>
   )
 }
 
 function OnboardingHome() {
   return (
-    <div className={`${homeShellClass} min-h-[calc(100svh-5rem)] pb-8`}>
-      <div className="relative z-10 space-y-6 pb-8">
-        <section className="space-y-3">
-          <SectionBadge label="Início" animate={false} />
-          <h1 className="mt-6 font-heading text-4xl font-bold leading-[1.1] text-brand-dark sm:text-5xl">
-            Bem-vindo ao Kivora English
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-brand-secondary">
-            Veja por onde começar sua jornada no inglês.
-          </p>
-        </section>
-
-        <NavWayfindingHint />
-        <OnboardingChecklist variant="panel" showTertiary />
-      </div>
+    <div className="gm" data-granola="courses">
+      <header>
+        <p className="gm-eyebrow">Início</p>
+        <h1 className="gm-display">Bem-vindo ao <em>Kivora.</em></h1>
+        <p className="gm-sub">Veja por onde começar sua jornada no inglês.</p>
+      </header>
+      <NavWayfindingHint />
+      <OnboardingChecklist variant="panel" showTertiary />
     </div>
   )
 }
@@ -511,12 +477,10 @@ export default async function HomePage({
 
   if (firstDayPlan.active) {
     return (
-      <div className={`${homeShellClass} min-h-[calc(100svh-5rem)] pb-8`}>
+      <div className="gm" data-granola="courses">
         <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-        <div className="relative z-10 space-y-6 pb-8">
-          <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} />
-          <NavWayfindingHint />
-        </div>
+        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} />
+        <NavWayfindingHint />
       </div>
     )
   }
@@ -629,46 +593,39 @@ export default async function HomePage({
   }
 
   return (
-    <div className={homeShellClass} data-granola="courses">
+    <div className="gm" data-granola="courses">
       <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-      <div className="relative z-10 space-y-6 pb-8">
-        <HomeRealtime />
-        <HomeAnalytics streakStatus={streakStatus} longestStreak={longestStreak} />
-        <Suspense fallback={null}>
-          <HomeNotice />
-        </Suspense>
+      <HomeRealtime />
+      <HomeAnalytics streakStatus={streakStatus} longestStreak={longestStreak} />
+      <Suspense fallback={null}>
+        <HomeNotice />
+      </Suspense>
 
-        <DashboardOverview
-          username={profile?.username ?? null}
-          level={learningPath.currentLevel}
-          estimatedLevel={cefrProfile.level}
-          completed={learningPath.doneCount}
-          total={learningPath.totalCount}
-          completionRate={completionRate}
-          streak={streak}
-          due={reviewStats.totalDue}
-          reviewed={completedReviewsToday}
-          pending={pendingCount}
-          kicker={heroKicker}
-          action={primaryAction}
-          secondary={secondaryAction && secondaryAction.href !== primaryAction.href ? <Link href={secondaryAction.href} prefetch={false} className="premium-text-link">{secondaryAction.label}<ArrowRight className="h-4 w-4" /></Link> : null}
-          plan={<TodaysStudyButton primaryAction={{ href: primaryAction.href, label: primaryAction.label, title: primaryAction.title, description: primaryAction.description }} plan={learningProfilePlan} />}
-        />
+      <DashboardOverview
+        username={profile?.username ?? null}
+        level={learningPath.currentLevel}
+        estimatedLevel={cefrProfile.level}
+        completed={learningPath.doneCount}
+        total={learningPath.totalCount}
+        completionRate={completionRate}
+        streak={streak}
+        due={reviewStats.totalDue}
+        reviewed={completedReviewsToday}
+        pending={pendingCount}
+        kicker={heroKicker}
+        action={primaryAction}
+        secondary={secondaryAction && secondaryAction.href !== primaryAction.href ? <Link href={secondaryAction.href} prefetch={false} className="gm-link">{secondaryAction.label}</Link> : null}
+        plan={<TodaysStudyButton primaryAction={{ href: primaryAction.href, label: primaryAction.label, title: primaryAction.title, description: primaryAction.description }} plan={learningProfilePlan} />}
+      />
 
-<WorkspaceSections label="Organização dos estudos" tabs={[{id:'curriculo',label:'Sua trilha',description:'Continue seu percurso, uma lição por vez.',icon:'course',anchors:['trilha']},{id:'metas',label:'Missões',description:'Objetivos do dia e palavras que precisam de atenção.',icon:'target'},{id:'descobrir',label:'Explorar',description:'Encontre conteúdos para ampliar sua prática.',icon:'book'}]}><div>        <section id="trilha" className="premium-curriculum relative z-10 scroll-mt-4 space-y-3">
-          <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="font-heading text-2xl font-semibold tracking-tight">Sua trilha</h2>
+      <WorkspaceSections label="Organização dos estudos" tabs={[{ id: 'curriculo', label: 'Sua trilha', description: 'Continue seu percurso, uma lição por vez.', icon: 'course', anchors: ['trilha'] }, { id: 'metas', label: 'Missões', description: 'Objetivos do dia e palavras que pedem atenção.', icon: 'target' }, { id: 'descobrir', label: 'Explorar', description: 'Conteúdos para ampliar sua prática.', icon: 'book' }]}>
+        <section id="trilha" className="gm-stack scroll-mt-4" aria-label="Sua trilha">
+          {profile?.role === 'admin' && (
+            <div className="gm-inline-links gm-inline-links--end">
+              <Link href="/admin/dashboard" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Painel do professor</Link>
             </div>
-            {profile?.role === 'admin' && (
-              <Link href="/admin/dashboard" transitionTypes={navForwardTransitionTypes} prefetch={false} className={homeCardButton}>
-                <Settings className="h-4 w-4" />
-                Painel
-              </Link>
-            )}
-          </div>
-
-          <PracticePathEntry/>
+          )}
+          <PracticePathEntry />
           {learningPath.totalCount > 0 ? (
             <LearningPath path={learningPath} />
           ) : isRecentSignup ? (
@@ -678,7 +635,7 @@ export default async function HomePage({
           )}
         </section>
 
-</div><div className="workspace-panel-stack">        <StaggeredFadeIn className="relative z-10 space-y-6" animateOnMount>
+        <div className="gm-stack">
           {showOnboardingWelcome && dailyGoalMinutes ? (
             <OnboardingWelcomeBanner
               dailyGoalMinutes={dailyGoalMinutes}
@@ -690,40 +647,22 @@ export default async function HomePage({
           ) : null}
 
           <DailyQuestsWidget quests={questsResult.data || []} />
-        </StaggeredFadeIn>
 
-        {problemWordsCount > 0 ? (
-          <div className="relative">
-            <HomeGlassBackdrop />
-            <Card asChild unstyled><section className={`${homeCardClass} home-frosted-surface home-frosted-surface-soft relative z-10 p-5 sm:p-6`}>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0">
-                <SectionBadge label="Dificuldades" />
-                <p className="mt-3 font-heading text-lg font-bold text-brand-dark">
-                  {problemWordsCount} termo{problemWordsCount === 1 ? '' : 's'} para revisar
-                </p>
-                <p className="mt-2 font-body text-sm text-brand-secondary">
-                  Revise seus termos mais difíceis.
-                </p>
-              </div>
-              <Link
-                href="/problem-words"
-                transitionTypes={navForwardTransitionTypes}
-                prefetch={false}
-                className={homeSecondaryButton}
-              >
-                <Brain className="h-4 w-4" />
-                Ver dificuldades
+          {problemWordsCount > 0 ? (
+            <nav className="gm-rows" aria-label="Dificuldades">
+              <Link href="/problem-words" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row gm-row--plain">
+                <span><span className="gm-row-title">{problemWordsCount} termo{problemWordsCount === 1 ? '' : 's'} para revisar</span><span className="gm-row-meta">Seus termos mais difíceis, num lugar só.</span></span>
+                <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
               </Link>
-              </div>
-            </section></Card>
-          </div>
-        ) : null}
+            </nav>
+          ) : null}
+          {(questsResult.data || []).length === 0 && problemWordsCount === 0 && !(showOnboardingWelcome && dailyGoalMinutes) ? <p className="gm-note">Nenhuma missão aberta agora. Elas aparecem conforme você estuda.</p> : null}
+        </div>
 
-</div><div>        <PacksHubCard isEmptyRoutine={assignments.length === 0} isRecentSignup={isRecentSignup} /></div></WorkspaceSections>
-
-
-      </div>
+        <div className="gm-stack">
+          <PacksHubCard isEmptyRoutine={assignments.length === 0} isRecentSignup={isRecentSignup} />
+        </div>
+      </WorkspaceSections>
     </div>
   )
 }
