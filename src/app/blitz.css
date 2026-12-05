@@ -191,7 +191,7 @@
   font: 500 .875rem/1.3 var(--g-sans); letter-spacing: 0; text-transform: none;
 }
 .blitz-round .section-kicker ~ svg, .blitz-round :has(> .section-kicker) > svg { display: none; }
-.premium-theme .blitz-round :is(h2, h3) { font-family: var(--g-serif); font-weight: 400; letter-spacing: -.03em; color: var(--g-ink); }
+.premium-theme .blitz-arena .blitz-round :is(h2, h3), .premium-theme .blitz-round :is(h2, h3) { font-family: var(--g-serif); font-weight: 400; letter-spacing: -.03em; color: var(--g-ink); }
 .blitz-round .speech-listen {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -547,7 +547,7 @@
 .blitz-entry-mode-detail { max-width: 40ch; margin-top: 16px; color: var(--g-ink-2); font-size: 1rem; line-height: 1.55; }
 
 /* Numbers: label above, serif figure below, a hairline on top. Nothing else. */
-.blitz-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding-top: 20px; border-top: 1px solid var(--g-line); }
+.blitz-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 20px; border-top: 1px solid var(--g-line); }
 .blitz-stats--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .blitz-stats dt { color: var(--g-muted); font-size: .875rem; }
 .blitz-stats dd { margin-top: 6px; font: 400 clamp(30px, 7vw, 40px)/1 var(--g-serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -619,3 +619,9 @@
 .blitz-play-empty { max-width: 36rem; margin: clamp(24px, 8vh, 72px) auto 0; }
 .premium-theme .blitz-play-empty .blitz-ranking-empty h1 { font: 400 30px/1.1 var(--g-serif); letter-spacing: -.03em; }
 .blitz-play-empty .blitz-ranking-empty { border-top: 0; margin-top: 0; }
+
+/* Headings get focus only so screen readers land on the new prompt; no ring for that. */
+.blitz-round [tabindex='-1']:focus { outline: none; }
+.premium-theme .blitz-arena .blitz-round h2 { font-family: var(--g-serif); font-weight: 400; letter-spacing: -.03em; }
+.premium-theme .blitz-round button[class*='confirm'] { border-radius: 999px; corner-shape: round; background: var(--g-ink); color: var(--g-paper); border-color: var(--g-ink); }
+.premium-theme .blitz-round button[class*='confirm']:disabled { background: var(--g-line); color: var(--g-muted); border-color: var(--g-line); }
