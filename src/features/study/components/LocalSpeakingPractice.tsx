@@ -70,7 +70,7 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
       if (mounted.current && request === permissionRequest.current) setError('Microfone indisponível ou acesso não permitido. Continue em voz alta, sem gravar.')
     } finally { lock.current = false; if (mounted.current) setRequesting(false) }
   }
-  return <details ref={panel} className="study-insight" onToggle={event => {
+  return <details ref={panel} className="gm-fold" onToggle={event => {
     if (!event.currentTarget.open) {
       permissionRequest.current++
       if (recorder.current?.state === 'recording') stop()
@@ -79,11 +79,11 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
     <summary>Praticar em voz alta · opcional</summary>
     <p>{prompt}</p>
     <p>Ouça a si mesmo e confira se a mensagem tem as informações necessárias. A gravação fica apenas nesta tela e é descartada ao sair. Não há nota automática de fala ou sotaque.</p>
-    {supported ? <button className="product-text-link py-3" disabled={requesting || disabled} onClick={() => recording ? stop() : void start()}>{requesting ? 'Aguardando microfone…' : recording ? 'Parar gravação' : url ? 'Gravar novamente' : 'Gravar minha tentativa'}</button>
+    {supported ? <button className="gm-link" disabled={requesting || disabled} onClick={() => recording ? stop() : void start()}>{requesting ? 'Aguardando microfone…' : recording ? 'Parar gravação' : url ? 'Gravar novamente' : 'Gravar minha tentativa'}</button>
       : <p>Gravação indisponível neste navegador. Você pode praticar em voz alta sem gravar.</p>}
     {recording && <p role="status">Gravando. Limite de um minuto; pare quando terminar.</p>}
     {url && <audio ref={playback} onPlay={e=>window.dispatchEvent(new CustomEvent(AUDIO_STOP_EVENT,{detail:e.currentTarget}))} controls src={url} aria-label="Ouvir minha tentativa" className="my-3 w-full" />}
     {error && <p role="status">{error}</p>}
-    <label className="flex items-start gap-3 py-3"><input disabled={disabled} type="checkbox" checked={practiced} onChange={event => onPracticed(event.target.checked)} /><span>Pratiquei em voz alta e conferi minha mensagem. <small>Registro informado por mim.</small></span></label>
+    <label className="gm-check"><input disabled={disabled} type="checkbox" checked={practiced} onChange={event => onPracticed(event.target.checked)} /><span>Pratiquei em voz alta e conferi minha mensagem. <small>Registro informado por mim.</small></span></label>
   </details>
 }

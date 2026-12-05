@@ -1,4 +1,3 @@
-import '../../practice-path.css'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import PracticePath from '@/features/curriculum/components/PracticePath'
