@@ -1,4 +1,3 @@
-import CefrLevelBadge from '@/features/cefr/components/CefrLevelBadge'
 import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import { getUserOnboardingStatus } from '@/features/onboarding/lib/onboardingStatus'
 import { createClient } from '@/lib/supabase/server'
@@ -71,7 +70,7 @@ export default async function AccountProgress() {
         </div>
         <div>
           <dt>{skippedLevelWithoutAssessment ? 'Nível sugerido' : 'Nível detectado'}</dt>
-          <dd className="gm-account-level"><CefrLevelBadge profile={cefrProfile} compact /></dd>
+          <dd>{cefrProfile.level ?? '—'}<small> {cefrProfile.levelName}</small></dd>
           <p>{skippedLevelWithoutAssessment
             ? 'Faça o teste quando quiser.'
             : cefrProfile.nextLevel
