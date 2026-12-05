@@ -122,7 +122,7 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
 [data-granola] .g-window-bar i { width: 9px; height: 9px; border-radius: 50%; background: #e7685a; }
 [data-granola] .g-window-bar i:nth-child(2) { background: #f1c04f; }
 [data-granola] .g-window-bar i:nth-child(3) { background: #7fbf5e; margin-right: 8px; }
-[data-granola] .g-window-bar span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+[data-granola] .g-window-bar span + span { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 /* Numbered colour squares (the steps in the reference). */
 [data-granola] .g-num {
@@ -175,8 +175,9 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
 .premium-theme [data-granola='review'] .review-card .tone-chip[data-tone='vocabulary'] { background: var(--g-yellow); color: var(--g-ink); }
 .premium-theme [data-granola='review'] .review-card .product-kicker { margin-top: 18px; color: var(--g-muted); font: 500 11px/1.3 var(--g-mono); letter-spacing: .1em; }
 .premium-theme [data-kivora-workspace] [data-granola='review'] .review-card h2 {
-  margin: 18px 0 12px; color: var(--g-ink); font: 400 clamp(38px, 6vw, 68px)/1.02 var(--g-serif); letter-spacing: -.035em; text-align: center;
+  margin: 18px 0 12px; color: var(--g-ink); font: 400 clamp(38px, 6vw, 68px)/1.02 var(--g-serif); letter-spacing: -.035em; text-align: start;
 }
+.premium-theme [data-granola='review'] .review-card .memory-answer:not(:empty) { padding: 10px 16px; border: 0; border-inline-start: 3px solid var(--g-lime); border-radius: 0 10px 10px 0; background: var(--g-lime-soft); }
 .premium-theme [data-granola='review'] .review-card .memory-answer p {
   margin: 4px 0 8px; color: var(--g-olive); font: italic 400 clamp(22px, 3vw, 32px)/1.2 var(--g-serif); letter-spacing: -.02em;
 }

@@ -27,7 +27,7 @@ export default function DashboardOverview({ username, level, estimatedLevel, com
     </header>
     <div className="focus-main-grid">
       <section className="focus-session" aria-labelledby="next-step-title">
-        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Próximo passo</span><span>Trilha · {level}</span></div>
+        <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Próximo passo</span></div>
         <div className="focus-session-top"><span>{kicker}</span><CourseIcon size={24} aria-hidden="true" /></div>
         <h2 id="next-step-title">{action.title}</h2>
         <div className="focus-session-bottom">
