@@ -235,18 +235,6 @@
 }
 
 
-[data-kivora-workspace] .problem-words-rows {
- overflow-wrap:anywhere;
- border-top:1px solid var(--kivora-line);
-}
-[data-kivora-workspace] .problem-words-rows > li { border-bottom:1px solid var(--kivora-line); }
-[data-kivora-workspace] .problem-word-card {
- border-inline-start:3px solid var(--problem-severity, var(--kivora-line));
- padding:14px 0 14px 12px;
-}
-.problem-severity-rail-critical { --problem-severity:var(--kivora-action); }
-.problem-severity-rail-medium { --problem-severity:var(--kivora-action-soft); }
-.problem-severity-rail-light { --problem-severity:rgba(107, 101, 96, 0.45); }
 
 /* Reading order shared by the home session and the dedicated review route. */
 .premium-theme .study-desk--review {

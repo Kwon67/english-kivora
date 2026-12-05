@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { setupGmMotion } from './gmMotion'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -51,7 +52,9 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
         }))
       })
       if (root.current) observer.observe(root.current, { childList: true, subtree: true })
+      const stopGm = root.current ? setupGmMotion(root.current) : undefined
       return () => {
+        stopGm?.()
         observer.disconnect()
         animations.forEach(animation => animation.cancel())
       }
@@ -60,7 +63,7 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
   }, { scope: root, dependencies: [pathname], revertOnUpdate: true })
   return <div ref={root} onFocusCapture={event => {
     for (const animation of event.currentTarget.getAnimations({ subtree: true })) {
-      if (animation.id === 'workspace-entry') animation.finish()
+      if (animation.id === 'workspace-entry' || animation.id === 'gm-motion') animation.finish()
     }
   }} className="workspace-motion">{children}</div>
 }
