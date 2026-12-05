@@ -220,7 +220,7 @@ export default function BlitzResult({
     >
       <header className="blitz-result-header">
         <div>
-          <p className="g-sticker" data-tone={isNewRecord ? 'yellow' : undefined}>{isNewRecord ? <Trophy size={13} aria-hidden="true" /> : <Zap size={13} aria-hidden="true" />} Fim de jogo</p>
+          <p className={blitzKicker}>Fim de jogo</p>
           <h1 id="blitz-result-title">{isNewRecord ? 'Novo recorde!' : 'Boa partida!'}</h1>
           <p className="blitz-result-count">
             {cardsAnswered} {cardsAnswered === 1 ? 'desafio respondido' : 'desafios respondidos'}

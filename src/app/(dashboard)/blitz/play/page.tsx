@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import BlitzClient from '@/features/blitz/components/BlitzClient'
 import Link from 'next/link'
-import { ArrowRight, Zap } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { generateBlitzAiPack, getBlitzCards, getUserBlitzBestScore } from '@/app/actions'
 import type { BlitzAiPackDraft } from '@/app/actions'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
@@ -38,16 +38,12 @@ export default async function BlitzPlayPage({
     return (
       <BlitzShell>
         <div className="blitz-overview">
-          <div className="blitz-ranking-sheet blitz-play-empty">
-            <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Blitz</span></div>
-            <div className="blitz-ranking-empty">
-              <span className="g-num" data-tone="peach" aria-hidden="true"><Zap size={18} /></span>
-              <h1>Blitz IA indisponível</h1>
-              <p>{error}</p>
-              <Link href="/blitz/play" className="g-pill g-pill--small" transitionTypes={navBackTransitionTypes}>
+          <div className="blitz-intro blitz-play-empty">
+              <h1 className="blitz-display">Blitz IA indisponível</h1>
+              <p className="blitz-sub">{error}</p>
+              <Link href="/blitz/play" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
                 Jogar modo padrão <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </div>
           </div>
         </div>
       </BlitzShell>
@@ -58,16 +54,12 @@ export default async function BlitzPlayPage({
     return (
       <BlitzShell>
         <div className="blitz-overview">
-          <div className="blitz-ranking-sheet blitz-play-empty">
-            <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Blitz</span></div>
-            <div className="blitz-ranking-empty">
-              <span className="g-num" data-tone="peach" aria-hidden="true"><Zap size={18} /></span>
-              <h1>Cards insuficientes</h1>
-              <p>Você precisa de pelo menos alguns cards para jogar Blitz. Explore packs ou complete atividades primeiro.</p>
-              <Link href="/explore" className="g-pill g-pill--small" transitionTypes={navBackTransitionTypes}>
+          <div className="blitz-intro blitz-play-empty">
+              <h1 className="blitz-display">Cards insuficientes</h1>
+              <p className="blitz-sub">Você precisa de pelo menos alguns cards para jogar Blitz. Explore packs ou complete atividades primeiro.</p>
+              <Link href="/explore" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
                 Explorar packs <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </div>
           </div>
         </div>
       </BlitzShell>

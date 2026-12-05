@@ -6,17 +6,14 @@ export default function Loading() {
     <BlitzShell>
       <RouteLoadingSkeleton label="Carregando Blitz">
         <div className="blitz-overview" aria-hidden="true">
-          <div className="g-head">
-            <p className="g-sticker">Blitz</p>
-            <Skeleton className="h-14 w-64 rounded-control" />
-            <SkeletonText className="max-w-sm" lines={2} />
+          <div className="space-y-4">
+            <Skeleton className="h-4 w-28 rounded-control" />
+            <Skeleton className="h-14 w-72 rounded-control" />
+            <SkeletonText className="max-w-sm" lines={1} />
           </div>
-          <div className="g-stage" data-tone="lime">
-            <div className="blitz-ranking-sheet space-y-4 pt-6">
-              <Skeleton className="h-8 w-40 rounded-control" />
-              <Skeleton className="h-11 w-56 rounded-control" />
-              <Skeleton className="h-12 rounded-control" />
-            </div>
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-48 rounded-control" />
+            <Skeleton className="h-12 w-44 rounded-full" />
           </div>
         </div>
       </RouteLoadingSkeleton>
