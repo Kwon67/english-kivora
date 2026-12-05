@@ -1,15 +1,12 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowRight, Trophy } from 'lucide-react'
-import EmptyState from '@/components/ui/EmptyState'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import BlitzShell from '@/features/blitz/components/BlitzShell'
 import { isBlitzTableReady } from '@/features/blitz/lib/blitzTable'
 import {
   getUserWeeklyBlitzRank,
   getWeeklyBlitzLeaderboard,
 } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
-import { blitzHeroArena, blitzPrimaryBtn } from '@/features/blitz/lib/blitzUi'
-import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
@@ -45,68 +42,53 @@ export default async function BlitzRankingPage() {
   return (
     <BlitzShell>
       <div className="blitz-overview">
-        <StudyBreadcrumb items={[{ label: 'Blitz', href: '/blitz' }, { label: 'Ranking' }]} />
+        <Link href="/blitz" className="blitz-back" transitionTypes={navBackTransitionTypes}>
+          <ArrowLeft size={15} aria-hidden="true" /> Blitz
+        </Link>
         {!scoresReady && (
           <p className="blitz-notice" role="status">
             Ranking temporariamente indisponível. Você ainda pode jogar.
           </p>
         )}
 
-        <header className={`${blitzHeroArena} blitz-ranking-hero blitz-entry-hero`}>
-          <div className="blitz-entry-content">
-            <p className="blitz-period">Últimos 7 dias</p>
-            <h1>Melhores da semana</h1>
-            <p className="blitz-lead">Vale a melhor partida de cada jogador. O combo decide o desempate.</p>
-            <Link href="/blitz/play" className={blitzPrimaryBtn} transitionTypes={navBackTransitionTypes}>
-              Jogar Blitz <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="blitz-entry-records">
-            <dl>
-              <div><dt>Participantes no top 50</dt><dd>{leaderboard.length}</dd></div>
-              <div><dt>Média de pontos</dt><dd>{averageScore}</dd></div>
-            </dl>
-          </div>
+        <header className="blitz-intro">
+          <p className="blitz-eyebrow">Últimos 7 dias</p>
+          <h1 className="blitz-display">Melhores da semana.</h1>
+          <p className="blitz-sub">Vale a melhor partida de cada jogador. O combo decide o desempate.</p>
+          <Link href="/blitz/play" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
+            Jogar Blitz <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </header>
+
+        <dl className="blitz-stats blitz-stats--three">
+          <div><dt>Sua posição</dt><dd>{myRank ? `#${myRank.rank}` : '—'}</dd></div>
+          <div><dt>Participantes</dt><dd>{leaderboard.length}</dd></div>
+          <div><dt>Média</dt><dd>{averageScore}<small> pts</small></dd></div>
+        </dl>
 
         <section className="blitz-weekly" aria-labelledby="blitz-ranking-title">
           <div className="blitz-section-heading">
             <h2 id="blitz-ranking-title">Classificação</h2>
-            <p className="blitz-self-rank">
-              <Trophy size={16} aria-hidden="true" />
-              {myRank ? `Você: #${myRank.rank} · ${myRank.score} pts` : 'Você ainda não tem posição'}
-            </p>
           </div>
           {leaderboard.length > 0 ? (
             <ol className="blitz-standing-list">
               {leaderboard.map((entry, index) => (
-                <li key={entry.rank} data-leader={index === 0} data-current={entry.userId === user.id} className="blitz-standing-row">
-                  <span className="blitz-standing-place">#{entry.rank}</span>
+                <li key={entry.rank} data-current={entry.userId === user.id} className="blitz-standing-row">
+                  <span className="blitz-standing-place">{entry.rank}</span>
                   <span className="blitz-standing-name">
                     {entry.userId === user.id ? 'Você' : entry.username}
                     <small>{podiumLabels[index] ? `${podiumLabels[index]} · ` : ''}Combo {entry.maxCombo}</small>
                   </span>
-                  <strong className="blitz-standing-score">{entry.score} <small>pts</small></strong>
+                  <span className="blitz-standing-score">{entry.score}</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <EmptyState
-              imageSrc="/images/mindmarket/discovery.png"
-              imageAlt="Ilustração de ranking vazio"
-              title={scoresReady ? 'Ranking ainda vazio.' : 'Classificação indisponível'}
-              description={scoresReady ? 'Seja o primeiro a pontuar no Blitz esta semana.' : 'Os resultados aparecerão quando o ranking voltar.'}
-              actionHref="/blitz/play"
-              actionLabel="Jogar Blitz"
-              variant="compact"
-              className="blitz-ranking-empty"
-              imageWrapClassName="blitz-ranking-empty-art"
-            />
+            <p className="blitz-list-empty">
+              {scoresReady ? 'Ninguém pontuou esta semana ainda. A primeira partida já entra aqui.' : 'Os resultados aparecerão quando o ranking voltar.'}
+            </p>
           )}
         </section>
-        <Link href="/blitz" className="product-text-link blitz-back-link" transitionTypes={navBackTransitionTypes}>
-          Voltar ao Blitz
-        </Link>
       </div>
     </BlitzShell>
   )

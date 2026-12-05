@@ -1,4 +1,0 @@
-.entry { background: var(--landing-background); }
-.entry :global(.blitz-lobby-heading) { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.entry :global(.blitz-lobby-heading) img { width: clamp(78px, 16vw, 168px); height: auto; }
-.entry :global(.blitz-entry-records) { background: var(--landing-surface-green); }

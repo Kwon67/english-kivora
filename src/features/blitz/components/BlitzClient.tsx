@@ -1,7 +1,6 @@
 'use client'
 
 import { publicFonts } from '@/components/public/publicFonts'
-import identity from '@/components/public/StudyIdentity.module.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import TransitionSlot from '@/components/motion/TransitionSlot'
@@ -587,7 +586,7 @@ export default function BlitzClient({
           confirmLabel="Sair"
           cancelLabel="Continuar"
           variant="danger"
-          surfaceClassName={`blitz-confirm ${publicFonts} ${identity.study}`}
+          surfaceClassName={`blitz-confirm ${publicFonts}`}
           onConfirm={() => router.push('/blitz', { transitionTypes: navBackTransitionTypes })}
           onCancel={() => setShowExitModal(false)}
         />
