@@ -1,12 +1,10 @@
 'use client'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowRight, Check, FolderOpen, Plus } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { addQuickWord } from '@/app/quick-word-actions'
 import { QuickWordSchema, type QuickWordInput } from './quickWord'
 import { wordId } from './wordId'
-import styles from './QuickAdd.module.css'
 export default function QuickAdd({ userId, packs, loadError = false }: { userId: string; packs: { id: string; name: string }[]; loadError?: boolean }) {
   const STORAGE = `kivora-word-draft-v2:${userId}`
   const [storageFailed, setStorageFailed] = useState(false)
@@ -52,46 +50,50 @@ export default function QuickAdd({ userId, packs, loadError = false }: { userId:
     finally { lock.current = false; setPending(false) }
   }
   return (
-    <div className={styles.workspace}>
-      <header className={styles.heading}>
-        <div>
-          <h1>Adicionar palavra</h1>
-          <Link href="/library">Abrir coleção <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-        <Image src="/images/mindmarket/memory.png" alt="" width={1536} height={1024}
-          sizes="(max-width: 799px) 130px, 280px" className={styles.art} />
+    <div className="gm gm-add" data-granola="add">
+      <header>
+        <p className="gm-eyebrow">Coleção · nova palavra</p>
+        <h1 className="gm-display gm-display--md">Adicionar <em>palavra.</em></h1>
+        <p className="gm-sub">Escreva em inglês do jeito que você encontrou e o sentido em português. Ela fica guardada na coleção que você escolher.</p>
       </header>
 
-      <form className={styles.form} onSubmit={submit} method="post" aria-busy={pending} aria-label="Adicionar palavra">
+      <form className="gm-add-form" onSubmit={submit} method="post" aria-busy={pending} aria-label="Adicionar palavra">
         <fieldset disabled={!ready || pending || Boolean(attempt.current && error)}>
-          <div className={styles.field}>
-            <label htmlFor="word-en">Em inglês</label>
-            <input ref={english} id="word-en" value={en} onChange={e => setEn(e.target.value)}
-              maxLength={200} placeholder="take a break" autoComplete="off" required lang="en" />
+          <div className="gm-field-group">
+            <label className="gm-label" htmlFor="word-en">Em inglês</label>
+            <span className="gm-line">
+              <input ref={english} id="word-en" value={en} onChange={e => setEn(e.target.value)}
+                maxLength={200} placeholder="take a break" autoComplete="off" required lang="en" />
+            </span>
           </div>
-          <div className={styles.field}>
-            <label htmlFor="word-pt">Significado em português</label>
-            <input id="word-pt" value={pt} onChange={e => setPt(e.target.value)}
-              maxLength={240} placeholder="fazer uma pausa" autoComplete="off" required />
+          <div className="gm-field-group">
+            <label className="gm-label" htmlFor="word-pt">Significado em português</label>
+            <span className="gm-line gm-line--sm">
+              <input id="word-pt" value={pt} onChange={e => setPt(e.target.value)}
+                maxLength={240} placeholder="fazer uma pausa" autoComplete="off" required />
+            </span>
           </div>
-          <div className={`${styles.field} ${styles.collection}`}>
-            <label htmlFor="word-collection"><FolderOpen size={17} aria-hidden="true" /> Coleção</label>
-            <select id="word-collection" value={target} onChange={e => setTarget(e.target.value)}>
+          <div className="gm-field-group">
+            <label className="gm-label" htmlFor="word-collection">Coleção</label>
+            <select className="gm-field" id="word-collection" value={target} onChange={e => setTarget(e.target.value)}>
               {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               <option value="new">Minhas palavras · nova coleção</option>
             </select>
           </div>
         </fieldset>
 
-        {storageFailed && <p role="status" className={styles.notice}>Não foi possível guardar o rascunho nesta aba. Copie os campos antes de sair.</p>}
-        {loadError && <p role="status" className={styles.notice}>Não foi possível listar suas coleções. Você pode criar uma nova.</p>}
-        {error && <div className="product-error" role="alert"><p>{error}</p>{attempt.current && <Link className="product-text-link" href="/library">Conferir coleção</Link>}</div>}
-        <button className={`product-primary ${styles.submit}`} type="submit" disabled={!ready || pending}>
-          {pending ? 'Salvando…' : error && attempt.current ? 'Tentar novamente' : 'Adicionar palavra'}
-          <Plus size={19} aria-hidden="true" />
-        </button>
-        <div className={styles.confirmation} role="status" aria-live="polite">
-          {saved && <><Check size={18} aria-hidden="true" /><span><strong>{saved}</strong> adicionada</span><Link href="/review">Revisar <ArrowRight size={16} aria-hidden="true" /></Link></>}
+        {storageFailed && <p role="status" className="gm-note">Não foi possível guardar o rascunho nesta aba. Copie os campos antes de sair.</p>}
+        {loadError && <p role="status" className="gm-note">Não foi possível listar suas coleções. Você pode criar uma nova.</p>}
+        {error && <div className="product-error gm-alert" role="alert"><p>{error}</p>{attempt.current && <Link className="gm-link" href="/library">Conferir coleção</Link>}</div>}
+        <div className="gm-add-foot">
+          <button className="g-pill" type="submit" disabled={!ready || pending}>
+            {pending ? 'Salvando…' : error && attempt.current ? 'Tentar novamente' : 'Adicionar palavra'}
+            <Plus size={18} aria-hidden="true" />
+          </button>
+          <Link className="gm-link" href="/library">Abrir coleção</Link>
+        </div>
+        <div className="gm-add-done word-confirmation" role="status" aria-live="polite">
+          {saved && <><span><strong lang="en">{saved}</strong> adicionada</span><Link className="gm-link" href="/review">Revisar agora <ArrowRight size={15} aria-hidden="true" /></Link></>}
         </div>
         <noscript>Ative o JavaScript para adicionar palavras.</noscript>
       </form>

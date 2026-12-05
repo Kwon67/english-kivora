@@ -3,21 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import {
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Folder,
-  FolderOpen,
-  FolderPlus,
-  Loader2,
-  Lock,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { ArrowRight, Check, FolderPlus, Loader2, Pencil, X } from 'lucide-react'
 import { setUserPacksFolderAction } from '@/app/profile-pack-actions'
 import {
   groupUserPacksByFolder,
@@ -27,19 +13,6 @@ import {
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { notify } from '@/lib/toast'
 import gsap from 'gsap'
-import {
-  accentBadge,
-  cardClass,
-  ghostBtn,
-  iconClass,
-  libraryFolderSpine,
-  libraryFrostedSubtle,
-  libraryFrostedSurface,
-  nestedCardClass,
-  neutralBadge,
-  primaryBtn,
-  profileField,
-} from '@/features/profile/lib/libraryUi'
 import type { UserPackSummary } from './UserPacksManager'
 
 type UserPackFolder = {
@@ -293,16 +266,7 @@ export default function UserPackFoldersOrganizer({
     if (!element) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from(element, { opacity: 0.94, y: 4, duration: 0.25 })
-      const move = gsap.quickTo(element, 'y', { duration: 0.25, overwrite: 'auto' })
-      const enter = (event: PointerEvent) => { if (event.pointerType !== 'touch') move(-2) }
-      const leave = () => move(0)
-      element.addEventListener('pointerenter', enter)
-      element.addEventListener('pointerleave', leave)
-      return () => {
-        element.removeEventListener('pointerenter', enter)
-        element.removeEventListener('pointerleave', leave)
-      }
+      gsap.from(element, { opacity: 0, y: 6, duration: 0.4, ease: 'power3.out' })
     })
     return () => media.revert()
   }, [])
@@ -311,71 +275,45 @@ export default function UserPackFoldersOrganizer({
     const moveTargets = folderLabels.filter((label) => label !== currentFolderLabel)
 
     return (
-      <article key={pack.id} ref={animatePack}
-        className={`${cardClass} ${libraryFrostedSubtle} p-5 relative overflow-hidden group flex flex-col justify-between hover:-translate-y-0.5 transition-[translate]`}
-      >
-        <div>
-          <div className="flex items-start justify-between gap-3 relative z-10">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`${neutralBadge} inline-flex items-center gap-1`}>
-                  <Lock className="h-3.5 w-3.5" />
-                  Privado
-                </span>
-                <span className={`${accentBadge} inline-flex items-center gap-1`}>
-                  <Folder className="h-3 w-3" />
-                  {currentFolderLabel}
-                </span>
-                <span className="font-body text-2xs font-semibold text-brand-secondary">
-                  {formatDate(pack.createdAt)}
-                </span>
-              </div>
-              <h3 className="mt-3 truncate font-heading text-base font-bold text-brand-dark leading-snug">
-                {pack.name}
-              </h3>
-              {pack.description && (
-                <p className="mt-1.5 line-clamp-2 font-body text-xs text-brand-secondary leading-relaxed">
-                  {pack.description}
-                </p>
-              )}
-            </div>
-            <div className={iconClass}>
-              <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 relative z-10">
-            <div className={`${nestedCardClass} ${libraryFrostedSubtle} p-3 text-center`}>
-              <p className="font-heading text-xl font-bold text-brand-dark">{pack.cardCount}</p>
-              <p className="font-heading text-2xs font-bold text-brand-secondary uppercase">Cards</p>
-            </div>
-            <div className={`${nestedCardClass} ${libraryFrostedSubtle} p-3 text-center`}>
-              <p className="truncate font-heading text-xs font-bold text-brand-dark uppercase tracking-wider">
-                {pack.assignmentStatus === 'completed' ? 'Completo' : 'Estudando'}
-              </p>
-              <p className="font-heading text-2xs font-bold text-brand-secondary uppercase">Rotina</p>
-            </div>
-          </div>
+      <article key={pack.id} ref={animatePack} className="gm-mypack">
+        <div className="gm-mypack-top">
+          <h3>{pack.name}</h3>
+          <span className="gm-head-meta">{pack.cardCount} {pack.cardCount === 1 ? 'card' : 'cards'}</span>
         </div>
+        {pack.description && <p className="gm-mypack-desc">{pack.description}</p>}
+        <p className="gm-mypack-meta">
+          <span>Criado em {formatDate(pack.createdAt)}</span>
+          <span>{pack.assignmentStatus === 'completed' ? 'Rotina completa' : pack.assignmentId ? 'Na rotina' : 'Fora da rotina'}</span>
+        </p>
 
-        <div className="mt-5 space-y-3 border-t-2 border-brand-dark/15 pt-4 relative z-10">
+        <div className="gm-mypack-actions">
+          {pack.assignmentId ? (
+            <Link href={`/play/${pack.assignmentId}`} transitionTypes={navForwardTransitionTypes} className="gm-link">
+              Estudar <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link href="/home" transitionTypes={navForwardTransitionTypes} className="gm-link">
+              Iniciar Rotina <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+          <button type="button" onClick={() => onAddToPack(pack.id)} className="gm-link">Adicionar</button>
+          <button type="button" onClick={() => onRequestDelete(pack)} disabled={deletingPackId === pack.id} className="gm-link gm-link--danger">
+            {deletingPackId === pack.id && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+            Excluir
+          </button>
+
           {newFolderPackId === pack.id ? (
-            <div className="flex items-center gap-2">
+            <div className="gm-inline-form">
               <input
                 value={newFolderName}
                 onChange={(event) => setNewFolderName(event.target.value)}
                 placeholder="Nome da pasta"
-                className={`${profileField} flex-1 py-2 text-xs`}
+                aria-label="Nome da pasta"
+                className="gm-field"
                 disabled={isPending}
               />
-              <button
-                type="button"
-                onClick={confirmNewFolderMove}
-                disabled={isPending}
-                className={`${primaryBtn} !rounded-lg px-2.5 py-2`}
-                aria-label="Criar pasta e mover pack"
-              >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+              <button type="button" onClick={confirmNewFolderMove} disabled={isPending} className="gm-icon-button" aria-label="Criar pasta e mover pack">
+                {isPending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
               </button>
               <button
                 type="button"
@@ -384,122 +322,78 @@ export default function UserPackFoldersOrganizer({
                   setNewFolderName('')
                 }}
                 disabled={isPending}
-                className={`${ghostBtn} !rounded-lg px-2.5 py-2`}
+                className="gm-icon-button"
                 aria-label="Cancelar nova pasta"
               >
-                <X className="h-4 w-4" />
+                <X size={16} />
               </button>
             </div>
           ) : (
-            <select
-              defaultValue=""
-              disabled={isPending}
-              onChange={(event) => {
-                const value = event.target.value
-                event.currentTarget.value = ''
-                if (!value) return
+            <span className="gm-select">
+              <select
+                defaultValue=""
+                disabled={isPending}
+                onChange={(event) => {
+                  const value = event.target.value
+                  event.currentTarget.value = ''
+                  if (!value) return
 
-                if (value === '__new__') {
-                  setNewFolderPackId(pack.id)
-                  setNewFolderName('')
-                  return
-                }
+                  if (value === '__new__') {
+                    setNewFolderPackId(pack.id)
+                    setNewFolderName('')
+                    return
+                  }
 
-                if (value === '__misc__') {
-                  movePackToFolder(pack.id, USER_MISC_PACK_FOLDER_LABEL)
-                  return
-                }
+                  if (value === '__misc__') {
+                    movePackToFolder(pack.id, USER_MISC_PACK_FOLDER_LABEL)
+                    return
+                  }
 
-                movePackToFolder(pack.id, value)
-              }}
-              className={`${profileField} w-full py-2 text-xs`}
-              aria-label={`Mover ${pack.name} para outra pasta`}
-            >
-              <option value="" disabled>
-                Mover para...
-              </option>
-              {moveTargets.map((label) => (
-                <option key={label} value={label}>
-                  {label}
+                  movePackToFolder(pack.id, value)
+                }}
+                aria-label={`Mover ${pack.name} para outra pasta`}
+              >
+                <option value="" disabled>
+                  Mover para...
                 </option>
-              ))}
-              {currentFolderLabel !== USER_MISC_PACK_FOLDER_LABEL && (
-                <option value="__misc__">{USER_MISC_PACK_FOLDER_LABEL}</option>
-              )}
-              <option value="__new__">+ Nova pasta...</option>
-            </select>
+                {moveTargets.map((label) => (
+                  <option key={label} value={label}>
+                    {label}
+                  </option>
+                ))}
+                {currentFolderLabel !== USER_MISC_PACK_FOLDER_LABEL && (
+                  <option value="__misc__">{USER_MISC_PACK_FOLDER_LABEL}</option>
+                )}
+                <option value="__new__">+ Nova pasta...</option>
+              </select>
+            </span>
           )}
-
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {pack.assignmentId ? (
-              <Link
-                href={`/play/${pack.assignmentId}`}
-                transitionTypes={navForwardTransitionTypes}
-                className={`${primaryBtn} inline-flex h-10 items-center justify-center gap-1.5 px-3 py-2 sm:h-9`}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                Estudar
-              </Link>
-            ) : (
-              <Link
-                href="/home"
-                transitionTypes={navForwardTransitionTypes}
-                className={`${primaryBtn} inline-flex h-10 items-center justify-center gap-1.5 px-3 py-2 sm:h-9`}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                Iniciar Rotina
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => onAddToPack(pack.id)}
-              className={`${ghostBtn} inline-flex h-10 items-center justify-center gap-1.5 sm:h-9`}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Adicionar
-            </button>
-            <button
-              type="button"
-              onClick={() => onRequestDelete(pack)}
-              disabled={deletingPackId === pack.id}
-              className={`${ghostBtn} col-span-2 inline-flex h-10 items-center justify-center gap-1.5 text-error hover:bg-error-soft sm:col-span-1 sm:ml-auto sm:h-9`}
-            >
-              {deletingPackId === pack.id ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="h-3.5 w-3.5" />
-              )}
-              Excluir
-            </button>
-          </div>
         </div>
       </article>
     )
   }
 
   const renderFolderHeader = (folder: UserPackFolder, isExpanded: boolean) => {
-    const FolderIcon = isExpanded ? FolderOpen : Folder
     const isRenaming = renamingFolderId === folder.id
     const canRename = folder.label !== USER_MISC_PACK_FOLDER_LABEL
 
     return (
-      <div className={`folder-heading ${libraryFolderSpine} ${libraryFrostedSubtle}`}>
+      <div className="gm-folder-head">
         {isRenaming ? (
-          <form className="folder-name-form" onSubmit={event => { event.preventDefault(); saveRenameFolder(folder) }}>
+          <form className="gm-folder-rename" onSubmit={event => { event.preventDefault(); saveRenameFolder(folder) }}>
             <input value={renameValue} onChange={event => setRenameValue(event.target.value)}
-              aria-label="Nome da pasta" className={profileField} disabled={isPending} autoFocus />
-            <button type="submit" disabled={isPending} className={primaryBtn} aria-label="Salvar nome da pasta">
+              aria-label="Nome da pasta" className="gm-field" disabled={isPending} autoFocus />
+            <button type="submit" disabled={isPending} className="gm-icon-button" aria-label="Salvar nome da pasta">
               {isPending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
             </button>
-            <button type="button" onClick={cancelRenameFolder} disabled={isPending} className={ghostBtn} aria-label="Cancelar renomear pasta">
+            <button type="button" onClick={cancelRenameFolder} disabled={isPending} className="gm-icon-button" aria-label="Cancelar renomear pasta">
               <X size={16} />
             </button>
           </form>
         ) : (
-          <button type="button" onClick={() => toggleFolder(folder.id)} className="folder-disclosure" aria-expanded={isExpanded}>
-            <span className={iconClass}><FolderIcon size={18} aria-hidden="true" /></span>
-            <span><strong>{folder.label}</strong><small>{folder.packs.length} {folder.packs.length === 1 ? 'pack' : 'packs'}</small></span>
-            {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          <button type="button" onClick={() => toggleFolder(folder.id)} className="gm-folder-toggle" aria-expanded={isExpanded}>
+            <strong>{folder.label}</strong>
+            <span className="gm-head-meta">{folder.packs.length} {folder.packs.length === 1 ? 'pack' : 'packs'}</span>
           </button>
         )}
 
@@ -508,11 +402,11 @@ export default function UserPackFoldersOrganizer({
             type="button"
             onClick={() => startRenameFolder(folder)}
             disabled={isPending}
-            className={`${ghostBtn} folder-rename`}
+            className="gm-icon-button"
             title={`Renomear pasta ${folder.label}`}
             aria-label={`Renomear pasta ${folder.label}`}
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil size={15} />
           </button>
         )}
       </div>
@@ -521,44 +415,31 @@ export default function UserPackFoldersOrganizer({
 
   if (displayFolders.length === 0 && !creatingFolder) {
     return (
-      <div className={`${cardClass} ${libraryFrostedSurface} border-dashed p-8 text-center`}>
-        <BookOpen className="mx-auto h-8 w-8 text-brand-dark opacity-60" />
-        <p className="mt-3 font-heading text-sm font-bold text-brand-dark">Nenhum pack próprio criado</p>
-        <p className="mt-1 font-body text-xs text-brand-secondary">
-          Use Criar pack para adicionar seus primeiros cards.
-        </p>
+      <div className="gm-empty">
+        <h3 className="gm-h2">Nenhum pack <em>próprio ainda.</em></h3>
+        <p className="gm-note">Use Criar pack para adicionar seus primeiros cards.</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-body text-sm text-brand-secondary">
-            Suas pastas são exclusivas da sua conta. Outros membros só veem o que você publicar.
-          </p>
-        </div>
+    <div className="gm-folder-list">
+      <div className="gm-tools-head">
+        <p className="gm-note">Suas pastas são só suas. Outros membros veem apenas o que você publicar.</p>
 
         {creatingFolder ? (
-          <div className="flex w-full max-w-md items-center gap-2 sm:w-auto">
+          <div className="gm-inline-form">
             <input
               value={createFolderName}
               onChange={(event) => setCreateFolderName(event.target.value)}
               aria-label="Nome da nova pasta"
               placeholder="Nome da nova pasta"
-              className={`${profileField} flex-1 py-2 text-sm font-bold`}
+              className="gm-field"
               disabled={isPending}
               autoFocus
             />
-            <button
-              type="button"
-              onClick={confirmCreateFolder}
-              disabled={isPending}
-              className={`${primaryBtn} !rounded-lg px-2.5 py-2`}
-              aria-label="Confirmar nova pasta"
-            >
-              <Check className="h-4 w-4" />
+            <button type="button" onClick={confirmCreateFolder} disabled={isPending} className="gm-icon-button" aria-label="Confirmar nova pasta">
+              <Check size={16} />
             </button>
             <button
               type="button"
@@ -567,55 +448,39 @@ export default function UserPackFoldersOrganizer({
                 setCreateFolderName('')
               }}
               disabled={isPending}
-              className={`${ghostBtn} !rounded-lg px-2.5 py-2`}
+              className="gm-icon-button"
               aria-label="Cancelar nova pasta"
             >
-              <X className="h-4 w-4" />
+              <X size={16} />
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setCreatingFolder(true)}
-            className={`${ghostBtn} self-start px-4 py-2 sm:self-auto`}
-          >
-            <FolderPlus className="h-4 w-4" />
+          <button type="button" onClick={() => setCreatingFolder(true)} className="gm-link">
+            <FolderPlus size={16} aria-hidden="true" />
             Nova pasta
           </button>
         )}
       </div>
 
-      <div className="space-y-4">
-        {displayFolders.map((folder) => {
-          const isExpanded = expandedFolders[folder.id] ?? true
+      {displayFolders.map((folder) => {
+        const isExpanded = expandedFolders[folder.id] ?? true
 
-          return (
-            <div
-              key={folder.id}
-              className={`${cardClass} ${libraryFrostedSurface} relative overflow-hidden`}
-            >
-              {renderFolderHeader(folder, isExpanded)}
+        return (
+          <section key={folder.id} className="gm-folder" aria-label={folder.label}>
+            {renderFolderHeader(folder, isExpanded)}
 
-              {isExpanded && (
-                <div className="p-4">
-                  {folder.packs.length > 0 ? (
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {folder.packs.map((pack) => renderPackCard(pack, folder.label))}
-                    </div>
-                  ) : (
-                    <div className={`${nestedCardClass} ${libraryFrostedSubtle} border-dashed px-4 py-6 text-center`}>
-                      <p className="font-heading text-sm font-bold text-brand-dark">Pasta vazia</p>
-                      <p className="mt-1 font-body text-xs text-brand-secondary">
-                        Mova um pack para cá ou crie um novo pack selecionando esta pasta.
-                      </p>
-                    </div>
-                  )}
+            {isExpanded && (
+              folder.packs.length > 0 ? (
+                <div className="gm-folder-packs">
+                  {folder.packs.map((pack) => renderPackCard(pack, folder.label))}
                 </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
+              ) : (
+                <p className="gm-note">Pasta vazia. Mova um pack para cá ou crie um pack escolhendo esta pasta.</p>
+              )
+            )}
+          </section>
+        )
+      })}
     </div>
   )
 }

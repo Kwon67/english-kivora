@@ -8,7 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-const targets = '.home-frosted-surface, .learning-panel, .admin-metric-cell, .admin-page-header, .study-desk-heading, .practice-routes, .collection-group'
+const targets = '.home-frosted-surface, .learning-panel, .admin-metric-cell, .admin-page-header, .study-desk-heading, .practice-routes'
 
 /** Route-scoped entrances. ProductMotion owns lesson/card transitions. */
 export default function WorkspaceMotion({ children }: { children: ReactNode }) {
