@@ -1,9 +1,12 @@
 export default function Loading() {
   return (
-    <section className="workspace-route-loading" role="status" aria-busy="true">
-      <h1 className="text-2xl font-medium">Hoje</h1>
-      <p>Preparando sua prática…</p>
-      <div className="workspace-route-loading-block" aria-hidden="true" />
+    <section className="study-desk study-desk--today" data-granola="today" role="status" aria-busy="true">
+      <header className="g-head">
+        <p className="g-sticker">Prática em contexto</p>
+        <h1 className="g-title">Hoje.</h1>
+        <p className="g-lead">Preparando sua prática…</p>
+      </header>
+      <div className="today-loading-sheet" aria-hidden="true"><div className="g-window-bar"><i /><i /><i /><span>Prática em contexto</span><span>1 / 5</span></div></div>
     </section>
   )
 }

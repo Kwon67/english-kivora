@@ -2,7 +2,6 @@
 import Link from 'next/link'
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import { lessonLines, practiceVoice, WELCOME_TEXT } from '@/lib/audioRoles'
-import StudioHero from '@/components/learning/StudioHero'
 import { saveContextPractice } from '@/app/context-practice-actions'
 import { wordId } from '@/features/words/wordId'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -70,17 +69,15 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
   const next = () => update({ step: Math.min(4, draft.step + 1) })
   const reviewDate = draft.completedAt ? new Date(Date.parse(draft.completedAt) + 2 * 86400000).toLocaleDateString('pt-BR') : null
 
-  return <div className="study-desk study-desk--today" data-testid="today-session">
-    <StudioHero
-      compact
-      label={`Hoje · Faixa ${band}`}
-      title={lesson.title}
-      description={draft.step === 0 ? lesson.preparation : undefined}
-      headingId={draft.step === 0 ? 'today-step-heading' : undefined}
-      headingRef={draft.step === 0 ? heading : undefined}
-    />
+  return <div className="study-desk study-desk--today" data-testid="today-session" data-granola="today">
+    <header className="g-head">
+      <p className="g-sticker">Hoje · Faixa {band}</p>
+      <h1 className="g-title" id={draft.step === 0 ? 'today-step-heading' : undefined} ref={draft.step === 0 ? heading : undefined} tabIndex={draft.step === 0 ? -1 : undefined}>{lesson.title}</h1>
+      {draft.step === 0 && <p className="g-lead">{lesson.preparation}</p>}
+    </header>
 
     <div className="today-work">
+      <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Prática em contexto</span><span>{draft.step + 1} / {steps.length}</span></div>
       <div className="today-stage-bar">
         <span className="today-counter">Etapa {draft.step + 1} de {steps.length}</span>
         <strong>{steps[draft.step]}</strong>
