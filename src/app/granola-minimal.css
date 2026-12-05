@@ -1218,31 +1218,118 @@
   .premium-theme .gm-dialog-actions > .g-pill { width: 100%; justify-content: center; }
 }
 
-/* The exercises inside the player take the page's voice: no boxes, serif prompts, hairline fields, pill actions. */
-.premium-theme .gm-play .exercise-prompt.game-glass-card, .premium-theme .gm-play .home-frosted-subtle.exercise-prompt { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.premium-theme .gm-play .exercise-prompt :is(h2, h3) { color: var(--g-ink); font-family: var(--g-serif); font-weight: 400; letter-spacing: -.025em; line-height: 1.12; }
-.premium-theme .gm-play .exercise-prompt h2 { font-size: clamp(30px, 6.6vw, 46px); text-wrap: balance; }
-.premium-theme .gm-play :is(.section-kicker, .workspace-chip) {
+/* The exercises inside the player and the guided review take the page's voice: no boxes, serif prompts, hairline fields, pill actions. */
+.premium-theme .gm-exercises .exercise-prompt.game-glass-card, .premium-theme .gm-exercises .home-frosted-subtle.exercise-prompt { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.premium-theme .gm-exercises .exercise-prompt :is(h2, h3) { color: var(--g-ink); font-family: var(--g-serif); font-weight: 400; letter-spacing: -.025em; line-height: 1.12; }
+.premium-theme .gm-exercises .exercise-prompt h2 { font-size: clamp(30px, 6.6vw, 46px); text-wrap: balance; }
+.premium-theme .gm-exercises :is(.section-kicker, .workspace-chip) {
   display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; color: var(--g-muted);
   font: 500 .8125rem/1.2 var(--g-sans); letter-spacing: .01em; text-transform: none;
 }
-.premium-theme .gm-play :is(.section-kicker, .workspace-chip)::before { content: ''; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 28%, transparent); }
-.premium-theme .gm-play .exercise-prompt :is(input[type='text'], textarea) {
+.premium-theme .gm-exercises :is(.section-kicker, .workspace-chip)::before { content: ''; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 28%, transparent); }
+.premium-theme .gm-exercises .exercise-prompt :is(input[type='text'], textarea) {
   border-color: var(--g-line-strong); border-radius: 14px; color: var(--g-ink); font: 400 1.25rem/1.4 var(--g-serif); letter-spacing: -.01em; box-shadow: none;
 }
-.premium-theme .gm-play .exercise-prompt :is(input[type='text'], textarea):focus-visible { border-color: var(--g-ink); outline: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--g-lime) 70%, transparent); }
-.premium-theme .gm-play :is(.btn-primary, .premium-primary) {
+.premium-theme .gm-exercises .exercise-prompt :is(input[type='text'], textarea):focus-visible { border-color: var(--g-ink); outline: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--g-lime) 70%, transparent); }
+.premium-theme .gm-exercises :is(.btn-primary, .premium-primary) {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 1px solid var(--g-olive);
   border-radius: 999px; background: var(--g-olive); color: var(--g-paper); font: 500 1rem/1 var(--g-sans); box-shadow: none;
 }
-.premium-theme .gm-play :is(.btn-primary, .premium-primary):disabled { opacity: .4; }
-.premium-theme .gm-play :is(.btn-ghost, .workspace-button-outline, .workspace-button) {
+.premium-theme .gm-exercises :is(.btn-primary, .premium-primary):disabled { opacity: .4; }
+.premium-theme .gm-exercises :is(.btn-ghost, .workspace-button-outline, .workspace-button) {
   min-height: 52px; border: 1px solid var(--g-line-strong); border-radius: 999px; background: transparent; color: var(--g-ink); box-shadow: none;
 }
-.premium-theme .gm-play .exercise-prompt .rounded-container { border-radius: 16px; }
-.premium-theme .gm-play .exercise-prompt .home-frosted-subtle:not(input) { background: var(--g-sheet); }
+.premium-theme .gm-exercises .exercise-prompt .rounded-container { border-radius: 16px; }
+.premium-theme .gm-exercises .exercise-prompt .home-frosted-subtle:not(input) { background: var(--g-sheet); }
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .gm-play-streak > span { animation: gm-pop .45s var(--g-spring); }
-  .premium-theme .gm-play :is(.btn-primary, .premium-primary, .btn-ghost, .workspace-button-outline, .workspace-button) { transition: transform .22s var(--g-ease), opacity .2s var(--g-ease); }
-  .premium-theme .gm-play :is(.btn-primary, .premium-primary, .btn-ghost, .workspace-button-outline, .workspace-button):active:not(:disabled) { transform: scale(.97); }
+  .premium-theme .gm-exercises :is(.btn-primary, .premium-primary, .btn-ghost, .workspace-button-outline, .workspace-button) { transition: transform .22s var(--g-ease), opacity .2s var(--g-ease); }
+  .premium-theme .gm-exercises :is(.btn-primary, .premium-primary, .btn-ghost, .workspace-button-outline, .workspace-button):active:not(:disabled) { transform: scale(.97); }
 }
+
+/* Guided review ------------------------------------------------------------------------------------------- */
+/* The route through one card: each mode, then the rating. Done steps take the ink, the current one the lime dot. */
+.premium-theme .gm-guided-steps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 4px; }
+.premium-theme .gm-guided-steps > li {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; color: var(--g-muted);
+  font: 500 .8125rem/1.2 var(--g-sans); letter-spacing: .01em;
+}
+.premium-theme .gm-guided-steps > li::before {
+  content: ''; width: 7px; height: 7px; flex: none; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--g-line-strong); transform: scale(.85);
+}
+.premium-theme .gm-guided-steps > li[data-state='done'] { color: var(--g-ink-2); }
+.premium-theme .gm-guided-steps > li[data-state='done']::before { background: var(--g-ink); box-shadow: none; transform: scale(.7); }
+.premium-theme .gm-guided-steps > li[data-state='current'] { color: var(--g-ink); }
+.premium-theme .gm-guided-steps > li[data-state='current']::before {
+  background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 40%, transparent); transform: none;
+}
+.premium-theme .gm-guided-resume { display: grid; gap: 14px; }
+.premium-theme .gm-guided-resume::before { display: none; }
+.premium-theme .gm-guided-resume > p::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: var(--g-lime);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 40%, transparent); vertical-align: .1em;
+}
+.premium-theme .gm-guided-resume .gm-actions { margin-top: 0; }
+.premium-theme .gm-guided-resume .gm-actions button.gm-link { margin-left: 0; }
+.premium-theme .gm-guided-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.premium-theme .gm-guided-details dt { color: var(--g-muted); font: 500 .75rem/1.2 var(--g-sans); letter-spacing: .01em; }
+.premium-theme .gm-guided-details dd { margin-top: 6px; color: var(--g-ink); font: 400 1.125rem/1.25 var(--g-serif); letter-spacing: -.01em; }
+.premium-theme .gm-guided-details > div:last-child { grid-column: 1 / -1; }
+
+/* While a finger drags the card, the stage says which grade the release would give: a flat tint fades in behind
+   the card and the card leans that way. Only opacity and transform move. */
+.premium-theme .gm-guided-stage { position: relative; isolation: isolate; }
+.premium-theme .gm-guided-stage::before {
+  content: ''; position: absolute; inset: -14px -16px; z-index: -1; border-radius: 22px;
+  background: var(--g-sheet); opacity: 0; pointer-events: none;
+}
+.premium-theme .gm-guided-stage[data-swipe='easy']::before { background: color-mix(in oklab, var(--g-lime) 55%, var(--g-paper)); opacity: 1; }
+.premium-theme .gm-guided-stage[data-swipe='hard']::before { background: color-mix(in oklab, #e9b9a6 60%, var(--g-paper)); opacity: 1; }
+.premium-theme .gm-guided-stage[data-swipe='good']::before { opacity: 1; }
+.premium-theme .gm-guided-stage[data-swipe='easy'] .gm-guided-card { transform: translate3d(10px, 0, 0) rotate(.6deg); }
+.premium-theme .gm-guided-stage[data-swipe='hard'] .gm-guided-card { transform: translate3d(-10px, 0, 0) rotate(-.6deg); }
+.premium-theme .gm-guided-stage[data-swipe='good'] .gm-guided-card { transform: translate3d(0, -3px, 0); }
+.premium-theme .gm-guided-stage > .gm-tag:first-child { margin-bottom: 18px; }
+.premium-theme .gm-review-mode > .gm-tag, .premium-theme .gm-mode > .gm-tag { margin-bottom: 18px; }
+.premium-theme .gm-review-reveal { margin-top: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm-guided-steps > li::before { transition: transform .45s var(--g-spring), background-color .3s var(--g-ease); }
+  .premium-theme .gm-guided-steps > li[data-state='current']::before { animation: gm-step-on .9s var(--g-spring) both; }
+  .premium-theme .gm-guided-stage::before { transition: opacity .25s var(--g-ease); }
+  .premium-theme .gm-guided-card { transition: transform .35s var(--g-spring); }
+  .premium-theme .gm-guided-card, .premium-theme .gm-mode { animation: g-rise .6s var(--g-ease) backwards; }
+  .premium-theme .gm-review-answer > p { animation: gm-reveal .55s var(--g-ease) both; }
+  .premium-theme .gm-grades > button { animation: g-rise .5s var(--g-ease) both; }
+  .premium-theme .gm-grades > button:nth-child(2) { animation-delay: .05s; }
+  .premium-theme .gm-grades > button:nth-child(3) { animation-delay: .1s; }
+  .premium-theme .gm-grades > button:nth-child(4) { animation-delay: .15s; }
+}
+@keyframes gm-step-on { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
+@keyframes gm-reveal { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+
+/* Status screens (404, offline, a route that failed) --------------------------------------------------------- */
+.premium-theme .gm-status { position: relative; padding-inline: clamp(20px, 5vw, 28px); padding-top: clamp(40px, 10vw, 96px); }
+.premium-theme .gm-status > * + * { margin-top: 0; }
+.premium-theme .gm-status-mark {
+  display: flex; gap: .02em; margin-bottom: clamp(-30px, -3vw, -14px); color: transparent;
+  font: 400 clamp(120px, 34vw, 240px)/.8 var(--g-serif); letter-spacing: -.06em;
+  -webkit-text-stroke: 1px var(--g-line-strong); user-select: none;
+}
+.premium-theme .gm-status-mark > span { display: inline-block; }
+.premium-theme .gm-status-mark > span:nth-child(2) { color: var(--g-lime); -webkit-text-stroke: 1px color-mix(in oklab, var(--g-olive) 45%, transparent); }
+.premium-theme .gm-status > header { position: relative; }
+.premium-theme .gm-status-pending { flex-basis: 100%; margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm-status-mark > span { animation: gm-char-in .9s var(--g-spring) both, gm-char-float 6s ease-in-out 1s infinite alternate; }
+  .premium-theme .gm-status-mark > span:nth-child(2) { animation-duration: .9s, 5s; }
+  .premium-theme .gm-status-mark > span:nth-child(3) { animation-duration: .9s, 7s; }
+  .premium-theme .gm-status > header > * { animation: g-rise .7s var(--g-ease) both; }
+  .premium-theme .gm-status > header > :nth-child(2) { animation-delay: .08s; }
+  .premium-theme .gm-status > header > :nth-child(3) { animation-delay: .16s; }
+  .premium-theme .gm-status > header > :nth-child(4) { animation-delay: .24s; }
+  .premium-theme .gm-status .gm-eyebrow::before { animation: gm-beat 2.4s ease-in-out infinite; }
+}
+@keyframes gm-char-in { from { opacity: 0; transform: translate3d(0, 40%, 0) rotate(-6deg); } }
+@keyframes gm-char-float { to { transform: translate3d(0, -8px, 0); } }
+@keyframes gm-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }

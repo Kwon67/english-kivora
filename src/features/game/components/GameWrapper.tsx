@@ -74,7 +74,7 @@ const gameModeConfig: Record<string, { label: string; note: string }> = {
 function GameShell({ children, playing = false, wide = false }: { children: ReactNode; playing?: boolean; wide?: boolean }) {
   return (
     <div
-      className={`gm gm-play assignment-activity${wide ? ' gm--wide' : ''}`}
+      className={`gm gm-play gm-exercises assignment-activity${wide ? ' gm--wide' : ''}`}
       data-granola="play"
       data-phase={playing ? 'playing' : 'screen'}
     >
