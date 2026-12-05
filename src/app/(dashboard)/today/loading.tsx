@@ -6,7 +6,7 @@ export default function Loading() {
         <h1 className="g-title">Hoje.</h1>
         <p className="g-lead">Preparando sua prática…</p>
       </header>
-      <div className="today-loading-sheet" aria-hidden="true"><div className="g-window-bar"><i /><i /><i /><span>Prática em contexto</span><span>1 / 5</span></div></div>
+      <div className="g-stage" data-tone="sky" aria-hidden="true"><div className="today-loading-sheet"><div className="g-window-bar"><i /><i /><i /><span>Prática em contexto</span><span>1 / 5</span></div></div></div>
     </section>
   )
 }

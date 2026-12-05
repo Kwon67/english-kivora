@@ -76,6 +76,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
       {draft.step === 0 && <p className="g-lead">{lesson.preparation}</p>}
     </header>
 
+    <div className="g-stage" data-tone="sky">
     <div className="today-work">
       <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>Prática em contexto</span><span>{draft.step + 1} / {steps.length}</span></div>
       <div className="today-stage-bar">
@@ -119,6 +120,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
       </section>}
       {draft.step > 0 && draft.step < 4 && <button className="product-text-link today-back" disabled={saving} onClick={() => update({ step: draft.step - 1, hintsUsed: draft.hintsUsed || Boolean(lesson.transfer && draft.step >= 2) })}>Voltar à etapa anterior</button>}
       <p className="today-save-note" role="status">{!ready ? 'Abrindo sua prática…' : storageFailed ? 'Este navegador não conseguiu guardar o rascunho. Copie seu texto antes de sair.' : restored ? 'Rascunho retomado. Alterações ficam neste navegador.' : 'Rascunho salvo somente neste navegador.'}</p>
+    </div>
     </div>
 
     <div className="today-resources">
