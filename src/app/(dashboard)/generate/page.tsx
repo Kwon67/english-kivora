@@ -1,6 +1,4 @@
 import GenerateClient from '@/features/ai/components/GenerateClient'
-import styles from '@/features/ai/components/Generate.module.css'
-import GenerateHeader from './GenerateHeader'
 
 export const maxDuration = 60
 
@@ -11,8 +9,12 @@ export const metadata = {
 
 export default function GeneratePage() {
   return (
-    <div className={styles.shell}>
-      <GenerateHeader />
+    <div className="gm gm-generator" data-granola="generate">
+      <header>
+        <p className="gm-eyebrow">Gerador IA</p>
+        <h1 className="gm-display">Um pack novo, <em>sobre o seu tema.</em></h1>
+        <p className="gm-sub">Diga o assunto e o nível. A IA escreve as frases com tradução, você confere a prévia e só depois salva, já com áudio.</p>
+      </header>
       <GenerateClient />
     </div>
   )
