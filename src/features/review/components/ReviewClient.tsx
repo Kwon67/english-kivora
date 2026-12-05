@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Plus, RotateCcw, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Plus, RotateCcw, X } from 'lucide-react'
 import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -43,9 +43,9 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     if (!revealed || !reviewRoot.current) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const answer = reviewRoot.current?.querySelector('.memory-answer p')
+      const answer = reviewRoot.current?.querySelector('.gm-review-answer p')
       if (answer) gsap.from(answer, { y: 18, opacity: 0, duration: .48, ease: 'power3.out', clearProps: 'transform,opacity' })
-      gsap.from('.study-grades > button', { y: 22, opacity: 0, stagger: .055, duration: .44, ease: 'power3.out', clearProps: 'transform,opacity' })
+      gsap.from('.gm-grades > button', { y: 22, opacity: 0, stagger: .055, duration: .44, ease: 'power3.out', clearProps: 'transform,opacity' })
     })
     return () => media.revert()
   }, { scope: reviewRoot, dependencies: [revealed, active?.card_id], revertOnUpdate: true })
@@ -131,66 +131,86 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
   })
-  if (initialLoadStatus !== 'ok' && !active) return <div className="study-desk" data-granola="review"><header className="g-head"><p className="g-sticker">Revisão</p><h1 className="g-title">Não abriu agora.</h1><p className="g-lead">Não foi possível carregar sua fila. Tente de novo em instantes.</p><div className="g-actions"><button type="button" className="g-pill" onClick={() => window.location.reload()}>Tentar novamente <RotateCcw size={16} aria-hidden="true" /></button><Link href="/library" className="g-pill g-pill--ghost">Abrir coleção</Link></div></header></div>
-  if (!active && pending.length) return <div className="study-desk" data-granola="review"><header className="g-head" role="status"><p className="g-sticker">Pausa para fixar</p><h1 className="g-title">Mais uma chance em instantes.</h1><p className="g-lead">A próxima volta às {new Date(Math.min(...pending.map(item => item.dueAt))).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, sozinha, enquanto esta página estiver aberta.</p><div className="g-actions"><Link href="/library" className="g-pill g-pill--ghost">Abrir coleção <ArrowRight size={16} aria-hidden="true" /></Link></div></header><PracticeRoutes /></div>
-  if (!active) return <div className="study-desk study-desk--review" data-granola="review">
-    <header className="g-head">
-      <p className="g-sticker">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
-      <h1 className="g-title">{completed ? 'Bom trabalho.' : 'Tudo em dia.'}</h1>
-      <p className="g-lead">{completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}. As próximas voltam no momento certo.` : 'Sua revisão está em dia. Experimente usar o inglês em uma situação nova.'}</p>
-      <div className="g-actions">
+  if (initialLoadStatus !== 'ok' && !active) return <div className="gm" data-granola="review">
+    <header>
+      <p className="gm-eyebrow">Revisão</p>
+      <h1 className="gm-display">Não abriu <em>agora.</em></h1>
+      <p className="gm-sub">Não foi possível carregar sua fila. Tente de novo em instantes.</p>
+      <div className="gm-actions"><button type="button" className="g-pill" onClick={() => window.location.reload()}>Tentar novamente <RotateCcw size={16} aria-hidden="true" /></button><Link href="/library" className="gm-link">Abrir coleção</Link></div>
+    </header>
+  </div>
+  if (!active && pending.length) return <div className="gm" data-granola="review">
+    <header role="status">
+      <p className="gm-eyebrow">Pausa para fixar</p>
+      <h1 className="gm-display">Mais uma chance <em>em instantes.</em></h1>
+      <p className="gm-sub">A próxima volta às {new Date(Math.min(...pending.map(item => item.dueAt))).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, sozinha, enquanto esta página estiver aberta.</p>
+      <div className="gm-actions"><Link href="/library" className="gm-link">Abrir coleção <ArrowRight size={16} aria-hidden="true" /></Link></div>
+    </header>
+    <PracticeRoutes />
+  </div>
+  if (!active) return <div className="gm" data-granola="review">
+    <header>
+      <p className="gm-eyebrow">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
+      <h1 className="gm-display">{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</h1>
+      <p className="gm-sub">{completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}. As próximas voltam no momento certo.` : 'Nada esperando por você agora. Que tal usar o inglês numa situação nova?'}</p>
+      <div className="gm-actions">
         <Link href="/today" className="g-pill">Praticar em contexto <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        <Link href="/library" className="g-pill g-pill--ghost">Abrir coleção</Link>
-        {completed > 0 && <button type="button" className="g-pill g-pill--ghost" onClick={() => window.location.reload()}>Ver próximas revisões</button>}
+        {completed > 0 ? <button type="button" className="gm-link" onClick={() => window.location.reload()}>Ver próximas revisões</button> : <Link href="/library" className="gm-link">Abrir coleção</Link>}
       </div>
     </header>
     <PracticeRoutes />
   </div>
-  return <div ref={reviewRoot} className="study-desk study-desk--review" data-testid="review-page" data-granola="review">
-    <div className="review-session">
-      <header className="g-head g-head--row">
-        <div><p className="g-sticker">{sessionTitle || 'Sua sessão de hoje'}</p><h1 className="g-title">Revisão.</h1></div>
-        <Link href="/add" className="g-pill g-pill--ghost g-pill--small"><Plus size={16} aria-hidden="true" />Adicionar palavra</Link>
-      </header>
-      <div className="study-session-line"><span>{sessionTitle || 'Sua sessão de hoje'}</span><span aria-live="polite">{completed} / {total} respostas</span><Link href="/library" aria-label="Pausar revisão" aria-disabled={saving} onClick={e => { if (saving) e.preventDefault() }}><X size={19} /></Link></div>
-      <div className="study-progress" role="progressbar" aria-label="Revisão diária" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={total}><span style={{ transform: `scaleX(${total ? completed / total : 0})` }} /></div>
+  const tag = active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'
+  return <div ref={reviewRoot} className="gm gm-review" data-testid="review-page" data-granola="review">
+    <div className="gm-session">
+      <div className="gm-session-top">
+        <p className="gm-eyebrow">{sessionTitle || 'Revisão de hoje'}</p>
+        <div className="gm-session-tools">
+          <span className="gm-session-count" aria-live="polite"><strong>{completed}</strong> de {total}</span>
+          <Link href="/library" className="gm-icon-button" aria-label="Pausar revisão" aria-disabled={saving} onClick={e => { if (saving) e.preventDefault() }}><X size={18} aria-hidden="true" /></Link>
+        </div>
+      </div>
+      <div className="gm-meter" role="progressbar" aria-label="Revisão diária" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={total}><span style={{ transform: `scaleX(${total ? completed / total : 0})` }} /></div>
     </div>
-    <section className="review-exercise" aria-label="Exercício de revisão">
-      {challenge && <div className="review-mode-picker" role="group" aria-label="Formato da revisão">
+    <section className="gm-review-exercise" aria-label="Exercício de revisão">
+      {challenge && <div className="gm-tabs" role="group" aria-label="Formato da revisão">
         <button type="button" aria-pressed={!isCloze} disabled={revealed || saving} onClick={() => setMode('flashcard')}>Flashcard</button>
         <button type="button" aria-pressed={isCloze} disabled={revealed || saving || !challenge} onClick={() => setMode('cloze')}>Completar frase</button>
       </div>}
-      <div className="g-stage" data-split="">
-        <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="memory-card review-card" subtle>
-          <div className="g-window-bar" aria-hidden="true"><i /><i /><i /><span>{isCloze ? 'Completar frase' : 'Flashcard'}</span><span>{completed + 1} / {total}</span></div>
-          <div className="memory-card-top"><span className="tone-chip" data-tone={active.isNew ? 'vocabulary' : 'review'}>{active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} variant="game" />}</div>
-          {isCloze && challenge ? <>
-            <span className="product-kicker">COMPLETE A FRASE ORIGINAL</span>
-            <p className="review-cloze-hint">{active.cards.portuguese_translation}</p>
-            <h2 className="review-cloze-sentence" lang="en" aria-live="polite" aria-atomic="true">{challenge.answers.map((answer, index) => <Fragment key={index}>
-              {challenge.segments[index]}
-              {revealed ? <span className="review-cloze-blank">{answer}</span> : <button type="button" className="review-cloze-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
-            </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
-            <div className="review-cloze-options" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
-            <p className="memory-instruction review-cloze-feedback" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Você pode tocar nas lacunas para trocar as palavras ou confirmar sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque em uma lacuna para editá-la.`}</p>
-          </> : <>
-            <span className="product-kicker">COMO VOCÊ DIRIA EM PORTUGUÊS?</span>
-            <h2 lang="en">{active.cards.english_phrase}</h2>
-            <div className="memory-answer" aria-live="polite">{revealed && <p>{active.cards.portuguese_translation}</p>}</div>
-            <p className="memory-instruction">{revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
-          </>}
-        </ProductMotion>
-      </div>
-      <div className="study-response">
+      <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="gm-review-card" subtle>
+        <div className="gm-review-meta"><span className="gm-tag" data-tone={active.isNew ? 'new' : 'review'}>{tag}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} className="gm-audio" />}</div>
+        {isCloze && challenge ? <>
+          <p className="gm-prompt-label">Complete a frase original</p>
+          <p className="gm-review-hint">{active.cards.portuguese_translation}</p>
+          <h2 className="gm-prompt gm-cloze" lang="en" aria-live="polite" aria-atomic="true">{challenge.answers.map((answer, index) => <Fragment key={index}>
+            {challenge.segments[index]}
+            {revealed ? <span className="gm-blank">{answer}</span> : <button type="button" className="gm-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
+          </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
+          <div className="gm-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
+          <p className="gm-review-instruction" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque numa lacuna para editá-la.`}</p>
+        </> : <>
+          <p className="gm-prompt-label">Como você diria em português?</p>
+          <h2 className="gm-prompt" lang="en">{active.cards.english_phrase}</h2>
+          <div className="gm-review-answer" aria-live="polite">{revealed && <p>{active.cards.portuguese_translation}</p>}</div>
+          <p className="gm-review-instruction">{revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
+        </>}
+      </ProductMotion>
+      <div className="gm-review-response">
         {revealed ? <>
-          <div className="study-grades">{grades.map((grade, index) => <button key={grade.value} type="button" disabled={saving || !ready || !isGradeAllowedAfterPractice(grade.value, outcome)} onClick={() => void rate(grade.value)} data-grade={index}><strong>{grade.label}</strong><span>{formatMinutesEstimate(scheduleReview(grade.value, toSchedulingState(active)).intervalMinutes)}</span><kbd aria-hidden="true">{index + 1}</kbd></button>)}</div>
-          <p className="study-save-state" role="status">{saving ? 'Salvando resposta…' : 'Sua resposta define quando esta palavra volta.'}</p>
-        </> : isCloze && challenge ? <button ref={revealButton} className="product-primary study-reveal" disabled={!ready || !allGapsFilled} onClick={() => { setOutcome(challenge.answers.every((answer, index) => selected[index] === answer) ? 'correct' : 'wrong'); setRevealed(true) }}>Confirmar resposta <ArrowRight size={18} /></button> : <button ref={revealButton} className="product-primary study-reveal" disabled={!ready} onClick={() => setRevealed(true)}>Mostrar resposta <ArrowRight size={18} /></button>}
-        {error && <div className="product-error" role="alert"><p>{error}</p><button onClick={() => window.location.reload()}>Recarregar</button></div>}
+          <div className="gm-grades">{grades.map((grade, index) => <button key={grade.value} type="button" disabled={saving || !ready || !isGradeAllowedAfterPractice(grade.value, outcome)} onClick={() => void rate(grade.value)} data-grade={index}><strong>{grade.label}</strong><span>{formatMinutesEstimate(scheduleReview(grade.value, toSchedulingState(active)).intervalMinutes)}</span><kbd aria-hidden="true">{index + 1}</kbd></button>)}</div>
+          <p className="gm-review-save" role="status">{saving ? 'Salvando resposta…' : 'Sua resposta define quando esta palavra volta.'}</p>
+        </> : isCloze && challenge ? <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready || !allGapsFilled} onClick={() => { setOutcome(challenge.answers.every((answer, index) => selected[index] === answer) ? 'correct' : 'wrong'); setRevealed(true) }}>Confirmar resposta <ArrowRight size={18} aria-hidden="true" /></button> : <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready} onClick={() => setRevealed(true)}>Mostrar resposta <ArrowRight size={18} aria-hidden="true" /></button>}
+        {error && <div className="gm-review-error" role="alert"><p>{error}</p><button type="button" className="gm-link" onClick={() => window.location.reload()}>Recarregar</button></div>}
       </div>
-      <details className="study-insight"><summary><Sparkles size={16} aria-hidden="true" /> Por que revisar esta palavra?</summary><p>{active.selectionReason || 'Esta palavra faz parte da sua fila de hoje. A repetição espaçada combina seu histórico com a dificuldade que você informa para calcular o próximo intervalo.'}</p></details>
     </section>
-    <footer className="study-footnote"><Link href="/today">Prática de hoje</Link><Link href="/review?mode=guided">Prática guiada <ArrowRight size={14} /></Link></footer>
-    <PracticeRoutes collapsible />
+    <div className="gm-folds">
+      <details className="gm-fold"><summary>Por que esta frase?</summary><p className="gm-fold-body">{active.selectionReason || 'Ela faz parte da sua fila de hoje. A repetição espaçada combina seu histórico com a dificuldade que você informa para calcular o próximo intervalo.'}</p></details>
+      <PracticeRoutes collapsible />
+    </div>
+    <nav className="gm-foot" aria-label="Atalhos da revisão">
+      <Link href="/today" className="gm-link">Prática de hoje</Link>
+      <Link href="/review?mode=guided" className="gm-link">Prática guiada <ArrowRight size={14} aria-hidden="true" /></Link>
+      <Link href="/add" className="gm-link"><Plus size={14} aria-hidden="true" /> Adicionar palavra</Link>
+    </nav>
   </div>
 }

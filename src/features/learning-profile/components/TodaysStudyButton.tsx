@@ -49,8 +49,7 @@ type TodaysStudyButtonProps = {
   plan: LearningProfilePlan
 }
 
-const triggerButtonClass =
-  'inline-flex items-center gap-2 font-body text-sm font-semibold text-brand-secondary underline decoration-brand-secondary/40 underline-offset-4 transition-colors hover:text-primary'
+const triggerButtonClass = 'gm-link'
 
 function ActionIcon({
   href,
@@ -109,11 +108,6 @@ export default function TodaysStudyButton({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button type="button" className={triggerButtonClass}>
-          <Target
-            className="h-4 w-4 shrink-0"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
           Ver meu plano de estudo
         </button>
       </DialogTrigger>

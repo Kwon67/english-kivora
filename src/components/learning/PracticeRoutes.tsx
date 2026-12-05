@@ -1,41 +1,27 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowUpRight, BookOpen, ChevronDown, Headphones, MessageCircle } from 'lucide-react'
-import styles from './PracticeRoutes.module.css'
+import { ArrowUpRight } from 'lucide-react'
 
 const routes = [
-  { href: '/courses', title: 'Siga sua trilha', detail: 'Lições no seu nível', icon: BookOpen, tone: 'listening' },
-  { href: '/review?mode=guided', title: 'Mude a prática', detail: 'Escute, escreva e relembre', icon: Headphones, tone: 'review' },
-  { href: '/tutor', title: 'Puxe uma conversa', detail: 'Situações reais com IA · Pro', icon: MessageCircle, tone: 'tutor' },
+  { href: '/courses', title: 'Siga sua trilha', detail: 'Lições no seu nível' },
+  { href: '/review?mode=guided', title: 'Mude a prática', detail: 'Escute, escreva e relembre' },
+  { href: '/tutor', title: 'Puxe uma conversa', detail: 'Situações reais com IA · Pro' },
 ] as const
 
 export default function PracticeRoutes({ collapsible = false }: { collapsible?: boolean }) {
-  const links = routes.map(({ href, title, detail, icon: Icon, tone }) => (
-    <Link key={href} href={href} data-tone={tone} prefetch={false}>
-      <span className={collapsible ? styles.icon : 'practice-route-icon'}>
-        <Icon size={20} aria-hidden="true" />
-      </span>
-      <span><strong>{title}</strong><small>{detail}</small></span>
-      {!collapsible && tone === 'tutor' && (
-        <Image src="/images/workspace/conversation.webp" alt="" width={1536} height={1024} className="workspace-practice-art" loading="lazy" />
-      )}
-      <ArrowUpRight size={17} aria-hidden="true" />
-    </Link>
-  ))
+  const rows = <nav className="gm-rows" aria-label="Outras formas de praticar">
+    {routes.map(({ href, title, detail }, index) => (
+      <Link key={href} href={href} prefetch={false} className="gm-row">
+        <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <span><span className="gm-row-title">{title}</span><span className="gm-row-meta">{detail}</span></span>
+        <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
+      </Link>
+    ))}
+  </nav>
 
-  if (collapsible) {
-    return (
-      <details className={styles.card}>
-        <summary>Outras formas de praticar <ChevronDown size={18} aria-hidden="true" /></summary>
-        <nav className={styles.list} aria-label="Outras formas de praticar">{links}</nav>
-      </details>
-    )
-  }
+  if (collapsible) return <details className="gm-fold"><summary>Outras formas de praticar</summary>{rows}</details>
 
-  return (
-    <section className="practice-routes" aria-label="Outras formas de praticar">
-      <p className="product-kicker">MAIS JEITOS DE FAZER SEU INGLÊS CRESCER</p>
-      <div>{links}</div>
-    </section>
-  )
+  return <section aria-labelledby="practice-routes-title">
+    <div className="gm-section-head"><h2 id="practice-routes-title">Outros caminhos</h2></div>
+    {rows}
+  </section>
 }
