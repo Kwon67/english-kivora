@@ -3,16 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import {
-  ArrowRight,
-  Check,
-  Headphones,
-  Keyboard,
-  ListChecks,
-  Loader2,
-  Trophy,
-  X,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, X } from 'lucide-react'
 import {
   startLevelExamAction,
   submitLevelExamAction,
@@ -21,16 +12,7 @@ import {
 import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import type { PublicExamQuestion } from '@/features/curriculum/lib/levelExam'
 import AudioButton from '@/components/ui/AudioButton'
-import SectionBadge from '@/components/ui/SectionBadge'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
-import { cn } from '@/lib/utils'
-import {
-  homePrimaryButton,
-  homeSecondaryButton,
-  homeSectionTitleClass,
-  homeSmallPillClass,
-} from '@/lib/homeStyles'
-import './activity.css'
 
 type LevelExamClientProps = {
   level: LearnerCefrLevel
@@ -56,7 +38,16 @@ const KIND_LABEL: Record<PublicExamQuestion['kind'], string> = {
   typing: 'Escreva em inglês',
 }
 
-const surface = 'assessment-screen'
+const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
+
+function BackToPath() {
+  return (
+    <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="gm-back">
+      <ArrowLeft size={16} aria-hidden="true" />
+      Trilha
+    </Link>
+  )
+}
 
 export default function LevelExamClient(props: LevelExamClientProps) {
   const router = useRouter()
@@ -69,7 +60,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
 
   useEffect(() => {
     if (phase.name === 'running' && phase.questions[phase.index]?.kind !== 'typing') {
-      questionHeading.current?.focus()
+      questionHeading.current?.focus({ preventScroll: true })
     }
     if (phase.name === 'result') resultHeading.current?.focus()
   }, [phase])
@@ -101,6 +92,49 @@ export default function LevelExamClient(props: LevelExamClientProps) {
     })
   }
 
+  const running = phase.name === 'running' ? phase : null
+  const question = running ? running.questions[running.index] : null
+  const current = question ? answers[question.id] ?? '' : ''
+  const isLast = running ? running.index === running.questions.length - 1 : false
+
+  function next() {
+    if (!running || !question || !current.trim() || isPending) return
+    if (isLast) {
+      submit(running.attemptId, answers)
+      return
+    }
+    setPhase({ ...running, index: running.index + 1 })
+  }
+
+  // A–D (or 1–4) picks an option and Enter confirms. Typing questions keep the keyboard for the answer.
+  const nextRef = useRef(next)
+  useEffect(() => {
+    nextRef.current = next
+  })
+  useEffect(() => {
+    if (!question || question.kind === 'typing' || !question.options) return
+    const options = question.options
+    const questionId = question.id
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input[type="text"], textarea')) return
+      const key = event.key.toUpperCase()
+      const index = /^[1-9]$/.test(key) ? Number(key) - 1 : OPTION_KEYS.indexOf(key)
+      if (index >= 0 && index < options.length) {
+        event.preventDefault()
+        setAnswers((previous) => ({ ...previous, [questionId]: options[index] }))
+        return
+      }
+      if (event.key === 'Enter' && !target?.closest('button, a')) {
+        event.preventDefault()
+        nextRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [question])
+
   if (phase.name === 'result') {
     return <ExamResult {...props} result={phase.result} headingRef={resultHeading} />
   }
@@ -109,130 +143,136 @@ export default function LevelExamClient(props: LevelExamClientProps) {
     return <PassedSummary {...props} passedResult={props.passedResult} />
   }
 
-  if (phase.name === 'intro') {
+  if (!running || !question) {
     return <ExamIntro {...props} onStart={start} starting={isPending} error={error} />
   }
 
-  const question = phase.questions[phase.index]
-  const total = phase.questions.length
-  const isLast = phase.index === total - 1
-  const current = answers[question.id] ?? ''
-
-  function next() {
-    if (!current.trim() || isPending || phase.name !== 'running') return
-    if (isLast) {
-      submit(phase.attemptId, answers)
-      return
-    }
-    setPhase({ ...phase, index: phase.index + 1 })
-  }
+  const total = running.questions.length
+  const answered = running.index + (current.trim() ? 1 : 0)
 
   return (
-    <article className={surface} aria-busy={isPending}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="product-kicker">Prova final · {props.level}</span>
-        <span className="font-heading text-sm font-bold tabular-nums text-brand-secondary">
-          Questão {phase.index + 1} de {total}
-        </span>
-      </div>
-      <div
-        className="assessment-progress"
-        role="progressbar"
-        aria-label="Progresso da prova"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={phase.index}
-      >
+    <div className="gm gm-quiz" data-granola="exam" aria-busy={isPending}>
+      <header className="gm-quiz-top">
+        <p className="gm-eyebrow">Prova final · {props.level}</p>
+        <p className="gm-quiz-count">
+          <span className="sr-only">Questão {running.index + 1} de {total}</span>
+          <span aria-hidden="true"><strong>{String(running.index + 1).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+        </p>
         <div
-          className="assessment-progress-fill"
-          style={{ width: `${(phase.index / total) * 100}%` }}
-        />
-      </div>
-
-      {question.kind === 'listening' ? (
-        <h2 ref={questionHeading} tabIndex={-1} className="assessment-question mt-8">{KIND_LABEL.listening}</h2>
-      ) : (
-        <p className="product-kicker mt-8">{KIND_LABEL[question.kind]}</p>
-      )}
-
-      {question.kind === 'listening' ? (
-        <div className="mt-4 flex">
-          <AudioButton
-            key={question.id}
-            url={`/api/exam-audio/${phase.attemptId}/${question.id}`}
-            autoPlay
-            variant="game"
-          />
+          className="gm-quiz-track"
+          role="progressbar"
+          aria-label="Progresso da prova"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={running.index}
+        >
+          <span style={{ transform: `scaleX(${answered / total})` }} />
         </div>
-      ) : (
-        <div className="mt-3 flex items-start gap-3">
-          <h2 ref={questionHeading} tabIndex={-1} className="assessment-question min-w-0 flex-1" lang={question.kind === 'en_pt' ? 'en' : 'pt-BR'}>
-            {question.prompt}
-          </h2>
-          {question.kind === 'en_pt' ? (
-            <AudioButton key={question.id} fallbackText={question.prompt} className="shrink-0" />
-          ) : null}
-        </div>
-      )}
+      </header>
 
-      <div className="mt-6">
-        {question.kind === 'typing' ? (
-          <input
-            disabled={isPending}
-            key={question.id}
-            type="text"
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={current}
-            onChange={(event) => setAnswers({ ...answers, [question.id]: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) next()
-            }}
-            placeholder="Digite a frase em inglês"
-            aria-label="Sua resposta em inglês"
-            className="assessment-input"
-          />
+      <section key={question.id} className="gm-quiz-body" aria-labelledby="exam-question">
+        {question.kind === 'listening' ? (
+          <>
+            <h2 id="exam-question" ref={questionHeading} tabIndex={-1} className="gm-quiz-prompt gm-quiz-prompt--ask">
+              {KIND_LABEL.listening}
+            </h2>
+            <div className="gm-quiz-listen">
+              <span className="gm-audio">
+                <AudioButton
+                  url={`/api/exam-audio/${running.attemptId}/${question.id}`}
+                  autoPlay
+                  variant="game"
+                />
+              </span>
+              <span className="gm-quiz-hint">Toque para ouvir de novo</span>
+            </div>
+          </>
         ) : (
-          <fieldset className="assessment-options" disabled={isPending}>
+          <>
+            <p className="gm-quiz-kind">{KIND_LABEL[question.kind]}</p>
+            <div className="gm-quiz-prompt-row">
+              <h2
+                id="exam-question"
+                ref={questionHeading}
+                tabIndex={-1}
+                className="gm-quiz-prompt"
+                lang={question.kind === 'en_pt' ? 'en' : 'pt-BR'}
+              >
+                {question.prompt}
+              </h2>
+              {question.kind === 'en_pt' ? (
+                <span className="gm-audio">
+                  <AudioButton fallbackText={question.prompt} />
+                </span>
+              ) : null}
+            </div>
+          </>
+        )}
+
+        {question.kind === 'typing' ? (
+          <div className="gm-field-group">
+            <label htmlFor="exam-answer" className="gm-label">Sua resposta em inglês</label>
+            <input
+              id="exam-answer"
+              disabled={isPending}
+              type="text"
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="done"
+              value={current}
+              onChange={(event) => setAnswers({ ...answers, [question.id]: event.target.value })}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) next()
+              }}
+              placeholder="Digite a frase em inglês"
+              className="gm-field gm-quiz-input"
+              lang="en"
+            />
+          </div>
+        ) : (
+          <fieldset className="gm-choices gm-quiz-choices" disabled={isPending}>
             <legend className="sr-only">Alternativas</legend>
-            {question.options?.map((option) => (
-              <label key={option} className="assessment-option">
+            {question.options?.map((option, index) => (
+              <label key={option} className="gm-choice">
                 <input
                   type="radio"
                   name={`exam-${question.id}`}
                   checked={current === option}
                   onChange={() => setAnswers({ ...answers, [question.id]: option })}
                 />
+                <span className="gm-choice-key" aria-hidden="true">{OPTION_KEYS[index] ?? index + 1}</span>
                 <span lang={question.kind === 'en_pt' ? 'pt-BR' : 'en'}>{option}</span>
               </label>
             ))}
           </fieldset>
         )}
-      </div>
+      </section>
 
-      {error && <p className="product-error mt-5" role="alert">{error}</p>}
-      <div className="assessment-actions assessment-actions-between">
-        <Link
-          href="/courses#trilha"
-          transitionTypes={navBackTransitionTypes}
-          className="text-center font-body text-sm font-semibold text-brand-secondary underline underline-offset-4 hover:text-brand-dark"
-        >
-          Sair e continuar depois
-        </Link>
+      {error ? <p className="gm-alert" role="alert">{error}</p> : null}
+
+      <div className="gm-actions gm-quiz-actions">
         <button
           type="button"
           onClick={next}
           disabled={!current.trim() || isPending}
-          className={cn(homePrimaryButton, 'w-full disabled:opacity-50 sm:w-auto')}
+          className="g-pill"
         >
-          {isPending ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}
+          {isPending ? <Loader2 aria-hidden="true" size={17} className="animate-spin motion-reduce:animate-none" /> : null}
           {isPending ? 'Entregando prova…' : isLast ? 'Entregar prova' : 'Confirmar'}
-          {!isLast && !isPending ? <ArrowRight className="h-4 w-4" /> : null}
+          {!isPending ? <ArrowRight size={17} aria-hidden="true" /> : null}
         </button>
+        <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="gm-link">
+          Sair e continuar depois
+        </Link>
       </div>
-    </article>
+      {question.kind !== 'typing' ? (
+        <p className="gm-quiz-keys" aria-hidden="true">
+          <kbd>A</kbd> a <kbd>{OPTION_KEYS[(question.options?.length ?? 4) - 1]}</kbd> escolhe, <kbd>Enter</kbd> confirma
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -250,64 +290,82 @@ function ExamIntro({
   error,
 }: LevelExamClientProps & { onStart: () => void; starting: boolean; error: string }) {
   const ready = totalPacks > 0 && donePacks >= totalPacks
+  const passPercent = Math.round((passMark / questionCount) * 100)
+
+  const steps = [
+    { title: `${questionCount} questões`, meta: `Uma amostra das lições do ${level}.` },
+    { title: 'Leitura, escuta e escolha', meta: 'Você lê, ouve e escolhe a frase certa. A correção aparece só no final.' },
+    { title: 'Algumas pedem escrita', meta: 'Nessas, você escreve a frase em inglês.' },
+    {
+      title: `${passMark} acertos para passar`,
+      meta: `${passPercent}% no total e pelo menos 60% em cada formato${nextLevel ? `. Aprovando, o ${nextLevel} é liberado.` : '.'}`,
+    },
+  ]
 
   return (
-    <article className={surface}>
-      <SectionBadge label={ready ? 'Prova final' : 'Avanço de nível'} />
-      <h1 className={`mt-4 ${homeSectionTitleClass}`}>
-        Prova final do {level} · {levelLabel}
-      </h1>
-      <p className="mt-3 font-body text-sm leading-relaxed text-brand-secondary sm:text-base">
-        {ready
-          ? `Você concluiu as ${totalPacks} lições do ${level}. Confira o que reteve do conteúdo da trilha.`
-          : `Você concluiu ${donePacks} de ${totalPacks} lições do ${level}. A aprovação conclui esta etapa da trilha.`}
-      </p>
+    <div className="gm gm-exam-page" data-granola="exam">
+      <BackToPath />
+      <header>
+        <p className="gm-eyebrow">{ready ? 'Prova final' : 'Avanço de nível'} · {levelLabel}</p>
+        <h1 className="gm-display gm-display--md">Prova final do <em>{level}.</em></h1>
+        <p className="gm-sub">
+          {ready
+            ? `Você concluiu as ${totalPacks} lições do ${level}. Agora é conferir o que ficou.`
+            : `Você concluiu ${donePacks} de ${totalPacks} lições do ${level}. A aprovação conclui esta etapa da trilha.`}
+        </p>
+        {error ? <p className="gm-alert" role="alert">{error}</p> : null}
+        <div className="gm-actions">
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={starting || cooldownMinutes > 0}
+            className="g-pill"
+          >
+            {starting ? <Loader2 aria-hidden="true" size={17} className="animate-spin motion-reduce:animate-none" /> : null}
+            {cooldownMinutes > 0 ? `Disponível em ${cooldownMinutes} min` : starting ? 'Abrindo prova…' : 'Começar prova'}
+            {!starting && cooldownMinutes <= 0 ? <ArrowRight size={17} aria-hidden="true" /> : null}
+          </button>
+          <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="gm-link">
+            Voltar para a trilha
+          </Link>
+        </div>
+      </header>
 
-      <ul className="mt-6 grid gap-3 font-body text-sm text-brand-dark">
-        <li className="flex items-start gap-3">
-          <ListChecks className="mt-0.5 h-4 w-4 shrink-0" />
-          {questionCount} questões com uma amostra das lições do {level}.
-        </li>
-        <li className="flex items-start gap-3">
-          <Headphones className="mt-0.5 h-4 w-4 shrink-0" />
-          Leitura, escuta e escolha da frase certa.
-        </li>
-        <li className="flex items-start gap-3">
-          <Keyboard className="mt-0.5 h-4 w-4 shrink-0" />
-          Algumas questões pedem para escrever em inglês.
-        </li>
-        <li className="flex items-start gap-3">
-          <Check className="mt-0.5 h-4 w-4 shrink-0" />
-          Para passar: {passMark} acertos ({Math.round((passMark / questionCount) * 100)}%)
-          {' no total e pelo menos 60% em cada formato'}
-          {nextLevel ? ` — e o ${nextLevel} é liberado.` : '.'}
-        </li>
-      </ul>
+      <dl className="gm-stats" aria-label="Resumo da prova">
+        <div><dt>Questões</dt><dd>{questionCount}</dd></div>
+        <div><dt>Para passar</dt><dd>{passMark}<small>acertos</small></dd></div>
+        <div><dt>Lições do {level}</dt><dd>{donePacks}<small>de {totalPacks}</small></dd></div>
+      </dl>
 
-      <p className="assessment-note">
-        Este checkpoint avalia uma amostra de frases. Não certifica CEFR nem avalia interação espontânea ou mediação. A correção aparece só no final. Se sair antes de entregar, você pode reabrir a mesma prova por até 1h30. As respostas ainda não entregues ficam nesta tela. Se não passar, dá para tentar de novo depois de uma pausa curta para revisar.
-      </p>
+      <section aria-labelledby="exam-how">
+        <div className="gm-section-head">
+          <h2 id="exam-how">Como <em>funciona.</em></h2>
+        </div>
+        <ol className="gm-rows">
+          {steps.map((step, index) => (
+            <li key={step.title} className="gm-row gm-row--static">
+              <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className="gm-row-copy">
+                <span className="gm-row-title">{step.title}</span>
+                <span className="gm-row-meta">{step.meta}</span>
+              </span>
+              <span />
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      {error && <p className="product-error mt-5" role="alert">{error}</p>}
-      <div className="assessment-actions">
-        <button
-          type="button"
-          onClick={onStart}
-          disabled={starting || cooldownMinutes > 0}
-          className={cn(homePrimaryButton, 'w-full disabled:opacity-50 sm:w-auto')}
-        >
-          {starting ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Trophy className="h-4 w-4" />}
-          {cooldownMinutes > 0 ? `Disponível em ${cooldownMinutes} min` : starting ? 'Abrindo prova…' : 'Começar prova'}
-        </button>
-        <Link
-          href="/courses#trilha"
-          transitionTypes={navBackTransitionTypes}
-          className={cn(homeSecondaryButton, 'w-full sm:w-auto')}
-        >
-          Voltar para a trilha
-        </Link>
-      </div>
-    </article>
+      <details className="gm-fold">
+        <summary>Antes de começar</summary>
+        <div className="gm-fold-body">
+          <p>
+            Este checkpoint avalia uma amostra de frases. Não certifica CEFR nem avalia interação espontânea ou mediação. Se sair antes
+            de entregar, você pode reabrir a mesma prova por até 1h30. As respostas ainda não entregues ficam nesta tela. Se não passar,
+            dá para tentar de novo depois de uma pausa curta para revisar.
+          </p>
+        </div>
+      </details>
+    </div>
   )
 }
 
@@ -319,55 +377,69 @@ function ExamResult({
   headingRef,
 }: LevelExamClientProps & { result: Extract<SubmitExamResult, { success: true }>; headingRef: React.Ref<HTMLHeadingElement> }) {
   const percent = Math.round((result.score / result.total) * 100)
+  const passPercent = Math.round((passMark / questionCount) * 100)
   const mistakes = result.review.filter((item) => !item.correct)
 
   return (
-    <article className={surface}>
-      <SectionBadge label="Resultado da prova" />
-      <h1 ref={headingRef} tabIndex={-1} className={`mt-4 ${homeSectionTitleClass}`}>
-        {result.passed ? `Aprovado no ${level}!` : 'Ainda não foi desta vez'}
-      </h1>
-      <p className="assessment-score">
-        {result.score}/{result.total} acertos · {percent}%
-      </p>
-      <p className="mt-2 font-body text-sm leading-relaxed text-brand-secondary sm:text-base">
-        {result.passed
-          ? result.nextLevel
-            ? `O ${result.nextLevel} está liberado. Sua trilha já começa nele.`
-            : 'Você concluiu o último nível do currículo.'
-          : `Para passar são ${passMark} acertos de ${questionCount} e pelo menos 60% em cada formato, incluindo escuta e escrita. Revise os assuntos abaixo e tente de novo em 30 minutos.`}
-      </p>
+    <div className="gm gm-exam-page gm-exam-result" data-granola="exam" data-passed={result.passed}>
+      <header>
+        <p className="gm-eyebrow">Resultado da prova · {level}</p>
+        <h1 ref={headingRef} tabIndex={-1} className="gm-display gm-display--md">
+          {result.passed ? <>Aprovado no <em>{level}.</em></> : <>Ainda não <em>foi desta vez.</em></>}
+        </h1>
+        <p className="gm-sub">
+          {result.passed
+            ? result.nextLevel
+              ? `O ${result.nextLevel} está liberado. Sua trilha já começa nele.`
+              : 'Você concluiu o último nível do currículo.'
+            : `Para passar são ${passMark} acertos de ${questionCount} e pelo menos 60% em cada formato, incluindo escuta e escrita. Revise os assuntos abaixo e tente de novo em 30 minutos.`}
+        </p>
+      </header>
+
+      <section aria-label="Placar">
+        <dl className="gm-stats">
+          <div><dt>Acertos</dt><dd>{result.score}<small>de {result.total}</small></dd></div>
+          <div><dt>Precisão</dt><dd>{percent}<small>%</small></dd></div>
+          <div><dt>Erros</dt><dd>{mistakes.length}</dd></div>
+        </dl>
+        <div className="gm-score-line" aria-hidden="true">
+          <div className="gm-meter"><span style={{ transform: `scaleX(${percent / 100})` }} /></div>
+          <span className="gm-score-mark" style={{ left: `${passPercent}%` }}>
+            <span>Para passar · {passPercent}%</span>
+          </span>
+        </div>
+      </section>
 
       {!result.passed && result.weakPacks.length > 0 ? (
-        <div className="mt-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary">
-            Revise estes assuntos
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {result.weakPacks.map((pack) => (
-              <span key={pack.id} className={homeSmallPillClass}>
-                {pack.name}
-              </span>
-            ))}
+        <section aria-labelledby="exam-weak">
+          <div className="gm-section-head">
+            <h2 id="exam-weak">Revise <em>estes assuntos.</em></h2>
           </div>
-        </div>
+          <ol className="gm-rows">
+            {result.weakPacks.map((pack, index) => (
+              <li key={pack.id} className="gm-row gm-row--static">
+                <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="gm-row-copy"><span className="gm-row-title">{pack.name}</span></span>
+                <span />
+              </li>
+            ))}
+          </ol>
+        </section>
       ) : null}
 
       {mistakes.length > 0 ? (
-        <details className="assessment-review">
-          <summary className="cursor-pointer py-3 font-heading text-sm font-bold text-brand-dark">
-            Ver {mistakes.length} {mistakes.length === 1 ? 'erro' : 'erros'} com a resposta certa
-          </summary>
-          <ul className="grid gap-4 py-3">
+        <details className="gm-fold">
+          <summary>Ver {mistakes.length} {mistakes.length === 1 ? 'erro' : 'erros'} com a resposta certa</summary>
+          <ul className="gm-fold-body gm-exam-mistakes">
             {mistakes.map((item) => (
-              <li key={item.id} className="font-body text-sm">
-                <p className="font-semibold text-brand-dark">{item.prompt}</p>
-                <p className="mt-1 flex items-start gap-2 text-brand-secondary">
-                  <X aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <li key={item.id}>
+                <p className="gm-exam-mistake-prompt">{item.prompt}</p>
+                <p className="gm-exam-mistake-given">
+                  <X aria-hidden="true" size={14} />
                   <span><span className="sr-only">Sua resposta: </span>{item.given ?? 'Sem resposta'}</span>
                 </p>
-                <p className="mt-0.5 flex items-start gap-2 text-brand-dark">
-                  <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <p className="gm-exam-mistake-answer">
+                  <Check aria-hidden="true" size={14} />
                   <span><span className="sr-only">Resposta correta: </span>{item.answer}</span>
                 </p>
               </li>
@@ -376,17 +448,13 @@ function ExamResult({
         </details>
       ) : null}
 
-      <div className="mt-8">
-        <Link
-          href="/courses#trilha"
-          transitionTypes={navBackTransitionTypes}
-          className={cn(homePrimaryButton, 'w-full sm:w-auto')}
-        >
+      <div className="gm-actions">
+        <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="g-pill">
           {result.passed ? 'Ir para a trilha' : 'Voltar e revisar'}
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>
-    </article>
+    </div>
   )
 }
 
@@ -395,24 +463,25 @@ function PassedSummary({
   levelLabel,
   passedResult,
 }: LevelExamClientProps & { passedResult: { score: number; total: number } }) {
+  const percent = Math.round((passedResult.score / passedResult.total) * 100)
   return (
-    <article className={surface}>
-      <h1 className={`mt-5 ${homeSectionTitleClass}`}>
-        {level} · {levelLabel} aprovado
-      </h1>
-      <p className="mt-3 font-body text-sm text-brand-secondary sm:text-base">
-        Você passou nesta prova com {passedResult.score}/{passedResult.total} acertos.
-      </p>
-      <div className="mt-6">
-        <Link
-          href="/courses#trilha"
-          transitionTypes={navBackTransitionTypes}
-          className={cn(homePrimaryButton, 'w-full sm:w-auto')}
-        >
-          Voltar para a trilha
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-    </article>
+    <div className="gm gm-exam-page" data-granola="exam">
+      <BackToPath />
+      <header>
+        <p className="gm-eyebrow">Prova final · {levelLabel}</p>
+        <h1 className="gm-display gm-display--md">{level} <em>aprovado.</em></h1>
+        <p className="gm-sub">Você passou nesta prova com {passedResult.score} de {passedResult.total} acertos.</p>
+        <div className="gm-actions">
+          <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="g-pill">
+            Voltar para a trilha
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+      <dl className="gm-stats gm-stats--two" aria-label="Resultado">
+        <div><dt>Acertos</dt><dd>{passedResult.score}<small>de {passedResult.total}</small></dd></div>
+        <div><dt>Precisão</dt><dd>{percent}<small>%</small></dd></div>
+      </dl>
+    </div>
   )
 }
