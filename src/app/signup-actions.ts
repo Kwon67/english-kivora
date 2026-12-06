@@ -25,7 +25,7 @@ type SignupResult = { ok: true } | { ok: false; error: string }
 
 function getSignupRedirectUrl() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    (process.env.NODE_ENV === 'production' ? 'https://english-kivora.vercel.app' : 'http://localhost:3000')
+    (process.env.NODE_ENV === 'production' ? 'https://kivoraenglish.com.br' : 'http://localhost:3000')
   return new URL('/auth/confirm', siteUrl).href
 }
 
@@ -49,7 +49,7 @@ export async function resendSignupConfirmation(input: string): Promise<SignupRes
   })
   if (error?.status === 429) return { ok: false, error: 'Aguarde alguns minutos antes de solicitar outro e-mail.' }
   if (error && !['user_not_found', 'email_exists', 'user_already_exists'].includes(error.code ?? '')) {
-    return { ok: false, error: 'Não foi possível solicitar o link agora. Tente novamente em instantes.' }
+    return { ok: false, error: 'Não foi possível solicitar o código agora. Tente novamente em instantes.' }
   }
   return { ok: true }
 }

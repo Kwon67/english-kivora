@@ -2,6 +2,9 @@
 
 import HydratedAuthForm from '@/components/auth/HydratedAuthForm'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
+import { createClient } from '@/lib/supabase/client'
+import { authSubmitBtn, softBtn } from '@/lib/brandUi'
+import SignupCodeForm from './SignupCodeForm'
 import ResendConfirmation from './ResendConfirmation'
 import styles from './AuthShell.module.css'
 
@@ -45,10 +48,13 @@ const statusBaseClass = 'flex w-full items-start gap-3 rounded-container border 
 
 export default function RegisterFormClient() {
   const submitLock = useRef(false)
-  const emailField = useRef<HTMLInputElement>(null)
+  const [emailSelected, setEmailSelected] = useState(false)
   useEffect(() => {
     const draft = takeRegistrationEmail()
-    if (draft && emailField.current && !emailField.current.value) emailField.current.value = draft
+    if (draft) {
+      setDetails({ email: draft, username: '' })
+      setEmailSelected(true)
+    }
   }, [])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -89,7 +95,7 @@ export default function RegisterFormClient() {
       setConfirmation('')
       setAwaitingConfirmation(true)
     } catch {
-      setError('Não foi possível enviar o link. Tente novamente em instantes.')
+      setError('Não foi possível enviar o código. Tente novamente em instantes.')
     } finally {
       submitLock.current = false
       setLoading(false)
@@ -107,12 +113,13 @@ export default function RegisterFormClient() {
           <div>
             <p className="font-semibold">Confirme seu e-mail</p>
             <p className="mt-1 leading-relaxed">
-              Se você acabou de criar uma conta, abra o link de confirmação enviado para
-              {' '}<strong className="break-all">{details.email}</strong>. Use este navegador para entrar automaticamente.
+              Se você acabou de criar uma conta, digite o código enviado para
+              {' '}<strong className="break-all">{details.email}</strong>.
             </p>
             <p className="mt-1 leading-relaxed">Já tinha conta? Entre com seu e-mail e senha.</p>
           </div>
         </div>
+        <SignupCodeForm email={details.email} />
         <Link href="/login" className={landing.cta} data-cta="form">Ir para o login</Link>
         <ResendConfirmation email={details.email} />
         <button
@@ -126,6 +133,37 @@ export default function RegisterFormClient() {
       </div>
     )
   }
+
+  async function continueWithGoogle() {
+    if (submitLock.current) return
+    submitLock.current = true
+    setLoading(true)
+    setError(null)
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: new URL('/auth/confirm', window.location.origin).href },
+      })
+      if (!error) return
+    } catch {
+      // Allow a retry after a network failure.
+    }
+    setError('Não foi possível acessar o Google. Tente novamente.')
+    setLoading(false)
+    submitLock.current = false
+  }
+
+  if (!emailSelected) return (
+    <div className="grid w-full gap-3">
+      <button type="button" className={authSubmitBtn} onClick={continueWithGoogle} disabled={loading}>
+        {loading ? 'Abrindo Google…' : 'Continuar com Google'}
+      </button>
+      <button type="button" className={softBtn} disabled={loading} onClick={() => { setError(null); setEmailSelected(true) }}>
+        <Mail size={18} aria-hidden="true" /> Criar conta com e-mail
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  )
 
   return (
     <HydratedAuthForm onSubmit={handleSubmit} className="LoginForm flex w-full flex-col items-start justify-start gap-4">
@@ -170,7 +208,6 @@ export default function RegisterFormClient() {
           <div className={inputShellClass()}>
             <input
               id="register-email"
-              ref={emailField}
               name="email"
               defaultValue={details.email}
               maxLength={254}
@@ -271,7 +308,7 @@ export default function RegisterFormClient() {
         data-testid="register-submit"
         aria-busy={loading}
       >
-        <span>{loading ? 'Enviando link…' : 'Criar conta'}</span>
+        <span>{loading ? 'Enviando código…' : 'Criar conta'}</span>
         <span data-submit-icon aria-hidden="true">{loading ? <LoaderCircle size={20} /> : <ArrowRight size={22} />}</span>
       </button>
 

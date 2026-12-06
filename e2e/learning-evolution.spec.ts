@@ -335,6 +335,7 @@ test('travel: three connected episodes, optional speaking, transfer and recovery
 
 test('signup: isolated errors, retry, confirmation, onboarding and first activity', async ({ page }, info) => {
   await page.goto('/register')
+  await page.getByRole('button', { name: 'Criar conta com e-mail' }).click()
   await page.getByTestId('register-email').fill('unavailable@example.test')
   await page.getByTestId('register-password').fill('synthetic-password-123')
   await page.getByTestId('register-confirm-password').fill('synthetic-password-124')
@@ -346,7 +347,7 @@ test('signup: isolated errors, retry, confirmation, onboarding and first activit
   await page.getByTestId('register-email').fill('synthetic@example.test')
   await page.getByTestId('register-submit').click()
   await expect(page.getByTestId('register-success')).toContainText('Confirme seu e-mail')
-  await page.getByRole('button', {name:'Reenviar link de confirmação'}).click()
+  await page.getByRole('button', {name:'Reenviar código de confirmação'}).click()
   await expect(page.getByRole('status').filter({ hasText: 'Se a conta aguarda confirmação' })).toBeVisible()
   await page.getByRole('button', {name:'Corrigir e-mail ou tentar novamente'}).click()
   await expect(page.getByTestId('register-email')).toHaveValue('synthetic@example.test')

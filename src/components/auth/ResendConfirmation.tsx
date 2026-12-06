@@ -20,10 +20,10 @@ export default function ResendConfirmation({ email }: { email?: string }) {
     try {
       const result = await resendSignupConfirmation(address)
       setStatus(result.ok
-        ? { ok: true, text: 'Se a conta aguarda confirmação, você receberá um novo link. Confira também o spam.' }
+        ? { ok: true, text: 'Se a conta aguarda confirmação, você receberá um novo código. Confira também o spam.' }
         : { ok: false, text: result.error })
     } catch {
-      setStatus({ ok: false, text: 'Verifique a conexão e tente solicitar o link novamente.' })
+      setStatus({ ok: false, text: 'Verifique a conexão e tente solicitar o código novamente.' })
     } finally {
       inFlight.current = false
       setSending(false)
@@ -34,8 +34,8 @@ export default function ResendConfirmation({ email }: { email?: string }) {
     {!email && <label className="grid w-full gap-2">E-mail do cadastro
       <input className={authInput} type="email" autoComplete="email" name="email" required maxLength={254} />
     </label>}
-    <button className="product-text-link min-h-11" type="submit" disabled={sending}>
-      {sending ? 'Solicitando…' : 'Reenviar link de confirmação'}
+    <button className="product-text-código min-h-11" type="submit" disabled={sending}>
+      {sending ? 'Solicitando…' : 'Reenviar código de confirmação'}
     </button>
     {status && <p role={status.ok ? 'status' : 'alert'}>{status.text}</p>}
   </HydratedAuthForm>
