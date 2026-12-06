@@ -287,7 +287,10 @@ html:has([data-kivora-workspace='learning']),
 html:has([data-kivora-workspace='learning']) body.premium-theme,
 .premium-theme .premium-app:has(> [data-kivora-workspace='learning']),
 .premium-theme [data-kivora-workspace='learning'],
-.premium-theme [data-kivora-workspace='learning'] .premium-app {
+.premium-theme [data-kivora-workspace='learning'] .premium-app,
+html:has([data-kivora-workspace='admin']),
+html:has([data-kivora-workspace='admin']) body.premium-theme,
+.premium-theme [data-kivora-workspace='admin'] {
   --kivora-paper: #fbfaf5;
   --paper-wash: #fbfaf5;
   --paper-background: #fbfaf5;
