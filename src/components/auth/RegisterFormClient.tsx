@@ -5,7 +5,6 @@ import landing from '@/components/landing/kivora/KivoraLanding.module.css'
 import { createClient } from '@/lib/supabase/client'
 import { authSubmitBtn, softBtn } from '@/lib/brandUi'
 import SignupCodeForm from './SignupCodeForm'
-import ResendConfirmation from './ResendConfirmation'
 import styles from './AuthShell.module.css'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
@@ -121,7 +120,6 @@ export default function RegisterFormClient() {
         </div>
         <SignupCodeForm email={details.email} />
         <Link href="/login" className={landing.cta} data-cta="form">Ir para o login</Link>
-        <ResendConfirmation email={details.email} />
         <button
           type="button"
           onClick={() => setAwaitingConfirmation(false)}
