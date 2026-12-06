@@ -21,6 +21,7 @@ import RisingStatement from './RisingStatement'
 import LandingMotion from './LandingMotion'
 import HeaderMotion from './HeaderMotion'
 import TutorFix from './TutorFix'
+import ReviewClock from './review-clock/ReviewClock'
 import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
 import Footer from './Footer'
@@ -275,6 +276,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         <LandingNavigation links={links} headerClassName={styles.header} navClassName={styles.nav} />
         <main id="main-content" className={styles.main}>
           <Hero />
+          <ReviewClock />
           <TutorFix />
           <Proof />
           <HowItWorks />

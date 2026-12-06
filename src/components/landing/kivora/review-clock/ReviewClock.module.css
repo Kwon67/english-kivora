@@ -1,0 +1,106 @@
+/* The review clock: an isometric desk instrument under the hero, in the landing's paper and ink. */
+
+.section {
+  width: var(--frame); margin: clamp(96px, 11vw, 160px) auto 0;
+  display: grid; justify-items: center; gap: clamp(28px, 3.4vw, 44px);
+}
+.head { display: grid; justify-items: center; gap: 16px; max-width: 46em; text-align: center; }
+.head h2 { margin: 0; font: 400 clamp(40px, 5.6vw, 86px)/.98 var(--k-serif); letter-spacing: -.042em; color: var(--k-ink); }
+.head h2 em { color: var(--k-olive); }
+.head p { margin: 0; max-width: 34em; color: var(--k-ink-2); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
+
+/* The window that holds the figure: same paper, rule and three dots as the hero's product windows. */
+.window {
+  position: relative; width: min(1040px, 100%); padding: 16px clamp(14px, 2.4vw, 28px) clamp(16px, 2vw, 22px);
+  background: #fffdf8; border: 1px solid rgb(29 32 25 / .08); border-radius: 24px;
+  box-shadow: 0 50px 90px -40px rgb(29 32 25 / .42), 0 2px 0 rgb(255 255 255 / .7) inset;
+}
+.bar { display: flex; align-items: center; gap: 7px; min-height: 30px; }
+.bar > i { width: 11px; height: 11px; border-radius: 50%; background: #e3dfd2; }
+.barTitle { margin-left: 10px; color: var(--k-muted); font-size: 12.5px; font-weight: 500; }
+.live {
+  margin-left: 10px; padding: 3px 8px; border-radius: 999px; background: var(--k-lime); color: var(--k-ink);
+  font: 600 10.5px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase;
+}
+.pause {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px 0 10px;
+  border: 1px solid var(--k-line); border-radius: 999px; background: #fff; color: var(--k-ink-2); font-size: 12.5px; font-weight: 550;
+  cursor: pointer; transition: border-color .2s ease, color .2s ease;
+}
+.pause:hover { color: var(--k-ink); border-color: var(--k-line-strong); }
+.pause:focus-visible, .grade:focus-visible { outline: 2px solid var(--k-olive); outline-offset: 2px; }
+.pause svg { width: 12px; height: 12px; }
+
+.stage { position: relative; margin: 6px auto 0; max-width: 860px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; }
+.hint, .readout { font: 500 11px/1.3 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; }
+.hint { color: var(--k-muted); }
+.readout { color: var(--k-ink); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* The four answers, as pills with the wait each one would set: the same numbers the review screen shows. */
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(760px, 100%); margin: 14px auto 0; padding: 0; list-style: none; }
+.grade {
+  display: grid; justify-items: center; gap: 2px; width: 100%; min-height: 58px; padding: 9px 10px; border-radius: 999px; cursor: pointer;
+  background: #fff; border: 1px solid var(--k-line); color: var(--k-ink); font-size: 15px; font-weight: 600;
+  box-shadow: 0 10px 22px -18px rgb(29 32 25 / .5);
+  transition: border-color .2s ease, background-color .2s ease, transform .18s cubic-bezier(.16, 1, .3, 1);
+}
+.grade span { color: var(--k-muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.grade:hover, .grade[data-hover] { border-color: var(--k-line-strong); background: var(--k-lime-soft); }
+.grade:active { transform: scale(.97); }
+.grade[data-pick] { background: var(--k-lime); border-color: var(--k-lime); }
+.caption { max-width: 46em; margin: 0; color: var(--k-muted); font-size: 14px; line-height: 1.55; text-align: center; }
+
+/* ---- Figure: kit tokens mapped onto the landing palette. Flat fills only. ---- */
+.stage :global(.iso-svg) { display: block; width: 100%; height: auto; overflow: visible; }
+.stage :global(.iso-svg path), .stage :global(.iso-svg circle) { vector-effect: non-scaling-stroke; }
+.stage :global(.iso-fill) { fill: #fffdf8; stroke: none; }
+.stage :global(.iso-shade) { stroke: none; }
+.stage :global(.iso-shade[data-shade="0"]) { fill: #e2dfd2; }
+.stage :global(.iso-shade[data-shade="1"]) { fill: #eae7dc; }
+.stage :global(.iso-shade[data-shade="2"]) { fill: #f1eee5; }
+.stage :global(.iso-shade[data-shade="3"]) { fill: #f7f5ee; }
+.stage :global(.iso-top) { fill: #fffefa; stroke: none; }
+.stage :global(.iso-halo) { fill: #676d5d; opacity: .13; stroke: none; }
+.stage :global(.iso-line) { fill: none; stroke: #a9a899; stroke-width: .6px; stroke-linecap: round; stroke-linejoin: round; }
+.stage :global(.iso-line[data-tone="hi"]) { stroke: var(--k-ink); }
+.stage :global(.iso-line[data-tone="mid"]) { stroke: #7d8072; }
+.stage :global(.iso-line[data-tone="lo"]) { stroke: #a9a899; }
+.stage :global(.iso-line[data-tone="faint"]) { stroke: #d6d3c6; }
+.stage :global(.iso-wire-end) { fill: #fffdf8; stroke: #7d8072; stroke-width: .6px; }
+.stage :global(.iso-dots circle) { fill: #474d40; opacity: .32; stroke: none; }
+.stage :global(.iso-dots[data-tone="hi"] circle) { opacity: .85; }
+.stage :global(.iso-dots[data-tone="mid"] circle) { opacity: .5; }
+.stage :global(.iso-dots[data-tone="lo"] circle) { opacity: .25; }
+
+.stage :global(.clock-void) { fill: #3a3d33; opacity: .85; }
+.stage :global(.clock-card .iso-shade) { fill: var(--k-lime-soft); }
+.stage :global(.clock-card .iso-top) { fill: var(--k-lime); }
+.stage :global(.clock-word) { fill: var(--k-ink); font-family: var(--k-serif); font-style: italic; letter-spacing: -.01em; }
+.stage :global(.clock-hand) { fill: var(--k-olive); stroke: var(--k-olive-dark); stroke-width: .4px; }
+.stage :global(.clock-now) { stroke-width: .9px; }
+.stage :global(.clock-now-tip) { fill: var(--k-ink); }
+.stage :global(.clock-countdown) { fill: var(--k-lime); stroke: var(--k-olive); stroke-width: .45px; }
+.stage :global(.clock-ghost) { stroke-dasharray: 2 2.4; stroke-width: .8px; }
+.stage :global(.clock-ease) { stroke-width: .9px; }
+.stage :global(.clock-hit) { fill: transparent; stroke: none; }
+.stage :global(.clock-key) { cursor: pointer; }
+.stage :global(.clock-key[data-hover] .clock-cap .iso-top) { fill: var(--k-lime-soft); }
+.stage :global(.clock-key[data-pick] .clock-cap .iso-top) { fill: var(--k-lime); }
+.stage :global([data-due] .clock-lens .iso-top), .stage :global([data-due] .clock-lens .iso-shade) { fill: var(--k-lime); }
+.stage :global(.clock-lens .iso-top), .stage :global(.clock-lens .iso-shade) { transition: fill .3s ease; }
+/* A short pulse along both wires when a key sends its answer. Stroke dashes only, no paint effects. */
+.stage[data-signal] :global(.iso-wire path) { stroke: var(--k-olive); stroke-dasharray: 3 5; animation: clockSignal .7s linear; }
+@keyframes clockSignal { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+@media (max-width: 720px) {
+  .window { padding-inline: 8px; border-radius: 20px; }
+  .bar, .foot { padding-inline: 6px; }
+  .stage { margin-inline: -10px; }
+  .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .barTitle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-signal] :global(.iso-wire path) { animation: none; }
+  .grade { transition: none; }
+}
