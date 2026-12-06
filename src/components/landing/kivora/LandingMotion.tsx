@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { gsap, useGSAP, SplitText } from '@/lib/gsap'
+import { gsap, useGSAP, ScrollTrigger, SplitText } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
-import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
+import { cssEnter, easeOutCubic, easeOutExpo, holdEnter } from './cssEnter'
 import styles from './KivoraLanding.module.css'
 
 /**
@@ -29,6 +29,26 @@ export default function LandingMotion() {
     return () => {
       observer.disconnect()
       blocks.forEach(block => { delete block.dataset.offscreen })
+    }
+  }, [])
+
+  // Headings change height when the web fonts swap in and when they are split into lines, and pictures can land after
+  // the first layout. Every ScrollTrigger on the page measured before that, so their start and end lines would sit a few
+  // pixels off (most visible on the tutor window, whose scroll plays the correction). Measure again once, after the
+  // fonts (on the next frame, so the heading splits above have run) and again when the page has finished loading.
+  useEffect(() => {
+    let live = true
+    let frame = 0
+    const measure = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => { if (live) ScrollTrigger.refresh() })
+    }
+    document.fonts.ready.then(measure)
+    if (document.readyState !== 'complete') window.addEventListener('load', measure, { once: true })
+    return () => {
+      live = false
+      cancelAnimationFrame(frame)
+      window.removeEventListener('load', measure)
     }
   }, [])
 
@@ -73,6 +93,39 @@ export default function LandingMotion() {
           from: 'translate3d(0, 34px, 0)', opacity: 0, duration: .8, ease: easeOutCubic, stagger: .07,
           trigger: facts, start: 'top 84%',
         }))
+        // Each value scrambles and settles into its real text as its cell lands, like a departures board. Lowercase
+        // letters only, so a scrambled word is never wider than the real one and the cells never reflow mid-play.
+        const values = Array.from(facts.querySelectorAll<HTMLElement>('[data-scramble]'))
+        const watch = ScrollTrigger.create({
+          trigger: facts, start: 'top 84%', once: true,
+          onEnter: () => values.forEach((value, index) => gsap.to(value, {
+            duration: 1.2, delay: .16 + index * .07, ease: 'none',
+            scrambleText: { text: value.dataset.scramble ?? '', chars: 'abcdefghijklmnopqrstuvwxyz', revealDelay: .3, speed: .5 },
+          })),
+        })
+        cleanups.push(() => {
+          watch.kill()
+          gsap.killTweensOf(values)
+          for (const value of values) value.textContent = value.dataset.scramble ?? ''
+        })
+      }
+
+      // Recursos: the feature rows arrive as a batch. Rows that reach the line together play one after another, and
+      // inside each row the title, the text and the picture follow each other, so the section reads as one cascade.
+      const features = Array.from(document.querySelectorAll<HTMLElement>('[data-feature]'))
+        .filter(feature => feature.getBoundingClientRect().top > fold)
+      if (features.length) {
+        const held = new Map(features.map(feature => [feature, holdEnter(Array.from(feature.children) as HTMLElement[], {
+          from: 'translate3d(0, 34px, 0)', opacity: 0, duration: 1, ease: easeOutExpo, stagger: .08,
+        })]))
+        const batch = ScrollTrigger.batch(features, {
+          start: 'top 86%', once: true, interval: .12,
+          onEnter: arrived => arrived.forEach((feature, index) => held.get(feature as HTMLElement)?.play(index * .14)),
+        })
+        cleanups.push(() => {
+          batch.forEach(trigger => trigger.kill())
+          held.forEach(entry => entry.cancel())
+        })
       }
 
       // The closing window lifts onto the scene once, on a clock, so nothing large keeps moving under the scroll.

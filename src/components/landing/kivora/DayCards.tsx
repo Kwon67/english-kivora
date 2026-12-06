@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { Bus, MessageCircle, Moon, Sun, Utensils, Zap } from 'lucide-react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './KivoraLanding.module.css'
@@ -34,6 +34,19 @@ export default function DayCards() {
         trigger: row, start: 'top 82%',
       })
       return () => { enters.forEach(cleanup => cleanup()); lines() }
+    })
+    // Mouse screens: the cards sway with the speed of the scroll, like paper on a table when the page moves fast, and
+    // settle back when it stops. GSAP only eases one number (--lean on the row); CSS turns it into each card's own
+    // rotate and translate, which compose with the entrance above instead of fighting it for transform.
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+      const row = root.current!
+      const lean = gsap.quickTo(row, '--lean', { duration: .7, ease: 'power3.out' })
+      const watch = ScrollTrigger.create({
+        trigger: row, start: 'top bottom', end: 'bottom top',
+        onUpdate: self => lean(gsap.utils.clamp(-4, 4, self.getVelocity() / -400)),
+        onLeave: () => lean(0), onLeaveBack: () => lean(0),
+      })
+      return () => { watch.kill(); gsap.set(row, { '--lean': 0 }) }
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutExpo } from './cssEnter'
@@ -15,7 +15,9 @@ export type StoryStep = { id: string; label: string; title: string; text: string
  */
 export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
   const root = useRef<HTMLDivElement>(null)
+  const nav = useRef<HTMLElement>(null)
   const [active, setActive] = useState(steps[0].id)
+  const [marker, setMarker] = useState<{ y: number, height: number, ready: boolean } | null>(null)
   const lite = useLandingLite()
 
   useEffect(() => {
@@ -28,6 +30,23 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
     return () => observer.disconnect()
   }, [])
 
+  // The highlight behind the step list glides to the step being read. Only its position changes (a CSS transition on
+  // transform), so it runs on the compositor; its height is measured, never animated.
+  useLayoutEffect(() => {
+    const list = nav.current
+    if (!list) return
+    const place = () => {
+      const link = list.querySelector<HTMLElement>('a[aria-current]')
+      if (!link || !link.offsetHeight) return
+      const y = link.getBoundingClientRect().top - list.getBoundingClientRect().top
+      setMarker(current => ({ y, height: link.offsetHeight, ready: Boolean(current) }))
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [active])
+
   useGSAP(() => {
     if (lite) return
     const media = gsap.matchMedia()
@@ -37,6 +56,17 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
 
       const { wide, motion } = context.conditions as { wide: boolean; motion: boolean }
       if (!motion) return
+      // Each step's line in the list fills as its scene is read, so the list doubles as a progress bar.
+      if (wide) {
+        root.current!.dataset.scrub = ''
+        const fills = gsap.utils.toArray<HTMLElement>('[data-story-fill]', root.current)
+        gsap.utils.toArray<HTMLElement>('[data-story-step]', root.current).forEach((step, index) => {
+          gsap.fromTo(fills[index], { scaleX: 0 }, {
+            scaleX: 1, ease: 'none', force3D: true,
+            scrollTrigger: { trigger: step, start: 'top 55%', end: 'bottom 55%', scrub: .4 },
+          })
+        })
+      }
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
         const select = gsap.utils.selector(card)
         gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .7 } })
@@ -64,17 +94,25 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
       }
       return () => cleanups.forEach(cleanup => cleanup())
     })
-    return () => media.revert()
+    return () => {
+      media.revert()
+      if (root.current) delete root.current.dataset.scrub
+    }
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
 
   return (
     <div ref={root} className={styles.story}>
-      <nav className={styles.storyNav} aria-label="Etapas da prática">
+      <nav ref={nav} className={styles.storyNav} aria-label="Etapas da prática">
+        {marker && (
+          <span className={styles.storyMarker} data-ready={marker.ready || undefined} aria-hidden="true"
+            style={{ '--y': `${marker.y}px`, height: marker.height } as CSSProperties} />
+        )}
         <ol>
           {steps.map((step, index) => (
             <li key={step.id}>
               <a href={`#etapa-${step.id}`} aria-current={active === step.id ? 'step' : undefined}>
                 <span className={styles.storyIndex}>0{index + 1}</span>{step.label}
+                <span className={styles.storyFill} data-story-fill aria-hidden="true" />
               </a>
             </li>
           ))}

@@ -40,6 +40,20 @@
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: 0 12px 34px -20px rgb(29 32 25 / .45);
 }
+/* Section pill behind the link being read, and the bar that slides away on the way down (see HeaderMotion). */
+.root .nav div:has(> .navPill) { position: relative; }
+.root .nav div:has(> .navPill) a { position: relative; z-index: 1; transition: color .25s ease; }
+.root .nav a[aria-current="location"] { color: var(--k-ink); }
+.navPill {
+  position: absolute; inset: 4px -14px; z-index: 0; border-radius: 999px; pointer-events: none;
+  background: var(--k-lime); opacity: 0; clip-path: inset(0 100% 0 0 round 999px);
+}
+.navPill[data-on="true"] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .navPill[data-on] { transition: clip-path .55s cubic-bezier(.16, 1, .3, 1), opacity .3s ease; }
+  .root .header { transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+  .root .header[data-hidden]:not(:focus-within) { transform: translate3d(0, calc(-100% - 20px), 0); }
+}
 /* Re-blurring the page under a fixed bar on every scroll frame costs phones more than it shows. */
 @media (hover: none), (max-width: 1023px) {
   .root .nav { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -294,6 +308,18 @@
 .storyNav a[aria-current]::after { transform: scaleX(1); }
 .storyNav a:hover { color: var(--k-ink); }
 .storyIndex { color: var(--k-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* The highlight that glides to the step being read, and each step's own progress line (mouse screens only). */
+.storyMarker {
+  position: absolute; top: 0; left: -14px; right: -14px; z-index: 0; border-radius: 14px; pointer-events: none;
+  background: color-mix(in oklab, var(--k-lime) 42%, transparent); transform: translate3d(0, var(--y, 0), 0);
+}
+.storyNav li { position: relative; z-index: 1; }
+.storyFill {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--k-ink);
+  transform: scaleX(0); transform-origin: left center; display: none;
+}
+.story[data-scrub] .storyFill { display: block; }
+.story[data-scrub] .storyNav a::after { display: none; }
 .storySteps { display: grid; gap: clamp(96px, 12vw, 170px); min-width: 0; }
 .storyStep { min-width: 0; }
 .storyLabel { margin: 0; color: var(--k-olive); font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
@@ -695,6 +721,12 @@
   position: relative; display: grid; align-content: start; gap: 12px; min-height: clamp(320px, 30vw, 420px); padding: clamp(22px, 2.4vw, 30px);
   border: 1px solid rgb(255 255 255 / .14); border-radius: 28px; background: rgb(255 255 255 / .03);
 }
+/* --lean is eased by DayCards from the scroll speed on mouse screens (0 everywhere else). The outer cards tilt in
+   opposite directions and the middle one dips, so the row moves like loose cards rather than one rigid block. */
+.dayRow { --lean: 0; }
+.dayCard { --tilt: -1; --dip: 1.5; rotate: calc(var(--lean) * var(--tilt) * .6deg); translate: 0 calc(var(--lean) * var(--dip) * 1px); }
+.dayCard:nth-child(2) { --tilt: .25; --dip: 4; }
+.dayCard:nth-child(3) { --tilt: 1; }
 .dayCard:nth-child(2) { background: var(--k-lime); color: var(--k-ink); border-color: transparent; }
 .dayTime { display: flex; align-items: center; gap: 10px; margin: 0; color: #a9ae9b; font-size: 14px; }
 .dayTime span { color: inherit; font: 400 clamp(30px, 2.8vw, 40px)/1 var(--k-serif); letter-spacing: -.02em; margin-right: auto; }
@@ -743,6 +775,7 @@
   }
   .storyNav a { transition: color .2s ease; }
   .storyNav a::after { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .storyMarker[data-ready] { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
 
   @supports (animation-timeline: view()) {
     .visualWave i { animation: kivora-wave linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; transform-origin: center; }

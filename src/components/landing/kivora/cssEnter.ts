@@ -22,7 +22,7 @@ type EnterOptions = {
 export const easeOutExpo = 'cubic-bezier(.16, 1, .3, 1)'
 export const easeOutCubic = 'cubic-bezier(.22, 1, .36, 1)'
 
-const startLine = (start: string) => {
+export const startLine = (start: string) => {
   const percent = /(\d+(?:\.\d+)?)%\s*$/.exec(start)
   return window.innerHeight * (percent ? Number(percent[1]) : 100) / 100
 }
@@ -109,5 +109,49 @@ export function cssEnter(targets: Array<HTMLElement | SVGElement>, options: Ente
     job.cancelled = true
     job.stop?.()
     job.stop = undefined
+  }
+}
+
+type HoldOptions = Omit<EnterOptions, 'trigger' | 'start'>
+
+/**
+ * The start pose of a browser-run entrance, held on its first frame until `play` is called. A batch
+ * (ScrollTrigger.batch) uses it directly, so it can decide the order and the delay when its rows arrive.
+ * `play(extra)` adds `extra` seconds to every element's delay, which lets a batch line its arrivals up one after another.
+ * Reads every resting pose first and then writes the held animations, like the queue above, so it costs one layout pass.
+ */
+export function holdEnter(targets: Array<HTMLElement | SVGElement>, options: HoldOptions) {
+  const { from, to, opacity, duration, ease, stagger = 0, delay: wait = 0, origin, onDone } = options
+  if (!targets.length || typeof Element.prototype.animate !== 'function') return { play: () => {}, cancel: () => {} }
+
+  const ends = targets.map(element => {
+    const settled = getComputedStyle(element)
+    return { transform: to ?? settled.transform, opacity: settled.opacity }
+  })
+  const animations: Animation[] = []
+  targets.forEach((element, index) => {
+    const timing = { delay: (wait + stagger * index) * 1000, fill: 'backwards' as const }
+    if (origin) element.style.transformOrigin = origin
+    animations.push(element.animate([{ transform: from }, { transform: ends[index].transform }], { ...timing, duration: duration * 1000, easing: ease }))
+    if (opacity !== undefined) {
+      animations.push(element.animate([{ opacity }, { opacity: ends[index].opacity }], { ...timing, duration: duration * 600, easing: 'ease-out' }))
+    }
+  })
+  for (const animation of animations) animation.pause()
+
+  const restoreOrigin = () => { if (origin) for (const element of targets) element.style.transformOrigin = '' }
+  Promise.all(animations.map(animation => animation.finished)).then(() => { restoreOrigin(); onDone?.() }, () => {})
+
+  return {
+    play: (extra = 0) => {
+      for (const animation of animations) {
+        if (extra && animation.effect) animation.effect.updateTiming({ delay: Number(animation.effect.getTiming().delay ?? 0) + extra * 1000 })
+        animation.play()
+      }
+    },
+    cancel: () => {
+      for (const animation of animations) animation.cancel()
+      restoreOrigin()
+    },
   }
 }

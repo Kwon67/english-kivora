@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Coffee, Compass, Feather, Mic, Mountain, Sprout, type LucideIcon } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
-import { cssEnter, easeOutExpo } from './cssEnter'
+import { easeOutExpo, startLine } from './cssEnter'
 import styles from './LevelPath.module.css'
 import { landingTrack } from './landingTrack'
 
@@ -109,20 +109,42 @@ export default function LevelPath() {
     return () => { observer.disconnect(); window.clearTimeout(resume.current) }
   }, [])
 
-  // The trail draws itself and the stops pop in, once, when the card arrives.
+  // The trail draws itself across the six stops and each stop lights up the moment the line reaches it. On mouse
+  // screens the scroll draws it (scrubbed, so scrolling back rewinds it); on touch screens it plays once on a clock,
+  // because a JS scrub runs at 60 Hz on iPhone Safari against a 120 Hz scroll. Already on screen at setup: left drawn.
   useGSAP(() => {
     if (lite) return
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const element = root.current!
-      const pick = (query: string) => Array.from(element.querySelectorAll<HTMLElement>(query))
-      const cleanups = [
-        cssEnter(pick('[data-trail]'), { from: 'scaleX(0)', origin: '0 50%', duration: 1.3, ease: easeOutExpo, delay: .25, trigger: element, start: 'top 85%' }),
-        cssEnter(pick('[data-stop]'), { from: 'translate3d(0, 14px, 0) scale(.6)', opacity: 0, duration: .9, ease: easeOutExpo, stagger: .06, delay: .3, trigger: element, start: 'top 85%' }),
-      ]
-      return () => cleanups.forEach(cleanup => cleanup())
+    const element = root.current!
+    const line = element.querySelector<SVGLineElement>('[data-rail-line]')
+    const stops = Array.from(element.querySelectorAll<HTMLElement>('[data-stop]'))
+    if (!line || element.getBoundingClientRect().top <= startLine('top 85%')) return
+
+    // A stop lights when the drawn share of the line passes its place on it (first stop at 0, last at 1).
+    const light = (progress: number) => stops.forEach((stop, position) => {
+      const reached = progress >= position / last - .001
+      if (reached && stop.dataset.lit === undefined) stop.dataset.lit = ''
+      else if (!reached && stop.dataset.lit !== undefined) delete stop.dataset.lit
     })
-    return () => media.revert()
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+      gsap.fromTo(line, { drawSVG: '0%' }, {
+        drawSVG: '100%', ease: 'none',
+        onUpdate() { light(this.progress()) },
+        scrollTrigger: { trigger: element, start: 'top 85%', end: 'top 35%', scrub: .6 },
+      })
+    })
+    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+      gsap.set(line, { drawSVG: '0%' })
+      gsap.to(line, {
+        drawSVG: '100%', duration: 1.4, ease: 'power2.inOut', delay: .2,
+        onUpdate() { light(this.progress()) },
+        scrollTrigger: { trigger: element, start: 'top 85%', once: true },
+      })
+    })
+    return () => {
+      media.revert()
+      for (const stop of stops) delete stop.dataset.lit
+    }
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })
 
   function down(event: PointerEvent<HTMLDivElement>) {
@@ -150,7 +172,13 @@ export default function LevelPath() {
           go(next, true)
           root.current?.querySelectorAll<HTMLButtonElement>('[data-stop]')[next]?.focus()
         }}>
-        <span className={styles.rail} aria-hidden="true"><i data-trail /></span>
+        <span className={styles.rail} aria-hidden="true">
+          {/* Drawn line (DrawSVG). The viewBox is 2 units tall like the rail, so only its length stretches with the width. */}
+          <svg className={styles.railLine} viewBox="0 0 100 2" preserveAspectRatio="none" focusable="false">
+            <line data-rail-line x1="0" y1="1" x2="100" y2="1" />
+          </svg>
+          <i data-trail />
+        </span>
         <span className={styles.thumbLane} aria-hidden="true"><i key={index} className={styles.thumb} /></span>
         {levels.map((item, position) => (
           <button key={item.level} type="button" data-stop className={styles.stop} aria-pressed={index === position}
