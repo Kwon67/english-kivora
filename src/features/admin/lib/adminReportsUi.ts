@@ -1,25 +1,11 @@
-import { homeNestedCardClass, homeSmallPillClass } from '@/lib/homeStyles'
-import {
-  adminFrostedSubtle,
-  adminDashboardHero,
-  adminDashboardIconBox,
-  adminDashboardPanel,
-  adminDashboardPrimaryBtn,
-  adminDashboardSectionHeader,
-  adminDashboardSectionTitle,
-  adminDashboardShell,
-  adminDashboardSoftBtn,
-  adminDashboardStatusPill,
-  adminDashboardTelemetryBand,
-  adminDashboardTile,
-} from '@/features/admin/lib/adminDashboardUi'
+import { adminDashboardHero, adminDashboardIconBox, adminDashboardPanel, adminDashboardPrimaryBtn, adminDashboardSectionHeader, adminDashboardSectionTitle, adminDashboardShell, adminDashboardSoftBtn, adminDashboardStatusPill, adminDashboardTelemetryBand, adminDashboardTile } from '@/features/admin/lib/adminDashboardUi'
 
 export const adminReportsShell = `${adminDashboardShell} admin-intel-lab`
 
 export const adminReportsHero = adminDashboardHero
 export const adminReportsPanel = adminDashboardPanel
 export const adminReportsTile = adminDashboardTile
-export const adminReportsPill = homeSmallPillClass
+export const adminReportsPill = 'gm-admin-badge'
 export const adminReportsSoftBtn = adminDashboardSoftBtn
 export const adminReportsPrimaryBtn = adminDashboardPrimaryBtn
 export const adminReportsIconBox = adminDashboardIconBox
@@ -28,26 +14,26 @@ export const adminReportsSectionHeader = adminDashboardSectionHeader
 export const adminReportsTelemetryBand = `${adminDashboardTelemetryBand} admin-reports-metrics`
 export const adminReportsStatusPill = adminDashboardStatusPill
 
-export const adminReportsNested = `${homeNestedCardClass} ${adminFrostedSubtle}`
+export const adminReportsNested = 'admin-gm-panel'
 export const adminReportsInsightCard = 'admin-intel-insight'
 
-export const adminReportsAccentPill = `inline-flex items-center rounded-label border border-brand-dark bg-brand-accent px-2.5 py-1 font-heading text-2xs font-bold uppercase tracking-widest text-brand-dark`
+export const adminReportsAccentPill = 'gm-admin-badge'
 
-export const adminReportsNeutralPill = `${adminReportsStatusPill} bg-bg-primary text-brand-secondary`
+export const adminReportsNeutralPill = 'gm-admin-badge'
 
-export const adminReportsSectionDivider = 'border-b border-brand-dark/15'
+export const adminReportsSectionDivider = 'border-b border-[var(--g-line)]'
 
-export const adminReportsTableHead = `border-b border-brand-dark/15 ${adminFrostedSubtle} font-heading text-2xs font-bold uppercase tracking-[0.1em] text-brand-secondary`
+export const adminReportsTableHead = ''
 
-export const adminReportsTableRow = 'admin-intel-row transition-colors hover:bg-bg-primary'
+export const adminReportsTableRow = 'admin-intel-row'
 
-export const adminReportsTableDivider = 'divide-y divide-brand-dark/10'
+export const adminReportsTableDivider = ''
 
-export const adminReportsRankBadge = `flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-brand-dark bg-bg-primary font-heading text-sm font-bold text-brand-dark`
+export const adminReportsRankBadge = 'report-position flex w-8 shrink-0 items-center'
 
-export const adminReportsRankBadgeTop = 'border-brand-dark bg-primary-light text-brand-dark'
+export const adminReportsRankBadgeTop = 'text-[var(--g-olive)]'
 
-export const adminReportsLeaderboardRow = `flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-bg-primary sm:flex-row sm:items-center sm:justify-between sm:px-6`
+export const adminReportsLeaderboardRow = 'flex flex-col gap-3 border-b border-[var(--g-line)] py-4 sm:flex-row sm:items-center sm:justify-between'
 
 /** Flat aliases */
 export const accentBadge = adminReportsAccentPill

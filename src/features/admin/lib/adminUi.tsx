@@ -1,41 +1,40 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { homePrimaryButton, homeSecondaryButton } from '@/lib/homeStyles'
 import AdminBadge from '@/components/ui/SectionBadge'
 
 export const pageRoot = 'admin-section-root relative isolate min-w-0 font-body text-brand-dark'
 export const pageInner = 'relative z-10 mx-auto w-full min-w-0 max-w-full space-y-5 pb-6'
 
 export const glassTile =
-  'home-frosted-surface home-frosted-surface-soft render-contained relative overflow-hidden rounded-2xl border border-brand-border shadow-sm transition-all duration-300'
+  'admin-gm-panel relative'
 export const nestedCardClass =
-  'home-frosted-subtle rounded-container border border-brand-border shadow-sm'
+  'admin-gm-panel'
 export const innerPanelClass =
-  'home-frosted-subtle rounded-container border border-brand-border p-4 shadow-sm'
+  'admin-gm-panel'
 export const softKicker =
-  'inline-flex items-center rounded-label border border-brand-dark bg-bg-primary px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-brand-dark'
+  'gm-admin-badge'
 export const accentBadge =
-  'inline-flex items-center rounded-label border border-brand-dark bg-brand-accent px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-brand-dark'
+  'gm-admin-badge'
 export const neutralBadge =
-  'inline-flex items-center rounded-label border border-brand-dark bg-bg-primary px-2.5 py-1 font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary'
-export const primaryBtn = `${homePrimaryButton} disabled:cursor-not-allowed disabled:opacity-60`
-export const ghostBtn = `${homeSecondaryButton} min-h-11 disabled:cursor-not-allowed disabled:opacity-60`
+  'gm-admin-badge'
+export const primaryBtn = 'g-pill g-pill--small'
+export const ghostBtn = 'g-pill g-pill--ghost g-pill--small'
 export const dangerBtn =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-error/20 bg-error-soft px-4 py-2 font-body text-sm font-semibold text-error transition-colors hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-60'
+  'g-pill g-pill--ghost g-pill--small gm-admin-danger'
 export const iconClass =
-  'flex h-10 w-10 items-center justify-center rounded-xl border border-brand-border bg-brand-accent text-brand-dark shadow-sm'
+  'gm-admin-icon'
 export const quickLinkClass =
-  'home-frosted-subtle group flex min-h-[52px] items-center justify-between rounded-2xl border border-brand-border px-4 py-3 font-body text-sm font-semibold text-brand-dark transition-colors hover:bg-primary-light hover:text-brand-dark'
+  'group flex min-h-[56px] items-center justify-between border-b border-[var(--g-line)] py-3 text-[var(--g-ink)]'
 export const fieldClass =
-  'w-full rounded-lg border border-brand-border bg-bg-primary px-4 py-3 font-body text-sm font-semibold text-brand-dark placeholder:text-brand-secondary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'gm-admin-field'
 export const fieldLabel =
-  'font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary'
+  'gm-admin-label'
 export const tableHeadRow =
-  'home-frosted-subtle border-b border-brand-dark/15 font-heading text-2xs font-bold uppercase tracking-[0.1em] text-brand-secondary'
-export const tableBodyRow = 'transition-colors hover:bg-bg-primary'
-export const tableDivider = 'divide-y divide-brand-dark/10'
-export const sectionDivider = 'border-b border-brand-dark/15'
-export const modalShell = `${glassTile} admin-dialog relative my-auto w-full overflow-hidden`
+  ''
+export const tableBodyRow = ''
+export const tableDivider = ''
+export const sectionDivider = 'border-b border-[var(--g-line)]'
+export const modalShell = 'admin-dialog relative my-auto w-full overflow-hidden'
 
 export { AdminBadge }
 

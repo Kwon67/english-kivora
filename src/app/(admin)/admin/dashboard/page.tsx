@@ -1,40 +1,10 @@
-import styles from '@/features/admin/components/AdminWorkspace.module.css'
-import { WorkspaceTableBody } from '@/components/ui/WorkspacePagination'
-import WorkspaceSections from '@/components/ui/WorkspaceSections'
+import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import Link from 'next/link'
-import { UserRound,
-  AlertCircle,
-  ArrowRight,
-  BarChart2,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Medal,
-  TrendingUp,
-  UserCheck,
-  Users,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import DateFilter from './DateFilter'
 import AdminDashboardHeader from './AdminDashboardHeader'
-import AdminMetric from '@/features/admin/components/AdminMetric'
-import {
-  AdminMotionItem,
-  AdminMotionSection,
-} from '@/features/admin/components/AdminMotion'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
-import {
-  adminDashboardIconBox,
-  adminDashboardMemberAvatar,
-  adminDashboardPrimaryBtn,
-  adminDashboardSectionHeader,
-  adminDashboardSectionTitle,
-  adminDashboardShell,
-  adminDashboardStatusPill,
-  adminDashboardTelemetryBand,
-} from '@/features/admin/lib/adminDashboardUi'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import {
@@ -262,356 +232,124 @@ export default async function AdminDashboard({
 
 
 
+  const withTasks = memberRows.filter((row) => row.hasAny)
+  const withoutTasks = memberRows.filter((row) => !row.hasAny)
+  const periodLabel = activeDate
+    ? formatAppDate(`${activeDate}T12:00:00Z`, { day: '2-digit', month: 'long', year: 'numeric' })
+    : 'Últimas tarefas atribuídas'
+  const tools = [
+    { href: '/admin/assign', title: 'Atribuir tarefa', meta: 'Escolha conteúdo, alunos e modo de prática.' },
+    { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências de estudo.' },
+    { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e importações.' },
+    { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção, precisão e planos travados.' },
+  ]
+
   return (
-    <div className={`dashboard-landing ${adminDashboardShell} ${styles.workspace}`}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-full space-y-6 pb-8 sm:space-y-8">
-<AdminMotionSection>
-          <AdminDashboardHeader todayLabel={todayLabel} />
-        </AdminMotionSection>
+    <div className="gm gm--wide gm-admin gm-admin-overview" data-granola="admin">
+      <AdminDashboardHeader todayLabel={todayLabel} />
 
-<WorkspaceSections label="Visão geral da administração" tabs={[{"id":"operacao","label":"Atividade","description":"Indicadores de hoje e o desempenho dos alunos.","icon":"chart","anchors":["desempenho"]},{"id":"destaques","label":"Destaques","description":"Reconheça os avanços e acesse as ferramentas de gestão.","icon":"medal","anchors":["acoes"]}]} >
-<div className="workspace-panel-stack"><AdminMotionSection className={`${adminDashboardTelemetryBand} dashboard-overview-metrics`} stagger>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="success"
-              label="Conclusão"
-              value={`${completionRate}%`}
-              icon={TrendingUp}
-            />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="achievement"
-              label="Tarefas"
-              value={
-                todayAssignments.length > 0
-                  ? `${todayCompleted}/${todayAssignments.length}`
-                  : '—'
-              }
-              icon={CheckCircle2}
-            />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="vocabulary"
-              label="Acertos 30d"
-              value={totalCorrect.toLocaleString()}
-              icon={BookOpen}
-            />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="tutor"
-              label="Membros"
-              value={String(memberCount)}
-              icon={Users}
-            />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="listening"
-              label="Ativos hoje"
-              value={String(activeToday)}
-              icon={UserCheck}
-            />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="streak"
-              label="Em progresso"
-              value={String(inProgressCount)}
-              icon={Clock}
-            />
-          </AdminMotionItem>
-        </AdminMotionSection><AdminMotionSection>
-            <section
-              id="desempenho"
-              className={`dashboard-panel ${styles.panel} scroll-mt-4`}
-            >
-              <div className={adminDashboardSectionHeader}>
-                <div>
+      <dl className="gm-stats gm-admin-stats" aria-label="Resumo de hoje">
+        <div><dt>Conclusão hoje</dt><dd>{completionRate}<small>%</small></dd></div>
+        <div><dt>Tarefas hoje</dt><dd>{todayAssignments.length > 0 ? <>{todayCompleted}<small>/{todayAssignments.length}</small></> : '—'}</dd></div>
+        <div><dt>Acertos em 30 dias</dt><dd>{totalCorrect.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Membros</dt><dd>{memberCount}</dd></div>
+        <div><dt>Ativos hoje</dt><dd>{activeToday}</dd></div>
+        <div><dt>Em progresso</dt><dd>{inProgressCount}</dd></div>
+      </dl>
 
-                  <h2 className={`${adminDashboardSectionTitle} mt-3`}>
-                    Desempenho dos alunos
-                    {activeDate ? (
-                      <span className="ml-2 font-body text-sm font-semibold text-brand-secondary">
-                        —{' '}
-                        {formatAppDate(`${activeDate}T12:00:00Z`, {
-                          day: '2-digit',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                      </span>
-                    ) : null}
-                  </h2>
-                </div>
-                <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-                  <DateFilter value={activeDate ?? ''} />
-                  <Link
-                    href="/admin/assign"
-                    className={adminDashboardPrimaryBtn}
-                  >
-                    Atribuir tarefa
+      <section id="desempenho" aria-labelledby="desempenho-title" className="scroll-mt-4">
+        <div className="gm-section-head">
+          <h2 id="desempenho-title" className="gm-h2">Como estão <em>os alunos.</em></h2>
+          <span className="gm-head-meta">{periodLabel}</span>
+        </div>
+        <DateFilter value={activeDate ?? ''} />
+        {withTasks.length > 0 ? (
+          <WorkspaceList as="ol" pageSize={6} className="gm-rows gm-admin-rows">
+            {withTasks.map((row, index) => {
+              const total = row.totalCorrect + row.totalWrong
+              const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : null
+              const progress = getCompletionPct(row.completedAssignments, row.totalAssignments) / 100
+              const meta = [
+                `${row.completedAssignments} de ${row.totalAssignments} tarefas`,
+                pct === null ? null : `${pct}% de acerto`,
+                row.bestStreak > 0 ? `sequência ${row.bestStreak}` : null,
+                row.lastCompletedAt ? `última em ${formatAppDateTime(row.lastCompletedAt)}` : null,
+              ].filter(Boolean).join(' · ')
+              return (
+                <li key={row.memberId} className="gm-row" data-state={row.allCompleted ? 'done' : undefined}>
+                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="gm-row-copy">
+                    <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row-cover gm-row-title">{row.username}</Link>
+                    <span className="gm-row-meta">{meta}</span>
+                    <span className="gm-meter gm-row-meter" role="progressbar" aria-label="Tarefas concluídas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+                      <span style={{ transform: `scaleX(${progress})` }} />
+                    </span>
+                  </span>
+                  <span className="gm-row-end">
+                    <span className="gm-admin-state" data-done={row.allCompleted || undefined}>{row.allCompleted ? 'Finalizado' : `${row.completedAssignments}/${row.totalAssignments}`}</span>
+                    <ArrowRight size={16} className="gm-row-arrow" aria-hidden="true" />
+                  </span>
+                </li>
+              )
+            })}
+          </WorkspaceList>
+        ) : (
+          <div className="gm-empty">
+            <h3 className="gm-h2">Nenhuma tarefa <em>no período.</em></h3>
+            <p className="gm-note">Atribua uma tarefa ou escolha outra data para ver o desempenho.</p>
+          </div>
+        )}
+        {withoutTasks.length > 0 ? (
+          <details className="gm-fold">
+            <summary>Sem tarefas no período <span className="gm-head-meta">{withoutTasks.length}</span></summary>
+            <ul className="gm-admin-names">
+              {withoutTasks.map((row) => (
+                <li key={row.memberId}><Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-link">{row.username}</Link></li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </section>
+
+      {spotlight.length > 0 ? (
+        <section aria-labelledby="destaques-title">
+          <div className="gm-section-head">
+            <h2 id="destaques-title" className="gm-h2">Quem está <em>na frente.</em></h2>
+            <span className="gm-head-meta">Por acertos</span>
+          </div>
+          <ol className="gm-rows">
+            {spotlight.map((row, index) => {
+              const total = row.totalCorrect + row.totalWrong
+              const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : 0
+              return (
+                <li key={row.memberId}>
+                  <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row" data-state={index === 0 ? 'current' : undefined}>
+                    <span className="gm-row-index" aria-hidden="true">{index + 1}º</span>
+                    <span className="gm-row-copy">
+                      <span className="gm-row-title">{row.username}</span>
+                      <span className="gm-row-meta">{pct}% de acerto{row.bestStreak > 0 ? ` · melhor sequência ${row.bestStreak}` : ''}</span>
+                    </span>
+                    <span className="gm-row-end"><span className="gm-row-score">{row.totalCorrect}</span> acertos</span>
                   </Link>
-                </div>
-              </div>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ) : null}
 
-              <div
-                className="admin-table-scroll overflow-x-auto pt-5"
-                role="region"
-                aria-label="Desempenho dos alunos"
-                tabIndex={0}
-              >
-
-                <table role="table" className="admin-responsive-table w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-brand-dark/15 font-heading text-2xs font-bold uppercase tracking-[0.1em] text-brand-secondary">
-                      <th scope="col" className="px-4 py-3 sm:px-5">Membro</th>
-                      <th scope="col" className="px-3 py-3 text-center">Sessões</th>
-                      <th scope="col" className="px-3 py-3 text-center">Acertos</th>
-                      <th scope="col" className="px-3 py-3 text-center">Erros</th>
-                      <th scope="col" className="px-3 py-3 text-center">Taxa</th>
-                      <th scope="col" className="px-3 py-3 text-center">Sequência</th>
-                      <th scope="col" className="px-3 py-3 text-center">Concluído</th>
-                      <th scope="col" className="px-4 py-3 sm:px-5">Status</th>
-                    </tr>
-                  </thead>
-
-                  <WorkspaceTableBody pageSize={4} columns={8} className="divide-y divide-brand-dark/10">
-                    {memberRows.length === 0 && (
-                      <tr><td colSpan={8} className="p-4 text-brand-secondary">Nenhum membro para exibir.</td></tr>
-                    )}
-                    {memberRows.map((row) => {
-                      const total = row.totalCorrect + row.totalWrong
-                      const pct =
-                        total > 0
-                          ? Math.round((row.totalCorrect / total) * 100)
-                          : 0
-                      const progressPct = getCompletionPct(
-                        row.completedAssignments,
-                        row.totalAssignments,
-                      )
-
-                      return (
-                        <tr
-                          key={row.memberId}
-                          className="dashboard-member transition-colors hover:bg-bg-primary/80"
-                        >
-                          <td data-label="Membro" className="px-4 py-3 sm:px-5">
-                            <Link
-                              href={`/admin/members/${row.memberId}`}
-                              transitionTypes={navForwardTransitionTypes}
-                              className="group flex items-center gap-3"
-                            >
-                              <div
-                                className={`${adminDashboardMemberAvatar} transition-transform `}
-                              >
-                                <UserRound className="h-5 w-5" aria-hidden />
-                              </div>
-                              <div className="min-w-0">
-                                <span className="font-heading font-bold text-brand-dark transition-colors group-hover:text-brand-secondary">
-                                  {row.username}
-                                </span>
-                                {row.hasAny ? (
-                                  <div className="admin-member-rail mt-1.5 max-w-[140px]"
-                                    data-tone="vocabulary"
-                                    role="progressbar"
-                                    aria-label="Tarefas concluídas"
-                                    aria-valuenow={progressPct}>
-                                    <div
-                                      data-progress-fill
-                                      className="admin-member-rail-fill"
-                                      style={{ width: `${progressPct}%` }}
-                                    />
-                                  </div>
-                                ) : null}
-                              </div>
-                            </Link>
-                          </td>
-                          <td data-label="Sessões" className="px-3 py-3 text-center font-semibold text-brand-secondary">
-                            {row.hasAny ? row.sessions : '—'}
-                          </td>
-                          <td data-label="Acertos" className="px-3 py-3 text-center font-bold text-brand-dark">
-                            {row.hasAny ? row.totalCorrect : '—'}
-                          </td>
-                          <td data-label="Erros" className="px-3 py-3 text-center font-semibold text-brand-secondary">
-                            {row.hasAny ? row.totalWrong : '—'}
-                          </td>
-                          <td data-label="Taxa de acerto" className="px-3 py-3 text-center">
-                            {row.hasAny && total > 0 ? (
-                              <span
-                                className={`${adminDashboardStatusPill} ${
-                                  pct >= 80
-                                    ? 'bg-brand-accent text-brand-dark'
-                                    : pct >= 50
-                                      ? 'bg-bg-primary text-brand-dark'
-                                      : 'bg-bg-card text-brand-secondary'
-                                }`}
-                              >
-                                {pct}%
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td data-label="Melhor sequência" className="px-3 py-3 text-center">
-                            {row.bestStreak > 0 ? (
-                              <span
-                                className="tone-chip"
-                                data-tone="streak"
-                              >
-                                <Flame className="h-3 w-3" strokeWidth={1.5} />
-                                {row.bestStreak}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td data-label="Última conclusão" className="px-3 py-3 text-center font-body text-xs font-semibold text-brand-secondary">
-                            {row.lastCompletedAt
-                              ? formatAppDateTime(row.lastCompletedAt)
-                              : '—'}
-                          </td>
-                          <td data-label="Tarefas concluídas" className="px-4 py-3 sm:px-5">
-                            {!row.hasAny ? (
-                              <span
-                                className={`${adminDashboardStatusPill} bg-bg-primary text-brand-secondary`}
-                              >
-                                <AlertCircle
-                                  className="h-3.5 w-3.5"
-                                  strokeWidth={1.5}
-                                />
-                                Sem dados
-                              </span>
-                            ) : row.allCompleted ? (
-                              <span
-                                className="tone-chip text-[var(--kivora-ink)]"
-                                data-tone="success"
-                              >
-                                <CheckCircle2
-                                  className="h-3.5 w-3.5"
-                                  strokeWidth={1.5}
-                                />
-                                Finalizado
-                              </span>
-                            ) : (
-                              <span
-                                className={`${adminDashboardStatusPill} bg-bg-primary text-brand-dark`}
-                              >
-                                <Clock
-                                  className="h-3.5 w-3.5"
-                                  strokeWidth={1.5}
-                                />
-                                {row.completedAssignments}/
-                                {row.totalAssignments}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </WorkspaceTableBody>
-                </table>
-              </div>
-            </section>
-          </AdminMotionSection></div>
-<div className="workspace-panel-stack"><aside
-            className="admin-overview-side"
-            aria-label="Destaques e operações"
-          >
-            {spotlight.length > 0 ? (
-              <AdminMotionSection>
-                <section className={`dashboard-panel ${styles.panel}`}>
-                  <div className="mb-4 flex items-center gap-3">
-                    <Medal className="dashboard-rank-icon" aria-hidden />
-                    <h2 className={adminDashboardSectionTitle}>Top desempenho</h2>
-                  </div>
-
-                  <ol className="dashboard-ranking">
-                    {spotlight.map((row, index) => {
-                      const total = row.totalCorrect + row.totalWrong
-                      const pct =
-                        total > 0
-                          ? Math.round((row.totalCorrect / total) * 100)
-                          : 0
-
-                      return (
-                        <li key={row.memberId} className="dashboard-insight">
-                          <Link
-                            href={`/admin/members/${row.memberId}`}
-                            transitionTypes={navForwardTransitionTypes}
-                            className="group flex min-w-0 items-center gap-3"
-                          >
-                            <span className={adminDashboardMemberAvatar}>
-                              <UserRound className="h-5 w-5" aria-hidden />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="dashboard-place">{index + 1}º lugar</span>
-                              <strong className="block break-words group-hover:underline">{row.username}</strong>
-                            </span>
-                          </Link>
-                          <dl className="dashboard-rank-metrics">
-                            <div><dt>Acertos</dt><dd>{row.totalCorrect}</dd></div>
-                            <div><dt>Taxa de acerto</dt><dd>{pct}%</dd></div>
-                            {row.bestStreak > 0 && (
-                              <div><dt>Melhor sequência</dt><dd>{row.bestStreak}</dd></div>
-                            )}
-                          </dl>
-                          <div className="admin-member-rail mt-3" aria-hidden="true">
-                            <div data-progress-fill className="admin-member-rail-fill" style={{ width: `${pct}%` }} />
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </section>
-              </AdminMotionSection>
-            ) : null}
-
-            <section className="dashboard-panel" aria-labelledby="dashboard-tools-title">
-              <h2 id="dashboard-tools-title" className={adminDashboardSectionTitle}>Ferramentas de gestão</h2>
-              <AdminMotionSection
-                id="acoes"
-                className="dashboard-tools"
-                stagger
-              >
-                <AdminMotionItem>
-                  <Link
-                    href="/admin/reports"
-                    className={`dashboard-action ${styles.actionRow}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className={adminDashboardIconBox}>
-                        <BarChart2
-                          className={homeIconGlyphSm}
-                          strokeWidth={1.5}
-                        />
-                      </span>
-                      <span className="truncate">Relatórios completos</span>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-brand-secondary transition-transform group-hover:translate-x-0.5 " />
-                  </Link>
-                </AdminMotionItem>
-
-                <AdminMotionItem>
-                  <Link
-                    href="/admin/members"
-                    className={`dashboard-action ${styles.actionRow}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className={adminDashboardIconBox}>
-                        <Users className={homeIconGlyphSm} strokeWidth={1.5} />
-                      </span>
-                      <span className="truncate">Gerenciar membros</span>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-brand-secondary transition-transform group-hover:translate-x-0.5 " />
-                  </Link>
-                </AdminMotionItem>
-              </AdminMotionSection>
-            </section>
-          </aside></div>
-</WorkspaceSections>
-</div>
+      <section aria-labelledby="atalhos-title">
+        <div className="gm-section-head"><h2 id="atalhos-title" className="gm-h2">Atalhos</h2></div>
+        <nav className="gm-rows" aria-label="Ferramentas de gestão">
+          {tools.map((tool, index) => (
+            <Link key={tool.href} href={tool.href} transitionTypes={navForwardTransitionTypes} className="gm-row">
+              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <span><span className="gm-row-title">{tool.title}</span><span className="gm-row-meta">{tool.meta}</span></span>
+              <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </section>
     </div>
   )
 }

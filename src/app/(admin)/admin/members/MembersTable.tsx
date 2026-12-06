@@ -4,20 +4,8 @@
 import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Flame, Search, UserRound } from 'lucide-react'
+import { Search } from 'lucide-react'
 import DeleteMemberButton from '../dashboard/DeleteMemberButton'
-import {
-  adminMembersDangerAction,
-  adminMembersField,
-  adminMembersFilterPill,
-  adminMembersFilterPillActive,
-  adminMembersFilterPillIdle,
-  adminMembersMemberAvatar,
-  adminMembersRowAction,
-  adminMembersSectionHeader,
-  adminMembersSectionTitle,
-  adminMembersStatusPill,
-} from '@/features/admin/lib/adminMembersUi'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import {
   formatAppDateTime,
@@ -73,179 +61,78 @@ export default function MembersTable({
     })
   }, [members, query, roleFilter])
 
+  const formatSeen = (value: string | null) =>
+    value
+      ? `último acesso ${formatAppDateTime(value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+      : 'ainda não acessou'
+
   return (
-    <section
-      id="diretorio"
-      className={`dashboard-panel member-directory scroll-mt-4`}
-    >
-      <div className={`${adminMembersSectionHeader} member-directory-heading`}>
-        <div>
+    <section id="diretorio" aria-labelledby="directory-title" className="scroll-mt-4">
+      <div className="gm-section-head">
+        <h2 id="directory-title" className="gm-h2">Diretório</h2>
+        <span className="gm-head-meta" aria-live="polite">{filteredMembers.length} de {members.length}</span>
+      </div>
 
-          <h2 className={`${adminMembersSectionTitle} mt-3`}>
-            Diretório de membros
-          </h2>
-          <p className="mt-2 font-body text-sm text-brand-secondary" aria-live="polite">
-            {filteredMembers.length} de {members.length} membro
-            {members.length === 1 ? '' : 's'} encontrado
-            {filteredMembers.length === 1 ? '' : 's'}
-          </p>
-        </div>
-
-        <div className="member-directory-controls">
-          <div className="relative min-w-0 w-full">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-secondary"
-              strokeWidth={2}
-            />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Buscar membros por nome ou email mascarado"
-              placeholder="Buscar nome ou e-mail"
-              type="search"
-              className={`${adminMembersField} pl-11 pr-4`}
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {roleFilters.map((filter) => {
-              const active = roleFilter === filter.value
-              return (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => setRoleFilter(filter.value)}
-                  aria-pressed={active}
-                  className={`${adminMembersFilterPill} ${active ? adminMembersFilterPillActive : adminMembersFilterPillIdle}`}
-                >
-                  {filter.label}
-                </button>
-              )
-            })}
-          </div>
+      <div className="gm-admin-search">
+        <label className="gm-admin-search-field">
+          <Search size={17} aria-hidden="true" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Buscar membros por nome ou email mascarado"
+            placeholder="Buscar nome ou e-mail"
+            type="search"
+            className="gm-field"
+          />
+        </label>
+        <div className="gm-filter-chips" role="group" aria-label="Filtrar por perfil">
+          {roleFilters.map((filter) => (
+            <button key={filter.value} type="button" onClick={() => setRoleFilter(filter.value)} aria-pressed={roleFilter === filter.value}>
+              {filter.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <WorkspaceList
-        key={`${query}-${roleFilter}`}
-        pageSize={4}
-        as="ol"
-        className="member-directory-list"
-      >
-        {filteredMembers.map((member) => {
-          const recent = isRecentlyActive(member.last_seen_at)
-          return (
-            <li key={member.id}>
-              <article
-                className="dashboard-insight member-directory-card"
-                aria-label={`Membro ${member.username}`}
-              >
-                <header className="member-directory-card-heading">
+      {filteredMembers.length > 0 ? (
+        <WorkspaceList key={`${query}-${roleFilter}`} pageSize={6} as="ol" className="gm-rows gm-admin-rows">
+          {filteredMembers.map((member, index) => {
+            const recent = isRecentlyActive(member.last_seen_at)
+            return (
+              <li key={member.id} className="gm-row">
+                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span className="gm-row-copy">
                   <Link
                     href={`/admin/members/${member.id}`}
                     transitionTypes={navForwardTransitionTypes}
-                    className="member-directory-identity"
-                  >
-                    <span className={adminMembersMemberAvatar}>
-                      <UserRound className="h-5 w-5" aria-hidden />
-                    </span>
-                    <span className="min-w-0">
-                      <strong className="member-directory-name">
-                        {member.username}
-                      </strong>
-                      <span className="member-directory-since">
-                        Desde{' '}
-                        {formatAppDateTime(member.created_at, {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </span>
-                    </span>
-                  </Link>
-                  <div className="member-directory-badges">
-                    <span
-                      className={`${adminMembersStatusPill} bg-primary-light text-brand-dark`}
-                    >
-                      {member.role === 'admin' ? 'Admin' : 'Aluno'}
-                    </span>
-                    {recent && (
-                      <span className="member-directory-presence">
-                        <span aria-hidden />
-                        Ativo recentemente
-                      </span>
-                    )}
-                  </div>
-                </header>
-
-                <dl className="member-directory-details">
-                  <div className="member-directory-email">
-                    <dt>E-mail mascarado</dt>
-                    <dd>{member.emailMasked || 'Não informado'}</dd>
-                  </div>
-                  <div>
-                    <dt>Último acesso</dt>
-                    <dd>
-                      {member.last_seen_at
-                        ? formatAppDateTime(member.last_seen_at, {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : 'Ainda não acessou'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Sequência de estudo</dt>
-                    <dd className="member-directory-streak">
-                      <Flame className="h-4 w-4 shrink-0" aria-hidden />
-                      <span>
-                        {member.currentStreak}{' '}
-                        {member.currentStreak === 1 ? 'dia' : 'dias'}
-                        <small>
-                          Recorde: {member.longestStreak}{' '}
-                          {member.longestStreak === 1 ? 'dia' : 'dias'}
-                        </small>
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
-
-                <footer className="member-directory-actions">
-                  <Link
-                    href={`/admin/members/${member.id}`}
-                    transitionTypes={navForwardTransitionTypes}
-                    className={adminMembersRowAction}
+                    className="gm-row-cover gm-row-title"
                     aria-label={`Ver perfil e histórico de ${member.username}`}
                   >
-                    Ver perfil <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    {member.username}
+                    {recent ? <span className="gm-admin-presence" title="Ativo nos últimos 7 dias"><span className="sr-only"> · ativo recentemente</span></span> : null}
                   </Link>
-                  {member.role !== 'admin' && (
-                    <DeleteMemberButton
-                      userId={member.id}
-                      username={member.username || ''}
-                      buttonClassName={adminMembersDangerAction}
-                    />
-                  )}
-                </footer>
-              </article>
-            </li>
-          )
-        })}
-      </WorkspaceList>
-
-      {filteredMembers.length === 0 ? (
-        <div className="py-14 text-center">
-          <p className="font-heading text-base font-bold text-brand-dark">
-            Nenhum membro encontrado
-          </p>
-          <p className="mt-2 font-body text-sm text-brand-secondary" aria-live="polite">
-            Ajuste a busca ou os filtros para ver outros resultados.
-          </p>
+                  <span className="gm-row-meta">
+                    {member.role === 'admin' ? 'Admin' : 'Aluno'} · {member.emailMasked || 'e-mail não informado'} · {formatSeen(member.last_seen_at)}
+                  </span>
+                </span>
+                <span className="gm-row-end gm-row-end--stack">
+                  <span className="gm-admin-streak" title={`Recorde: ${member.longestStreak} ${member.longestStreak === 1 ? 'dia' : 'dias'}`}>
+                    <strong>{member.currentStreak}</strong> {member.currentStreak === 1 ? 'dia' : 'dias'}
+                  </span>
+                  {member.role !== 'admin' ? (
+                    <DeleteMemberButton userId={member.id} username={member.username || ''} buttonClassName="gm-link gm-link--danger gm-admin-remove" />
+                  ) : null}
+                </span>
+              </li>
+            )
+          })}
+        </WorkspaceList>
+      ) : (
+        <div className="gm-empty">
+          <h3 className="gm-h2">Nenhum membro <em>encontrado.</em></h3>
+          <p className="gm-note" aria-live="polite">Ajuste a busca ou os filtros para ver outros resultados.</p>
         </div>
-      ) : null}
+      )}
     </section>
   )
 }

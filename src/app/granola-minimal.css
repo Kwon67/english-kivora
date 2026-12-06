@@ -80,7 +80,7 @@
 .premium-theme .gm-row-meta { display: block; margin-top: 4px; color: var(--g-muted); font-size: .875rem; line-height: 1.45; }
 .premium-theme .gm-row-end { display: inline-flex; align-items: center; gap: 10px; color: var(--g-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .premium-theme .gm-row-arrow { flex: none; color: var(--g-ink); }
-.premium-theme a.gm-row::after, .premium-theme .gm-row > a.gm-row-cover::after { content: ''; position: absolute; inset: 0; }
+.premium-theme a.gm-row::after, .premium-theme .gm-row a.gm-row-cover::after { content: ''; position: absolute; inset: 0; }
 .premium-theme .gm-row[data-state='done'] .gm-row-title { color: var(--g-muted); }
 .premium-theme .gm-row[data-state='current'] .gm-row-index { color: var(--g-olive); }
 .premium-theme .gm-row[data-state='current'] .gm-row-index::before { content: ''; display: block; width: 7px; height: 7px; margin: 0 0 6px; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 30%, transparent); }
@@ -820,8 +820,8 @@
 }
 
 /* Row hover: a sheet fades in behind the row and the title leans toward the arrow. */
-.premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover), .gm-word, .gm-session-row > .gm-row) { isolation: isolate; }
-.premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover))::before {
+.premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover), .gm-word, .gm-session-row > .gm-row) { isolation: isolate; }
+.premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover))::before {
   content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * min(12px, 2.4vw)); border-radius: 12px; background: var(--g-sheet); opacity: 0; pointer-events: none;
 }
 
@@ -833,14 +833,14 @@
   .premium-theme .gm .gm-display em::after { animation: gm-mark 1s var(--g-ease) .55s backwards; }
   :root:active-view-transition .premium-theme .gm .gm-display em::after { animation-play-state: paused; }
 
-  .premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover))::before { transition: opacity .3s var(--g-ease); }
+  .premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover))::before { transition: opacity .3s var(--g-ease); }
   .premium-theme .gm :is(.gm-row-title, .gm-row-index) { transition: transform .45s var(--g-spring); }
   @media (hover: hover) {
-    .premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover)):hover::before { opacity: .9; }
-    .premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover)):hover :is(.gm-row-title, .gm-row-index) { transform: translate3d(5px, 0, 0); }
+    .premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover)):hover::before { opacity: .9; }
+    .premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover)):hover :is(.gm-row-title, .gm-row-index) { transform: translate3d(5px, 0, 0); }
   }
-  .premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover)):active::before { opacity: 1; transition-duration: .08s; }
-  .premium-theme .gm :is(a.gm-row, .gm-row:has(> a.gm-row-cover)):active :is(.gm-row-title, .gm-row-index) { transform: translate3d(3px, 0, 0) scale(.99); }
+  .premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover)):active::before { opacity: 1; transition-duration: .08s; }
+  .premium-theme .gm :is(a.gm-row, .gm-row:has(a.gm-row-cover)):active :is(.gm-row-title, .gm-row-index) { transform: translate3d(3px, 0, 0) scale(.99); }
 
   /* Folds: the body rises in as it opens, the chevron springs. */
   .premium-theme .gm .gm-fold[open] > :not(summary) { animation: gm-unfold .5s var(--g-ease) backwards; }
