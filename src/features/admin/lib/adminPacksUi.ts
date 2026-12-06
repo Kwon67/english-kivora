@@ -1,28 +1,12 @@
 import AdminBadge from '@/components/ui/SectionBadge'
-import { landingRadiusLg } from '@/lib/landingStyles'
-import { homeNestedCardClass, homeSmallPillClass } from '@/lib/homeStyles'
-import {
-  adminDashboardField,
-  adminFrostedSubtle,
-  adminDashboardHero,
-  adminDashboardIconBox,
-  adminDashboardPanel,
-  adminDashboardPrimaryBtn,
-  adminDashboardSectionHeader,
-  adminDashboardSectionTitle,
-  adminDashboardShell,
-  adminDashboardSoftBtn,
-  adminDashboardStatusPill,
-  adminDashboardTelemetryBand,
-  adminDashboardTile,
-} from '@/features/admin/lib/adminDashboardUi'
+import { adminDashboardField, adminDashboardHero, adminDashboardIconBox, adminDashboardPanel, adminDashboardPrimaryBtn, adminDashboardSectionHeader, adminDashboardSectionTitle, adminDashboardShell, adminDashboardSoftBtn, adminDashboardStatusPill, adminDashboardTelemetryBand, adminDashboardTile } from '@/features/admin/lib/adminDashboardUi'
 
 export const adminPacksShell = `${adminDashboardShell} admin-content-vault`
 
 export const adminPacksHero = adminDashboardHero
 export const adminPacksPanel = adminDashboardPanel
 export const adminPacksTile = adminDashboardTile
-export const adminPacksPill = homeSmallPillClass
+export const adminPacksPill = 'gm-admin-badge'
 export const adminPacksSoftBtn = adminDashboardSoftBtn
 export const adminPacksPrimaryBtn = adminDashboardPrimaryBtn
 export const adminPacksField = adminDashboardField
@@ -32,29 +16,29 @@ export const adminPacksSectionHeader = adminDashboardSectionHeader
 export const adminPacksTelemetryBand = adminDashboardTelemetryBand
 export const adminPacksStatusPill = adminDashboardStatusPill
 
-export const adminPacksNested = `${homeNestedCardClass} ${adminFrostedSubtle}`
-export const adminPacksInnerPanel = `${landingRadiusLg} ${adminFrostedSubtle} border border-brand-dark/25 p-4 sm:p-5`
+export const adminPacksNested = 'admin-gm-panel'
+export const adminPacksInnerPanel = 'admin-gm-panel'
 export const adminPacksFolderSpine = 'admin-pack-spine'
-export const adminPacksModalShell = `${adminPacksPanel} admin-dialog relative my-auto w-full overflow-hidden`
+export const adminPacksModalShell = 'admin-dialog relative my-auto w-full overflow-hidden'
 
-export const adminPacksKicker = `inline-flex items-center rounded-label border border-brand-dark bg-bg-primary px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-brand-dark`
+export const adminPacksKicker = 'gm-admin-badge'
 
-export const adminPacksAccentPill = `inline-flex items-center rounded-label border border-brand-dark bg-brand-accent px-2.5 py-1 font-heading text-2xs font-bold uppercase tracking-widest text-brand-dark`
+export const adminPacksAccentPill = 'gm-admin-badge'
 
-export const adminPacksFieldLabel = 'font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary'
+export const adminPacksFieldLabel = 'gm-admin-label'
 
-export const adminPacksSectionDivider = 'border-b border-brand-dark/15'
+export const adminPacksSectionDivider = 'border-b border-[var(--g-line)]'
 
-export const adminPacksImportDropzone = `flex w-full items-center justify-center gap-3 rounded-container border border-dashed border-brand-dark ${adminFrostedSubtle} px-5 py-6 font-body text-sm font-semibold text-brand-secondary transition hover:border-brand-accent hover:bg-bg-primary hover:text-brand-dark`
+export const adminPacksImportDropzone = 'flex w-full items-center justify-center gap-3 rounded-[18px] border border-dashed border-[var(--g-line-strong)] px-5 py-6 text-sm text-[var(--g-muted)] transition-colors hover:border-[var(--g-ink)] hover:text-[var(--g-ink)]'
 
-export const adminPacksChoiceCard = `rounded-container border px-4 py-4 text-left transition-all`
+export const adminPacksChoiceCard = 'rounded-[18px] border px-4 py-4 text-left transition-colors'
 
-export const adminPacksChoiceCardActive = 'border-brand-dark bg-brand-accent text-brand-dark'
+export const adminPacksChoiceCardActive = 'border-[var(--g-ink)] bg-[var(--g-sheet)] text-[var(--g-ink)]'
 
-export const adminPacksChoiceCardIdle = `${adminFrostedSubtle} border-brand-dark/30 text-brand-secondary hover:border-brand-dark/50`
+export const adminPacksChoiceCardIdle = 'border-[var(--g-line-strong)] text-[var(--g-ink-2)] hover:border-[var(--g-ink)]'
 
 /** Flat aliases — keeps legacy import names working inside packs tooling */
-export const fieldClass = `w-full rounded-container border border-brand-dark bg-bg-primary px-4 py-3 font-body text-sm font-semibold text-brand-dark placeholder:text-brand-secondary outline-none transition focus:ring-2 focus:ring-primary/20`
+export const fieldClass = 'gm-admin-field'
 export const fieldLabel = adminPacksFieldLabel
 export const ghostBtn = adminPacksSoftBtn
 export const primaryBtn = adminPacksPrimaryBtn
@@ -62,7 +46,7 @@ export const nestedCardClass = adminPacksNested
 export const innerPanelClass = adminPacksInnerPanel
 export const softKicker = adminPacksKicker
 export const accentBadge = adminPacksAccentPill
-export const neutralBadge = `${adminPacksStatusPill} bg-bg-primary text-brand-secondary`
+export const neutralBadge = 'gm-admin-badge'
 export const iconClass = adminPacksIconBox
 export const sectionDivider = adminPacksSectionDivider
 export const modalShell = adminPacksModalShell

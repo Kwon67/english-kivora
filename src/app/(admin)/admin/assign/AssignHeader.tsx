@@ -2,7 +2,6 @@
 
 import { Send } from 'lucide-react'
 import AdminSectionHeader from '@/features/admin/components/AdminSectionHeader'
-import { primaryBtn } from '@/features/admin/lib/adminUi'
 
 interface AssignHeaderProps {
   groupCount: number
@@ -15,6 +14,6 @@ export default function AssignHeader({ groupCount, templateCount, activeRulesCou
     breadcrumb={[{ label: 'Admin', href: '/admin/dashboard' }, { label: 'Atribuições' }]} title="Atribuições"
     description="A rotina diária é automática e se adapta às dificuldades de cada membro. Use esta área para complementar o plano, organizar grupos ou programar revisões."
     accentLabel={`${groupCount + templateCount + activeRulesCount + questCount} itens organizados`}
-    action={<a href="#assign-form" className={primaryBtn}><Send className="h-4 w-4" />Atribuir tarefa</a>}
+    action={<a href="#assign-form" className="g-pill">Atribuir tarefa<Send size={16} aria-hidden="true" /></a>}
   />
 }

@@ -1,14 +1,5 @@
-import { landingHeroCardClass, landingRadiusLg } from '@/lib/landingStyles'
-import {
-  homeCardClass,
-  homeIconBox,
-  homeIconBoxLg,
-  homeNestedCardClass,
-  homePrimaryButton,
-  homeSecondaryButton,
-  homeSmallPillClass,
-  homeSectionTitleClass,
-} from '@/lib/homeStyles'
+import { landingRadiusLg } from '@/lib/landingStyles'
+import { homeSecondaryButton } from '@/lib/homeStyles'
 
 export const adminDashboardShell = 'relative min-w-0'
 
@@ -16,17 +7,17 @@ export const adminFrostedSurface = 'home-frosted-surface home-frosted-surface-so
 export const adminFrostedSubtle = 'home-frosted-subtle'
 
 /** Hero — offset shadow only */
-export const adminDashboardHero = `${landingHeroCardClass} ${adminFrostedSurface} admin-page-header relative overflow-hidden`
+export const adminDashboardHero = 'gm-admin-head'
 
-export const adminDashboardCard = `${homeCardClass} ${adminFrostedSurface}`
-export const adminDashboardTile = `${homeNestedCardClass} ${adminFrostedSubtle} p-4 sm:p-6`
-export const adminDashboardPill = homeSmallPillClass
-export const adminDashboardSoftBtn = `${homeSecondaryButton} min-h-11`
-export const adminDashboardPrimaryBtn = `${homePrimaryButton} px-5 py-2.5 text-sm font-bold sm:text-base`
-export const adminDashboardIconBox = homeIconBox
-export const adminDashboardIconBoxLg = homeIconBoxLg
-export const adminDashboardSectionTitle = homeSectionTitleClass
-export const adminDashboardPanel = `${adminDashboardCard} p-5 sm:p-7`
+export const adminDashboardCard = 'admin-gm-panel'
+export const adminDashboardTile = 'admin-gm-panel'
+export const adminDashboardPill = 'gm-admin-badge'
+export const adminDashboardSoftBtn = 'g-pill g-pill--ghost g-pill--small'
+export const adminDashboardPrimaryBtn = 'g-pill g-pill--small'
+export const adminDashboardIconBox = 'gm-admin-icon'
+export const adminDashboardIconBoxLg = 'gm-admin-icon'
+export const adminDashboardSectionTitle = 'gm-h2'
+export const adminDashboardPanel = 'admin-gm-panel'
 
 export const adminDashboardMetricStrip = `flex w-full min-w-0 flex-col gap-2.5 overflow-hidden md:flex-row md:items-center md:justify-between ${landingRadiusLg} ${adminFrostedSubtle} border border-brand-dark px-4 py-3 md:gap-4`
 
@@ -42,17 +33,17 @@ export const adminDashboardMetricStripPct =
 export const adminDashboardTelemetryBand = 'admin-metric-band'
 
 
-export const adminDashboardSectionHeader = `flex flex-col gap-4 border-b border-brand-dark/15 pb-5 sm:flex-row sm:items-center sm:justify-between`
+export const adminDashboardSectionHeader = 'flex flex-col gap-4 pb-5 sm:flex-row sm:items-end sm:justify-between'
 
 export const adminDashboardActionTile = `group flex min-h-[56px] items-center justify-between ${landingRadiusLg} ${adminFrostedSubtle} border border-brand-dark px-4 py-3.5 font-heading text-sm font-bold text-brand-dark transition hover:bg-brand-dark hover:text-white`
 
-export const adminDashboardField = `w-full rounded-container border border-brand-dark bg-bg-primary py-2.5 px-3 font-body text-sm font-semibold text-brand-dark outline-none transition focus:ring-2 focus:ring-primary/20`
+export const adminDashboardField = 'gm-admin-field'
 
-export const adminDashboardSpotlightCard = `${landingRadiusLg} ${adminFrostedSubtle} border border-brand-dark px-3 py-3 sm:px-4 sm:py-3.5`
+export const adminDashboardSpotlightCard = 'admin-gm-panel'
 
-export const adminDashboardMemberAvatar = `relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-control border border-brand-dark bg-primary-light font-heading text-sm font-bold text-brand-dark`
+export const adminDashboardMemberAvatar = 'gm-admin-avatar'
 
-export const adminDashboardStatusPill = `inline-flex items-center gap-1.5 rounded-label border border-brand-dark px-2.5 py-1 font-heading text-2xs font-bold uppercase tracking-widest`
+export const adminDashboardStatusPill = 'gm-admin-badge'
 
 /** Admin chrome — flat sidebar aligned with ops deck */
 export const adminSidebarShell =

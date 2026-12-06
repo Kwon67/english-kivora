@@ -7,72 +7,16 @@ import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import {
-  CheckCircle2,
-  Pencil,
-  Keyboard,
-  Layers,
-  Puzzle,
-  Target,
-  Mic,
-  X,
-  Headphones,
-  Trash2,
-  Target as QuestIcon,
-  CalendarClock,
-  ClipboardList,
-  Users,
-  Award,
-} from 'lucide-react'
+import { CheckCircle2, Pencil, Keyboard, Layers, Puzzle, Target, Mic, X, Headphones, Trash2, Target as QuestIcon, CalendarClock, Users, Award } from 'lucide-react'
 import AssignHeader from './AssignHeader'
-import {
-  createAssignment,
-  createAssignmentTemplate,
-  createScheduledReviewRule,
-  createMemberGroup,
-  deleteAssignment,
-  deleteAllAssignments,
-  deleteAssignmentTemplate,
-  deleteMemberGroup,
-  updateMemberGroup,
-  updateScheduledReviewRule,
-  createQuestAction,
-  listQuestsAction,
-  updateQuestAction,
-  deleteQuestAction,
-} from '@/app/actions'
+import { createAssignment, createAssignmentTemplate, createScheduledReviewRule, createMemberGroup, deleteAssignment, deleteAllAssignments, deleteAssignmentTemplate, deleteMemberGroup, updateMemberGroup, updateScheduledReviewRule, createQuestAction, listQuestsAction, updateQuestAction, deleteQuestAction } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import SectionBadge from '@/components/ui/SectionBadge'
-import AdminMetric from '@/features/admin/components/AdminMetric'
-import { AdminMotionItem, AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import {
-  AdminBadge,
-  adminAssignAlertError,
-  adminAssignAlertSuccess,
-  adminAssignIconBox,
-  adminAssignModeCardActive,
-  adminAssignModeCardIdle,
-  adminAssignShell,
-  adminAssignTelemetryBand,
-  adminAssignTicket,
-  adminAssignWeekdayActive,
-  adminAssignWeekdayIdle,
-  dangerBtn,
-  fieldClass,
-  fieldLabel,
-  ghostBtn,
-  innerPanelClass,
-  nestedCardClass,
-  neutralBadge,
-  primaryBtn,
-  sectionDivider,
-} from '@/features/admin/lib/adminAssignUi'
+import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
+import { AdminBadge, adminAssignAlertError, adminAssignAlertSuccess, adminAssignIconBox, adminAssignModeCardActive, adminAssignModeCardIdle, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
 import { homeIconGlyphSm } from '@/lib/homeStyles'
 import { createClient } from '@/lib/supabase/client'
 import { getAppDateString } from '@/lib/timezone'
-import {
-  parseScheduledReviewStatus,
-} from '@/features/review/lib/reviewSchedules'
+import { parseScheduledReviewStatus } from '@/features/review/lib/reviewSchedules'
 import { DEFAULT_REVIEW_SESSION_CARD_LIMIT } from '@/features/review/lib/reviewQueue'
 import { notify } from '@/lib/toast'
 import type { AssignmentTemplate, Card, MemberGroup, Pack, Profile } from '@/types/database.types'
@@ -96,23 +40,18 @@ function AssignSectionHeading({
   badge,
   title,
   description,
-  icon: Icon,
 }: {
   badge: string
   title: string
   description: string
-  icon: LucideIcon
+  icon?: LucideIcon
 }) {
+  const words = title.trim().split(/\s+/)
   return (
-    <div className="mb-5 flex items-start gap-3">
-      <span className={`assign-section-icon ${adminAssignIconBox}`}>
-        <Icon className={homeIconGlyphSm} strokeWidth={1.5} />
-      </span>
-      <div className="min-w-0">
-        <SectionBadge label={badge} animate={false} />
-        <h2 className="mt-2 font-heading text-xl font-bold text-brand-dark sm:text-2xl">{title}</h2>
-        <p className="mt-2 font-body text-sm text-brand-secondary">{description}</p>
-      </div>
+    <div className="gm-admin-section-head">
+      <p className="gm-eyebrow">{badge}</p>
+      <h2 className="gm-h2">{words.slice(0, -1).join(' ')} <em>{words.at(-1)}.</em></h2>
+      <p className="gm-note">{description}</p>
     </div>
   )
 }
@@ -623,37 +562,22 @@ export default function AssignPage() {
   if (loadingData || loadError) return <DataLoadState title="Atribuições" loading={loadingData} onRetry={() => setLoadRevision(value => value + 1)} />
 
   return (
-    <div className={`${adminAssignShell} ${styles.workspace}`}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-full space-y-6 pb-8 sm:space-y-8">
-<AdminMotionSection>
+    <div className="gm gm--wide gm-admin gm-admin-tools gm-admin-assign" data-granola="admin">
           <AssignHeader
             groupCount={memberGroups.length}
             templateCount={assignmentTemplates.length}
             activeRulesCount={activeScheduledReviews}
             questCount={activeQuests}
           />
-        </AdminMotionSection>
 
-<details className="workspace-disclosure"><summary>Resumo das atribuições</summary><AdminMotionSection className={adminAssignTelemetryBand} stagger>
-          <AdminMotionItem>
-            <AdminMetric tone="tutor" label="Grupos" value={String(memberGroups.length)} icon={Users} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="grammar" label="Templates" value={String(assignmentTemplates.length)} icon={ClipboardList} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="review" label="Regras ativas" value={String(activeScheduledReviews)} icon={CalendarClock} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="achievement" label="Missões" value={String(activeQuests)} icon={QuestIcon} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="listening" label="Membros" value={String(members.length)} icon={Users} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="vocabulary" label="Packs" value={String(packs.length)} icon={Layers} />
-          </AdminMotionItem>
-        </AdminMotionSection></details>
+        <dl className="gm-stats gm-admin-stats" aria-label="Resumo das atribuições">
+          <div><dt>Membros</dt><dd>{members.length}</dd></div>
+          <div><dt>Packs</dt><dd>{packs.length}</dd></div>
+          <div><dt>Grupos</dt><dd>{memberGroups.length}</dd></div>
+          <div><dt>Modelos</dt><dd>{assignmentTemplates.length}</dd></div>
+          <div><dt>Regras ativas</dt><dd>{activeScheduledReviews}</dd></div>
+          <div><dt>Missões</dt><dd>{activeQuests}</dd></div>
+        </dl>
 
         {errorMsg && <div role="alert" className={adminAssignAlertError}>{errorMsg}</div>}
 
@@ -1144,7 +1068,6 @@ export default function AssignPage() {
           }}
         />
       )}
-</div>
     </div>
   )
 }
