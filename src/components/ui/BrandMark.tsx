@@ -18,7 +18,7 @@ export default function BrandMark({
   return (
     <div className={`flex min-w-0 flex-col items-start ${className}`.trim()}>
       <Image src={`/brand/kivora-${asset}${variant}.svg`} alt="Kivora English"
-        width={compact ? 30 : 126} height={36} unoptimized />
+        width={compact ? 29 : 126} height={36} unoptimized />
       {!compact && showSubtitle && subtitle && (
         <div className={`hidden sm:block truncate text-[11px] font-medium ${subtitleClassName} ${tone === 'light' ? 'text-white/70' : 'text-brand-secondary'}`}>
           {subtitle}
