@@ -19,6 +19,7 @@ import ParallaxScene from './ParallaxScene'
 import Scenery from './Scenery'
 import RisingStatement from './RisingStatement'
 import LandingMotion from './LandingMotion'
+import HeaderMotion from './HeaderMotion'
 import TutorFix from './TutorFix'
 import MemoryCard from './MemoryCard'
 import DayCards from './DayCards'
@@ -96,7 +97,13 @@ function Proof() {
       <section className={styles.band} aria-labelledby="band-title">
         <h2 id="band-title">Tudo que você precisa pra destravar o inglês</h2>
         <ul className={styles.facts} data-facts>
-          {facts.map(fact => <li key={fact.value}><strong>{fact.value}</strong><span>{fact.label}</span></li>)}
+          {facts.map(fact => (
+            <li key={fact.value}>
+              {/* Screen readers get the value once; the visible copy is the one that scrambles into place. */}
+              <strong><span className="sr-only">{fact.value}</span><span aria-hidden="true" data-scramble={fact.value}>{fact.value}</span></strong>
+              <span>{fact.label}</span>
+            </li>
+          ))}
         </ul>
       </section>
     </>
@@ -201,24 +208,24 @@ function Features() {
         <Cta />
       </div>
       <div className={styles.featureGrid}>
-        <article>
-          <h3 data-rise>Vira app no celular</h3>
-          <p data-rise=".08">Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
+        <article data-feature>
+          <h3>Vira app no celular</h3>
+          <p>Adicione a Kivora à tela inicial e pratique como num aplicativo.</p>
           <AppPhone />
         </article>
-        <article>
-          <h3 data-rise>Ouça antes de falar</h3>
-          <p data-rise=".08">As frases têm áudio para treinar o ouvido e a pronúncia.</p>
+        <article data-feature>
+          <h3>Ouça antes de falar</h3>
+          <p>As frases têm áudio para treinar o ouvido e a pronúncia.</p>
           <ListenWave />
         </article>
-        <article>
-          <h3 data-rise>Revisões que se adaptam</h3>
-          <p data-rise=".08">Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
+        <article data-feature>
+          <h3>Revisões que se adaptam</h3>
+          <p>Marque De novo, Difícil, Lembrei ou Fácil, e o intervalo muda pra você.</p>
           <ReviewDeck />
         </article>
-        <article>
-          <h3 data-rise>Do seu jeito</h3>
-          <p data-rise=".08">Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
+        <article data-feature>
+          <h3>Do seu jeito</h3>
+          <p>Converse com o tutor por voz ou por texto, no ritmo que preferir.</p>
           <ModeChat />
         </article>
       </div>
@@ -282,6 +289,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         </main>
         <Footer />
         <LandingMotion />
+        <HeaderMotion />
         <LandingTracking />
       </div>
     </JourneyMotion>
