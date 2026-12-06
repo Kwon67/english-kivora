@@ -93,6 +93,7 @@
 .stage[data-signal] :global(.iso-wire path) { stroke: var(--k-olive); stroke-dasharray: 3 5; animation: clockSignal .7s linear; }
 @keyframes clockSignal { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 
+@media (hover: none) { .keysHint { display: none; } }
 @media (max-width: 720px) {
   .window { padding-inline: 8px; border-radius: 20px; }
   .bar, .foot { padding-inline: 6px; }
