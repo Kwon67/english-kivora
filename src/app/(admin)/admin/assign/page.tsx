@@ -12,8 +12,7 @@ import AssignHeader from './AssignHeader'
 import { createAssignment, createAssignmentTemplate, createScheduledReviewRule, createMemberGroup, deleteAssignment, deleteAllAssignments, deleteAssignmentTemplate, deleteMemberGroup, updateMemberGroup, updateScheduledReviewRule, createQuestAction, listQuestsAction, updateQuestAction, deleteQuestAction } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import { AdminBadge, adminAssignAlertError, adminAssignAlertSuccess, adminAssignIconBox, adminAssignModeCardActive, adminAssignModeCardIdle, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
+import { AdminBadge, adminAssignAlertError, adminAssignAlertSuccess, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
 import { createClient } from '@/lib/supabase/client'
 import { getAppDateString } from '@/lib/timezone'
 import { parseScheduledReviewStatus } from '@/features/review/lib/reviewSchedules'
@@ -651,26 +650,23 @@ export default function AssignPage() {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <label className={`${fieldLabel} ml-1`}>Modo de Jogo</label>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <fieldset className="gm-admin-modes">
+          <legend className={fieldLabel}>Modo de jogo</legend>
+          <div className="gm-admin-mode-grid">
             {gameModes.map((mode) => {
               const Icon = mode.icon
               const active = selectedAssignmentGameMode === mode.value
               return (
-                <label key={mode.value} className="cursor-pointer">
-                  <input type="radio" name="game_mode" value={mode.value} checked={active} onChange={() => setSelectedAssignmentGameMode(mode.value as 'multiple_choice' | 'flashcard' | 'typing' | 'matching' | 'listening' | 'speaking')} className="sr-only peer" />
-                  <div className={`peer-focus-visible:outline-2 peer-focus-visible:outline-primary peer-focus-visible:outline-offset-2 ${active ? adminAssignModeCardActive : adminAssignModeCardIdle}`}>
-                    <div className={adminAssignIconBox}>
-                      <Icon className={homeIconGlyphSm} strokeWidth={1.5} />
-                    </div>
-                    <p className={`mt-3 font-heading text-xs font-semibold uppercase tracking-wide ${active ? 'text-brand-dark' : 'text-brand-secondary'}`}>{mode.label}</p>
-                  </div>
+                <label key={mode.value} className="gm-admin-mode" data-on={active || undefined}>
+                  <input type="radio" name="game_mode" value={mode.value} checked={active} onChange={() => setSelectedAssignmentGameMode(mode.value as 'multiple_choice' | 'flashcard' | 'typing' | 'matching' | 'listening' | 'speaking')} className="sr-only" />
+                  <Icon aria-hidden strokeWidth={1.6} />
+                  <span>{mode.label}</span>
+                  <span className="gm-admin-mode-dot" aria-hidden />
                 </label>
               )
             })}
           </div>
-        </div>
+        </fieldset>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">

@@ -81,6 +81,7 @@
 .premium-theme .gm-row-end { display: inline-flex; align-items: center; gap: 10px; color: var(--g-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .premium-theme .gm-row-arrow { flex: none; color: var(--g-ink); }
 .premium-theme a.gm-row::after, .premium-theme .gm-row a.gm-row-cover::after { content: ''; position: absolute; inset: 0; }
+.premium-theme .gm-row:has(a.gm-row-cover) :is(button, a:not(.gm-row-cover), input, select, summary) { position: relative; z-index: 1; }
 .premium-theme .gm-row[data-state='done'] .gm-row-title { color: var(--g-muted); }
 .premium-theme .gm-row[data-state='current'] .gm-row-index { color: var(--g-olive); }
 .premium-theme .gm-row[data-state='current'] .gm-row-index::before { content: ''; display: block; width: 7px; height: 7px; margin: 0 0 6px; border-radius: 50%; background: var(--g-lime); box-shadow: 0 0 0 1px color-mix(in oklab, var(--g-olive) 30%, transparent); }
