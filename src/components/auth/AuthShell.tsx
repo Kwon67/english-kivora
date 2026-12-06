@@ -32,7 +32,7 @@ export default function AuthShell({ title, eyebrow, description, children, curre
 }) {
   const other = current ? switches[current] : null
   return (
-    <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`}>
+    <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`} data-auth-page={current}>
       <GranolaLite />
 
       <header className={styles.bar}>
