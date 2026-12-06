@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import { publicSiteOrigin } from '@/lib/publicSite'
 import { publicFonts } from '@/components/public/publicFonts'
 import KivoraLanding from '@/components/landing/kivora/KivoraLanding'
+import { brandAsset } from '@/lib/brandAssets'
 
 const socialImage = {
-  url: publicSiteOrigin + '/images/kivora-social-2026.png?v=6',
+  url: publicSiteOrigin + brandAsset('/images/kivora-social-2026.png'),
   width: 1200,
   height: 630,
   alt: 'Kivora English',

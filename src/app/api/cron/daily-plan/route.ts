@@ -8,6 +8,7 @@ import type { Tables } from '@/types/database.types'
 import { isPersonalLearningEnabled, processPersonalLearningJob } from '@/features/learning/lib/personalLearning'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { classifyPushSendError, getPushStatusCode } from '@/features/notifications/lib/pushSendErrors'
+import { brandAsset } from '@/lib/brandAssets'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -124,8 +125,8 @@ export async function GET(request: Request) {
           JSON.stringify({
             title: 'Kivora Inglês',
             body: buildPlanMessage(result.level, result.activities.length),
-            icon: '/pwa-192x192.png',
-            badge: '/notification-badge-96.png',
+            icon: brandAsset('/pwa-192x192.png'),
+            badge: brandAsset('/notification-badge-96.png'),
             url: '/home',
             tag: `daily-plan-${today}`,
           })

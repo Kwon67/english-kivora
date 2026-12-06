@@ -1,4 +1,5 @@
 import * as webpush from 'web-push'
+import { brandAsset } from '@/lib/brandAssets'
 
 type PushKeys = {
   p256dh: string
@@ -64,8 +65,8 @@ export async function sendPushNotification(subscription: PushSubscriptionInput, 
   return webpush.sendNotification(
     subscription,
     JSON.stringify({
-      icon: '/icon-192.png',
-      badge: '/notification-badge-96.png',
+      icon: brandAsset('/icon-192.png'),
+      badge: brandAsset('/notification-badge-96.png'),
       url: '/home',
       ...payload,
     })

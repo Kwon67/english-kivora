@@ -11,6 +11,7 @@ import SiteAnalytics from '@/components/layout/SiteAnalytics';
 import SitePointer from '@/components/layout/SitePointer';
 import PWAExperience from '@/features/pwa/components/PWAExperience';
 import { BRAND_PAPER } from '@/lib/brandColors';
+import { brandAsset } from '@/lib/brandAssets'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -46,11 +47,11 @@ export const metadata: Metadata = {
     title: 'Kivora English | Aprenda inglês com prática diária',
     description: 'Plataforma de aprendizado de inglês.',
     siteName: 'Kivora English',
-    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=6'],
+    images: [publicSiteOrigin + brandAsset('/images/kivora-social-2026.png')],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=6'],
+    images: [publicSiteOrigin + brandAsset('/images/kivora-social-2026.png')],
     title: 'Kivora English',
     description: 'Aprenda inglês com prática diária.',
   },
@@ -61,11 +62,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg?v=6', type: 'image/svg+xml' },
-      { url: '/icon-192.png?v=6', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512.png?v=6', sizes: '512x512', type: 'image/png' }
+      { url: brandAsset('/favicon.svg'), type: 'image/svg+xml' },
+      { url: brandAsset('/icon-192.png'), sizes: '192x192', type: 'image/png' },
+      { url: brandAsset('/icon-512.png'), sizes: '512x512', type: 'image/png' }
     ],
-    apple: [{ url: '/apple-touch-icon.png?v=6', sizes: '180x180', type: 'image/png' }]
+    apple: [{ url: brandAsset('/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }]
   },
   formatDetection: {
     telephone: false,

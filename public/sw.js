@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-06-nova-logo'
+const SW_VERSION = '2026-12-06-logo-v7'
 const STATIC_CACHE = `kivora-static-${SW_VERSION}`
 const RUNTIME_CACHE = `kivora-runtime-${SW_VERSION}`
 const TTS_CACHE = 'kivora-tts-2026-11-11-01'
@@ -10,14 +10,14 @@ const TTS_MAX_ENTRIES = 60
 const PRECACHE_URLS = [
   OFFLINE_URL,
   '/images/paper-grain.png',
-  '/brand/kivora-logo.svg',
-  '/brand/kivora-mark.svg',
+  '/brand/kivora-logo.svg?v=7',
+  '/brand/kivora-mark.svg?v=7',
   '/manifest.webmanifest',
-  '/icon-192.png?v=6',
-  '/icon-512.png?v=6',
-  '/notification-badge-96.png',
-  '/apple-touch-icon.png?v=6',
-  '/favicon.svg?v=6',
+  '/icon-192.png?v=7',
+  '/icon-512.png?v=7',
+  '/notification-badge-96.png?v=7',
+  '/apple-touch-icon.png?v=7',
+  '/favicon.svg?v=7',
 ]
 
 function isSameOrigin(url) {
@@ -183,8 +183,8 @@ self.addEventListener('push', (event) => {
   const notificationOptions = {
     body,
     tag,
-    icon: typeof data.icon === 'string' ? data.icon : '/icon-192.png?v=6',
-    badge: typeof data.badge === 'string' ? data.badge : '/notification-badge-96.png',
+    icon: typeof data.icon === 'string' ? data.icon : '/icon-192.png?v=7',
+    badge: typeof data.badge === 'string' ? data.badge : '/notification-badge-96.png?v=7',
     data: {
       url,
       receivedAt: Date.now(),

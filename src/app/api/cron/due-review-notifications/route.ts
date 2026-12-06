@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getAppDateString } from '@/lib/timezone'
 import type { Tables } from '@/types/database.types'
 import { classifyPushSendError, getPushStatusCode } from '@/features/notifications/lib/pushSendErrors'
+import { brandAsset } from '@/lib/brandAssets'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -108,8 +109,8 @@ export async function GET(request: Request) {
                 : summary.totalDue === 1
                   ? 'Você tem 1 revisão vencida esperando por você.'
                   : `Você tem ${summary.totalDue} revisões vencidas esperando por você.`,
-            icon: '/pwa-192x192.png',
-            badge: '/notification-badge-96.png',
+            icon: brandAsset('/pwa-192x192.png'),
+            badge: brandAsset('/notification-badge-96.png'),
             url: '/review',
             tag: `due-review-${today}`,
           })

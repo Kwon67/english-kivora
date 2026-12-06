@@ -14,6 +14,7 @@ import {
   Section,
   Text,
 } from 'react-email'
+import { brandAsset } from '@/lib/brandAssets'
 import {
   BRAND_ON_PRIMARY,
   BRAND_PRIMARY,
@@ -77,7 +78,7 @@ export default function WeeklyReport({
         <Container style={styles.container}>
           <Section style={styles.header}>
             <Img
-              src={`${appUrl}/brand/kivora-logo.png`}
+              src={`${appUrl}${brandAsset('/brand/kivora-logo.png')}`}
               width="140"
               height="40"
               alt="Kivora English"

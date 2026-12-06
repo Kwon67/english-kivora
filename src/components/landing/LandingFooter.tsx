@@ -6,6 +6,7 @@ import PushpinTearFooter from '@/components/ui/pushpin-tear-footer'
 import { saveRegistrationEmail } from '@/features/auth/lib/registrationEmailDraft'
 import { contactEmail as email } from '@/lib/publicSite'
 import styles from './LandingFooter.module.css'
+import { brandAsset } from '@/lib/brandAssets'
 
 export default function LandingFooter({ year }: { year: number }) {
   return (
@@ -14,7 +15,7 @@ export default function LandingFooter({ year }: { year: number }) {
       contactId="contato"
       className={styles.poster}
       locale="pt-BR"
-      brand={<Image src="/brand/kivora-type.svg" className={styles.signature} width={273} height={74} alt="" unoptimized />}
+      brand={<Image src={brandAsset('/brand/kivora-type.svg')} className={styles.signature} width={273} height={74} alt="" unoptimized />}
       name="Kivora English"
       logo={<BrandMark compact tone="default" />}
       logoHref="#main-content"

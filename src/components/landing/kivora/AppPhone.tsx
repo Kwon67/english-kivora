@@ -6,6 +6,7 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './AppPhone.module.css'
+import { brandAsset } from '@/lib/brandAssets'
 
 /** Each beat of the little film, how long it holds and, when the finger taps, where on the 174 × 366 screen. */
 const steps = [
@@ -32,7 +33,7 @@ const still = steps.findIndex(step => step.name === 'app')
 
 function Mark({ size }: { size: number }) {
   // eslint-disable-next-line @next/next/no-img-element -- a tiny static mark inside a decorative mock
-  return <img src="/brand/kivora-mark.svg" alt="" width={size} height={Math.round(size * 396 / 317)} draggable={false} />
+  return <img src={brandAsset('/brand/kivora-mark.svg')} alt="" width={size} height={Math.round(size * 396 / 317)} draggable={false} />
 }
 
 /**
