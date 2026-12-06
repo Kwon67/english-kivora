@@ -298,7 +298,7 @@ export default async function AdminReportsPage() {
 
       <dl className="gm-stats gm-stats--four" aria-label="Resumo dos últimos 30 dias">
         <div><dt>Notas SRS 3 ou mais</dt><dd>{reviews.length ? <>{successRate}<small>%</small></> : '—'}</dd></div>
-        <div><dt>Nota média SRS</dt><dd>{reviews.length ? <>{averageQuality.toFixed(1)}<small>/5</small></> : '—'}</dd></div>
+        <div><dt>Nota média SRS</dt><dd>{reviews.length ? <>{averageQuality.toFixed(1).replace(".", ",")}<small>/5</small></> : '—'}</dd></div>
         <div><dt>Cards revisados hoje</dt><dd>{todayReviews.length}</dd></div>
         <div><dt>Sessões</dt><dd>{typedRecentSessions.length}</dd></div>
       </dl>
@@ -404,7 +404,7 @@ export default async function AdminReportsPage() {
                       <tr key={row.id} className="report-member">
                         <td data-label="Membro" className="gm-admin-cell-name">{row.username}</td>
                         <td data-label="Cards revisados" className="text-center">{row.reviews}</td>
-                        <td data-label="Nota média SRS" className="text-center">{row.reviews ? `${row.averageQuality.toFixed(1)}/5` : '—'}</td>
+                        <td data-label="Nota média SRS" className="text-center">{row.reviews ? `${row.averageQuality.toFixed(1).replace(".", ",")}/5` : '—'}</td>
                         <td data-label="Notas 3 ou mais" className="text-center">{row.reviews ? `${row.goodRate}%` : '—'}</td>
                         <td data-label="Maior repetição" className="text-center">{row.bestRepetition}</td>
                       </tr>
