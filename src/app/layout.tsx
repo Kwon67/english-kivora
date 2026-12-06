@@ -46,11 +46,11 @@ export const metadata: Metadata = {
     title: 'Kivora English | Aprenda inglês com prática diária',
     description: 'Plataforma de aprendizado de inglês.',
     siteName: 'Kivora English',
-    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=5'],
+    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=6'],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=5'],
+    images: [publicSiteOrigin + '/images/kivora-social-2026.png?v=6'],
     title: 'Kivora English',
     description: 'Aprenda inglês com prática diária.',
   },
@@ -61,11 +61,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg?v=5', type: 'image/svg+xml' },
-      { url: '/icon-192.png?v=5', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512.png?v=5', sizes: '512x512', type: 'image/png' }
+      { url: '/favicon.svg?v=6', type: 'image/svg+xml' },
+      { url: '/icon-192.png?v=6', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png?v=6', sizes: '512x512', type: 'image/png' }
     ],
-    apple: [{ url: '/apple-touch-icon.png?v=5', sizes: '180x180', type: 'image/png' }]
+    apple: [{ url: '/apple-touch-icon.png?v=6', sizes: '180x180', type: 'image/png' }]
   },
   formatDetection: {
     telephone: false,

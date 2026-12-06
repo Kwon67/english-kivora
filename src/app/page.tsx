@@ -4,7 +4,7 @@ import { publicFonts } from '@/components/public/publicFonts'
 import KivoraLanding from '@/components/landing/kivora/KivoraLanding'
 
 const socialImage = {
-  url: publicSiteOrigin + '/images/kivora-social-2026.png?v=5',
+  url: publicSiteOrigin + '/images/kivora-social-2026.png?v=6',
   width: 1200,
   height: 630,
   alt: 'Kivora English',

@@ -32,7 +32,7 @@ const still = steps.findIndex(step => step.name === 'app')
 
 function Mark({ size }: { size: number }) {
   // eslint-disable-next-line @next/next/no-img-element -- a tiny static mark inside a decorative mock
-  return <img src="/brand/kivora-mark.svg" alt="" width={size} height={Math.round(size * 52 / 44)} draggable={false} />
+  return <img src="/brand/kivora-mark.svg" alt="" width={size} height={Math.round(size * 396 / 317)} draggable={false} />
 }
 
 /**

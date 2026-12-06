@@ -112,7 +112,7 @@ export default function ModeChat() {
         ))}
         {phase >= 3 && (
           <div key={`tutor-${play.run}`} className={styles.tutorRow}>
-            <span className={styles.tutorAvatar} aria-hidden="true"><Image src="/brand/kivora-mark.svg" alt="" width={13} height={15} unoptimized /></span>
+            <span className={styles.tutorAvatar} aria-hidden="true"><Image src="/brand/kivora-mark.svg" alt="" width={12} height={15} unoptimized /></span>
             {phase === 3
               ? <p className={styles.msg} data-from="tutor" aria-label="O tutor está digitando"><span className={styles.typingDots}><i /><i /><i /></span></p>
               : <p className={styles.msg} data-from="tutor" data-reply><span>{line.lead}</span> <strong lang="en">{line.line}</strong></p>}
