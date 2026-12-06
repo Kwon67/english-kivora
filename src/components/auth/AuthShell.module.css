@@ -240,4 +240,24 @@
   .card { border-radius: 20px; padding: 0 18px 24px; }
   .windowBar { margin-inline: -18px; padding-inline: 16px; }
   .foot { flex-direction: column; justify-content: center; text-align: center; }
+
+  .page[data-auth-page="/register"] {
+    & .main { padding-block: 18px 24px; }
+    & .badge { display: none; }
+    & h1.title { margin: 0 0 8px; font-size: clamp(38px, 10vw, 46px); line-height: 1; }
+    & .description { font-size: 15px; line-height: 1.4; }
+    & .tilt { margin-top: 18px; }
+    & .card { padding-bottom: 16px; }
+    & .windowBar { margin-bottom: 14px; padding-block: 9px; }
+    & .fields fieldset { gap: 12px; }
+    & .meter { gap: 4px; margin-top: -4px; }
+    & .foot { margin-top: 20px; }
+
+    & .fields div:global(.Input) { min-height: 46px; padding: 0; border-radius: 12px; }
+    & .fields div:global(.Input) input { min-height: 44px; padding-inline: 12px; }
+    & .fields div:global(.Input):has(~ button) input { padding-right: 48px; }
+    & .fields div:global(.Input):has(~ .match) input { padding-right: 72px; }
+    & .fields :global(.Input) ~ button { width: 44px; justify-content: center; padding: 0; }
+    & .fields button[type="submit"] { min-height: 46px; margin-top: 0; }
+  }
 }
