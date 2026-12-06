@@ -1236,7 +1236,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 1px solid var(--g-olive);
   border-radius: 999px; background: var(--g-olive); color: var(--g-paper); font: 500 1rem/1 var(--g-sans); box-shadow: none;
 }
-.premium-theme .gm-exercises :is(.btn-primary, .premium-primary):disabled { opacity: .4; }
+.premium-theme .gm.gm-exercises :is(.btn-primary, .premium-primary):disabled { border-color: var(--g-line-strong); background: transparent; color: var(--g-muted); opacity: 1; box-shadow: none; cursor: not-allowed; }
 .premium-theme .gm-exercises :is(.btn-ghost, .workspace-button-outline, .workspace-button) {
   min-height: 52px; border: 1px solid var(--g-line-strong); border-radius: 999px; background: transparent; color: var(--g-ink); box-shadow: none;
 }
@@ -1334,3 +1334,36 @@
 @keyframes gm-char-in { from { opacity: 0; transform: translate3d(0, 40%, 0) rotate(-6deg); } }
 @keyframes gm-char-float { to { transform: translate3d(0, -8px, 0); } }
 @keyframes gm-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Speaking (Fala) inside lessons and guided review: the phrase is the page, set in serif with no box; the mic is an
+ * ink disc that breathes a lime ring while idle and pulses while it listens. Transform and opacity only.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions { text-align: left; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions h2 { margin-top: 10px; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions h2 em { font-style: italic; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-listen { align-items: flex-start; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase { padding: 18px 0 0; border: 0; border-top: 1px solid var(--g-line); border-radius: 0; background: transparent; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase-en { margin-bottom: 6px; color: var(--g-ink); font: 400 clamp(1.625rem, 6vw, 2.25rem)/1.18 var(--g-serif) !important; letter-spacing: -.02em; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase-en + p { color: var(--g-muted); font-size: 1rem; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-listen > p { color: var(--g-muted); font-weight: 400; }
+.premium-theme .gm-exercises [data-tone='speaking'] .speech-record { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--g-line); }
+.premium-theme .gm-exercises .speech-mic {
+  isolation: isolate; width: 96px; height: 96px; background: var(--g-ink) !important; color: var(--g-paper) !important; box-shadow: none !important;
+  transform: none; transition: transform .45s var(--g-spring, cubic-bezier(.34, 1.56, .64, 1)), opacity .2s var(--g-ease);
+}
+.premium-theme .gm-exercises .speech-mic > span { display: none; }
+.premium-theme .gm-exercises .speech-mic::before, .premium-theme .gm-exercises .speech-mic::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 50%; background: var(--g-lime); opacity: 0; pointer-events: none;
+}
+.premium-theme .gm-exercises .speech-mic[data-state='listening'] { background: var(--g-olive) !important; transform: scale(1.06); }
+.premium-theme .gm-exercises .speech-mic[data-state='arming'] { transform: scale(.96); }
+.premium-theme .gm-exercises .speech-mic[data-state='done'] { background: var(--g-sheet) !important; color: var(--g-muted) !important; }
+.premium-theme .gm-exercises .speech-mic:active:not(:disabled) { transform: scale(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm-exercises .speech-mic[data-state='idle']::before { animation: gm-mic-breathe 2.6s var(--g-ease) infinite; }
+  .premium-theme .gm-exercises .speech-mic[data-state='listening']::before { animation: gm-mic-wave 1.4s cubic-bezier(.2, .7, .3, 1) infinite; }
+  .premium-theme .gm-exercises .speech-mic[data-state='listening']::after { animation: gm-mic-wave 1.4s cubic-bezier(.2, .7, .3, 1) .7s infinite; }
+}
+@keyframes gm-mic-breathe { 0%, 100% { opacity: 0; transform: scale(1); } 50% { opacity: .55; transform: scale(1.18); } }
+@keyframes gm-mic-wave { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }

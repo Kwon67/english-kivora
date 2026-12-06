@@ -9,13 +9,8 @@ import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ListeningMode from '@/features/game/components/ListeningMode'
 import MatchingGame from '@/features/game/components/MatchingGame'
 import AudioButton from '@/components/ui/AudioButton'
-import { getReviewModeLabel } from '@/features/review/lib/reviewModes'
 import { worstPracticeOutcome, type PracticeOutcome } from '@/features/review/lib/practiceOutcome'
-import {
-  SPEECH_FALLBACK_NOTICE,
-  hasSpeechRecognitionSupport,
-  resolvePlayableMode,
-} from '@/features/game/lib/speechSupport'
+import { SPEECH_FALLBACK_NOTICE, hasSpeechRecognitionSupport, resolvePlayableMode } from '@/features/game/lib/speechSupport'
 import type { Card, GameMode } from '@/types/database.types'
 
 type ReviewModePracticeProps = {
@@ -146,9 +141,6 @@ export default function ReviewModePractice({
 
   return (
     <div className="review-mode-practice gm-mode">
-      {mode !== 'flashcard' ? (
-        <p className="gm-tag" data-tone="new">{getReviewModeLabel(playedMode)}</p>
-      ) : null}
       {isSpeechFallback ? <p className="gm-note">{SPEECH_FALLBACK_NOTICE}</p> : null}
 
       {mode === 'flashcard' ? (
