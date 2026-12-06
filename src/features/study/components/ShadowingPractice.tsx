@@ -40,14 +40,14 @@ export default function ShadowingPractice({ text, voiceName }: { text: string; v
     try { window.speechSynthesis.speak(speech) }
     catch { utterance.current = null; setPlaying(false); setMessage('A voz do dispositivo não está disponível. Você pode continuar pela transcrição.') }
   }
-  return <details className="study-insight" onToggle={event => { if (!event.currentTarget.open) { if (utterance.current) stop(); window.dispatchEvent(new Event(AUDIO_STOP_EVENT)) } }}>
+  return <details className="gm-fold" onToggle={event => { if (!event.currentTarget.open) { if (utterance.current) stop(); window.dispatchEvent(new Event(AUDIO_STOP_EVENT)) } }}>
     <summary>Repetir com o áudio · opcional</summary>
     <p>Depois de compreender, ouça o trecho e repita acompanhando o ritmo. Use a transcrição se precisar. Esta prática não grava nem avalia sua pronúncia.</p>
     <details><summary>Ver transcrição</summary><p lang="en">{text}</p></details>
     {recorded && <AudioButton fallbackText={text} voice={voiceName} label="Ouvir gravação" />}
-    {voice ? <div className="flex flex-wrap items-center gap-3 py-3">
-      <button type="button" className="product-text-link" onClick={playing ? stop : play}>{playing ? 'Parar áudio' : 'Ouvir trecho'}</button>
-      <label className="flex items-center gap-2">Velocidade da voz local <select value={speed} disabled={playing} onChange={event => setSpeed(event.target.value)}><option value="0.7">Lenta</option><option value="0.85">Moderada</option><option value="1">Normal</option></select></label>
+    {voice ? <div className="gm-inline-links">
+      <button type="button" className="gm-link" onClick={playing ? stop : play}>{playing ? 'Parar áudio' : 'Ouvir trecho'}</button>
+      <label className="gm-select">Velocidade da voz local <select value={speed} disabled={playing} onChange={event => setSpeed(event.target.value)}><option value="0.7">Lenta</option><option value="0.85">Moderada</option><option value="1">Normal</option></select></label>
     </div> : <p>Sem voz local em inglês disponível neste navegador. A transcrição continua acessível.</p>}
     <p role="status">{message}</p>
   </details>

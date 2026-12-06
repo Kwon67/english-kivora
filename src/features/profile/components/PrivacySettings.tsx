@@ -2,15 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Download, Loader2, ShieldAlert, Trash2 } from 'lucide-react'
+import { Download, Loader2, Trash2 } from 'lucide-react'
 import { deleteAccountAction, exportUserDataAction } from '@/app/privacy-actions'
 import { notify } from '@/lib/toast'
-import styles from './Settings.module.css'
-import {
-  settingsCard,
-  settingsSoftBtn,
-  settingsTile,
-} from '@/features/profile/lib/settingsPageUi'
 
 const CONFIRM_WORD = 'EXCLUIR'
 
@@ -85,100 +79,74 @@ export default function PrivacySettings() {
   }
 
   return (
-    <section className={settingsCard} aria-labelledby="privacy-settings-title">
-      <h2 id="privacy-settings-title" className="font-heading text-lg font-bold text-brand-dark">
-        Seus dados
-      </h2>
-      <p className="mt-2 font-body text-sm leading-relaxed text-brand-secondary">
-        Baixe uma cópia dos seus dados ou solicite a exclusão da conta.
-      </p>
+    <section className="gm-settings-group" aria-labelledby="privacy-settings-title">
+      <h2 id="privacy-settings-title" className="gm-h2">Seus <em>dados.</em></h2>
+      <p className="gm-note">Baixe uma cópia dos seus dados ou solicite a exclusão da conta.</p>
 
-      <div className={`${settingsTile} mt-5`}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="font-heading text-sm font-bold text-brand-dark">Exportar meus dados</p>
-            <p className="mt-1 font-body text-sm leading-relaxed text-brand-secondary">
-              Baixe um arquivo JSON com seu perfil, rotina, revisões e histórico.
-            </p>
+      <div className="gm-settings-list">
+        <div className="gm-setting">
+          <div className="gm-setting-row">
+            <div className="gm-setting-copy">
+              <p className="gm-setting-title">Exportar meus dados</p>
+              <p className="gm-setting-desc">Baixe um arquivo JSON com seu perfil, rotina, revisões e histórico.</p>
+            </div>
+            <button type="button" onClick={handleExport} disabled={isExporting} className="g-pill g-pill--ghost g-pill--small">
+              {isExporting ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <Download size={15} />}
+              {isExporting ? 'Preparando' : 'Exportar'}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={isExporting}
-            className={`${settingsSoftBtn} w-full shrink-0 disabled:opacity-60 sm:w-auto`}
-          >
-            {isExporting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Download className="h-4 w-4" />}
-            {isExporting ? 'Preparando' : 'Exportar'}
-          </button>
+          {exportFeedback && <p className="gm-feedback" role={exportFeedback.state === 'error' ? 'alert' : 'status'} data-state={exportFeedback.state}>{exportFeedback.text}</p>}
         </div>
-        {exportFeedback && <p className={`${styles.feedback} mt-3`} role={exportFeedback.state === 'error' ? 'alert' : 'status'} data-state={exportFeedback.state}>{exportFeedback.text}</p>}
-      </div>
 
-      <div className={`${settingsTile} mt-3 border-[var(--color-error)]/30`}>
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-error)]" strokeWidth={1.5} />
-          <div className="min-w-0 flex-1">
-            <p className="font-heading text-sm font-bold text-brand-dark">Excluir minha conta</p>
-            <p className="mt-1 font-body text-sm leading-relaxed text-brand-secondary">
-              Apaga permanentemente seu perfil, rotina, revisões e progresso. Não dá para desfazer.
-            </p>
-
-            {showDelete ? (
-              <div className="mt-4">
-                <label
-                  htmlFor="delete-confirmation"
-                  className="block font-body text-xs font-semibold text-brand-secondary"
-                >
-                  Digite <span className="font-bold text-brand-dark">{CONFIRM_WORD}</span> para confirmar
-                </label>
-                <input
-                  id="delete-confirmation"
-                  ref={deleteInput}
-                  type="text"
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.target.value)}
-                  autoComplete="off"
-                  className={`mt-2 min-h-11 w-full rounded-control border border-brand-dark/30 bg-bg-card px-3 font-body text-sm text-brand-dark`}
-                />
-
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={handleDelete}
-                    disabled={!canDelete || isDeleting}
-                    className={`${settingsSoftBtn} w-full border-[var(--color-error)]/40 text-[var(--color-error)] hover:bg-error-soft disabled:opacity-50 sm:w-auto`}
-                  >
-                    {isDeleting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Trash2 className="h-4 w-4" />}
-                    Excluir permanentemente
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      restoreFocus.current = true
-                      setDeleteError('')
-                      setShowDelete(false)
-                      setConfirmation('')
-                    }}
-                    disabled={isDeleting}
-                    className={`${settingsSoftBtn} w-full disabled:opacity-60 sm:w-auto`}
-                  >
-                    Cancelar
-                  </button>
-                </div>
-                {deleteError && <p className={`${styles.feedback} mt-3`} role="alert" data-state="error">{deleteError}</p>}
-              </div>
-            ) : (
-              <button
-                type="button"
-                ref={deleteTrigger}
-                onClick={() => setShowDelete(true)}
-                className={`${settingsSoftBtn} mt-4 w-full border-[var(--color-error)]/40 text-[var(--color-error)] hover:bg-error-soft sm:w-auto`}
-              >
-                <Trash2 className="h-4 w-4" />
+        <div className="gm-setting gm-setting--danger">
+          <div className="gm-setting-row">
+            <div className="gm-setting-copy">
+              <p className="gm-setting-title">Excluir minha conta</p>
+              <p className="gm-setting-desc">Apaga permanentemente seu perfil, rotina, revisões e progresso. Não dá para desfazer.</p>
+            </div>
+            {!showDelete ? (
+              <button type="button" ref={deleteTrigger} onClick={() => setShowDelete(true)} className="gm-link gm-link--danger">
                 Excluir conta
               </button>
-            )}
+            ) : null}
           </div>
+
+          {showDelete ? (
+            <div className="gm-delete-confirm">
+              <label htmlFor="delete-confirmation" className="gm-label">
+                Digite <strong>{CONFIRM_WORD}</strong> para confirmar
+              </label>
+              <input
+                id="delete-confirmation"
+                ref={deleteInput}
+                type="text"
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                autoComplete="off"
+                className="gm-field gm-code-field"
+              />
+              <div className="gm-delete-actions">
+                <button type="button" onClick={handleDelete} disabled={!canDelete || isDeleting} className="g-pill g-pill--small g-pill--danger">
+                  {isDeleting ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" /> : <Trash2 size={15} />}
+                  Excluir permanentemente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    restoreFocus.current = true
+                    setDeleteError('')
+                    setShowDelete(false)
+                    setConfirmation('')
+                  }}
+                  disabled={isDeleting}
+                  className="gm-link"
+                >
+                  Cancelar
+                </button>
+              </div>
+              {deleteError && <p className="gm-feedback" role="alert" data-state="error">{deleteError}</p>}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

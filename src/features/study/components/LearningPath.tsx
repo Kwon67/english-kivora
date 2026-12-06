@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { Popover } from 'radix-ui'
-import { Check, ChevronDown, ChevronRight, Info, Loader2, Play, RotateCcw, Trophy, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Info, Loader2, RotateCcw, Trophy, X } from 'lucide-react'
 import gsap from 'gsap'
 import { startCurriculumPackAction } from '@/app/curriculum-actions'
 import { CURRICULUM_STAGE_LABELS } from '@/features/curriculum/lib/curriculumDifficulty'
@@ -13,7 +13,6 @@ import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { getVisibleNodes, type LearningPath as LearningPathData, type PathNode, type PathUnit } from '@/features/study/lib/learningPath'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { notify } from '@/lib/toast'
-import { cn } from '@/lib/utils'
 import { useHydratedReducedMotion } from '@/hooks/useHydratedReducedMotion'
 
 function formatShortDate(isoDate: string) {
@@ -35,7 +34,7 @@ export default function LearningPath({ path }: { path: LearningPathData }) {
     })
   }
 
-  return <div className="study-path">
+  return <div className="gm-path">
     {path.units.map(unit => <PathUnitBlock key={unit.level} unit={unit} isCurrentLevel={unit.level === path.currentLevel}
       open={openLevels.has(unit.level)} expanded={expandedLevels.has(unit.level)}
       onToggle={() => toggleIn(setOpenLevels, unit.level)} onToggleExpanded={() => toggleIn(setExpandedLevels, unit.level)} currentRef={currentRef} />)}
@@ -69,7 +68,7 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
     mounted.current = true
     const fromHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height
     panel.hidden = false
-    const rows = panel.querySelectorAll('.study-lesson')
+    const rows = panel.querySelectorAll('.gm-row')
     const complete = () => {
       panel.hidden = !open
       gsap.set(panel, { clearProps: 'height,overflow,opacity' })
@@ -83,20 +82,20 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
     return () => { timeline.kill() }
   }, [open, expanded, reducedMotion])
 
-  return <section className="study-unit" aria-label={`Nível ${unit.level}`}>
-    <button type="button" onClick={() => { pinHeight(); onToggle() }} aria-expanded={open} aria-controls={panelId} className="study-unit-heading">
+  return <section className="gm-unit" aria-label={`Nível ${unit.level}`}>
+    <button type="button" onClick={() => { pinHeight(); onToggle() }} aria-expanded={open} aria-controls={panelId} className="gm-unit-head">
       <span><strong>{unit.level} · {unit.label}</strong><small>{unit.status === 'passed' ? 'Nível concluído' : `${unit.doneCount} de ${unit.nodes.length} lições concluídas`}</small></span>
-      <ChevronDown size={20} className={open ? 'rotate-180' : undefined} aria-hidden="true" />
+      <ChevronDown size={18} className={open ? 'gm-chevron rotate-180' : 'gm-chevron'} aria-hidden="true" />
     </button>
-    <div ref={panelRef} id={panelId} hidden={initialHidden.current} aria-hidden={!open} inert={!open} className="study-unit-body">
-      {(hiddenDone > 0 || expanded) && <button type="button" onClick={() => { pinHeight(); onToggleExpanded() }} aria-expanded={expanded} aria-controls={listId} className="study-history-toggle">
+    <div ref={panelRef} id={panelId} hidden={initialHidden.current} aria-hidden={!open} inert={!open} className="gm-unit-body">
+      {(hiddenDone > 0 || expanded) && <button type="button" onClick={() => { pinHeight(); onToggleExpanded() }} aria-expanded={expanded} aria-controls={listId} className="gm-unit-more">
         {expanded ? 'Recolher lições anteriores' : `Ver ${hiddenDone} ${hiddenDone === 1 ? 'lição concluída anterior' : 'lições concluídas anteriores'}`}
         <ChevronDown size={16} className={expanded ? 'rotate-180' : undefined} aria-hidden="true" />
       </button>}
-      <ol id={listId} className="study-lesson-list">
-        {visible.map(node => <li key={node.key} ref={node.state === 'current' ? currentRef : undefined}><PathNodeButton node={node} /></li>)}
+      <ol id={listId} className="gm-rows">
+        {visible.map(node => <li key={node.key} ref={node.state === 'current' ? currentRef : undefined}><PathNodeButton node={node} number={unit.nodes.indexOf(node) + 1} /></li>)}
       </ol>
-      {selection.hiddenPending > 0 && <p className="study-upcoming-count">Mais {selection.hiddenPending} {selection.hiddenPending === 1 ? 'lição' : 'lições'} neste nível</p>}
+      {selection.hiddenPending > 0 && <p className="gm-note">Mais {selection.hiddenPending} {selection.hiddenPending === 1 ? 'lição' : 'lições'} neste nível</p>}
       <LevelExamNode unit={unit} isCurrentLevel={isCurrentLevel} />
     </div>
   </section>
@@ -104,7 +103,7 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
 
 const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Sua próxima lição', open: 'Disponível' }
 
-function PathNodeButton({ node }: { node: PathNode }) {
+function PathNodeButton({ node, number }: { node: PathNode; number: number }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -128,11 +127,11 @@ function PathNodeButton({ node }: { node: PathNode }) {
     })
   }
 
-  return <div className="study-lesson" data-state={node.state}>
-    <span className="study-lesson-status" aria-hidden="true">{isDone ? <Check size={18} /> : <Play size={17} />}</span>
-    <div className="study-lesson-copy">
+  return <div className="gm-row" data-state={node.state}>
+    <span className="gm-row-index" aria-hidden="true">{isDone ? <Check size={14} /> : String(number).padStart(2, '0')}</span>
+    <div className="gm-row-copy">
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger asChild><button type="button" className="study-lesson-details" aria-label={`Detalhes de ${node.packName}`}><span className="study-lesson-title"><strong>{node.packName}</strong><Info size={13} aria-hidden="true" /></span><span className="study-lesson-label">{isCurrent && node.playAssignmentId ? 'Em andamento' : STATE_LABEL[node.state]}</span></button></Popover.Trigger>
+        <Popover.Trigger asChild><button type="button" className="gm-row-details" aria-label={`Detalhes de ${node.packName}`}><span className="gm-row-title">{node.packName}<Info size={13} aria-hidden="true" /></span><span className="gm-row-meta">{isCurrent && node.playAssignmentId ? 'Em andamento' : STATE_LABEL[node.state]}</span></button></Popover.Trigger>
         <Popover.Portal><Popover.Content side="bottom" sideOffset={8} collisionPadding={16} aria-label={`Detalhes de ${node.packName}`} className="learning-path-popover study-detail-popover z-50">
           <div className="flex items-start justify-between gap-3"><p className="study-detail-meta">{node.level}{node.category ? ` · ${node.category}` : ''}</p><Popover.Close aria-label="Fechar detalhes" className="inline-flex h-11 w-11 shrink-0 items-center justify-center"><X size={18} /></Popover.Close></div>
           <h3 className="font-heading text-lg font-semibold">{node.packName}</h3>
@@ -142,85 +141,31 @@ function PathNodeButton({ node }: { node: PathNode }) {
         </Popover.Content></Popover.Portal>
       </Popover.Root>
     </div>
-    {node.playAssignmentId && !isDone ? <Link href={`/play/${node.playAssignmentId}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="study-lesson-action" aria-label={`${actionLabel}: ${node.packName}`}>{actionLabel}<ChevronRight size={16} aria-hidden="true" /></Link> :
-      <button type="button" onClick={handleStart} disabled={isPending} className="study-lesson-action" aria-label={`${actionLabel}: ${node.packName}`} aria-busy={isPending}>{isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : isDone ? <RotateCcw size={15} aria-hidden="true" /> : null}{actionLabel}</button>}
+    {node.playAssignmentId && !isDone ? <Link href={`/play/${node.playAssignmentId}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className={isCurrent ? 'g-pill g-pill--small' : 'gm-row-action'} aria-label={`${actionLabel}: ${node.packName}`}>{actionLabel}<ChevronRight size={16} aria-hidden="true" /></Link> :
+      <button type="button" onClick={handleStart} disabled={isPending} className={isCurrent ? 'g-pill g-pill--small' : 'gm-row-action'} aria-label={`${actionLabel}: ${node.packName}`} aria-busy={isPending}>{isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : isDone ? <RotateCcw size={15} aria-hidden="true" /> : null}{actionLabel}</button>}
   </div>
 }
 
-function LevelExamNode({
-  unit,
-  isCurrentLevel,
-}: {
-  unit: PathUnit
-  isCurrentLevel: boolean
-}) {
+function LevelExamNode({ unit, isCurrentLevel }: { unit: PathUnit; isCurrentLevel: boolean }) {
   const { exam, level } = unit
   const href = `/exam/${level}`
 
   if (exam.status === 'passed') {
-    return (
-      <div className="study-unit-exam flex flex-col items-center gap-2 text-center">
-        <span className="inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-brand-dark bg-brand-dark text-brand-accent">
-          <Trophy className="h-7 w-7" strokeWidth={1.5} />
-        </span>
-        <p className="font-heading text-sm font-bold text-brand-dark">
-          Prova do {level} aprovada
-        </p>
-        {exam.score != null && exam.total ? (
-          <p className="font-body text-xs font-semibold text-brand-secondary">
-            {exam.score}/{exam.total} acertos
-          </p>
-        ) : null}
-      </div>
-    )
+    return <div className="gm-exam" data-state="passed">
+      <span className="gm-exam-mark" aria-hidden="true"><Trophy size={18} strokeWidth={1.5} /></span>
+      <div><p className="gm-row-title">Prova do {level} aprovada</p>{exam.score != null && exam.total ? <p className="gm-row-meta">{exam.score}/{exam.total} acertos</p> : null}</div>
+    </div>
   }
 
   if (!isCurrentLevel) return null
-
   const ready = exam.status === 'ready'
 
-  return (
-    <div className="study-unit-exam flex flex-col items-center gap-3 text-center">
-      <Link
-        href={href}
-        transitionTypes={navForwardTransitionTypes}
-        prefetch={false}
-        aria-label={`Prova final do ${level}`}
-        className={cn(
-          'learning-path-node relative inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-2 border-brand-dark',
-          ready
-            ? 'bg-brand-accent text-brand-dark'
-            : 'bg-bg-primary text-brand-secondary',
-        )}
-      >
-        {ready ? (
-          <span
-            aria-hidden="true"
-            className="learning-path-pulse pointer-events-none absolute -inset-2 rounded-full border-2 border-brand-dark/40"
-          />
-        ) : null}
-        <Trophy className="h-7 w-7" strokeWidth={1.5} />
-      </Link>
-      <div>
-        <p className="font-heading text-sm font-bold text-brand-dark">
-          Prova final do {level}
-        </p>
-        <p className="mt-1 max-w-xs font-body text-xs font-semibold text-brand-secondary">
-          {ready
-            ? 'Você concluiu todas as lições. A prova exige 80% no total e 60% em cada formato.'
-            : `Libera ao concluir ${exam.remainingPacks === 1 ? 'a última lição' : `as ${exam.remainingPacks} lições que faltam`}.`}
-        </p>
-      </div>
-      {!ready ? (
-        <Link
-          href={href}
-          transitionTypes={navForwardTransitionTypes}
-          prefetch={false}
-          className="font-body text-xs font-semibold text-brand-dark underline underline-offset-4 hover:opacity-70"
-        >
-          Já domina o {level}? Fazer a prova para pular
-        </Link>
-      ) : null}
+  return <div className="gm-exam" data-state={ready ? 'ready' : 'locked'}>
+    <Link href={href} transitionTypes={navForwardTransitionTypes} prefetch={false} aria-label={`Prova final do ${level}`} className="gm-exam-mark"><Trophy size={18} strokeWidth={1.5} aria-hidden="true" /></Link>
+    <div>
+      <p className="gm-row-title">Prova final do {level}</p>
+      <p className="gm-row-meta">{ready ? 'Você concluiu todas as lições. A prova pede 80% no total e 60% em cada formato.' : `Libera ao concluir ${exam.remainingPacks === 1 ? 'a última lição' : `as ${exam.remainingPacks} lições que faltam`}.`}</p>
+      {!ready ? <Link href={href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Já domina o {level}? Fazer a prova para pular</Link> : null}
     </div>
-  )
+  </div>
 }

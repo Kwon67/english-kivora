@@ -3,41 +3,18 @@
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
-import { BookOpenCheck, Eye, RotateCcw } from 'lucide-react'
+import { ArrowRight, RotateCcw, X } from 'lucide-react'
 import ReviewLoadingSkeleton from '@/features/review/components/ReviewLoadingSkeleton'
-import ReviewSessionDetails from '@/features/review/components/ReviewSessionDetails'
-import ReviewSessionHeader from '@/features/review/components/ReviewSessionHeader'
 import { REVIEW_GRADE } from '@/features/review/lib/reviewGrades'
 import {
   formatMinutesEstimate,
   scheduleReview,
   toSchedulingState,
 } from '@/features/review/lib/learningSteps'
-import {
-  getReviewQualityBtnClass,
-  reviewBreadcrumbClass,
-  reviewFrostedSubtle,
-  reviewFrostedSurface,
-  reviewInnerMax,
-  reviewMeaningCard,
-  reviewMobileActionRow,
-  reviewMobileSwipeHint,
-  reviewPhraseTitle,
-  reviewPracticePanel,
-  reviewPrimaryBtn,
-  reviewSessionBanner,
-  reviewShell,
-  reviewSoftBtn,
-  reviewTile,
-} from '@/features/review/lib/reviewPageUi'
-import PressButton from '@/components/motion/PressButton'
 import { getDueCards, refreshReviewQueue, submitCardReview } from '@/app/actions'
 import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
-import EmptyState from '@/components/ui/EmptyState'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import ReviewModePractice from '@/features/review/components/ReviewModePractice'
 import AudioButton from '@/components/ui/AudioButton'
@@ -234,21 +211,6 @@ function getCardSessionProgress(
   return (currentModeIndex + 1) / (modes.length + 1)
 }
 
-function getReviewBreadcrumbItems(sessionTitle: string) {
-  if (sessionTitle === 'Revisão curta') {
-    return [
-      { label: 'Início', href: '/home' },
-      { label: 'Revisar' },
-    ]
-  }
-
-  return [
-    { label: 'Início', href: '/home' },
-    { label: 'Revisar', href: '/review' },
-    { label: sessionTitle },
-  ]
-}
-
 function restoreQueueFromStoredSession(cards: DueCard[], storedSession: StoredReviewSession) {
   const cardMap = new Map(cards.map((card) => [getCardKey(card), card]))
   return storedSession.remainingCardIds
@@ -281,13 +243,6 @@ export default function ReviewClient({
   const router = useRouter()
   const [dueCards, setDueCards] = useState<DueCard[]>(initialDueCards)
 
-  function renderWithBackground(children: ReactNode) {
-    return (
-      <div className={reviewShell}>
-        <div className="relative z-10 w-full">{children}</div>
-      </div>
-    )
-  }
   const [packCardsByPackId, setPackCardsByPackId] = useState(initialPackCardsByPackId)
   const [reviewPhase, setReviewPhase] = useState<ReviewPhase>(() =>
     INITIAL_REVIEW_PHASE
@@ -313,7 +268,6 @@ export default function ReviewClient({
   const [sessionStartedAt, setSessionStartedAt] = useState(() => new Date().toISOString())
   const [pendingStoredSession, setPendingStoredSession] = useState<StoredReviewSession | null>(null)
   const [showExitConfirm, setShowExitConfirm] = useState(false)
-  const [showSessionDetails, setShowSessionDetails] = useState(false)
   const hasCheckedStoredSessionRef = useRef(false)
   const sessionStartCardsRef = useRef(initialDueCards)
   const swipeStartedOnSelectableRef = useRef(false)
@@ -321,7 +275,6 @@ export default function ReviewClient({
   const submissionLock = useRef(false)
 
   const activeCard = dueCards[0]
-  const isShortDailyReview = sessionTitle === 'Revisão curta'
   const activeReviewModes = getCardReviewModes(activeCard)
   const activeReviewMode = activeReviewModes[currentModeIndex] ?? 'flashcard'
   const allowedGrades = allowedGradesAfterPractice(practiceOutcome)
@@ -789,7 +742,8 @@ export default function ReviewClient({
     }
   }, [reviewPhase, showAnswer, isLoading, handleReview])
 
-  const reviewBreadcrumbItems = getReviewBreadcrumbItems(sessionTitle)
+  const guidedSteps = activeReviewModes.length + 1
+  const guidedStep = reviewPhase === 'rate' ? guidedSteps : currentModeIndex + 1
 
   if (isLoading && dueCards.length === 0) {
     return <ReviewLoadingSkeleton label="Carregando sessão..." />
@@ -798,315 +752,253 @@ export default function ReviewClient({
   if (initialLoadStatus !== 'ok' && dueCards.length === 0 && completedCount === 0) {
     const isTimeout = initialLoadStatus === 'timeout'
 
-    return renderWithBackground(
-      <div className={reviewInnerMax}>
-        <StudyBreadcrumb items={reviewBreadcrumbItems} className={reviewBreadcrumbClass} />
-        <div className="flex min-h-[70vh] items-center justify-center pb-10">
-          <EmptyState
-            imageSrc="/images/mindmarket/memory.png"
-            imageAlt="Ilustração de erro ao carregar revisão"
-            badge="Revisão"
-            title={isTimeout ? 'A revisão demorou demais.' : 'Não foi possível carregar a revisão.'}
-            variant="glass"
-            description={
-              isTimeout
-                ? 'A conexão ou o servidor demorou para responder. Tente novamente em alguns segundos.'
-                : loadErrorMessage || 'Ocorreu um erro ao buscar seus cards. Tente novamente.'
-            }
-            className={`w-full max-w-xl ${reviewFrostedSurface}`}
-            imageWrapClassName={reviewFrostedSubtle}
-          >
-            <button type="button" onClick={() => window.location.reload()} className={reviewPrimaryBtn}>
-              <RotateCcw className="h-4 w-4" strokeWidth={2} />
+    return (
+      <div className="gm gm-review gm-guided" data-granola="review">
+        <header>
+          <p className="gm-eyebrow">Prática guiada</p>
+          <h1 className="gm-display">{isTimeout ? <>Demorou <em>demais.</em></> : <>Não abriu <em>agora.</em></>}</h1>
+          <p className="gm-sub">
+            {isTimeout
+              ? 'A conexão ou o servidor demorou para responder. Tente novamente em alguns segundos.'
+              : loadErrorMessage || 'Ocorreu um erro ao buscar seus cards. Tente novamente.'}
+          </p>
+          <div className="gm-actions">
+            <button type="button" onClick={() => window.location.reload()} className="g-pill">
               Tentar novamente
+              <RotateCcw size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => router.push('/home', { transitionTypes: navBackTransitionTypes })}
-              className={reviewSoftBtn}
+              className="gm-link"
             >
               Voltar ao início
             </button>
-          </EmptyState>
-        </div>
+          </div>
+        </header>
       </div>
     )
   }
 
   if (dueCards.length === 0 && completedCount > 0) {
-    return renderWithBackground(
-      <div className={reviewInnerMax}>
-        <StudyBreadcrumb items={reviewBreadcrumbItems} className={reviewBreadcrumbClass} />
-        <div className="flex min-h-[70vh] items-center justify-center pb-10">
-          <EmptyState
-            imageSrc="/images/mindmarket/memory.png"
-            imageAlt="Ilustração de revisão concluída"
-            badge="Sessão concluída"
-            title="Revisão de hoje concluída."
-            description={`Você treinou ${completedCount} frase${completedCount === 1 ? '' : 's'}. O restante fica organizado para os próximos dias.`}
-            variant="glass"
-            className={`w-full max-w-xl ${reviewFrostedSurface}`}
-            imageWrapClassName={reviewFrostedSubtle}
-            imageClassName="max-w-52"
-          >
-            <div className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
-              <div className={`${reviewTile} p-4 text-center`}>
-                <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-secondary">Frases</p>
-                <p className="font-heading text-2xl font-bold text-brand-dark">{completedCount}</p>
-              </div>
-              <div className={`${reviewTile} review-frosted-accent border-brand-dark p-4 text-center`}>
-                <p className="font-heading text-xs font-bold uppercase tracking-widest text-brand-dark">Maior combo</p>
-                <p className="font-heading text-2xl font-bold text-brand-dark">{maxCombo}x</p>
-              </div>
-            </div>
+    return (
+      <div className="gm gm-review gm-guided" data-granola="review">
+        <header>
+          <p className="gm-eyebrow">Sessão concluída</p>
+          <h1 className="gm-display">Revisão <em>concluída.</em></h1>
+          <p className="gm-sub">
+            Você treinou {completedCount} frase{completedCount === 1 ? '' : 's'}. O restante fica organizado para os próximos dias.
+          </p>
+          <div className="gm-actions">
             <button
               type="button"
               onClick={() => router.push('/home', { transitionTypes: navBackTransitionTypes })}
-              className={`${reviewPrimaryBtn} mt-8`}
+              className="g-pill"
             >
               Voltar ao início
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
-          </EmptyState>
-        </div>
+          </div>
+        </header>
+        <dl className="gm-stats gm-stats--two" aria-label="Resumo da sessão">
+          <div><dt>Frases</dt><dd>{completedCount}</dd></div>
+          <div><dt>Maior combo</dt><dd>{maxCombo}<small>x</small></dd></div>
+        </dl>
       </div>
     )
   }
 
   if (dueCards.length === 0) {
-    return renderWithBackground(
-      <div className={reviewInnerMax} data-testid="review-page">
-        <StudyBreadcrumb items={reviewBreadcrumbItems} className={reviewBreadcrumbClass} />
-        <div className="flex min-h-[70vh] items-center justify-center pb-10">
-          <EmptyState
-            imageSrc="/images/mindmarket/memory.png"
-            imageAlt="Ilustração de estudo em dia"
-            badge="Revisão em dia"
-            title="Tudo em dia."
-            description="Revisão concluída. Que tal a próxima lição?"
-            variant="glass"
-            className={`w-full max-w-xl ${reviewFrostedSurface}`}
-            imageWrapClassName={reviewFrostedSubtle}
-          >
-            {/* Was four stacked buttons of near-equal weight. "Explorar packs" lives inside the
-                routine page and "Voltar ao início" duplicates the bottom nav, so both go. */}
+    return (
+      <div className="gm gm-review gm-guided" data-testid="review-page" data-granola="review">
+        <header>
+          <p className="gm-eyebrow">Revisão em dia</p>
+          <h1 className="gm-display">Tudo <em>em dia.</em></h1>
+          <p className="gm-sub">Revisão concluída. Que tal a próxima lição?</p>
+          <div className="gm-actions">
             <button
               type="button"
               onClick={() => router.push('/courses#trilha', { transitionTypes: navForwardTransitionTypes })}
-              className={reviewPrimaryBtn}
+              className="g-pill"
             >
-              <BookOpenCheck className="h-4 w-4" strokeWidth={2} />
               Ver minha trilha
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => loadDueCards()} className={reviewSoftBtn}>
-              <RotateCcw className="h-4 w-4" strokeWidth={2} />
+            <button type="button" onClick={() => loadDueCards()} className="gm-link">
+              <RotateCcw size={15} aria-hidden="true" />
               Atualizar
             </button>
-          </EmptyState>
-        </div>
+          </div>
+        </header>
       </div>
     )
   }
 
-  return renderWithBackground(
-    <div className={`${reviewInnerMax} relative space-y-3 pb-6 sm:space-y-4 sm:pb-10`} data-testid="review-page">
-      <ReviewSessionHeader
-        sessionTitle={sessionTitle}
-        completedCount={completedCount}
-        sessionTotal={sessionTotal}
-        sessionProgress={sessionProgress}
-        detailsOpen={showSessionDetails}
-        onToggleDetails={() => setShowSessionDetails((open) => !open)}
-        onClose={requestExit}
-      />
-
-      <ReviewSessionDetails
-        isOpen={showSessionDetails}
-        isShortDailyReview={isShortDailyReview}
-        activePackName={activePackName}
-        currentStepLabel={currentStepLabel}
-        completedCount={completedCount}
-        sessionTotal={sessionTotal}
-        sessionProgress={sessionProgress}
-        newCards={stats.newCards}
-        stats={stats}
-        comboCount={comboCount}
-        reviewPhase={reviewPhase}
-        activeReviewModes={activeReviewModes}
-      />
+  return (
+    <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review">
+      <div className="gm-session">
+        <div className="gm-session-top">
+          <p className="gm-eyebrow">{sessionTitle === 'Revisão curta' ? 'Prática guiada' : sessionTitle}</p>
+          <div className="gm-session-tools">
+            <span className="gm-session-count" aria-live="polite">
+              <strong>{Math.min(completedCount + 1, sessionTotal)}</strong> de {sessionTotal}
+            </span>
+            <button type="button" onClick={requestExit} className="gm-icon-button" aria-label="Fechar revisão">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div
+          className="gm-meter"
+          role="progressbar"
+          aria-label="Progresso da sessão"
+          aria-valuenow={Math.round(sessionProgress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, sessionProgress / 100))})` }} />
+        </div>
+        <ol className="gm-guided-steps" aria-label={`Etapa ${guidedStep} de ${guidedSteps}: ${currentStepLabel}`}>
+          {activeReviewModes.map((mode, index) => (
+            <li key={`${mode}-${index}`} data-state={reviewPhase === 'rate' || index < currentModeIndex ? 'done' : index === currentModeIndex ? 'current' : 'next'}>
+              {getReviewModeLabel(mode)}
+            </li>
+          ))}
+          <li data-state={reviewPhase === 'rate' ? 'current' : 'next'}>Avaliar</li>
+        </ol>
+      </div>
 
       {pendingStoredSession ? (
-        <section className={reviewSessionBanner}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-dark">
-                Sessão em andamento
-              </p>
-              <p className="mt-1 font-body text-sm font-semibold leading-snug text-brand-secondary">
-                Você ainda tem {pendingStoredSession.remainingCardIds.length} frase{pendingStoredSession.remainingCardIds.length === 1 ? '' : 's'} nessa revisão. Continue de onde parou ou reinicie a rodada.
-              </p>
-            </div>
-            <div className={reviewMobileActionRow}>
-              <button type="button" onClick={continueStoredSession} className={`${reviewPrimaryBtn} w-full sm:w-auto`}>
-                Continuar sessão
-              </button>
-              <button type="button" onClick={restartStoredSession} className={`${reviewSoftBtn} w-full sm:w-auto`}>
-                Reiniciar
-              </button>
-            </div>
+        <section className="gm-alert gm-guided-resume" aria-label="Sessão em andamento">
+          <p>
+            Você ainda tem {pendingStoredSession.remainingCardIds.length} frase{pendingStoredSession.remainingCardIds.length === 1 ? '' : 's'} nessa revisão. Continue de onde parou ou reinicie a rodada.
+          </p>
+          <div className="gm-actions">
+            <button type="button" onClick={continueStoredSession} className="g-pill g-pill--small">
+              Continuar sessão
+            </button>
+            <button type="button" onClick={restartStoredSession} className="gm-link">
+              Reiniciar
+            </button>
           </div>
         </section>
       ) : null}
 
-	      <main className="space-y-4">
-		          <section
-		            className={`${reviewPracticePanel} guided-review-prompt`}
-	          >
-	            <div
-	              className={`pointer-events-none absolute inset-0 transition-colors duration-150 ${
-	                reviewSwipeVisual === 'easy'
-	                  ? 'bg-brand-accent/35'
-	                  : reviewSwipeVisual === 'hard'
-	                    ? 'bg-error-soft'
-	                    : reviewSwipeVisual === 'good'
-	                      ? 'bg-brand-dark/5'
-	                      : 'bg-transparent'
-	              }`}
-	            />
-              {activeCard.weakModes && activeCard.weakModes.length > 0 ? (
-                <p className="mb-3 font-body text-xs font-semibold text-brand-secondary">
-                  Reforço em {activeCard.weakModes.length} {activeCard.weakModes.length === 1 ? 'modo' : 'modos'}
-                </p>
-              ) : null}
+      <section className="gm-review-exercise gm-guided-stage" aria-label="Exercício de revisão" data-swipe={reviewSwipeVisual}>
+        {activeCard.weakModes && activeCard.weakModes.length > 0 ? (
+          <p className="gm-tag">Reforço em {activeCard.weakModes.length} {activeCard.weakModes.length === 1 ? 'modo' : 'modos'}</p>
+        ) : null}
 
-              {reviewPhase === 'mode' ? (
-                <ReviewModePractice
-                  key={`${getCardKey(activeCard)}-${currentModeIndex}`}
-                  mode={activeReviewMode}
-                  card={activeCard.cards}
-                  packCards={activePackCards}
-                  typingDirection={getReviewTypingDirection({
-                    cardId: getCardKey(activeCard),
-                    isNew: activeCard.isNew,
-                    repetitions: activeCard.repetitions,
-                    total_reviews: activeCard.total_reviews,
-                  })}
-                  onComplete={handleModeComplete}
+        {reviewPhase === 'mode' ? (
+          <ReviewModePractice
+            key={`${getCardKey(activeCard)}-${currentModeIndex}`}
+            mode={activeReviewMode}
+            card={activeCard.cards}
+            packCards={activePackCards}
+            typingDirection={getReviewTypingDirection({
+              cardId: getCardKey(activeCard),
+              isNew: activeCard.isNew,
+              repetitions: activeCard.repetitions,
+              total_reviews: activeCard.total_reviews,
+            })}
+            onComplete={handleModeComplete}
+          />
+        ) : (
+          <div
+            key={getCardKey(activeCard)}
+            {...bindSwipe()}
+            className="gm-review-card gm-guided-card"
+            style={{ touchAction: 'pan-y' }}
+          >
+            <div className="gm-review-meta">
+              <span className="gm-tag" data-tone={activeCard.isNew ? 'new' : 'review'}>{activePackName}</span>
+              {!promptsPortuguese || showAnswer ? (
+                <AudioButton
+                  url={activeCard.cards.audio_url}
+                  fallbackText={activeCard.cards.english_phrase}
+                  autoPlay={promptsPortuguese && showAnswer}
+                  className="gm-audio"
                 />
-              ) : (
-	            <div
-                key={getCardKey(activeCard)}
-                {...bindSwipe()}
-                className="relative flex min-h-0 flex-col"
-                style={{ touchAction: 'pan-y' }}
-              >
-              <div className="flex flex-1 flex-col justify-start py-4 text-center sm:py-5">
-                <div className="space-y-3 sm:space-y-4">
-                  <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary opacity-80">
-                    {promptsPortuguese ? 'Como se diz em inglês?' : 'Avaliar retenção'}
-                  </p>
-                  <h2 className={reviewPhraseTitle}>
-                    {promptsPortuguese ? activeCard.cards.portuguese_translation : activeCard.cards.english_phrase}
-                  </h2>
-                  {/* O motivo da escolha, vindo do mesmo cálculo que ordenou a fila. Sem ele a
-                      sessão parece uma lista qualquer; com ele a pessoa entende que a frase está
-                      ali por causa do histórico dela, não por acaso. */}
-                  {activeCard.selectionReason && (
-                    <p className="mx-auto max-w-md font-body text-xs font-semibold leading-snug text-brand-secondary opacity-80 sm:text-sm">
-                      {activeCard.selectionReason}
-                    </p>
-                  )}
-                </div>
-
-                {showAnswer ? (
-                  <div
-                    data-review-selectable
-                    className={`${reviewMeaningCard} guided-review-answer mt-4`}
-                  >
-                    <p className="font-heading text-[11px] font-bold uppercase tracking-widest text-brand-secondary">
-                      {promptsPortuguese ? 'Em inglês' : 'Significado'}
-                    </p>
-                    <p className="mt-1.5 cursor-text font-body text-base font-semibold leading-relaxed text-brand-secondary sm:text-lg">
-                      {promptsPortuguese ? activeCard.cards.english_phrase : activeCard.cards.portuguese_translation}
-                    </p>
-                    {promptsPortuguese ? (
-                      <AudioButton
-                        url={activeCard.cards.audio_url}
-                        fallbackText={activeCard.cards.english_phrase}
-                        autoPlay
-                        variant="game"
-                        className="mx-auto mt-3"
-                      />
-                    ) : null}
-                  </div>
-                ) : (
-                  <PressButton
-                    hoverScale={1.02}
-                    pressedScale={0.98}
-                    type="button"
-                    onClick={() => setShowAnswer(true)}
-                    className={`${reviewPrimaryBtn} mx-auto mt-4`}
-                  >
-                    <Eye className="h-4 w-4" strokeWidth={2} />
-                    Mostrar resposta
-                  </PressButton>
-                )}
-              </div>
-
-              {showAnswer ? (
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-brand-dark/15 pt-3 sm:mt-4 sm:grid-cols-4 sm:gap-3 sm:pt-4">
-                  {practiceNotice ? (
-                    <p className="col-span-2 font-body text-xs font-semibold leading-snug text-brand-secondary sm:col-span-4">
-                      {practiceNotice}
-                    </p>
-                  ) : null}
-                  {visibleQualityButtons.map((button) => {
-                    const estimate = formatMinutesEstimate(
-                      scheduleReview(button.quality, toSchedulingState(activeCard)).intervalMinutes,
-                    )
-
-                    return (
-                      <PressButton
-                        key={button.quality}
-                        pressedScale={0.96}
-                        type="button"
-                        onMouseDown={(event) => {
-                          if (hasActiveTextSelection()) {
-                            event.preventDefault()
-                          }
-                        }}
-                        onClick={() => handleQualityClick(button.quality)}
-                        disabled={isLoading}
-                        className={getReviewQualityBtnClass(button.quality)}
-                      >
-                        <span className="hidden rounded-[0.55rem] border border-current/15 px-2 py-0.5 text-2xs font-black uppercase tracking-[0.1em] opacity-75 sm:inline">
-                          {button.shortcut}
-                        </span>
-                        <span className="text-sm font-bold sm:text-base">
-                          {button.label}
-                        </span>
-                        <span
-                          className={`text-[9px] font-semibold uppercase tracking-wide sm:text-2xs ${
-                            button.quality === 5
-                              ? 'text-white/70'
-                              : 'text-brand-secondary opacity-80'
-                          }`}
-                        >
-                          {estimate}
-                        </span>
-                      </PressButton>
-                    )
-                  })}
-                  {visibleQualityButtons.length === qualityButtons.length ? (
-                    <p className={`${reviewMobileSwipeHint} col-span-2 mt-1 sm:col-span-4`}>
-                      Deslize ← errei · centro bom · fácil →
-                    </p>
-                  ) : null}
-                </div>
               ) : null}
             </div>
-              )}
-          </section>
-      </main>
+            <p className="gm-prompt-label">{promptsPortuguese ? 'Como se diz em inglês?' : 'Avaliar retenção'}</p>
+            <h2 className="gm-prompt" lang={promptsPortuguese ? 'pt-BR' : 'en'}>
+              {promptsPortuguese ? activeCard.cards.portuguese_translation : activeCard.cards.english_phrase}
+            </h2>
+            <div className="gm-review-answer" aria-live="polite" data-review-selectable={showAnswer ? '' : undefined}>
+              {showAnswer ? (
+                <p lang={promptsPortuguese ? 'en' : 'pt-BR'}>
+                  {promptsPortuguese ? activeCard.cards.english_phrase : activeCard.cards.portuguese_translation}
+                </p>
+              ) : null}
+            </div>
+            <p className="gm-review-instruction">
+              {showAnswer
+                ? practiceNotice || 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.'
+                : 'Tente lembrar antes de revelar. Sem pressa.'}
+            </p>
+          </div>
+        )}
+
+        {reviewPhase === 'rate' ? (
+          <div className="gm-review-response">
+            {showAnswer ? (
+              <>
+                <div className="gm-grades" data-count={visibleQualityButtons.length}>
+                  {visibleQualityButtons.map((button) => (
+                    <button
+                      key={button.quality}
+                      type="button"
+                      onMouseDown={(event) => {
+                        if (hasActiveTextSelection()) event.preventDefault()
+                      }}
+                      onClick={() => handleQualityClick(button.quality)}
+                      disabled={isLoading}
+                      data-grade={Number(button.shortcut) - 1}
+                    >
+                      <strong>{button.label}</strong>
+                      <span>{formatMinutesEstimate(scheduleReview(button.quality, toSchedulingState(activeCard)).intervalMinutes)}</span>
+                      <kbd aria-hidden="true">{button.shortcut}</kbd>
+                    </button>
+                  ))}
+                </div>
+                <p className="gm-review-save" role="status">
+                  {isLoading
+                    ? 'Salvando resposta…'
+                    : visibleQualityButtons.length === qualityButtons.length
+                      ? 'Deslize para a esquerda se errou, para a direita se foi fácil.'
+                      : 'Sua resposta define quando esta frase volta.'}
+                </p>
+              </>
+            ) : (
+              <button type="button" onClick={() => setShowAnswer(true)} className="g-pill gm-review-reveal">
+                Mostrar resposta
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        ) : null}
+      </section>
+
+      <div className="gm-folds">
+        {activeCard.selectionReason ? (
+          <details className="gm-fold">
+            <summary>Por que esta frase?</summary>
+            <p className="gm-fold-body">{activeCard.selectionReason}</p>
+          </details>
+        ) : null}
+        <details className="gm-fold">
+          <summary>Detalhes da sessão</summary>
+          <dl className="gm-fold-body gm-guided-details">
+            <div><dt>Etapa</dt><dd>{currentStepLabel}</dd></div>
+            <div><dt>Combo</dt><dd>{comboCount}x</dd></div>
+            <div><dt>Novas</dt><dd>{stats.newCards}</dd></div>
+            <div><dt>Aprendendo</dt><dd>{stats.learning}</dd></div>
+            <div><dt>Revisão</dt><dd>{stats.review}</dd></div>
+            <div><dt>Atalhos</dt><dd>Espaço revela, 1 a 4 avaliam</dd></div>
+          </dl>
+        </details>
+      </div>
 
       {showExitConfirm ? (
         <ConfirmDialog
@@ -1115,7 +1007,6 @@ export default function ReviewClient({
           confirmLabel="Sair para início"
           cancelLabel="Continuar revisando"
           variant="warning"
-          surfaceClassName={reviewFrostedSurface}
           onConfirm={exitToHome}
           onCancel={() => setShowExitConfirm(false)}
         />

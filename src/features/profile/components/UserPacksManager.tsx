@@ -4,20 +4,7 @@ import type { FormEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CEFR_LEVELS, type CefrLevel } from '@/features/ai/lib/deckGeneration'
 import { useRouter } from 'next/navigation'
-import {
-  CheckCircle2,
-  ChevronDown,
-  Plus,
-  FileText,
-  Hash,
-  ListPlus,
-  Loader2,
-  Lock,
-  Save,
-  Sparkles,
-  Wand2,
-  X,
-} from 'lucide-react'
+import { ListPlus, Loader2, Plus, Save, Sparkles, Wand2, X } from 'lucide-react'
 import {
   appendCardsToUserPackAction,
   createManualUserPackAction,
@@ -31,19 +18,7 @@ import {
   USER_MISC_PACK_FOLDER_LABEL,
   userFolderNameToStorage,
 } from '@/features/cards/lib/packFolders'
-import {
-  cardClass,
-  LibraryBadge,
-  libraryFrostedSubtle,
-  libraryFrostedSurface,
-  modeToggleWrap,
-  nestedCardClass,
-  neutralBadge,
-  primaryBtn,
-  profileField,
-  sectionScrollMt,
-  selectedPill,
-} from '@/features/profile/lib/libraryUi'
+import { libraryFrostedSurface, sectionScrollMt } from '@/features/profile/lib/libraryUi'
 import { notify } from '@/lib/toast'
 import PressButton from '@/components/motion/PressButton'
 import TransitionSlot from '@/components/motion/TransitionSlot'
@@ -279,378 +254,194 @@ export default function UserPacksManager({ packs, creationOpen, onOpenCreate, on
   }
 
   return (
-    <section id="packs" className={`space-y-6 ${sectionScrollMt}`} aria-labelledby="saved-packs-title">
-      <header className="pack-manager-header">
+    <section id="packs" className={`gm-tools ${sectionScrollMt}`} aria-labelledby="saved-packs-title">
+      <header className="gm-tools-head">
         <div>
-          <h2 id="saved-packs-title">Packs e pastas</h2>
-          <p>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} na sua conta</p>
+          <h2 id="saved-packs-title" className="gm-h2">Packs e pastas</h2>
+          <p>{packs.length} {packs.length === 1 ? 'pack' : 'packs'} na sua conta, todos privados.</p>
         </div>
-        <button type="button" className="pack-create-action" aria-controls="pack-creation" aria-expanded={creationOpen}
+        <button type="button" className="g-pill g-pill--ghost g-pill--small" aria-controls="pack-creation" aria-expanded={creationOpen}
           onClick={() => { setMode('manual'); setTargetPackId('new'); onOpenCreate() }}>
           <Plus size={16} aria-hidden="true" /> Criar pack
         </button>
       </header>
-      <article id="pack-creation" hidden={!creationOpen} className={`${cardClass} ${libraryFrostedSurface} relative overflow-hidden p-5 sm:p-7`}>
-        <div className="relative z-10 flex flex-col gap-4 border-b border-brand-dark/15 pb-5 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h2 id="user-packs-title" ref={creationHeading} tabIndex={-1} className="font-heading text-2xl font-bold text-brand-dark">
-              Criar pack
-            </h2>
-          </div>
-          <div className="flex items-center gap-3">
-          <div className={`${neutralBadge} flex h-fit items-center gap-1.5 px-3 py-1.5`}>
-            <Lock className="h-3.5 w-3.5" />
-            Privados por padrão
-          </div>
-          <button type="button" onClick={onCloseCreate} aria-label="Recolher criação de pack" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-bg-primary"><X size={20} /></button>
-          </div>
+
+      <article id="pack-creation" hidden={!creationOpen} className="gm-create">
+        <div className="gm-create-top">
+          <h2 id="user-packs-title" ref={creationHeading} tabIndex={-1} className="gm-h2">Criar pack</h2>
+          <button type="button" onClick={onCloseCreate} aria-label="Recolher criação de pack" className="gm-icon-button"><X size={18} aria-hidden="true" /></button>
         </div>
 
-        {/* Message Banner */}
-        <TransitionSlot duration={0.3} enterY={-4} enterOpacity={0.94} exitY={-10}>
-          {message && (
-            <div key="message"
-              className={`mt-5 flex items-start gap-2.5 rounded-container border px-4 py-3.5 font-body text-xs font-bold sm:text-sm ${ message.type === 'success' ? 'border-brand-dark/20 bg-brand-accent/25 text-brand-dark' : 'border-error/30 bg-error-soft text-error' }`}
-            >
-              {message.type === 'success' ? (
-                <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-brand-dark" />
-              ) : (
-                <FileText className="h-4.5 w-4.5 shrink-0 text-error" />
-              )}
-              <span>{message.text}</span>
-            </div>
-          )}
-        </TransitionSlot>
-
-        <div className={`relative z-10 mt-6 ${modeToggleWrap} ${libraryFrostedSubtle}`}>
-          <button
-            type="button"
-            onClick={() => setMode('manual')}
-            aria-pressed={mode === 'manual'}
-            className={`flex-1 inline-flex items-center justify-start gap-1.5 rounded-lg px-3 py-2 font-heading text-xs font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer ${ mode === 'manual' ? selectedPill : 'text-brand-secondary hover:bg-bg-card hover:text-brand-dark' }`}
-          >
-            <ListPlus className="h-3.5 w-3.5" />
+        <div className="gm-tabs" role="group" aria-label="Como criar">
+          <button type="button" onClick={() => setMode('manual')} aria-pressed={mode === 'manual'}>
+            <ListPlus size={16} aria-hidden="true" />
             Manual
           </button>
-          <button
-            type="button"
-            onClick={() => setMode('ai')}
-            aria-pressed={mode === 'ai'}
-            className={`flex-1 inline-flex items-center justify-start gap-1.5 rounded-lg px-3 py-2 font-heading text-xs font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer ${ mode === 'ai' ? selectedPill : 'text-brand-secondary hover:bg-bg-card hover:text-brand-dark' }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
+          <button type="button" onClick={() => setMode('ai')} aria-pressed={mode === 'ai'}>
+            <Sparkles size={16} aria-hidden="true" />
             Gerar com IA
           </button>
         </div>
 
-        <div className="relative z-10 mt-6">
-          {mode === 'manual' ? (
-            <form ref={enterForm}
-              onSubmit={handleManualSubmit} 
-              className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start"
-            >
-              <div className="space-y-4">
-                <div>
-                  <label htmlFor="target-pack" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                    Destino dos cards
-                  </label>
-                  <select
-                    id="target-pack"
-                    value={targetPackId}
-                    onChange={(event) => setTargetPackId(event.target.value)}
-                    className={`${profileField} font-bold cursor-pointer`}
-                  >
-                    <option value="new">Criar novo pack privado</option>
-                    {packs.map((pack) => (
-                      <option key={pack.id} value={pack.id}>
-                        {pack.name}
-                      </option>
-                    ))}
+        <TransitionSlot duration={0.3} enterY={-4} enterOpacity={0.94} exitY={-10}>
+          {message && (
+            <p key="message" className="gm-flash" data-tone={message.type} role={message.type === 'error' ? 'alert' : 'status'}>
+              {message.text}
+            </p>
+          )}
+        </TransitionSlot>
+
+        {mode === 'manual' ? (
+          <form ref={enterForm} onSubmit={handleManualSubmit} className="gm-form">
+            <div className="gm-field-group">
+              <label htmlFor="target-pack" className="gm-label">Destino dos cards</label>
+              <select id="target-pack" value={targetPackId} onChange={(event) => setTargetPackId(event.target.value)} className="gm-field">
+                <option value="new">Criar novo pack privado</option>
+                {packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.name}</option>)}
+              </select>
+              {selectedTargetPack && <span className="gm-hint">Os cards entram em {selectedTargetPack.name}.</span>}
+            </div>
+
+            {targetPackId === 'new' && (
+              <>
+                <div className="gm-form-row">
+                  <div className="gm-field-group">
+                    <label htmlFor="manual-name" className="gm-label">Nome do Pack</label>
+                    <input id="manual-name" value={manualName} onChange={(event) => setManualName(event.target.value)}
+                      className="gm-field" placeholder="Ex: Business Meeting Essentials" required />
+                  </div>
+                  <div className="gm-field-group">
+                    <label htmlFor="manual-description" className="gm-label">Descrição</label>
+                    <input id="manual-description" value={manualDescription} onChange={(event) => setManualDescription(event.target.value)}
+                      className="gm-field" placeholder="Ex: Frases cruciais para trabalho" />
+                  </div>
+                </div>
+                <div className="gm-field-group">
+                  <label htmlFor="manual-folder" className="gm-label">Pasta privada</label>
+                  <select id="manual-folder" value={manualFolder} onChange={(event) => setManualFolder(event.target.value)} className="gm-field">
+                    <option value="">{USER_MISC_PACK_FOLDER_LABEL}</option>
+                {folderOptions.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
                   </select>
                 </div>
+              </>
+            )}
 
-                {targetPackId === 'new' ? (
-                  <div className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="manual-name" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                          Nome do Pack
-                        </label>
-                        <input
-                          id="manual-name"
-                          value={manualName}
-                          onChange={(event) => setManualName(event.target.value)}
-                          className={`${profileField} font-bold`}
-                          placeholder="Ex: Business Meeting Essentials"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="manual-description" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                          Descrição
-                        </label>
-                        <input
-                          id="manual-description"
-                          value={manualDescription}
-                          onChange={(event) => setManualDescription(event.target.value)}
-                          className={profileField}
-                          placeholder="Ex: Frases cruciais para trabalho"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="manual-folder" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                        Pasta privada
-                      </label>
-                      <select
-                        id="manual-folder"
-                        value={manualFolder}
-                        onChange={(event) => setManualFolder(event.target.value)}
-                        className={`${profileField} font-bold cursor-pointer`}
-                      >
-                        <option value="">{USER_MISC_PACK_FOLDER_LABEL}</option>
-                        {folderOptions.map((folder) => (
-                          <option key={folder} value={folder}>
-                            {folder}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                ) : selectedTargetPack ? (
-                  <div className="rounded-control border border-brand-dark bg-brand-accent/20 px-4 py-3">
-                    <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">Destino selecionado</p>
-                    <p className="mt-1 font-heading text-sm font-bold text-brand-dark">{selectedTargetPack.name}</p>
-                  </div>
-                ) : null}
+            <div className="gm-field-group">
+              <div className="gm-label-row">
+                <label htmlFor="manual-cards" className="gm-label">Cards (Inglês | Tradução)</label>
+                <small>Um por linha</small>
+              </div>
+              <textarea id="manual-cards" value={manualCardsText} onChange={(event) => setManualCardsText(event.target.value)}
+                className="gm-field" rows={6}
+                placeholder={'I would like to clarify... | Eu gostaria de esclarecer...\nCould you elaborate? | Você poderia detalhar isso?'}
+                required />
+            </div>
 
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label htmlFor="manual-cards" className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                      Cards (Inglês | Tradução)
-                    </label>
-                    <span className="font-body text-2xs font-semibold text-brand-secondary">Um por linha</span>
-                  </div>
-                  <textarea
-                    id="manual-cards"
-                    value={manualCardsText}
-                    onChange={(event) => setManualCardsText(event.target.value)}
-                    className={`${profileField} min-h-[160px] resize-y font-body text-xs sm:text-sm`}
-                    placeholder={'I would like to clarify... | Eu gostaria de esclarecer...\nCould you elaborate? | Você poderia detalhar isso?'}
-                    required
-                  />
+            <div className="gm-field-group">
+              <label htmlFor="manual-voice" className="gm-label">Voz de pronúncia</label>
+              <select id="manual-voice" value={manualVoice} onChange={(event) => setManualVoice(event.target.value)} className="gm-field">
+                {VOICES.map((voice) => <option key={voice.id} value={voice.id}>{voice.name} · {voice.meta}</option>)}
+              </select>
+            </div>
+
+            <div className="gm-form-foot">
+              <p className="gm-tally" aria-live="polite">
+                <span><strong>{manualPreview.cards.length}</strong>válidos</span>
+                <span><strong>{manualPreview.invalidCount}</strong>inválidos</span>
+              </p>
+              <PressButton type="submit" disabled={manualSaving} hoverScale={1.01} pressedScale={0.98} className="g-pill">
+                {manualSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
+                {manualSaving ? 'Salvando...' : targetPackId === 'new' ? 'Criar Pack' : 'Adicionar Cards'}
+              </PressButton>
+            </div>
+          </form>
+        ) : (
+          <div ref={enterForm} className="gm-form">
+            <form onSubmit={handleAiPreview} className="gm-form">
+              <div className="gm-field-group">
+                <label htmlFor="ai-topic" className="gm-label">Tema ou Assunto</label>
+                <input id="ai-topic" value={aiTopic} onChange={(event) => setAiTopic(event.target.value)}
+                  className="gm-field" placeholder="Ex: Diálogo em uma cafeteria em NY" required />
+              </div>
+
+              <div className="gm-field-group">
+                <label htmlFor="ai-level" className="gm-label">Nível</label>
+                <select id="ai-level" value={aiLevel} onChange={(event) => setAiLevel(event.target.value as CefrLevel)} className="gm-field">
+                  {CEFR_LEVELS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                </select>
+                <span className="gm-hint">{CEFR_LEVELS.find((item) => item.value === aiLevel)?.hint}</span>
+              </div>
+
+              <div className="gm-form-row gm-form-row--narrow">
+                <div className="gm-field-group">
+                  <label htmlFor="ai-count" className="gm-label">Cards</label>
+                  <input id="ai-count" type="number" min={1} max={30} value={aiCount}
+                    onChange={(event) => setAiCount(Number.parseInt(event.target.value, 10) || 10)} className="gm-field" />
+                </div>
+                <div className="gm-field-group">
+                  <label htmlFor="ai-voice" className="gm-label">Voz de pronúncia</label>
+                  <select id="ai-voice" value={aiVoice} onChange={(event) => setAiVoice(event.target.value)} className="gm-field">
+                    {VOICES.map((voice) => <option key={voice.id} value={voice.id}>{voice.name} · {voice.meta}</option>)}
+                  </select>
                 </div>
               </div>
 
-              <aside className={`${nestedCardClass} ${libraryFrostedSubtle} order-last space-y-4 p-5 lg:order-none flex flex-col justify-between`}>
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="manual-voice" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                      Voz de Pronúncia
-                    </label>
-                    <select
-                      id="manual-voice"
-                      value={manualVoice}
-                      onChange={(event) => setManualVoice(event.target.value)}
-                      className={`${profileField} text-xs font-bold cursor-pointer`}
-                    >
-                      {VOICES.map((voice) => (
-                        <option key={voice.id} value={voice.id}>{voice.name} · {voice.meta}</option>
-                      ))}
-                    </select>
-                  </div>
+              <div className="gm-field-group">
+                <label htmlFor="ai-prompt" className="gm-label">Foco ou instruções</label>
+                <textarea id="ai-prompt" value={aiPrompt} onChange={(event) => setAiPrompt(event.target.value)} rows={3}
+                  className="gm-field" placeholder="Opcional: phrasal verbs, linguagem formal, conversa casual..." />
+              </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className={`${nestedCardClass} ${libraryFrostedSubtle} p-3 text-center`}>
-                      <Hash className="h-4 w-4 mx-auto text-brand-dark" />
-                      <p className="mt-1 font-heading text-xl font-bold text-brand-dark">{manualPreview.cards.length}</p>
-                      <p className="font-heading text-2xs font-bold text-brand-secondary uppercase">Válidos</p>
-                    </div>
-                    <div className={`${nestedCardClass} ${libraryFrostedSubtle} p-3 text-center`}>
-                      <FileText className="h-4 w-4 mx-auto text-brand-dark" />
-                      <p className="mt-1 font-heading text-xl font-bold text-brand-dark">{manualPreview.invalidCount}</p>
-                      <p className="font-heading text-2xs font-bold text-brand-secondary uppercase">Inválidos</p>
-                    </div>
-                  </div>
-                </div>
+              <div className="gm-field-group">
+                <label htmlFor="ai-folder" className="gm-label">Pasta privada</label>
+                <select id="ai-folder" value={aiFolder} onChange={(event) => setAiFolder(event.target.value)} className="gm-field">
+                  <option value="">{USER_MISC_PACK_FOLDER_LABEL}</option>
+                {folderOptions.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
+                </select>
+              </div>
 
-                <PressButton
-                  type="submit" 
-                  disabled={manualSaving} 
-                  hoverScale={1.01}
-                  pressedScale={0.99}
-                  className={`${primaryBtn} w-full justify-center py-3 text-xs font-extrabold tracking-wider uppercase`}
-                >
-                  {manualSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  {manualSaving ? 'Salvando...' : targetPackId === 'new' ? 'Criar Pack' : 'Adicionar Cards'}
-                </PressButton>
-              </aside>
-            </form>
-          ) : (
-            <div ref={enterForm}
-              className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
-            >
-              <form onSubmit={handleAiPreview} className="space-y-4">
-                <div>
-                  <label htmlFor="ai-topic" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                    Tema ou Assunto
-                  </label>
-                  <input
-                    id="ai-topic"
-                    value={aiTopic}
-                    onChange={(event) => setAiTopic(event.target.value)}
-                    className={`${profileField} text-sm font-bold`}
-                    placeholder="Ex: Diálogo em uma cafeteria em NY"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="ai-level" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                    Nível
-                  </label>
-                  <select
-                    id="ai-level"
-                    value={aiLevel}
-                    onChange={(event) => setAiLevel(event.target.value as CefrLevel)}
-                    className={`${profileField} font-bold`}
-                  >
-                    {CEFR_LEVELS.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="mt-2 font-body text-xs text-brand-secondary">
-                    {CEFR_LEVELS.find((item) => item.value === aiLevel)?.hint}
-                  </p>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-[6rem_minmax(0,1fr)]">
-                  <div>
-                    <label htmlFor="ai-count" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                      Cards
-                    </label>
-                    <input
-                      id="ai-count"
-                      type="number"
-                      min={1}
-                      max={30}
-                      value={aiCount}
-                      onChange={(event) => setAiCount(Number.parseInt(event.target.value, 10) || 10)}
-                      className={`${profileField} font-bold`}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="ai-voice" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                      Voz de Pronúncia
-                    </label>
-                    <select
-                      id="ai-voice"
-                      value={aiVoice}
-                      onChange={(event) => setAiVoice(event.target.value)}
-                      className={`${profileField} text-xs font-bold cursor-pointer`}
-                    >
-                      {VOICES.map((voice) => (
-                        <option key={voice.id} value={voice.id}>{voice.name} · {voice.meta}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="ai-prompt" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                    Foco / Instruções Personalizadas
-                  </label>
-                  <textarea
-                    id="ai-prompt"
-                    value={aiPrompt}
-                    onChange={(event) => setAiPrompt(event.target.value)}
-                    rows={3}
-                    className={`${profileField} resize-none`}
-                    placeholder="Opcional: Foco em phrasal verbs, linguagem formal, conversação casual..."
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="ai-folder" className="mb-2 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                    Pasta privada
-                  </label>
-                  <select
-                    id="ai-folder"
-                    value={aiFolder}
-                    onChange={(event) => setAiFolder(event.target.value)}
-                    className={`${profileField} font-bold cursor-pointer`}
-                  >
-                    <option value="">{USER_MISC_PACK_FOLDER_LABEL}</option>
-                    {folderOptions.map((folder) => (
-                      <option key={folder} value={folder}>
-                        {folder}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <PressButton
-                  type="submit" 
-                  disabled={aiLoading} 
-                  hoverScale={1.01}
-                  pressedScale={0.99}
-                  className={`${primaryBtn} py-3 px-5 text-xs font-extrabold tracking-wider uppercase`}
-                >
-                  {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+              <div className="gm-form-foot">
+                <PressButton type="submit" disabled={aiLoading} hoverScale={1.01} pressedScale={0.98} className="g-pill">
+                  {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 size={17} aria-hidden="true" />}
                   {aiLoading ? 'Gerando...' : 'Gerar com IA'}
                 </PressButton>
-              </form>
+              </div>
+            </form>
 
-              <aside className={`${nestedCardClass} ${libraryFrostedSubtle} order-last p-5 lg:order-none flex flex-col justify-between`}>
-                <div>
-                  <div className="flex items-center justify-between border-b border-brand-dark/15 pb-3 mb-4">
-                    <div>
-                      <LibraryBadge label="Revisão de cards" />
-                      <p className="mt-3 font-heading text-xl font-bold text-brand-dark">{previewCards.length} gerados</p>
-                    </div>
-                    <Sparkles className="h-4.5 w-4.5 text-brand-dark" />
-                  </div>
-
-                  <div className="max-h-[170px] space-y-2 overflow-y-auto pr-1">
-                    {previewCards.length > 0 ? previewCards.map((card, index) => (
-                      <div key={`${card.en}-${index}`} className={`${nestedCardClass} ${libraryFrostedSubtle} p-3`}>
-                        <p className="font-heading text-xs font-bold text-brand-dark">{card.en}</p>
-                        <p className="mt-1 font-body text-2xs font-semibold text-brand-secondary">{card.pt}</p>
-                      </div>
-                    )) : (
-                      <div className={`rounded-control border border-dashed border-brand-dark/40 bg-bg-primary p-4 text-center font-body text-xs font-bold text-brand-secondary ${libraryFrostedSubtle}`}>
-                        Os cards aparecerão aqui para revisão antes de serem salvos definitivamente.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <PressButton
-                  type="button"
-                  disabled={previewCards.length === 0 || aiSaving}
-                  onClick={handleAiSave}
-                  hoverScale={1.01}
-                  pressedScale={0.99}
-                  className={`${primaryBtn} mt-4 w-full justify-center py-3 uppercase disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer`}
-                >
-                  {aiSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  {aiSaving ? 'Salvando...' : 'Salvar na biblioteca'}
-                </PressButton>
-              </aside>
+            <div className="gm-field-group" aria-live="polite">
+              <div className="gm-label-row">
+                <span className="gm-label">Revisão dos cards</span>
+                <small>{previewCards.length} gerados</small>
+              </div>
+              {previewCards.length > 0 ? (
+                <ul className="gm-preview">
+                  {previewCards.map((card, index) => (
+                    <li key={`${card.en}-${index}`}><strong lang="en">{card.en}</strong><span>{card.pt}</span></li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="gm-preview-empty">Os cards aparecem aqui para você conferir antes de salvar.</p>
+              )}
             </div>
-          )}
-        </div>
+
+            <div className="gm-form-foot">
+              <PressButton type="button" disabled={previewCards.length === 0 || aiSaving} onClick={handleAiSave}
+                hoverScale={1.01} pressedScale={0.98} className="g-pill g-pill--ghost">
+                {aiSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
+                {aiSaving ? 'Salvando...' : 'Salvar na biblioteca'}
+              </PressButton>
+            </div>
+          </div>
+        )}
       </article>
 
-      <div className="pack-folders">
-        <button type="button" className="pack-folders-toggle" aria-expanded={libraryExpanded}
+      <div className="gm-folders">
+        <button type="button" className="gm-folder-toggle gm-folders-toggle" aria-expanded={libraryExpanded}
           onClick={() => setLibraryExpanded(current => !current)}>
-          Suas pastas <ChevronDown size={18} aria-hidden="true" />
+          <strong>Suas pastas</strong>
         </button>
         {libraryExpanded && (
-          <div className="pack-folders-content">
+          <div className="gm-folders-body">
             <UserPackFoldersOrganizer
               packs={packs}
               extraFolders={extraFolders}
@@ -667,18 +458,18 @@ export default function UserPacksManager({ packs, creationOpen, onOpenCreate, on
           </div>
         )}
       </div>
-	      {packToDelete && (
-	        <ConfirmDialog
-	          title="Excluir pack"
-	          description={`Excluir "${packToDelete.name}" e todos os cards dele?`}
-	          confirmLabel="Excluir"
-	          surfaceClassName={libraryFrostedSurface}
-	          onCancel={() => setPackToDelete(null)}
-	          onConfirm={() => {
-	            void handleDeletePack(packToDelete)
-	          }}
-	        />
-	      )}
-	    </section>
-	  )
-	}
+      {packToDelete && (
+        <ConfirmDialog
+          title="Excluir pack"
+          description={`Excluir "${packToDelete.name}" e todos os cards dele?`}
+          confirmLabel="Excluir"
+          surfaceClassName={libraryFrostedSurface}
+          onCancel={() => setPackToDelete(null)}
+          onConfirm={() => {
+            void handleDeletePack(packToDelete)
+          }}
+        />
+      )}
+    </section>
+  )
+}

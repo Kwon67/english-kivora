@@ -34,19 +34,17 @@ export default function TravelToday({ userId, persistenceEnabled = false, initia
     try { localStorage.setItem(key, JSON.stringify({ version: 1, completed: next, updatedAt: new Date().toISOString() })) }
     catch { setStorageError(true) }
   }
-  if (!ready) return <div className="study-desk study-desk--today" data-granola="today"><header className="g-head" role="status"><p className="g-sticker">Hoje</p><p className="g-lead">Retomando sua próxima situação…</p></header></div>
+  if (!ready) return <div className="gm gm-today" data-granola="today"><header role="status"><p className="gm-eyebrow">Hoje</p><p className="gm-sub">Retomando sua próxima situação…</p></header></div>
   const lesson = TRAVEL_LESSONS[episode]
-  return <>
-    <div className="today-travel-status" data-testid="travel-unit-status" data-granola="today">
-      <p className="g-sticker" data-tone="yellow">{TRAVEL_UNIT.title} · {Math.min(episode + 1, 3)}/3 episódios{episode === 3 ? ' · transferência' : ''}</p>
-      {storageError && <p role="status">O navegador não guardou a sequência. Você pode continuar, mas copie seus textos antes de sair.</p>}
-    </div>
+  return <div data-testid="travel-unit-status" className="contents">
     <TodaySession key={lesson.id} userId={userId} level="A2" displayBand={TRAVEL_UNIT.band} lesson={lesson}
+      eyebrow={`${TRAVEL_UNIT.title} · ${Math.min(episode + 1, 3)}/3 episódios${episode === 3 ? ' · transferência' : ''}`}
+      notice={storageError ? <p className="gm-note" role="status">O navegador não guardou a sequência. Você pode continuar, mas copie seus textos antes de sair.</p> : null}
       initialDraft={initialDrafts[lesson.id]} persistenceEnabled={persistenceEnabled} onComplete={record}
-      completion={<div className="mb-5">
-        {episode < 3 ? <button className="product-primary" onClick={() => setEpisode(episode + 1)}>
+      completion={<div className="gm-today-next">
+        {episode < 3 ? <button type="button" className="g-pill" onClick={() => setEpisode(episode + 1)}>
           {episode === 2 ? 'Tentar uma situação nova' : 'Continuar a viagem'}
-        </button> : <><p className="font-semibold">Você completou a sequência e tentou transferir o que praticou.</p><p className="mt-2">Compare sua primeira resposta com a revisão. A escolha observada cobre compreensão; escrita e fala ainda precisam de avaliação externa.</p><Link className="product-primary mt-4" href="/review">Retomar minhas revisões</Link></>}
+        </button> : <><p className="gm-today-strong">Você completou a sequência e tentou transferir o que praticou.</p><p>Compare sua primeira resposta com a revisão. A escolha observada cobre compreensão; escrita e fala ainda precisam de avaliação externa.</p><Link className="g-pill" href="/review">Retomar minhas revisões</Link></>}
       </div>} />
-  </>
+  </div>
 }

@@ -16,8 +16,7 @@ import { getB2LearningPath } from '@/features/cefr/lib/b2Progress'
 import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import ProgressReportPanel from './ProgressReportPanel'
 import { buildProgressReport } from '@/features/review/lib/progressReport'
-import styles from './History.module.css'
-import HistoryHeader from './HistoryHeader'
+import Link from 'next/link'
 import PracticePortfolioHistory from '@/features/curriculum/components/PracticePortfolioHistory'
 import ContextPracticeHistory from '@/features/study/components/ContextPracticeHistory'
 
@@ -139,9 +138,9 @@ export default async function HistoryPage({
   const retentionTotal = progressReport?.phrasesTotal ?? '—'
 
   const retentionData = retentionCounts ? [
-    { name: 'Aprendendo', value: retentionCounts.learning, color: 'var(--streak-accent)' },
-    { name: 'Familiar', value: retentionCounts.familiar, color: 'var(--listening-accent)' },
-    { name: 'Intervalo longo', value: retentionCounts.mastered, color: 'var(--review-accent)' },
+    { name: 'Aprendendo', value: retentionCounts.learning, color: 'var(--g-peach)' },
+    { name: 'Familiar', value: retentionCounts.familiar, color: 'var(--g-sky)' },
+    { name: 'Intervalo longo', value: retentionCounts.mastered, color: 'var(--g-olive)' },
   ].filter((d) => d.value > 0) : []
 
   const studyDays = studyEvidence === null ? null : aggregateStudyDays(studyEvidence)
@@ -195,18 +194,38 @@ export default async function HistoryPage({
   const cefrProgress = cefrProfile.assessing ? 0 : (cefrProfile.progressToNext ?? 0)
   const b2Progress = b2Path.b2Total > 0 ? Math.round((b2Path.b2Completed / b2Path.b2Total) * 100) : 0
 
-  const metrics = [
-    ['Precisão', totalCorrect + totalWrong > 0 ? `${averageAccuracy}%` : '—'],
-    ['Sessões', totalSessions],
+  const headline = [
+    { label: 'Precisão', value: totalCorrect + totalWrong > 0 ? averageAccuracy : '—', unit: totalCorrect + totalWrong > 0 ? '%' : '' },
+    { label: 'Sessões', value: totalSessions, unit: '' },
+    { label: 'Melhor sequência', value: bestStreak, unit: '' },
+  ]
+  const detail = [
     ['Acertos', totalCorrect],
     ['Erros', totalWrong],
-    ['Melhor sequência', bestStreak],
     ['Frases em revisão', retentionTotal],
   ]
+  const dateLabel = filterDate ? filterDate.split('-').reverse().join('/') : null
 
   return (
-    <div className={styles.history}>
-      <HistoryHeader filterDate={filterDate} />
+    <div className="gm gm--wide gm-history" data-granola="history">
+      <header>
+        <p className="gm-eyebrow">Histórico{dateLabel ? ` · ${dateLabel}` : ''}</p>
+        <h1 className="gm-display">Seu <em>progresso.</em></h1>
+        <p className="gm-sub">{dateLabel ? `Sessões de ${dateLabel}.` : 'Sessões, revisões e evolução de nível, num lugar só. Os números vêm do que você registrou.'}</p>
+        <form action="/history#sessoes" className="gm-date-filter">
+          <label className="gm-label" htmlFor="history-date">Data da sessão</label>
+          <input key={filterDate ?? 'recent'} id="history-date" name="date" type="date" required defaultValue={filterDate} className="gm-field" />
+          <button type="submit" className="g-pill g-pill--ghost g-pill--small">Filtrar</button>
+          {filterDate && <Link href="/history#sessoes" className="gm-link">Limpar data</Link>}
+        </form>
+      </header>
+
+      <dl className="gm-stats" aria-label={filterDate ? 'Indicadores do dia' : 'Sessões recentes'}>
+        {headline.map(({ label, value, unit }) => (
+          <div key={label}><dt>{label}</dt><dd>{value}{unit && <small>{unit}</small>}</dd></div>
+        ))}
+      </dl>
+
       <WorkspaceSections label="Seu progresso" tabs={[
         { id: 'resumo', label: 'Resumo', description: '', icon: 'chart' },
         { id: 'evolucao', label: 'Evolução', description: '', icon: 'course', anchors: ['graficos'] },
@@ -214,78 +233,78 @@ export default async function HistoryPage({
         { id: 'atividade', label: 'Atividade', description: '', icon: 'calendar', anchors: ['heatmaps'] },
         { id: 'foco', label: 'Revisar erros', description: '', icon: 'list', anchors: ['sessoes'] },
       ]}>
-        <div className={styles.stack}>
+        <div className="gm-blocks">
           <section aria-labelledby="history-metrics">
-            <h2 id="history-metrics">{filterDate ? 'Indicadores do dia' : 'Sessões recentes'}</h2>
-            <dl className={styles.metrics}>
-              {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            <h2 id="history-metrics" className="gm-h2">{filterDate ? 'Indicadores do dia' : 'Sessões recentes'}</h2>
+            <dl className="gm-figures">
+              {detail.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
-            <p className={styles.hint}>O total de frases em revisão considera todo o seu histórico.</p>
+            <p className="gm-note">O total de frases em revisão considera todo o seu histórico.</p>
           </section>
           {progressReport ? <ProgressReportPanel report={progressReport} /> :
-            <p role="status">Não foi possível carregar o relatório completo. Atualize a página para tentar novamente.</p>}
+            <p role="status" className="gm-note">Não foi possível carregar o relatório completo. Atualize a página para tentar novamente.</p>}
           <ContextPracticeHistory db={supabase} userId={user.id} />
           <PracticePortfolioHistory key={user.id} userId={user.id} />
         </div>
-        <div className={styles.stack}>
-          <section className={styles.levels} aria-label="Evolução de nível">
+        <div className="gm-blocks">
+          <section className="gm-levels" aria-label="Evolução de nível">
             <div>
-              <h2>Estimativa de nível</h2>
-              <p className={styles.emphasis}>{cefrProfile.level ?? 'Em avaliação'}</p>
-              <p>{cefrProfile.assessing
+              <h2 className="gm-prompt-label">Estimativa de nível</h2>
+              <p className="gm-level-value">{cefrProfile.level ?? 'Em avaliação'}</p>
+              <p className="gm-level-copy">{cefrProfile.assessing
                 ? 'Recalculada a cada revisão e lição.'
                 : cefrProfile.nextLevel
                   ? `${cefrProgress}% rumo ao ${cefrProfile.nextLevel}`
                   : `Estimativa ${cefrProfile.level ?? 'em avaliação'} no escopo atual.`}</p>
-              <p className={styles.hint}>Indicador baseado nos exercícios registrados, sem certificação CEFR.</p>
               {!cefrProfile.assessing && cefrProfile.nextLevel &&
-                <div className={styles.bar} role="progressbar" aria-label="Progresso de nível" aria-valuenow={cefrProgress}>
-                  <span style={{ width: `${Math.max(4, cefrProgress)}%` }} />
+                <div className="gm-meter" role="progressbar" aria-label="Progresso de nível" aria-valuenow={cefrProgress}>
+                  <span style={{ transform: `scaleX(${Math.max(4, cefrProgress) / 100})` }} />
                 </div>}
+              <p className="gm-note">Indicador baseado nos exercícios registrados, sem certificação CEFR.</p>
             </div>
             <div>
-              <h2>Trilha B2</h2>
-              <p className={styles.emphasis}>{b2Path.b2Completed}/{b2Path.b2Total}</p>
-              <p>{b2Path.nextMilestone}</p>
-              <div className={styles.bar} role="progressbar" aria-label="Progresso na trilha B2" aria-valuenow={b2Progress}>
-                <span style={{ width: `${Math.max(b2Path.b2Total > 0 ? 4 : 0, b2Progress)}%` }} />
+              <h2 className="gm-prompt-label">Trilha B2</h2>
+              <p className="gm-level-value">{b2Path.b2Completed}<small>/{b2Path.b2Total}</small></p>
+              <p className="gm-level-copy">{b2Path.nextMilestone}</p>
+              <div className="gm-meter" role="progressbar" aria-label="Progresso na trilha B2" aria-valuenow={b2Progress}>
+                <span style={{ transform: `scaleX(${Math.max(b2Path.b2Total > 0 ? 4 : 0, b2Progress) / 100})` }} />
               </div>
             </div>
           </section>
-          <div id="graficos" className={styles.charts}>
+          <div id="graficos" className="gm-blocks gm-charts">
             <article>
-              <h2>Evolução de acertos</h2>
-              <p className={styles.hint}>Precisão por sessão · {chartData.length} {chartData.length === 1 ? 'sessão' : 'sessões'}</p>
+              <h2 className="gm-h2">Evolução de acertos</h2>
+              <p className="gm-note">Precisão por sessão · {chartData.length} {chartData.length === 1 ? 'sessão' : 'sessões'}</p>
               <HistoryChart data={chartData} />
             </article>
             <article>
-              <h2>Estágios da revisão</h2>
-              <p className={styles.hint}>Distribuição das frases pelo intervalo de revisão.</p>
-              {retentionCounts ? <RetentionChart data={retentionData} /> : <p role="status">Distribuição indisponível no momento.</p>}
+              <h2 className="gm-h2">Estágios da revisão</h2>
+              <p className="gm-note">Distribuição das frases pelo intervalo de revisão.</p>
+              {retentionCounts ? <RetentionChart data={retentionData} /> : <p role="status" className="gm-note">Distribuição indisponível no momento.</p>}
             </article>
           </div>
         </div>
-        <div className={styles.stack}>
+        <div className="gm-blocks">
           <article>
-            <h2>Resultados por tipo de prática</h2>
-            <p className={styles.hint}>Acertos por modo de exercício. Conversação espontânea e escrita livre ficam fora desta estimativa.</p>
+            <h2 className="gm-h2">Resultados por tipo de prática</h2>
+            <p className="gm-note">Acertos por modo de exercício. Conversação espontânea e escrita livre ficam fora desta estimativa.</p>
             <RadarSkillsChart data={radarSkillsData} />
           </article>
         </div>
-        <div id="heatmaps" className={styles.stack}>
+        <div id="heatmaps" className="gm-blocks">
           {studyDays === null ? (
-            <p role="status">Não foi possível carregar os mapas de estudo. Atualize a página para tentar novamente.</p>
+            <p role="status" className="gm-note">Não foi possível carregar os mapas de estudo. Atualize a página para tentar novamente.</p>
           ) : (
             <>
               <StudyQualityHeatmap days={studyDays} today={today} since={since} />
               <article>
-                <h2>Volume de estudo</h2>
+                <h2 className="gm-h2">Volume de estudo</h2>
                 <ActivityHeatmap activityData={activityData} />
               </article>
             </>
           )}
         </div>
-        <div id="sessoes" className={styles.stack}>
+        <div id="sessoes" className="gm-blocks">
           <HistoryFocusAreaSection sessions={typedSessions} filterDate={filterDate} />
         </div>
       </WorkspaceSections>

@@ -1,11 +1,6 @@
 'use client'
 
 import { usePathname, useSearchParams } from 'next/navigation'
-import {
-  adminDashboardField,
-  adminDashboardPrimaryBtn,
-  adminDashboardSoftBtn,
-} from '@/features/admin/lib/adminDashboardUi'
 
 export default function DateFilter({ value }: { value: string }) {
   const pathname = usePathname()
@@ -17,27 +12,19 @@ export default function DateFilter({ value }: { value: string }) {
   ))
 
   return (
-    <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
-      <form action={pathname} method="get" className="flex min-w-0 grow flex-wrap items-end gap-2">
+    <div className="gm-admin-filter">
+      <form action={pathname} method="get">
         {hiddenFields}
-        <label className="grid min-w-0 grow gap-1 text-sm text-brand-secondary">
-          Data do desempenho
-          <input
-            key={value}
-            name="date"
-            type="date"
-            aria-label="Filtrar desempenho por data"
-            defaultValue={value}
-            required
-            className={`${adminDashboardField} min-w-0 sm:w-40`}
-          />
+        <label>
+          <span className="gm-admin-label">Data do desempenho</span>
+          <input key={value} name="date" type="date" aria-label="Filtrar desempenho por data" defaultValue={value} required className="gm-admin-field" />
         </label>
-        <button type="submit" className={adminDashboardPrimaryBtn}>Filtrar</button>
+        <button type="submit" className="g-pill g-pill--ghost g-pill--small">Filtrar</button>
       </form>
       {value && (
         <form action={pathname} method="get">
           {hiddenFields}
-          <button type="submit" className={adminDashboardSoftBtn}>Limpar</button>
+          <button type="submit" className="gm-link">Limpar</button>
         </form>
       )}
     </div>

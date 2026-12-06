@@ -7,7 +7,6 @@ import { Loader2, Trash2 } from 'lucide-react'
 import { clearFocusAreaAction } from '@/app/actions'
 import { parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
 import SessionErrorsViewer, { type SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
-import EmptyState from '@/components/ui/EmptyState'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { formatAppDate } from '@/lib/timezone'
 import { notify } from '@/lib/toast'
@@ -71,107 +70,63 @@ export default function HistoryFocusAreaSection({ sessions, filterDate }: Histor
 
   return (
     <>
-      <section className="history-focus">
-        <div className="border-b border-brand-dark/15 pb-3">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="font-heading text-xl font-bold text-brand-dark sm:text-2xl">Sessões recentes</h2>
-              <p className="mt-2 font-body text-sm text-brand-secondary">
-
-                {totalErrors > 0 && (
-                  <span className="mt-1 block text-[var(--color-error)]">
-                    {totalErrors} {totalErrors === 1 ? 'erro registrado' : 'erros registrados'}.
-                  </span>
-                )}
-              </p>
-            </div>
-            {totalErrors > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowConfirm(true)}
-                disabled={isPending}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start min-h-11 rounded-control border border-error/30 px-3 py-2 font-heading text-xs font-bold text-error transition-colors hover:bg-error-soft disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Trash2 className="h-3.5 w-3.5" />}
-                Limpar área de foco
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          {localSessions.length > 0 ? (
-            <WorkspaceList as="ol" pageSize={5} className="space-y-0">
-              {localSessions.map((session) => {
-                const total = session.correct_answers + session.wrong_answers
-                const pct = total > 0 ? Math.round((session.correct_answers / total) * 100) : 0
-                const statusMeta = parseAssignmentStatus(session.assignments?.status)
-
-                return (
-                  <li key={session.id} className="history-focus-row">
-                    <div>
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-2 font-body text-sm font-semibold text-brand-dark sm:text-base">
-                            {session.assignments?.packs?.name || 'Sessão'}
-                            {session.assignments?.badges && (
-                              <span title={session.assignments.badges.name} className="text-lg">
-                                🏅
-                              </span>
-                            )}
-                          </p>
-                          <p className="mt-1 font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary sm:text-xs">
-                            {formatAppDate(session.completed_at, {
-                              day: '2-digit',
-                              month: '2-digit',
-                              year: 'numeric',
-                            })}{' '}
-                            •{' '}
-                            {statusMeta.baseStatus === 'incomplete'
-                              ? 'Abandonada'
-                              : statusMeta.completedWithinTime === false
-                                ? 'Fora do tempo'
-                                : 'Concluída'}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <span className="text-sm text-brand-secondary">
-                            {session.correct_answers} certos
-                          </span>
-                          <span className="text-sm text-brand-secondary">
-                            {session.wrong_answers} erros
-                          </span>
-                          <span className="text-sm font-semibold tabular-nums">{pct}%</span>
-                        </div>
-                      </div>
-
-                      {session.session_errors && session.session_errors.length > 0 && (
-                        <div className="mt-3 border-t border-brand-dark/15 pt-3">
-                          <SessionErrorsViewer errors={session.session_errors} defaultOpen={false} />
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                )
-              })}
-            </WorkspaceList>
-          ) : (
-            <EmptyState
-              imageSrc="/images/mindmarket/memory.png"
-              imageAlt="Ilustração de histórico ainda vazio"
-              title={filterDate ? 'Nenhuma sessão neste dia.' : 'Histórico vazio.'}
-              description={
-                filterDate
-                  ? 'Nenhuma sessão registrada neste dia.'
-                  : 'Jogue uma lição para começar a formar seu histórico.'
-              }
-              variant="compact"
-              className="rounded-none bg-transparent px-2 py-12"
-              imageWrapClassName="history-empty-art"
-              imageClassName="max-w-36"
-            />
+      <section className="gm-focus" aria-labelledby="history-sessions-title">
+        <div className="gm-section-head">
+          <h2 id="history-sessions-title">Sessões recentes</h2>
+          {totalErrors > 0 && (
+            <button type="button" onClick={() => setShowConfirm(true)} disabled={isPending} className="gm-link gm-link--danger">
+              {isPending ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Trash2 size={14} aria-hidden="true" />}
+              Limpar área de foco
+            </button>
           )}
         </div>
+        {totalErrors > 0 && <p className="gm-note">{totalErrors} {totalErrors === 1 ? 'erro registrado' : 'erros registrados'}.</p>}
+
+        {localSessions.length > 0 ? (
+          <WorkspaceList as="ol" pageSize={5} className="gm-rows gm-sessions">
+            {localSessions.map((session, index) => {
+              const total = session.correct_answers + session.wrong_answers
+              const pct = total > 0 ? Math.round((session.correct_answers / total) * 100) : 0
+              const statusMeta = parseAssignmentStatus(session.assignments?.status)
+
+              return (
+                <li key={session.id} className="gm-session-row">
+                  <div className="gm-row gm-row--static">
+                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="gm-row-copy">
+                      <span className="gm-row-title">
+                        {session.assignments?.packs?.name || 'Sessão'}
+                        {session.assignments?.badges && <span className="gm-badge-mark" title={session.assignments.badges.name}>· {session.assignments.badges.name}</span>}
+                      </span>
+                      <span className="gm-row-meta">
+                        {formatAppDate(session.completed_at, { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        {' · '}
+                        {statusMeta.baseStatus === 'incomplete'
+                          ? 'Abandonada'
+                          : statusMeta.completedWithinTime === false
+                            ? 'Fora do tempo'
+                            : 'Concluída'}
+                        {' · '}{session.correct_answers} certos · {session.wrong_answers} erros
+                      </span>
+                    </span>
+                    <span className="gm-row-score">{pct}<small>%</small></span>
+                  </div>
+
+                  {session.session_errors && session.session_errors.length > 0 && (
+                    <div className="gm-session-errors">
+                      <SessionErrorsViewer errors={session.session_errors} defaultOpen={false} />
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </WorkspaceList>
+        ) : (
+          <div className="gm-empty">
+            <h3 className="gm-h2">{filterDate ? <>Nenhuma sessão <em>neste dia.</em></> : <>Histórico <em>vazio.</em></>}</h3>
+            <p className="gm-note">{filterDate ? 'Nenhuma sessão registrada neste dia.' : 'Jogue uma lição para começar a formar seu histórico.'}</p>
+          </div>
+        )}
       </section>
 
       {showConfirm && (

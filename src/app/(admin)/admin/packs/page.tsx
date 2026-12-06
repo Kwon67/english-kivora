@@ -8,16 +8,7 @@ import DataLoadState from '@/components/ui/DataLoadState'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { useState, useEffect, useTransition, useRef, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { 
-  createPack, 
-  deletePack, 
-  createCard, 
-  deleteCard, 
-  importPackWithCards, 
-  updateCard,
-  updatePack,
-  addCardsToExistingPack
-} from '@/app/actions'
+import { createPack, deletePack, createCard, deleteCard, importPackWithCards, updateCard, updatePack, addCardsToExistingPack } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import ModalPortal from '@/components/ui/ModalPortal'
 import { useAnimatedDismiss } from '@/components/motion/useAnimatedDismiss'
@@ -30,42 +21,10 @@ import { analyzeImportCards, type ImportAnalysis } from '@/features/cards/lib/im
 import { notify } from '@/lib/toast'
 import type { Pack, Card } from '@/types/database.types'
 import { groupPacksByFolder } from '@/features/cards/lib/packFolders'
-import { AdminMotionItem, AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import AdminMetric from '@/features/admin/components/AdminMetric'
+import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
 import PacksHeader from './PacksHeader'
-import {
-  AdminBadge,
-  accentBadge,
-  fieldClass,
-  fieldLabel,
-  ghostBtn,
-  iconClass,
-  innerPanelClass,
-  nestedCardClass,
-  neutralBadge,
-  primaryBtn,
-  sectionDivider,
-  adminPacksChoiceCard,
-  adminPacksChoiceCardActive,
-  adminPacksChoiceCardIdle,
-  adminPacksImportDropzone,
-  adminPacksShell,
-  adminPacksTelemetryBand,
-} from '@/features/admin/lib/adminPacksUi'
-import {
-  Package,
-  Plus,
-  Trash2,
-  Loader2,
-  BookOpen,
-  Upload,
-  FileText,
-  Edit2,
-  CheckCircle2,
-  AlertCircle,
-  Mic,
-  Play,
-} from 'lucide-react'
+import { AdminBadge, accentBadge, fieldClass, fieldLabel, ghostBtn, iconClass, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider, adminPacksChoiceCard, adminPacksChoiceCardActive, adminPacksChoiceCardIdle, adminPacksImportDropzone } from '@/features/admin/lib/adminPacksUi'
+import { Package, Plus, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play } from 'lucide-react'
 
 type PendingDeleteAction =
   | { type: 'pack'; id: string; name: string }
@@ -709,51 +668,42 @@ export default function PacksPage() {
   const audioHealth = totalCards > 0 ? Math.round(((totalCards - missingAudioCount) / totalCards) * 100) : 100
 
   const telemetry = [
-    { tone: 'grammar', label: 'Packs', value: String(packs.length), icon: Package },
-    { tone: 'vocabulary', label: 'Cards', value: totalCards.toLocaleString(), icon: BookOpen },
+    { tone: 'grammar', label: 'Packs', value: packs.length.toLocaleString('pt-BR'), icon: Package },
+    { tone: 'vocabulary', label: 'Cards', value: totalCards.toLocaleString('pt-BR'), icon: BookOpen },
     { tone: 'tutor', label: 'Pastas', value: String(folderCount), icon: Package },
-    { tone: 'reading', label: 'Públicos', value: String(publicPackCount), icon: BookOpen },
-    { tone: 'warning', label: 'Sem áudio', value: String(missingAudioCount), icon: Mic },
+    { tone: 'reading', label: 'Públicos', value: publicPackCount.toLocaleString('pt-BR'), icon: BookOpen },
+    { tone: 'warning', label: 'Sem áudio', value: missingAudioCount.toLocaleString('pt-BR'), icon: Mic },
     { tone: 'listening', label: 'Áudio OK', value: `${audioHealth}%`, icon: Mic },
   ] as const
 
   if (loadingPacks || packsLoadError) return <DataLoadState title="Conteúdo" loading={loadingPacks} onRetry={() => void loadPacks()} />
 
   return (
-    <div className={`${adminPacksShell} ${styles.workspace}`}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-full space-y-6 pb-8 sm:space-y-8">
-<AdminMotionSection>
+    <div className="gm gm--wide gm-admin gm-admin-tools gm-admin-packs" data-granola="admin">
           <PacksHeader
             packCount={packs.length}
-            action={
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <button type="button" onClick={handleToggleImportPanel} className={ghostBtn}>
-                  {showImport ? 'Fechar importação' : 'Importar'}
-                </button>
+            action={<>
                 <button
                   type="button"
                   onClick={() => { cancelFileImport(); setShowImport(false); setShowNewPack(!showNewPack) }}
                   data-testid="open-new-pack"
-                  className={primaryBtn}
+                  className="g-pill"
                 >
                   {showNewPack ? 'Fechar novo pack' : 'Criar pack'}
                 </button>
-              </div>
-            }
+                <button type="button" onClick={handleToggleImportPanel} className="gm-link">
+                  {showImport ? 'Fechar importação' : 'Importar frases'}
+                </button>
+            </>}
           />
-        </AdminMotionSection>
 
-<details className="workspace-disclosure"><summary>Resumo do conteúdo</summary><AdminMotionSection className={adminPacksTelemetryBand} stagger>
-          {telemetry.map(({ label, ...metric }) => (
-            <AdminMotionItem key={label}>
-              <AdminMetric label={label} {...metric} />
-            </AdminMotionItem>
-          ))}
-        </AdminMotionSection></details>
+        <dl className="gm-stats gm-admin-stats" aria-label="Resumo do conteúdo">
+          {telemetry.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.endsWith('%') ? <>{value.slice(0, -1)}<small>%</small></> : value}</dd></div>)}
+        </dl>
 
 {actionError && (
           <AdminMotionSection>
-            <div role="alert" className="flex items-center gap-3 rounded-control border border-brand-dark bg-bg-primary px-4 py-3 font-body text-sm font-bold text-brand-dark">
+            <div role="alert" className="gm-admin-alert flex items-center gap-3" data-tone="error">
               <AlertCircle className="h-5 w-5 shrink-0" />
               {actionError}
             </div>
@@ -1481,7 +1431,6 @@ export default function PacksPage() {
           }}
         />
         )}
-</div>
     </div>
   )
 }

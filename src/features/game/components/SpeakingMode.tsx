@@ -886,12 +886,12 @@ export default function SpeakingMode({
   return (
     <div data-tone="speaking" className={`exercise-prompt ${isBlitzVariant ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'game-glass-card'} mx-auto w-full max-w-[760px] p-4 sm:p-8 lg:p-10`}>
       <div className="speech-instructions text-center">
-        <p className="section-kicker uppercase tracking-widest text-primary font-bold mb-2">Treino de Pronúncia</p>
-        <h2 className="mb-4 text-2xl font-bold text-text sm:mb-6 sm:text-3xl">Ouça e Repita</h2>
+        <p className="section-kicker uppercase tracking-widest text-primary font-bold mb-2">Treino de pronúncia</p>
+        <h2 className="mb-4 text-2xl font-bold text-text sm:mb-6 sm:text-3xl">Ouça e <em>repita.</em></h2>
         
         <div className="speech-listen mb-5 flex flex-col items-center justify-center gap-3 sm:mb-8 sm:gap-6">
           <div className="speech-phrase w-full rounded-2xl home-frosted-subtle border border-brand-dark/15 p-3 sm:p-6">
-            <p className="mb-2 font-mono text-lg font-medium italic leading-snug text-text sm:text-2xl" lang="en">&quot;{englishPhrase}&quot;</p>
+            <p className="speech-phrase-en mb-2 font-mono text-lg font-medium italic leading-snug text-text sm:text-2xl" lang="en">&quot;{englishPhrase}&quot;</p>
             <p className="text-sm text-text-muted sm:text-base">{card.portuguese_translation || card.pt}</p>
           </div>
           
@@ -924,8 +924,9 @@ export default function SpeakingMode({
             onClick={toggleRecording}
             aria-label={isBlitzVariant ? (isRecording ? 'Parar gravação' : 'Gravar resposta') : undefined}
             data-blitz-mic={isBlitzVariant || undefined}
+            data-state={isListeningActive ? 'listening' : listeningPhase === 'arming' ? 'arming' : submitted ? 'done' : 'idle'}
             disabled={isSpeechBlocked || submitted || isAssessingPronunciation}
-            className={`group relative flex h-20 w-20 items-center justify-center rounded-full transition-all duration-300 sm:h-24 sm:w-24 ${
+            className={`speech-mic group relative flex h-20 w-20 items-center justify-center rounded-full transition-all duration-300 sm:h-24 sm:w-24 ${
               isListeningActive
                 ? 'scale-110 bg-primary text-on-primary shadow-[0_0_20px_rgba(113,53,255,0.22)]'
                 : listeningPhase === 'arming'

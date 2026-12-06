@@ -1,38 +1,12 @@
 import { redirect } from 'next/navigation'
-import styles from '@/features/admin/components/AdminWorkspace.module.css'
 import { WorkspaceList, WorkspaceTableBody } from '@/components/ui/WorkspacePagination'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
-import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
-import {
-  AlertCircle,
-  BarChart3,
-  BookOpen,
-  LayoutList,
-  MousePointerClick,
-  Percent,
-  Target,
-  Trophy,
-} from 'lucide-react'
 import { type CardReview } from '@/features/review/lib/spacedRepetition'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { buildWeeklyLeaderboard, getLeaderboardTier } from '@/features/leaderboard/lib/leaderboard'
 import type { SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
 import type { GameSession, Pack, Profile } from '@/types/database.types'
-import AdminMetric from '@/features/admin/components/AdminMetric'
-import { AdminMotionItem, AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import {
-  accentBadge,
-  adminReportsIconBox,
-  adminReportsShell,
-  adminReportsTelemetryBand,
-  neutralBadge,
-  tableBodyRow,
-  tableDivider,
-  tableHeadRow,
-} from '@/features/admin/lib/adminReportsUi'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
 import ExportReportButton from './ExportReportButton'
 import { readReportPages } from '@/features/admin/lib/reportPagination'
 import ReportsHeader from './ReportsHeader'
@@ -84,32 +58,25 @@ function isLearningIntelligenceTableMissing(error: { message?: string; code?: st
   return error.code === '42P01' || /learning_resource_events|learning_plan_history/i.test(error.message || '')
 }
 
-function InsightPanel({
-  title,
-  icon: Icon,
-  children,
-}: {
-  title: string
-  icon: LucideIcon
-  children: ReactNode
-}) {
+type ReportItem = { key: string; title: string; meta: string; end: string; lang?: string }
+
+function ReportList({ title, emphasis, empty, items }: { title: string; emphasis: string; empty: string; items: ReportItem[] }) {
   return (
-    <section className="dashboard-panel">
-      <div className="report-heading">
-        <span className={adminReportsIconBox}>
-          <Icon className={homeIconGlyphSm} strokeWidth={1.5} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-heading text-lg font-bold text-brand-dark sm:text-xl">{title}</h2>
-        </div>
-      </div>
-      {children}
+    <section className="gm-admin-stack">
+      <div className="gm-section-head"><h2 className="gm-h2">{title} <em>{emphasis}.</em></h2></div>
+      {items.length ? (
+        <ol className="gm-rows">
+          {items.map((item, index) => (
+            <li key={item.key} className="gm-row gm-row--static">
+              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <span className="gm-row-copy"><span className="gm-row-title" lang={item.lang}>{item.title}</span><span className="gm-row-meta">{item.meta}</span></span>
+              <span className="gm-row-end">{item.end}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <div className="gm-empty"><p className="gm-note">{empty}</p></div>}
     </section>
   )
-}
-
-function RankingTrophy() {
-  return <span className="report-trophy" aria-hidden="true"><Trophy size={19} strokeWidth={1.5} /></span>
 }
 
 export default async function AdminReportsPage() {
@@ -310,273 +277,144 @@ export default async function AdminReportsPage() {
     }))
   ).slice(0, 8)
 
+  const planLabels = { pending: 'Aguardando evidências', engaged: 'Em prática', improved: 'Indicadores melhoraram', stalled: 'Sem mudança observada' } as Record<string, string>
+
   return (
-    <div className={`${adminReportsShell} dashboard-landing ${styles.workspace}`}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-full space-y-6 pb-8 sm:space-y-8">
-<AdminMotionSection>
-          <ReportsHeader
-            action={
-              <ExportReportButton
-                memberRows={memberRows}
-                totalMembers={members.length}
-                todayReviews={todayReviews.length}
-                averageQuality={averageQuality}
-                successRate={successRate}
-                bestRepetition={bestRepetition}
-                totalReviews={reviews.length}
-                totalGoodReviews={reviews.filter((review) => review.quality >= 3).length}
-              />
-            }
+    <div className="gm gm--wide gm-admin gm-admin-reports" data-granola="admin">
+      <ReportsHeader
+        action={
+          <ExportReportButton
+            memberRows={memberRows}
+            totalMembers={members.length}
+            todayReviews={todayReviews.length}
+            averageQuality={averageQuality}
+            successRate={successRate}
+            bestRepetition={bestRepetition}
+            totalReviews={reviews.length}
+            totalGoodReviews={reviews.filter((review) => review.quality >= 3).length}
           />
-        </AdminMotionSection>
+        }
+      />
 
-<WorkspaceSections label="Áreas dos relatórios" tabs={[{"id":"resumo","label":"Resumo","description":"Os principais indicadores de atividade e aprendizado.","icon":"chart","anchors":[]},{"id":"classificacao","label":"Ranking","description":"Desempenho da semana, com pontuação e precisão.","icon":"trophy","anchors":["ranking"]},{"id":"diagnostico","label":"Aprendizado","description":"Identifique as dificuldades por frase, pack e modo de prática.","icon":"target","anchors":[]},{"id":"recursos","label":"Recursos IA","description":"Acompanhe o uso de recursos e os resultados dos planos.","icon":"sparkles","anchors":[]},{"id":"alunos","label":"Por membro","description":"Compare resultados individuais e consulte cada aluno.","icon":"users","anchors":["membros"]}]} >
-<div className="workspace-panel-stack"><AdminMotionSection className={adminReportsTelemetryBand} stagger>
-          <AdminMotionItem>
-            <AdminMetric tone="tutor" label="Membros" value={String(members.length)} icon={LayoutList} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="review" label="Cards revisados hoje" value={String(todayReviews.length)} icon={BookOpen} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="success" label="Notas SRS ≥ 3" value={reviews.length ? `${successRate}%` : '—'} icon={Percent} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="streak" label="Nota média SRS" value={reviews.length ? `${averageQuality.toFixed(1)}/5` : '—'} icon={BarChart3} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="vocabulary" label="Cards acompanhados" value={reviews.length.toLocaleString()} icon={BookOpen} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="listening" label="Sessões" value={String(typedRecentSessions.length)} icon={LayoutList} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="speaking" label="Recursos hoje" value={String(todayResourceEvents.length)} icon={MousePointerClick} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="warning" label="Planos travados" value={String(stalledPlanRows.length)} icon={Target} />
-          </AdminMotionItem>
-        </AdminMotionSection><p className="text-sm text-brand-secondary">Indicadores SRS usam o último estado de cada card por pessoa no período. Não somam todas as tentativas nem medem proficiência. Um traço indica ausência de dados.</p></div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-          <section id="ranking" className={`dashboard-panel scroll-mt-4 overflow-hidden`}>
-            <div className="report-heading justify-between flex-wrap">
-              <div className="flex items-start gap-3">
-                <RankingTrophy />
-                <div>
+      <dl className="gm-stats gm-stats--four" aria-label="Resumo dos últimos 30 dias">
+        <div><dt>Notas SRS 3 ou mais</dt><dd>{reviews.length ? <>{successRate}<small>%</small></> : '—'}</dd></div>
+        <div><dt>Nota média SRS</dt><dd>{reviews.length ? <>{averageQuality.toFixed(1).replace(".", ",")}<small>/5</small></> : '—'}</dd></div>
+        <div><dt>Cards revisados hoje</dt><dd>{todayReviews.length}</dd></div>
+        <div><dt>Sessões</dt><dd>{typedRecentSessions.length}</dd></div>
+      </dl>
 
-                  <h2 className="font-heading text-xl font-bold text-brand-dark sm:text-2xl">Ranking da semana</h2>
-                </div>
-              </div>
-              <span className="report-period">
-                Últimos 7 dias
-              </span>
-            </div>
-            <WorkspaceList as="ol" className="report-leaderboard">
+      <WorkspaceSections label="Áreas dos relatórios" tabs={[{"id":"resumo","label":"Resumo","description":"Indicadores SRS usam o último estado de cada card por pessoa no período. Não somam todas as tentativas nem medem proficiência. Um traço indica ausência de dados.","icon":"chart","anchors":[]},{"id":"classificacao","label":"Ranking","description":"Desempenho da semana, com pontuação e precisão.","icon":"trophy","anchors":["ranking"]},{"id":"diagnostico","label":"Aprendizado","description":"Dificuldades por frase, pack e modo de prática.","icon":"target","anchors":[]},{"id":"recursos","label":"Recursos IA","description":"Uso de recursos e resultados dos planos.","icon":"sparkles","anchors":[]},{"id":"alunos","label":"Por membro","description":"Nota média de 0 a 5 e percentual de notas a partir de 3.","icon":"users","anchors":["membros"]}]} >
+        <dl className="gm-admin-facts gm-admin-facts--figures">
+          <div><dt>Membros</dt><dd>{members.length}</dd></div>
+          <div><dt>Cards acompanhados</dt><dd>{reviews.length.toLocaleString('pt-BR')}</dd></div>
+          <div><dt>Recursos abertos hoje</dt><dd>{todayResourceEvents.length}</dd></div>
+          <div><dt>Planos sem mudança</dt><dd>{stalledPlanRows.length}</dd></div>
+        </dl>
+
+        <section id="ranking" aria-labelledby="ranking-title" className="scroll-mt-4">
+          <div className="gm-section-head">
+            <h2 id="ranking-title" className="gm-h2">Ranking da <em>semana.</em></h2>
+            <span className="gm-head-meta">Últimos 7 dias</span>
+          </div>
+          {weeklyLeaderboard.length > 0 ? (
+            <WorkspaceList as="ol" className="gm-rows">
               {weeklyLeaderboard.map((entry) => (
-                <li key={entry.userId} className="report-rank-row">
-                  <span className="report-position">{entry.rank}º</span>
-                  <div className="min-w-0">
-                    <strong className="break-words">{entry.username}</strong>
-                    <p className="text-xs text-brand-secondary">{getLeaderboardTier(entry.score)}</p>
-                  </div>
-                  <strong className="report-score">{entry.score} pts</strong>
-                  <p className="report-rank-details">{entry.sessions} sessões · {entry.accuracy}% de precisão</p>
+                <li key={entry.userId} className="gm-row gm-row--static" data-state={entry.rank === 1 ? 'current' : undefined}>
+                  <span className="gm-row-index" aria-hidden="true">{entry.rank}º</span>
+                  <span className="gm-row-copy">
+                    <span className="gm-row-title">{entry.username}</span>
+                    <span className="gm-row-meta">{getLeaderboardTier(entry.score)} · {entry.sessions} sessões · {entry.accuracy}% de precisão</span>
+                  </span>
+                  <span className="gm-row-end"><span className="gm-row-score">{entry.score}</span> pts</span>
                 </li>
               ))}
             </WorkspaceList>
-              {weeklyLeaderboard.length === 0 && (
-                <div className="py-12 text-center">
-                  <BarChart3 className="mx-auto h-8 w-8 text-brand-secondary" />
-                  <p className="mt-3 font-body text-sm text-brand-secondary">
-                    Ainda não há dados suficientes para o ranking semanal.
-                  </p>
-                </div>
-              )}
+          ) : <div className="gm-empty"><p className="gm-note">Ainda não há dados suficientes para o ranking semanal.</p></div>}
+        </section>
+
+        <div className="gm-admin-columns">
+          <ReportList title="Frases com mais" emphasis="dificuldade" empty="Nenhum card crítico identificado." items={topWeakCards.map((card) => ({ key: card.id, title: card.en, meta: card.pt, end: `${card.count}x`, lang: 'en' }))} />
+          <ReportList title="Packs com menor" emphasis="acerto" empty="Sem dados de packs no período." items={weakestPacks.map((pack) => ({ key: pack.packName, title: pack.packName, meta: `${pack.sessions} sessões`, end: `${pack.accuracy}%` }))} />
+          <ReportList title="Alunos por" emphasis="modalidade" empty="Sem dados de modos de jogo." items={weakestMemberModes.map((entry) => ({ key: `${entry.username}-${entry.modeLabel}`, title: entry.username, meta: entry.modeLabel, end: `${entry.accuracy}%` }))} />
+        </div>
+
+        <div className="gm-admin-columns">
+          <section aria-labelledby="resources-title" className="gm-admin-stack">
+            <div className="gm-section-head"><h2 id="resources-title" className="gm-h2">Recursos mais <em>abertos.</em></h2></div>
+            {topLearningResources.length ? (
+              <ol className="gm-rows">
+                {topLearningResources.map((resource, index) => (
+                  <li key={resource.resourceId} className="gm-row gm-row--static">
+                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="gm-row-copy"><span className="gm-row-title">{resource.title}</span><span className="gm-row-meta">{[resource.level, resource.kind].filter(Boolean).join(' · ') || 'Recurso'}</span></span>
+                    <span className="gm-row-end"><span className="gm-row-score">{resource.opens}</span></span>
+                  </li>
+                ))}
+              </ol>
+            ) : <div className="gm-empty"><p className="gm-note">Nenhum recurso inteligente aberto no período.</p></div>}
+            {resourceStageRows.length > 0 ? (
+              <details className="gm-fold">
+                <summary>Aberturas por etapa</summary>
+                <dl className="gm-admin-breakdown">{resourceStageRows.map((row) => <div key={row.stage}><dt>{row.stage}</dt><dd>{row.opens}</dd></div>)}</dl>
+              </details>
+            ) : null}
           </section>
-        </AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection className="grid gap-4 lg:grid-cols-2" stagger><AdminMotionItem>
-            <InsightPanel title="Frases com mais dificuldades" icon={AlertCircle}>
-              <div className="min-w-0">
-                {topWeakCards.map((card) => (
-                  <div key={card.id} className="report-entry">
-                    <p className="font-heading text-sm font-bold text-brand-dark">{card.en}</p>
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <p className="font-body text-xs text-brand-secondary">{card.pt}</p>
-                      <span className={neutralBadge}>{card.count}x</span>
-                    </div>
-                  </div>
-                ))}
-                {topWeakCards.length === 0 && (
-                  <p className="py-8 text-center font-body text-sm text-brand-secondary">
-                    Nenhum card crítico identificado.
-                  </p>
-                )}
-              </div>
-            </InsightPanel>
-          </AdminMotionItem>
-<AdminMotionItem>
-            <InsightPanel title="Packs com menor taxa de acerto" icon={BookOpen}>
-              <div className="min-w-0">
-                {weakestPacks.map((pack) => (
-                  <div key={pack.packName} className="report-entry">
-                    <p className="font-heading text-sm font-bold text-brand-dark">{pack.packName}</p>
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="font-body text-xs text-brand-secondary">{pack.sessions} sessões</span>
-                      <span className={accentBadge}>{pack.accuracy}% acerto</span>
-                    </div>
-                  </div>
-                ))}
-                {weakestPacks.length === 0 && (
-                  <p className="py-8 text-center font-body text-sm text-brand-secondary">Sem dados de packs no período.</p>
-                )}
-              </div>
-            </InsightPanel>
-          </AdminMotionItem>
-<AdminMotionItem>
-            <InsightPanel title="Dificuldades por aluno e modalidade" icon={LayoutList}>
-              <div className="min-w-0">
-                {weakestMemberModes.map((entry) => (
-                  <div
-                    key={`${entry.username}-${entry.modeLabel}`}
-                    className="report-entry"
-                  >
-                    <p className="font-heading text-sm font-bold text-brand-dark">{entry.username}</p>
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="font-body text-xs text-brand-secondary">{entry.modeLabel}</span>
-                      <span className={accentBadge}>{entry.accuracy}% acerto</span>
-                    </div>
-                  </div>
-                ))}
-                {weakestMemberModes.length === 0 && (
-                  <p className="py-8 text-center font-body text-sm text-brand-secondary">Sem dados de modos de jogo.</p>
-                )}
-              </div>
-            </InsightPanel>
-          </AdminMotionItem></AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection className="grid gap-4 lg:grid-cols-2" stagger><AdminMotionItem>
-            <InsightPanel title="Recursos mais acessados" icon={MousePointerClick}>
-              <div className="min-w-0">
-                {topLearningResources.map((resource) => (
-                  <div key={resource.resourceId} className="report-entry">
-                    <p className="font-heading text-sm font-bold text-brand-dark">{resource.title}</p>
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="font-body text-xs text-brand-secondary">
-                        {[resource.level, resource.kind].filter(Boolean).join(' · ') || 'Recurso'}
-                      </span>
-                      <span className={accentBadge}>{resource.opens} abertura{resource.opens === 1 ? '' : 's'}</span>
-                    </div>
-                  </div>
-                ))}
-                {resourceStageRows.length > 0 ? (
-                  <div className="report-breakdown">
-                    <h3>Aberturas por etapa</h3>
-                    {resourceStageRows.map((row) => (
-                      <p key={row.stage}><span>{row.stage}</span><strong>{row.opens}</strong></p>
-                    ))}
-                  </div>
-                ) : null}
-                {topLearningResources.length === 0 && (
-                  <p className="py-8 text-center font-body text-sm text-brand-secondary">
-                    Nenhum recurso inteligente aberto no período.
-                  </p>
-                )}
-              </div>
-            </InsightPanel>
-          </AdminMotionItem>
-<AdminMotionItem>
-            <InsightPanel title="Resultados dos planos" icon={Target}>
-              <div className="min-w-0">
-                {planOutcomeRows.length > 0 ? (
-                  <div className="report-breakdown">
-                    {planOutcomeRows.map((row) => (
-                      <p key={row.status}><span>
-                        {({ pending: 'Aguardando evidências', engaged: 'Em prática', improved: 'Indicadores melhoraram', stalled: 'Sem mudança observada' } as Record<string, string>)[row.status] || 'Sem classificação'}</span><strong>{row.count}</strong></p>
-                    ))}
-                  </div>
-                ) : null}
-                {stalledPlanRows.length > 0 && <h3 className="report-subheading">Planos sem mudança observada</h3>}
-                {stalledPlanRows.map((plan) => (
-                  <div
-                    key={`${plan.user_id}-${plan.plan_date}-${plan.stage}`}
-                    className="report-entry"
-                  >
-                    <p className="font-heading text-sm font-bold text-brand-dark">
-                      {memberNameById.get(plan.user_id) ?? 'Membro'}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="font-body text-xs text-brand-secondary">
-                        {plan.stage}{plan.level ? ` · ${plan.level}` : ''}
-                      </span>
-                      <span className={neutralBadge}>{plan.plan_date}</span>
-                    </div>
-                  </div>
-                ))}
-                {planHistory.length === 0 && (
-                  <p className="py-8 text-center font-body text-sm text-brand-secondary">
-                    Nenhum plano inteligente registrado no período.
-                  </p>
-                )}
-              </div>
-            </InsightPanel>
-          </AdminMotionItem></AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-          <section id="membros" className={`dashboard-panel scroll-mt-4 overflow-hidden`}>
-            <div className="report-heading">
-              <div className="flex items-start gap-3">
-                <span className={adminReportsIconBox}>
-                  <LayoutList className={homeIconGlyphSm} strokeWidth={1.5} />
-                </span>
-                <div>
-
-                  <h2 className="font-heading text-xl font-bold text-brand-dark sm:text-2xl">Revisão por membro</h2>
-                  <p className="text-sm text-brand-secondary">Nota média de 0 a 5 e percentual de notas a partir de 3.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="admin-table-scroll overflow-x-auto" role="region" aria-label="Resumo por membro" tabIndex={0}>
-
-              <table role="table" className="admin-responsive-table w-full text-left text-sm">
-                <thead>
-                  <tr className={tableHeadRow}>
-                    <th scope="col" className="px-5 py-3">Membro</th>
-                    <th scope="col" className="px-3 py-3 text-center">Cards revisados</th>
-                    <th scope="col" className="px-3 py-3 text-center">Nota média SRS</th>
-                    <th scope="col" className="px-3 py-3 text-center">Notas ≥ 3</th>
-                    <th scope="col" className="px-5 py-3 text-center">Maior repetição</th>
-                  </tr>
-                </thead>
-                <WorkspaceTableBody pageSize={4} columns={5} className={tableDivider}>
-                  {memberRows.length === 0 && (
-                    <tr><td colSpan={5} className="p-4 text-brand-secondary">Nenhum membro no relatório.</td></tr>
-                  )}
-                  {memberRows.map(
-                    (row) =>
-                      (row.reviews > 0 || row.username) && (
-                        <tr key={row.id} className={`report-member ${tableBodyRow}`}>
-                          <td data-label="Membro" className="px-5 py-3 font-heading font-bold text-brand-dark">{row.username}</td>
-                          <td data-label="Cards revisados" className="px-3 py-3 text-center font-semibold text-brand-secondary">
-                            {row.reviews}
-                          </td>
-                          <td data-label="Nota média SRS" className="px-3 py-3 text-center">
-                            <strong>{row.reviews ? `${row.averageQuality.toFixed(1)}/5` : '—'}</strong>
-                          </td>
-                          <td data-label="Notas ≥ 3" className="px-3 py-3 text-center">
-                            {row.reviews ? `${row.goodRate}%` : '—'}
-                          </td>
-                          <td data-label="Maior repetição" className="px-5 py-3 text-center font-semibold text-brand-secondary">
-                            {row.bestRepetition}
-                          </td>
-                        </tr>
-                      )
-                  )}
-                </WorkspaceTableBody>
-              </table>
-            </div>
+          <section aria-labelledby="plans-title" className="gm-admin-stack">
+            <div className="gm-section-head"><h2 id="plans-title" className="gm-h2">Resultado dos <em>planos.</em></h2></div>
+            {planOutcomeRows.length > 0 ? (
+              <dl className="gm-admin-breakdown">{planOutcomeRows.map((row) => <div key={row.status}><dt>{planLabels[row.status] || 'Sem classificação'}</dt><dd>{row.count}</dd></div>)}</dl>
+            ) : null}
+            {stalledPlanRows.length > 0 ? (
+              <details className="gm-fold">
+                <summary>Planos sem mudança observada <span className="gm-head-meta">{stalledPlanRows.length}</span></summary>
+                <ol className="gm-rows">
+                  {stalledPlanRows.map((plan) => (
+                    <li key={`${plan.user_id}-${plan.plan_date}-${plan.stage}`} className="gm-row gm-row--static gm-row--plain">
+                      <span className="gm-row-copy"><span className="gm-row-title">{memberNameById.get(plan.user_id) ?? 'Membro'}</span><span className="gm-row-meta">{plan.stage}{plan.level ? ` · ${plan.level}` : ''}</span></span>
+                      <span className="gm-row-end">{plan.plan_date}</span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
+            {planHistory.length === 0 ? <div className="gm-empty"><p className="gm-note">Nenhum plano inteligente registrado no período.</p></div> : null}
           </section>
-        </AdminMotionSection></div>
-</WorkspaceSections>
-</div>
+        </div>
+
+        <section id="membros" aria-labelledby="members-title" className="scroll-mt-4">
+          <div className="gm-section-head"><h2 id="members-title" className="gm-h2">Revisão por <em>membro.</em></h2></div>
+          <div className="admin-table-scroll overflow-x-auto" role="region" aria-label="Resumo por membro" tabIndex={0}>
+            <table role="table" className="admin-responsive-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="text-left">Membro</th>
+                  <th scope="col">Cards revisados</th>
+                  <th scope="col">Nota média SRS</th>
+                  <th scope="col">Notas 3 ou mais</th>
+                  <th scope="col">Maior repetição</th>
+                </tr>
+              </thead>
+              <WorkspaceTableBody pageSize={6} columns={5}>
+                {memberRows.length === 0 && (
+                  <tr><td colSpan={5}>Nenhum membro no relatório.</td></tr>
+                )}
+                {memberRows.map(
+                  (row) =>
+                    (row.reviews > 0 || row.username) && (
+                      <tr key={row.id} className="report-member">
+                        <td data-label="Membro" className="gm-admin-cell-name">{row.username}</td>
+                        <td data-label="Cards revisados" className="text-center">{row.reviews}</td>
+                        <td data-label="Nota média SRS" className="text-center">{row.reviews ? `${row.averageQuality.toFixed(1).replace(".", ",")}/5` : '—'}</td>
+                        <td data-label="Notas 3 ou mais" className="text-center">{row.reviews ? `${row.goodRate}%` : '—'}</td>
+                        <td data-label="Maior repetição" className="text-center">{row.bestRepetition}</td>
+                      </tr>
+                    )
+                )}
+              </WorkspaceTableBody>
+            </table>
+          </div>
+        </section>
+      </WorkspaceSections>
     </div>
   )
 }

@@ -1,7 +1,6 @@
 'use client'
 
 import { Loader2 } from 'lucide-react'
-import styles from './Settings.module.css'
 
 type SettingsSwitchProps = {
   checked: boolean
@@ -12,6 +11,7 @@ type SettingsSwitchProps = {
   'aria-describedby'?: string
 }
 
+/** Ink track, lime thumb that springs across. Only the thumb's transform moves. */
 export default function SettingsSwitch({
   checked,
   onChange,
@@ -31,11 +31,11 @@ export default function SettingsSwitch({
       aria-checked={checked}
       aria-label={ariaLabel}
       aria-describedby={describedBy}
-      className={styles.switch}
+      className="gm-switch"
       data-checked={checked}
     >
-      <span aria-hidden="true" className={styles.thumb}>
-        {pending && <Loader2 className="size-3 animate-spin motion-reduce:animate-none" />}
+      <span aria-hidden="true" className="gm-switch-thumb">
+        {pending && <Loader2 size={12} className="animate-spin motion-reduce:animate-none" />}
       </span>
     </button>
   )

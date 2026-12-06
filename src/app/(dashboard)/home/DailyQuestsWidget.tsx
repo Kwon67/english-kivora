@@ -1,7 +1,4 @@
-import { Target, CheckCircle2, Flame, Headphones, Mic, Zap } from 'lucide-react'
-import SpotIllustration from '@/components/illustrations/SpotIllustration'
-import SectionBadge from '@/components/ui/SectionBadge'
-import { homeCardClass, homeSectionTitleClass } from '@/lib/homeStyles'
+import { Check } from 'lucide-react'
 
 interface Quest {
   id: string
@@ -11,63 +8,39 @@ interface Quest {
   status: string
 }
 
-const QUEST_META: Record<string, { label: string; icon: typeof Target }> = {
-  any_session: { label: 'Completar qualquer lição', icon: Target },
-  listening_game: { label: 'Praticar no modo Escuta', icon: Headphones },
-  speaking_game: { label: 'Praticar no modo Fala', icon: Mic },
-  perfect_accuracy: { label: 'Conseguir precisão perfeita', icon: Zap },
-  blitz_session: { label: 'Jogar uma partida de Blitz', icon: Zap },
-  blitz_combo: { label: 'Atingir combo no Blitz', icon: Flame },
+const QUEST_LABEL: Record<string, string> = {
+  any_session: 'Completar qualquer lição',
+  listening_game: 'Praticar no modo Escuta',
+  speaking_game: 'Praticar no modo Fala',
+  perfect_accuracy: 'Conseguir precisão perfeita',
+  blitz_session: 'Jogar uma partida de Blitz',
+  blitz_combo: 'Atingir combo no Blitz',
 }
 
 export default function DailyQuestsWidget({ quests }: { quests: Quest[] }) {
   if (quests.length === 0) return null
+  const done = quests.filter(quest => quest.status === 'completed').length
 
   return (
-    <section className="content-visibility-section relative space-y-4">
-      <SpotIllustration motif="sun" className="absolute top-0 right-0 h-10 w-10" />
-      <div>
-        <SectionBadge label="Consistência" />
-        <h2 className={`mt-3 ${homeSectionTitleClass}`}>Missões Diárias</h2>
-      </div>
-      <div className="learning-card-grid">
-        {quests.map((quest) => {
-          const meta = QUEST_META[quest.quest_type] || { label: quest.quest_type.replace('_', ' '), icon: Target }
-          const Icon = meta.icon
+    <section aria-labelledby="daily-quests-title">
+      <div className="gm-section-head"><h2 id="daily-quests-title">Missões de hoje</h2><span className="gm-head-meta">{done} de {quests.length}</span></div>
+      <ol className="gm-rows">
+        {quests.map((quest, index) => {
+          const label = QUEST_LABEL[quest.quest_type] || quest.quest_type.replace('_', ' ')
           const isCompleted = quest.status === 'completed'
-          const progressPercent = quest.target > 0 ? Math.min(100, (quest.progress / quest.target) * 100) : 0
-
+          const ratio = quest.target > 0 ? Math.min(1, quest.progress / quest.target) : 0
           return (
-            <article key={quest.id} data-tone={isCompleted ? "success" : "achievement"} className={`learning-module-card home-frosted-surface p-5 ${homeCardClass}`}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="tone-icon" aria-hidden="true">
-                  <Icon className="h-5 w-5" />
-                </div>
-                {isCompleted && (
-                  <CheckCircle2 className="h-6 w-6 text-success" aria-label="Missão concluída" />
-                )}
-              </div>
-
-              <h3 className="mt-4 text-sm font-semibold text-brand-dark">
-                {meta.label}
-              </h3>
-
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center justify-between font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-                  <span>Progresso</span>
-                  <span>{quest.progress} / {quest.target}</span>
-                </div>
-                <div className="learning-progress" role="progressbar" aria-label={meta.label} aria-valuenow={Math.round(progressPercent)}>
-                  <div
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-            </article>
+            <li key={quest.id} className="gm-row" data-state={isCompleted ? 'done' : 'open'}>
+              <span className="gm-row-index" aria-hidden="true">{isCompleted ? <Check size={14} /> : String(index + 1).padStart(2, '0')}</span>
+              <span>
+                <span className="gm-row-title">{label}</span>
+                <span className="gm-meter gm-row-meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ratio * 100)}><span style={{ transform: `scaleX(${ratio})` }} /></span>
+              </span>
+              <span className="gm-row-end">{isCompleted ? <span className="sr-only">Missão concluída. </span> : null}{quest.progress} / {quest.target}</span>
+            </li>
           )
         })}
-      </div>
+      </ol>
     </section>
   )
 }

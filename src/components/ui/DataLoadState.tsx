@@ -1,13 +1,19 @@
-'use client'
-/** Loading and failed reads must not be represented as a valid empty collection. */
+import { RotateCcw } from 'lucide-react'
+
 export default function DataLoadState({ title, loading, onRetry }: { title: string; loading: boolean; onRetry: () => void }) {
-  return <section className="workspace-feedback px-4" aria-busy={loading}>
-    <h1 className="font-heading text-brand-dark">{title}</h1>
-    {loading ? <p role="status" className="mt-4 text-brand-secondary">Carregando dados…</p> : <div role="alert" className="mt-4 text-sm leading-relaxed text-brand-secondary">
-      <p>Não foi possível carregar os dados desta área. Confira a conexão e tente novamente.</p>
-      <div className="workspace-feedback-actions">
-        <button type="button" className="btn-primary" onClick={onRetry}>Tentar carregar novamente</button>
-      </div>
-    </div>}
+  return <section className="gm gm-status gm-data-state" data-granola="status" aria-busy={loading}>
+    <header>
+      <p className="gm-eyebrow">{title}</p>
+      {loading ? <>
+        <h1 className="gm-display gm-display--md">Carregando <em>dados.</em></h1>
+        <p role="status" className="gm-sub gm-data-state-pulse">Só um instante.</p>
+      </> : <div role="alert">
+        <h1 className="gm-display gm-display--md">Não foi possível <em>carregar.</em></h1>
+        <p className="gm-sub">Não foi possível carregar os dados desta área. Confira a conexão e tente novamente.</p>
+        <div className="gm-actions">
+          <button type="button" className="g-pill" onClick={onRetry}>Tentar carregar novamente<RotateCcw size={16} aria-hidden="true" /></button>
+        </div>
+      </div>}
+    </header>
   </section>
 }

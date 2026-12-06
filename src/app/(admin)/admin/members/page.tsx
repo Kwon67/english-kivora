@@ -1,21 +1,9 @@
-import styles from '@/features/admin/components/AdminWorkspace.module.css'
-import WorkspaceSections from '@/components/ui/WorkspaceSections'
-import { ShieldCheck, UserRound, UserCheck, Users } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import AddMemberModal from '../dashboard/AddMemberModal'
 import MembersHeader from './MembersHeader'
 import MembersTable, { type MemberDirectoryRow } from './MembersTable'
-import AdminMetric from '@/features/admin/components/AdminMetric'
-import { AdminMotionItem, AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import {
-  adminMembersPrimaryBtn,
-  adminMembersShell,
-  adminMembersMemberAvatar,
-  adminMembersTelemetryBand,
-} from '@/features/admin/lib/adminMembersUi'
-import { adminDashboardIconBox } from '@/features/admin/lib/adminDashboardUi'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
-import { getAppDateString, shiftAppDate } from '@/lib/timezone'
+import { formatAppDateTime, getAppDateString, shiftAppDate } from '@/lib/timezone'
 import Link from 'next/link'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { redirect } from 'next/navigation'
@@ -112,84 +100,44 @@ export default async function MembersPage() {
     .slice(0, 3)
 
   return (
-    <div className={`${adminMembersShell} dashboard-landing ${styles.workspace}`}>
-      <div className="relative z-10 mx-auto w-full min-w-0 max-w-full space-y-6 pb-8 sm:space-y-8">
-<AdminMotionSection>
-          <MembersHeader
-            totalMembers={totalMembers}
-            action={<AddMemberModal triggerClassName={adminMembersPrimaryBtn} />}
-          />
-        </AdminMotionSection>
+    <div className="gm gm--wide gm-admin gm-admin-members" data-granola="admin">
+      <MembersHeader totalMembers={totalMembers} action={<AddMemberModal triggerClassName="g-pill" />} />
 
-<WorkspaceSections label="Organização dos membros" tabs={[{"id":"lista","label":"Diretório","description":"Busque alunos, consulte perfis e gerencie permissões.","icon":"users","anchors":["diretorio"]},{"id":"atividade","label":"Atividade","description":"Indicadores de presença e os cadastros mais recentes.","icon":"chart","anchors":[]}]} >
-<div className="workspace-panel-stack"><AdminMotionSection>
-          <MembersTable members={directoryRows} />
-        </AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection className={adminMembersTelemetryBand} stagger>
-          <AdminMotionItem>
-            <AdminMetric tone="tutor" label="Total" value={String(totalMembers)} icon={Users} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="listening" label="Alunos" value={String(studentCount)} icon={UserRound} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="grammar" label="Admins" value={String(adminCount)} icon={ShieldCheck} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="success" label="Ativos 7d" value={String(activeRecently)} icon={UserCheck} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric tone="streak" label="Com streak" value={String(withStreak)} icon={Users} />
-          </AdminMotionItem>
-          <AdminMotionItem>
-            <AdminMetric
-              tone="vocabulary"
-              label="Presença"
-              value={totalMembers > 0 ? `${Math.round((activeRecently / totalMembers) * 100)}%` : '—'}
-              icon={UserCheck}
-            />
-          </AdminMotionItem>
-        </AdminMotionSection>{newestMembers.length > 0 ? (
-          <AdminMotionSection>
-            <section className="dashboard-panel">
-              <div className="mb-5 flex items-center gap-3">
-                <span className={adminDashboardIconBox}>
-                  <UserRound className={homeIconGlyphSm} strokeWidth={1.5} />
-                </span>
-                <div>
+      <dl className="gm-stats gm-admin-stats" aria-label="Resumo dos membros">
+        <div><dt>Total</dt><dd>{totalMembers}</dd></div>
+        <div><dt>Alunos</dt><dd>{studentCount}</dd></div>
+        <div><dt>Admins</dt><dd>{adminCount}</dd></div>
+        <div><dt>Ativos em 7 dias</dt><dd>{activeRecently}</dd></div>
+        <div><dt>Com sequência</dt><dd>{withStreak}</dd></div>
+        <div><dt>Presença</dt><dd>{totalMembers > 0 ? <>{Math.round((activeRecently / totalMembers) * 100)}<small>%</small></> : '—'}</dd></div>
+      </dl>
 
-                  <h2 className="mt-2 font-heading text-xl font-bold text-brand-dark sm:text-2xl">Últimos cadastros</h2>
-                </div>
-              </div>
+      <MembersTable members={directoryRows} />
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                {newestMembers.map((member) => (
-                  <div key={member.id} className="dashboard-insight">
-                    <Link
-                      href={`/admin/members/${member.id}`}
-                      transitionTypes={navForwardTransitionTypes}
-                      className="group flex items-center gap-3"
-                    >
-                      <span className={`${adminMembersMemberAvatar} transition-transform group-hover:scale-105`}>
-                        <UserRound className="h-5 w-5" aria-hidden />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-heading text-sm font-bold text-brand-dark group-hover:text-brand-secondary">
-                          {member.username}
-                        </p>
-                        <p className="font-body text-xs text-brand-secondary">
-                          {member.role === 'admin' ? 'Admin' : 'Aluno'}
-                        </p>
-                      </div>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </AdminMotionSection>
-        ) : null}</div>
-</WorkspaceSections>
-</div>
+      {newestMembers.length > 0 ? (
+        <section aria-labelledby="newest-title">
+          <div className="gm-section-head">
+            <h2 id="newest-title" className="gm-h2">Chegaram <em>agora.</em></h2>
+            <span className="gm-head-meta">Últimos cadastros</span>
+          </div>
+          <ol className="gm-rows">
+            {newestMembers.map((member, index) => (
+              <li key={member.id}>
+                <Link href={`/admin/members/${member.id}`} transitionTypes={navForwardTransitionTypes} className="gm-row">
+                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="gm-row-copy">
+                    <span className="gm-row-title">{member.username}</span>
+                    <span className="gm-row-meta">
+                      {member.role === 'admin' ? 'Admin' : 'Aluno'} · desde {formatAppDateTime(member.created_at, { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </span>
+                  </span>
+                  <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
     </div>
   )
 }

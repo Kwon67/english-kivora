@@ -1,51 +1,6 @@
 .workspace {
   min-width: 0;
-  padding-block: 4px 36px;
-  color: var(--kivora-ink);
-}
-
-.workspace :global(.admin-page-header) {
-  padding-block: 0 8px;
-}
-
-.workspace :global(.admin-page-description) {
-  max-width: 54ch;
-  font-size: 0.9375rem;
-}
-
-.workspace :global(.admin-context-pill) {
-  padding: 0;
-  background: transparent;
-  color: var(--kivora-muted);
-  border: 0;
-}
-
-.workspace :global(.admin-metric-band) {
-  gap: 0;
-  border-block: 1px solid var(--kivora-line);
-}
-
-.workspace :global(.admin-metric-band > *) {
-  min-width: 0;
-}
-
-.workspace :global(.admin-metric-band) :global(.admin-metric-cell) {
-  min-height: 86px;
-  gap: 0.35rem;
-  padding: 12px clamp(8px, 1.35vw, 20px);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  flex-direction: column;
-}
-
-.workspace :global(.admin-metric-label) {
-  color: var(--kivora-muted);
-  font-size: 0.8125rem;
-}
-
-.workspace :global(.admin-metric-value) {
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  color: var(--g-ink);
 }
 
 .panel {
@@ -56,14 +11,14 @@
 .insight {
   min-width: 0;
   padding-block: 14px;
-  border-top: 1px solid var(--kivora-line);
+  border-top: 1px solid var(--g-line);
 }
 
 .insightRow {
   min-width: 0;
   padding-block: 10px;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--kivora-line);
+  border-bottom: 1px solid var(--g-line);
 }
 
 .actionRow {
@@ -73,16 +28,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 4px;
-  border-bottom: 1px solid var(--kivora-line);
-  color: var(--kivora-ink);
+  border-bottom: 1px solid var(--g-line);
+  color: var(--g-ink);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
-.actionRow:hover { background: var(--kivora-inset); }
+.actionRow:hover { background: var(--g-sheet); }
 
 .workspace :is(a, button, input, select, textarea, [tabindex='0']):focus-visible {
-  outline: 2px solid var(--kivora-ink);
+  outline: 2px solid var(--g-ink);
   outline-offset: 2px;
 }
 
@@ -101,7 +56,7 @@
     margin: 0;
     padding: 10px 2px;
     border: 0;
-    border-bottom: 1px solid var(--kivora-line);
+    border-bottom: 1px solid var(--g-line);
     border-radius: 0;
     background: transparent;
   }
@@ -121,7 +76,7 @@
   min-width: 0;
   padding: 14px 2px;
   border: 0;
-  border-bottom: 1px solid var(--kivora-line);
+  border-bottom: 1px solid var(--g-line);
   border-radius: 0;
   background: transparent;
   overflow-wrap: anywhere;
@@ -129,17 +84,15 @@
 
 .workspace :global(.admin-dispatch-ticket) {
   border: 0;
-  border-bottom: 1px solid var(--kivora-line);
+  border-bottom: 1px solid var(--g-line);
   border-radius: 0;
   background: transparent;
 }
 
 .flushPanel {
   min-width: 0;
-  padding: var(--workspace-surface-padding);
-  background: var(--kivora-surface);
-  border: 1px solid var(--kivora-line);
-  border-radius: var(--workspace-radius);
+  padding-block: 22px;
+  border-block: 1px solid var(--g-line);
 }
 
 .dialog {
@@ -148,22 +101,22 @@
   min-width: 0;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  background: var(--kivora-surface);
-  color: var(--kivora-ink);
-  border: 1px solid var(--kivora-line);
-  border-radius: var(--workspace-inset-radius);
+  background: var(--g-paper);
+  color: var(--g-ink);
+  border: 1px solid var(--g-line);
+  border-radius: 22px;
 }
 
 .dialog :is(input, select, button) { min-height: 44px; }
 
 .dialog :is(input, select, button):focus-visible {
-  outline: 2px solid var(--kivora-ink);
+  outline: 2px solid var(--g-ink);
   outline-offset: 2px;
 }
 
 .dialog:global(.workspace-confirmation) {
-  background: var(--kivora-surface);
+  background: var(--g-paper);
   box-shadow: none;
   backdrop-filter: none;
-  border-color: var(--kivora-line);
+  border-color: var(--g-line);
 }

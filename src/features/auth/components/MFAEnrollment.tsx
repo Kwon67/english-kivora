@@ -4,19 +4,7 @@ import { useState } from 'react'
 import { enrollMFA, verifyMFA, unenrollMFA } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { logger } from '@/lib/logger'
-import { ShieldCheck, ShieldAlert, Key } from 'lucide-react'
-import styles from '@/features/profile/components/Settings.module.css'
-import { profileField } from '@/features/profile/lib/libraryUi'
-import {
-  settingsPrimaryBtn,
-  settingsFrostedSubtle,
-  settingsFrostedSurface,
-  settingsRow,
-  settingsRowIcon,
-  settingsSoftBtn,
-  settingsTile,
-} from '@/features/profile/lib/settingsPageUi'
-import { landingRadiusLg } from '@/lib/landingStyles'
+import { Key } from 'lucide-react'
 
 interface MFAFactor {
   id: string
@@ -88,18 +76,14 @@ export default function MFAEnrollment({
   }
 
   return (
-    <div>
-      <div className={settingsRow}>
-        <span className={settingsRowIcon}>
-          {hasVerifiedFactor ? (
-            <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
-          ) : (
-            <ShieldAlert className="h-4 w-4" strokeWidth={1.5} />
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-heading text-sm font-bold text-brand-dark">Verificação em duas etapas</p>
-          <p className="mt-0.5 font-body text-xs leading-relaxed text-brand-secondary">
+    <div className="gm-setting" data-state={hasVerifiedFactor ? 'on' : 'off'}>
+      <div className="gm-setting-row">
+        <div className="gm-setting-copy">
+          <p className="gm-setting-title">
+            Verificação em duas etapas
+            <span className="gm-setting-mark">{hasVerifiedFactor ? 'Ativa' : 'Desligada'}</span>
+          </p>
+          <p className="gm-setting-desc">
             {hasVerifiedFactor
               ? 'Ativa — protegida por autenticador.'
               : 'Adicione uma camada extra contra acessos não autorizados.'}
@@ -107,36 +91,22 @@ export default function MFAEnrollment({
         </div>
 
         {!hasVerifiedFactor && !enrollData ? (
-          <button
-            type="button"
-            onClick={startEnroll}
-            className={`${settingsPrimaryBtn} shrink-0 px-4 py-2 text-sm`}
-            disabled={loading}
-          >
+          <button type="button" onClick={startEnroll} className="g-pill g-pill--small" disabled={loading}>
             Configurar
           </button>
         ) : null}
       </div>
 
       {enrollData && (
-        <div className={`${settingsTile} mx-4 mb-4 space-y-4 p-5 sm:mx-5`}>
-          <div className="space-y-2">
-            <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-              1. Escaneie ou use a chave secreta
-            </p>
-            <p className="font-body text-xs leading-relaxed text-brand-secondary">
-              Use Google Authenticator, Microsoft Authenticator ou Authy. Copie a chave abaixo:
-            </p>
-            <div className={`${landingRadiusLg} border border-brand-dark bg-bg-primary p-3 text-center font-body text-xs font-bold tracking-wider text-brand-dark break-all select-all`}>
-              {enrollData.totp.secret}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <p className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-              2. Confirme com o código gerado
-            </p>
-            <div className="flex max-w-sm flex-col gap-2 sm:flex-row">
+        <ol className="gm-mfa-steps">
+          <li>
+            <p className="gm-prompt-label">1. Escaneie ou use a chave secreta</p>
+            <p className="gm-setting-desc">Use Google Authenticator, Microsoft Authenticator ou Authy. Copie a chave abaixo:</p>
+            <code className="gm-secret">{enrollData.totp.secret}</code>
+          </li>
+          <li>
+            <p className="gm-prompt-label">2. Confirme com o código gerado</p>
+            <div className="gm-mfa-confirm">
               <input
                 type="text"
                 inputMode="numeric"
@@ -146,50 +116,42 @@ export default function MFAEnrollment({
                   setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
                 }
                 placeholder="000000"
-                className={`${profileField} py-2 text-center font-body text-lg font-bold tracking-[0.25em] placeholder:font-normal placeholder:tracking-normal`}
+                className="gm-field gm-code-field"
               />
               <button
                 type="button"
                 onClick={handleVerify}
                 disabled={loading || code.length !== 6}
-                className={`${settingsPrimaryBtn} shrink-0 text-sm`}
+                className="g-pill g-pill--small"
               >
                 Confirmar
               </button>
             </div>
-          </div>
-        </div>
+          </li>
+        </ol>
       )}
 
       {hasVerifiedFactor && (
-        <div className="mx-4 mb-4 space-y-2 sm:mx-5">
+        <ul className="gm-factors">
           {factors
             .filter((f) => f.status === 'verified')
             .map((f) => (
-              <div
-                key={f.id}
-                className={`flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between ${landingRadiusLg} border border-brand-dark/20 bg-bg-primary p-4 ${settingsFrostedSubtle}`}
-              >
-                <div className="flex items-center gap-3">
-                  <Key className="h-4 w-4 text-brand-dark" />
-                  <span className="font-heading text-xs font-bold text-brand-dark sm:text-sm">
-                    Autenticador TOTP ativo
-                  </span>
-                </div>
+              <li key={f.id}>
+                <span><Key size={15} aria-hidden /> Autenticador TOTP ativo</span>
                 <button
                   type="button"
                   onClick={() => setFactorToDisable(f.id)}
-                  className={`${settingsSoftBtn} border-error/30 text-xs text-error hover:bg-error-soft hover:text-error`}
+                  className="gm-link gm-link--danger"
                   disabled={loading}
                 >
                   Desativar 2FA
                 </button>
-              </div>
+              </li>
             ))}
-        </div>
+        </ul>
       )}
 
-      {error && <p role="alert" className={styles.feedback} data-state="error">{error}</p>}
+      {error && <p role="alert" className="gm-feedback" data-state="error">{error}</p>}
 
       {factorToDisable && (
         <ConfirmDialog
@@ -197,7 +159,6 @@ export default function MFAEnrollment({
           description="Tem certeza que deseja desativar a verificação em duas etapas?"
           confirmLabel="Desativar"
           variant="warning"
-          surfaceClassName={settingsFrostedSurface}
           onCancel={() => setFactorToDisable(null)}
           onConfirm={() => {
             void handleUnenroll(factorToDisable)

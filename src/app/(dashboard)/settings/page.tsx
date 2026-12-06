@@ -8,8 +8,6 @@ import AccountProgress from '@/features/profile/components/AccountProgress'
 import BillingSettings from '@/features/billing/components/BillingSettings'
 import { getBillingSummary } from '@/features/billing/lib/billingSummary'
 import { getOwnProfile } from '@/features/profile/lib/getOwnProfile'
-import SettingsHeader from './SettingsHeader'
-import styles from '@/features/profile/components/Settings.module.css'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -46,8 +44,16 @@ export default async function SettingsPage({
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || process.env.VAPID_PUBLIC_KEY?.trim() || null
 
   return (
-    <div className={styles.settings}>
-      <SettingsHeader />
+    <div className="gm gm-settings" data-granola="settings">
+      <header>
+        <p className="gm-eyebrow">Conta</p>
+        <h1 className="gm-display">Suas <em>configurações.</em></h1>
+        <p className="gm-sub">Notificações, segurança, assinatura e seus dados, num lugar só.</p>
+        <div className="gm-inline-links">
+          <a href="#preferences" className="gm-link">Notificações</a>
+          <a href="#security" className="gm-link">Segurança</a>
+        </div>
+      </header>
       <AccountAreaNav activeArea="settings" />
       <WorkspaceSections
         label="Configurações"
@@ -58,7 +64,7 @@ export default async function SettingsPage({
         ]}
         defaultValue={params.subscribe || params.billing ? 'assinatura' : 'preferencias'}
       >
-        <div className={styles.stack}>
+        <div className="gm-settings-stack">
           <ProfileAccountSettings
             initialWeeklyReportEnabled={weeklyReportEnabled}
             initialFactors={factors}

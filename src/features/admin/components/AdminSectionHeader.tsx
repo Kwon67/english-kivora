@@ -1,15 +1,16 @@
-import Image from 'next/image'
-import type { LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
-import { ghostBtn } from '@/features/admin/lib/adminUi'
 
 type BreadcrumbItem = { label: string; href?: string }
 interface AdminSectionHeaderProps {
   breadcrumb: BreadcrumbItem[]
   accentLabel?: string
   title: string
+  /** Words drawn in olive italic after the title, as on every other screen. Defaults to the title's last word. */
+  emphasis?: string
   description: string
+  /** Kept for older callers; the minimal header draws no illustration. */
   illustration?: 'review' | 'conversation'
   action?: ReactNode
   metadata?: ReactNode
@@ -19,57 +20,49 @@ interface AdminSectionHeaderProps {
   anchorIcon?: LucideIcon
 }
 
+/**
+ * The admin opening in the minimal Granola voice: a way back when the page sits under another, a small eyebrow,
+ * the large serif title with its olive word, one sentence and the actions in one line.
+ */
 export default function AdminSectionHeader({
   breadcrumb,
   accentLabel,
   title,
+  emphasis,
   description,
-  illustration,
   action,
   metadata,
   links,
   anchorHref,
   anchorLabel,
-  anchorIcon: AnchorIcon,
 }: AdminSectionHeaderProps) {
+  const parent = [...breadcrumb].slice(0, -1).reverse().find((item) => item.href && item.href !== '/admin/dashboard')
+  const words = title.trim().split(/\s+/)
+  const lead = emphasis ? title : words.slice(0, -1).join(' ')
+  const accent = emphasis ?? words.at(-1) ?? title
+  const hasActions = Boolean(action || links || (anchorHref && anchorLabel))
   return (
-    <header className="admin-page-header">
-      <div className="admin-header-context">
-        <StudyBreadcrumb items={breadcrumb} />
+    <header className="gm-admin-head">
+      {parent?.href ? (
+        <Link href={parent.href} className="gm-back">
+          <ArrowLeft size={16} aria-hidden="true" />
+          {parent.label}
+        </Link>
+      ) : null}
+      <div className="gm-admin-eyebrow">
+        <p className="gm-eyebrow">{['Admin', accentLabel].filter(Boolean).join(' · ')}</p>
+        {metadata}
       </div>
-      <div className="admin-page-header-row">
-        <div className="admin-header-story">
-          <div className="min-w-0">
-            <h1>{title}</h1>
-            <p className="admin-page-description">{description}</p>
-          </div>
-          {illustration && <Image
-            src={`/images/workspace/${illustration}.webp`}
-            alt=""
-            width={768}
-            height={512}
-            className="admin-header-illustration"
-          />}
-        </div>
-        {action ? <div className="admin-page-action">{action}</div> : null}
-      </div>
-      {accentLabel || metadata || links || (anchorHref && anchorLabel) ? (
-        <div className="admin-page-toolbar">
-          <div className="flex flex-wrap items-center gap-2">
-            {accentLabel ? (
-              <span className="admin-context-pill">{accentLabel}</span>
-            ) : null}
-            {metadata}
-          </div>
-          <div className="admin-toolbar-actions">
-            {anchorHref && anchorLabel ? (
-              <a href={anchorHref} className={ghostBtn}>
-                {AnchorIcon ? <AnchorIcon className="h-4 w-4" /> : null}
-                {anchorLabel}
-              </a>
-            ) : null}
-            {links}
-          </div>
+      <h1 className="gm-display gm-display--md">
+        {lead ? <>{lead} </> : null}
+        <em>{accent.replace(/[.!?]$/, '')}.</em>
+      </h1>
+      <p className="gm-sub">{description}</p>
+      {hasActions ? (
+        <div className="gm-actions">
+          {action}
+          {anchorHref && anchorLabel ? <a href={anchorHref} className="gm-link">{anchorLabel}</a> : null}
+          {links}
         </div>
       ) : null}
     </header>

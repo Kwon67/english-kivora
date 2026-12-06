@@ -3,13 +3,11 @@
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, ChevronDown, Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, Plus, Search } from 'lucide-react'
 import type { UserPackSummary } from '@/features/profile/components/UserPacksManager'
-import ProductMotion from '@/features/words/ProductMotion'
-import SpotIllustration from '@/components/illustrations/SpotIllustration'
 
 const Tools = dynamic(() => import('@/features/profile/components/UserPacksManager'), {
-  loading: () => <p role="status">Abrindo ferramentas…</p>,
+  loading: () => <p role="status" className="gm-note">Abrindo ferramentas…</p>,
 })
 
 export type CollectionWord = { id: string; packId: string; en: string; pt: string }
@@ -38,94 +36,103 @@ export default function LibraryWorkspace({
     .filter(pack => pack.words.length > 0 || (!query && pack.cardCount === 0))
   const pageLink = (number: number) => `/library?${new URLSearchParams({ q: query, page: String(number) })}`
   const rangeStart = (page - 1) * 50 + 1
+  const inRoutine = packs.filter(pack => pack.assignmentId).length
+  const showCount = !loadError && (query || matchCount > 50) && rangeStart <= matchCount
 
   return (
-    <ProductMotion className="collection-workspace" subtle>
-      <header className="collection-heading">
-        <div className="collection-intro">
-          <div>
-            <h1>Minha coleção</h1>
-            {!loadError && <p>{wordCount(totalCards)} em {packs.length} {packs.length === 1 ? 'grupo' : 'grupos'}</p>}
-          </div>
-          <SpotIllustration motif="books" className="collection-art" eager />
-        </div>
-        <div className="collection-toolbar-actions">
-          <Link className="product-primary" href="/add"><Plus size={18} aria-hidden="true" />Adicionar palavra</Link>
+    <div className="gm gm-collection" data-granola="collection">
+      <header>
+        <p className="gm-eyebrow">Coleção{!loadError && ` · ${wordCount(totalCards)}`}</p>
+        <h1 className="gm-display">Minha <em>coleção.</em></h1>
+        <p className="gm-sub">As palavras que você guardou, em grupos. Busque em inglês ou em português e pratique cada grupo quando quiser.</p>
+        <div className="gm-actions">
+          <Link className="g-pill" href="/add">Adicionar palavra<Plus size={18} aria-hidden="true" /></Link>
           <button
             type="button"
             ref={trigger}
-            className="collection-tools-toggle"
+            className="gm-link"
             aria-expanded={tools}
             aria-controls="collection-tools"
             onClick={() => setTools(open => !open)}
           >
-            <SlidersHorizontal size={17} aria-hidden="true" />
             {tools ? 'Fechar ferramentas' : 'Importar e organizar'}
           </button>
         </div>
       </header>
 
-      <div className="collection-content">
-        <section className="collection-tools" id="collection-tools" aria-label="Importar e organizar" hidden={!tools}>
-          {tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
-        </section>
+      {!loadError && (
+        <dl className="gm-stats" aria-label="Resumo da coleção">
+          {[
+            { label: 'Palavras', value: totalCards },
+            { label: packs.length === 1 ? 'Grupo' : 'Grupos', value: packs.length },
+            { label: 'Na rotina', value: inRoutine },
+          ].map(({ label, value }) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      )}
 
-        <section className="collection-results" aria-labelledby="collection-results-title">
-          <div className="collection-results-heading">
-            <h2 id="collection-results-title">{query ? 'Resultados da busca' : 'Grupos de palavras'}</h2>
-            {query && <Link className="product-text-link" href="/library">Limpar busca</Link>}
-            {!loadError && (query || matchCount > 50) && rangeStart <= matchCount && <p className="collection-page-count">
+      <section className="gm-tools" id="collection-tools" aria-label="Importar e organizar" hidden={!tools}>
+        {tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
+      </section>
+
+      <section className="gm-results" aria-labelledby="collection-results-title">
+        <div className="gm-section-head">
+          <h2 id="collection-results-title">{query ? 'Resultados da busca' : 'Grupos de palavras'}</h2>
+          <span className="gm-results-meta">
+            {showCount && <span className="gm-head-meta">
               {rangeStart === 1 && matchCount <= 50 ? wordCount(matchCount) : `${rangeStart}–${Math.min(page * 50, matchCount)} de ${wordCount(matchCount)}`}
-            </p>}
-          </div>
-          <form className="collection-search" action="/library" role="search" aria-label="Buscar na coleção">
-            <Search size={19} aria-hidden="true" />
-            <label className="sr-only" htmlFor="collection-query">Buscar palavra</label>
-            <input key={query} id="collection-query" name="q" type="search" defaultValue={query} placeholder="Buscar palavra" maxLength={100} />
-            <button type="submit">Buscar</button>
-          </form>
-          {loadError ? (
-            <div role="alert" className="product-error">Não foi possível carregar sua coleção. <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button></div>
-          ) : filtered.length ? (
-            <div className="collection-list">
-              {filtered.map(pack => (
-                <details key={pack.id} open={query ? true : undefined} className="collection-group">
-                  <summary>
-                    <span className="collection-group-icon"><BookOpen size={20} aria-hidden="true" /></span>
-                    <span className="collection-group-title">
-                      <strong>{pack.name}</strong>
-                      <small>{query ? `${wordCount(pack.words.length)} nesta página` : wordCount(pack.cardCount)}</small>
-                    </span>
-                    <ChevronDown className="collection-chevron" size={18} aria-hidden="true" />
-                  </summary>
-                  <div className="collection-words">
-                    {pack.words.length > 0 && <ul>
+            </span>}
+            {query && <Link className="gm-link" href="/library">Limpar busca</Link>}
+          </span>
+        </div>
+
+        <form className="gm-search gm-search--submit" action="/library" role="search" aria-label="Buscar na coleção">
+          <Search size={18} aria-hidden="true" />
+          <label className="sr-only" htmlFor="collection-query">Buscar palavra</label>
+          <input key={query} id="collection-query" name="q" type="search" defaultValue={query} placeholder="Buscar em inglês ou português" maxLength={100} />
+          <button type="submit">Buscar</button>
+        </form>
+
+        {loadError ? (
+          <p role="alert" className="gm-alert">Não foi possível carregar sua coleção.<button type="button" onClick={() => window.location.reload()}>Tentar novamente</button></p>
+        ) : filtered.length ? (
+          <div className="gm-groups">
+            {filtered.map(pack => (
+              <details key={pack.id} open={query ? true : undefined} className="gm-fold collection-group">
+                <summary>
+                  <span className="gm-group-name">{pack.name}</span>
+                  <span className="gm-head-meta">{query ? `${wordCount(pack.words.length)} aqui` : wordCount(pack.cardCount)}</span>
+                </summary>
+                {pack.words.length > 0
+                  ? <ul className="gm-words">
                       {pack.words.map(word => (
-                        <li key={word.id} className="collection-word"><strong lang="en">{word.en}</strong><span>{word.pt}</span></li>
+                        <li key={word.id} className="gm-word collection-word"><strong lang="en">{word.en}</strong><span>{word.pt}</span></li>
                       ))}
-                    </ul>}
-                    {!pack.words.length && <p>Nenhuma palavra neste grupo.</p>}
-                    <div className="collection-group-actions">
-                      {pack.assignmentId && <Link href={`/play/${pack.assignmentId}`}>Praticar esta coleção <ArrowRight size={16} aria-hidden="true" /></Link>}
-                      <Link href="/add">Adicionar <Plus size={15} aria-hidden="true" /></Link>
-                    </div>
-                  </div>
-                </details>
-              ))}
-            </div>
-          ) : (
-            <div className="collection-empty">
-              <p>{query ? 'Nenhuma palavra encontrada.' : 'Sua primeira palavra começa aqui.'}</p>
-              {!query && <Link className="product-primary" href="/add">Adicionar palavra <Plus size={18} aria-hidden="true" /></Link>}
-            </div>
-          )}
-          {(page > 1 || page * 50 < matchCount) && <nav className="workspace-pagination collection-pagination" aria-label="Páginas da coleção">
-            {page > 1 && <Link href={pageLink(page - 1)}>Anterior</Link>}
-            <span>Página {page}</span>
-            {page * 50 < matchCount && <Link href={pageLink(page + 1)}>Próxima <ArrowRight size={16} aria-hidden="true" /></Link>}
-          </nav>}
-        </section>
-      </div>
-    </ProductMotion>
+                    </ul>
+                  : <p>Nenhuma palavra neste grupo.</p>}
+                <div className="gm-inline-links">
+                  {pack.assignmentId && <Link className="gm-link" href={`/play/${pack.assignmentId}`}>Praticar este grupo <ArrowRight size={15} aria-hidden="true" /></Link>}
+                  <Link className="gm-link" href="/add">Adicionar palavra aqui</Link>
+                </div>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <div className="gm-empty">
+            <h3 className="gm-h2">{query ? <>Nenhuma palavra <em>encontrada.</em></> : <>Sua primeira palavra <em>começa aqui.</em></>}</h3>
+            {query
+              ? <p className="gm-note">Tente outra grafia, ou busque pelo sentido em português.</p>
+              : <div className="gm-actions"><Link className="g-pill" href="/add">Adicionar palavra<Plus size={18} aria-hidden="true" /></Link></div>}
+          </div>
+        )}
+
+        {(page > 1 || page * 50 < matchCount) && <nav className="gm-pager" aria-label="Páginas da coleção">
+          {page > 1 && <Link className="gm-link" href={pageLink(page - 1)}>Anterior</Link>}
+          <span>Página {page}</span>
+          {page * 50 < matchCount && <Link className="gm-link" href={pageLink(page + 1)}>Próxima <ArrowRight size={15} aria-hidden="true" /></Link>}
+        </nav>}
+      </section>
+    </div>
   )
 }

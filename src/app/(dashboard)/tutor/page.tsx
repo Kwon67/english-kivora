@@ -1,9 +1,7 @@
 import Link from 'next/link'
-import { ArrowUpRight, Clock3 } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import TutorHeader from '@/features/tutor/components/TutorHeader'
 import { TUTOR_SCENARIOS } from '@/features/tutor/lib/scenarios'
-import { homeShellClass } from '@/lib/homeStyles'
 
 const groups = [
   { id: 'daily', label: 'Dia a dia' },
@@ -12,45 +10,41 @@ const groups = [
 
 export default function TutorPage() {
   return (
-    <div className={homeShellClass}>
-      <div className="tutor-catalog">
-        <TutorHeader />
-        <nav className="tutor-index" aria-label="Temas de conversa">
-          {groups.map(group => <a key={group.id} href={`#tutor-${group.id}`}>{group.label}</a>)}
+    <div className="gm gm-tutor" data-granola="tutor">
+      <header>
+        <p className="gm-eyebrow">Conversação com IA · Pro</p>
+        <h1 className="gm-display">Converse em <em>inglês.</em></h1>
+        <p className="gm-sub">Pratique por voz ou texto em situações do dia a dia e do trabalho. O tutor responde, corrige com leveza e deixa uma dica a cada turno.</p>
+        <nav className="gm-inline-links gm-tutor-index" aria-label="Temas de conversa">
+          {groups.map(group => <a key={group.id} className="gm-link" href={`#tutor-${group.id}`}>{group.label}</a>)}
         </nav>
-        <div className="tutor-groups">
-          {groups.map(group => {
-            const scenarios = TUTOR_SCENARIOS.filter(scenario => scenario.group === group.id)
-            return (
-              <section key={group.id} className="tutor-group" id={`tutor-${group.id}`} aria-labelledby={`title-${group.id}`}>
-                <header className="tutor-group-heading">
-                  <h2 id={`title-${group.id}`}>{group.label}</h2>
-                  <span>{scenarios.length} conversas</span>
-                </header>
-                <ul className="tutor-scenarios" role="list">
-                  {scenarios.map(({ id, icon: Icon, name, description, level, duration, focus }) => (
-                    <li key={id}>
-                      <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="tutor-scenario">
-                        <Icon className="tutor-scenario-icon" size={20} aria-hidden="true" />
-                        <div className="tutor-scenario-copy">
-                          <h3>{name}</h3>
-                          <p>{description}</p>
-                          <p className="tutor-scenario-focus">{focus}</p>
-                          <div className="tutor-scenario-meta">
-                            <strong><span className="sr-only">Nível </span>{level}</strong>
-                            <span><Clock3 size={14} aria-hidden="true" />{duration}</span>
-                          </div>
-                        </div>
-                        <ArrowUpRight size={17} aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
-        </div>
-      </div>
+      </header>
+      {groups.map(group => {
+        const scenarios = TUTOR_SCENARIOS.filter(scenario => scenario.group === group.id)
+        return (
+          <section key={group.id} className="gm-tutor-group" id={`tutor-${group.id}`} aria-labelledby={`title-${group.id}`}>
+            <div className="gm-section-head">
+              <h2 id={`title-${group.id}`}>{group.label}</h2>
+              <span className="gm-head-meta">{scenarios.length} conversas</span>
+            </div>
+            <ul className="gm-rows" role="list">
+              {scenarios.map(({ id, name, description, level, duration, focus }, index) => (
+                <li key={id}>
+                  <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row">
+                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="gm-row-copy">
+                      <span className="gm-row-title">{name}</span>
+                      <span className="gm-row-meta">{description}</span>
+                      <span className="gm-row-tags"><span><span className="sr-only">Nível </span>{level}</span><span>{duration}</span><span>{focus}</span></span>
+                    </span>
+                    <ArrowUpRight className="gm-row-arrow" size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
