@@ -668,11 +668,11 @@ export default function PacksPage() {
   const audioHealth = totalCards > 0 ? Math.round(((totalCards - missingAudioCount) / totalCards) * 100) : 100
 
   const telemetry = [
-    { tone: 'grammar', label: 'Packs', value: String(packs.length), icon: Package },
-    { tone: 'vocabulary', label: 'Cards', value: totalCards.toLocaleString(), icon: BookOpen },
+    { tone: 'grammar', label: 'Packs', value: packs.length.toLocaleString('pt-BR'), icon: Package },
+    { tone: 'vocabulary', label: 'Cards', value: totalCards.toLocaleString('pt-BR'), icon: BookOpen },
     { tone: 'tutor', label: 'Pastas', value: String(folderCount), icon: Package },
-    { tone: 'reading', label: 'Públicos', value: String(publicPackCount), icon: BookOpen },
-    { tone: 'warning', label: 'Sem áudio', value: String(missingAudioCount), icon: Mic },
+    { tone: 'reading', label: 'Públicos', value: publicPackCount.toLocaleString('pt-BR'), icon: BookOpen },
+    { tone: 'warning', label: 'Sem áudio', value: missingAudioCount.toLocaleString('pt-BR'), icon: Mic },
     { tone: 'listening', label: 'Áudio OK', value: `${audioHealth}%`, icon: Mic },
   ] as const
 
@@ -698,7 +698,7 @@ export default function PacksPage() {
           />
 
         <dl className="gm-stats gm-admin-stats" aria-label="Resumo do conteúdo">
-          {telemetry.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          {telemetry.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.endsWith('%') ? <>{value.slice(0, -1)}<small>%</small></> : value}</dd></div>)}
         </dl>
 
 {actionError && (

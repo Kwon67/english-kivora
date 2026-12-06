@@ -1,38 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Folder,
-  FolderOpen,
-  Loader2,
-  Package,
-  Pencil,
-  Plus,
-  Search,
-  X,
-} from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Folder, FolderOpen, Loader2, Package, Pencil, Plus, Search, X } from 'lucide-react'
 import { setPacksFolderAction } from '@/app/actions'
-import {
-  groupPacksByFolder,
-  MISC_PACK_FOLDER_LABEL,
-} from '@/features/cards/lib/packFolders'
+import { groupPacksByFolder, MISC_PACK_FOLDER_LABEL } from '@/features/cards/lib/packFolders'
 import SectionBadge from '@/components/ui/SectionBadge'
 import { homeIconGlyphSm } from '@/lib/homeStyles'
-import {
-  adminPacksFolderSpine,
-  adminPacksPanel,
-  adminPacksSectionTitle,
-  fieldClass,
-  ghostBtn,
-  iconClass,
-  nestedCardClass,
-  neutralBadge,
-  primaryBtn,
-  sectionDivider,
-} from '@/features/admin/lib/adminPacksUi'
+import { adminPacksSectionTitle, fieldClass, ghostBtn, iconClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminPacksUi'
 import { notify } from '@/lib/toast'
 import type { Card, Pack } from '@/types/database.types'
 
@@ -304,9 +278,8 @@ export default function PackLibraryOrganizer({
     return (
       <div
         key={pack.id}
-        className={`flex flex-col gap-2 border-b border-brand-dark/10 px-3 py-2 last:border-b-0 sm:flex-row sm:items-center sm:gap-3 ${
-          isSelected ? 'bg-brand-accent/20' : 'hover:bg-bg-primary'
-        }`}
+        className="gm-admin-pack-row flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
+        data-selected={isSelected || undefined}
       >
         <button
           type="button"
@@ -422,7 +395,7 @@ export default function PackLibraryOrganizer({
   const renderFolderHeader = (folder: PackFolder, isExpanded: boolean) => {
     const FolderIcon = isExpanded ? FolderOpen : Folder
     const Chevron = isExpanded ? ChevronDown : ChevronRight
-    const headerClass = `${adminPacksFolderSpine} home-frosted-subtle flex items-center gap-2 px-3 py-3 sm:px-4 ${sectionDivider}`
+    const headerClass = 'gm-admin-folder-head flex items-center gap-2'
 
     if (renamingFolderId === folder.id) {
       return (
@@ -500,7 +473,7 @@ export default function PackLibraryOrganizer({
   }
 
   return (
-    <section id="biblioteca" className={`${adminPacksPanel} scroll-mt-4 space-y-4 p-5 sm:p-7`}>
+    <section id="biblioteca" className="gm-admin-library scroll-mt-4 space-y-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <SectionBadge label="Catálogo" animate={false} />
@@ -513,13 +486,13 @@ export default function PackLibraryOrganizer({
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-secondary" />
+            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--g-muted)]" />
             <input
               value={searchQuery}
               aria-label="Buscar pack, série ou categoria"
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Buscar pack, série ou categoria"
-              className={`${fieldClass} w-full py-2 pl-9 text-sm`}
+              className={`${fieldClass} gm-admin-field--icon w-full text-sm`}
             />
           </div>
           {filteredFolders.length > 1 && (
@@ -558,7 +531,7 @@ export default function PackLibraryOrganizer({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="gm-admin-folders">
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
             const hasSelectedPack = folder.packs.some((pack) => pack.id === selectedPackId)
@@ -566,13 +539,13 @@ export default function PackLibraryOrganizer({
             return (
               <section
                 key={folder.id}
-                className={`home-frosted-subtle overflow-hidden rounded-container border ${
-                  hasSelectedPack ? 'border-brand-dark ring-2 ring-brand-accent/50' : 'border-brand-dark'
-                }`}
+                className="gm-admin-folder"
+                data-selected={hasSelectedPack || undefined}
+                data-open={isExpanded || undefined}
               >
                 {renderFolderHeader(folder, isExpanded)}
                 {isExpanded && (
-                  <div>{folder.packs.map((pack) => renderPackRow(pack, folder.label))}</div>
+                  <div className="gm-admin-folder-body">{folder.packs.map((pack) => renderPackRow(pack, folder.label))}</div>
                 )}
               </section>
             )
