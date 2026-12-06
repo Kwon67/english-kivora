@@ -1,7 +1,7 @@
 'use client'
 
 import type { RefObject } from 'react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
 import { Question, type FAQProps } from './LandingFAQ'
 import { useLandingLite } from './useLandingLite'
@@ -32,12 +32,18 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
           answer.style.removeProperty('opacity')
           answer.style.removeProperty('overflow')
         }
+        // Opening or closing an answer changes the page's height, so every scroll-linked animation further down (the
+        // closing scene, the footer name) would start and end at stale positions. Measure again once it has landed.
+        const land = () => {
+          settle()
+          ScrollTrigger.refresh()
+        }
 
         // Read the natural text height only at the start of a fresh gesture.
         const reveal = gsap.fromTo(answer, { height: 0, opacity: 0 }, {
           height: () => text.getBoundingClientRect().height, opacity: 1,
           duration: duration.faq, ease: ease.inOut, paused: true, immediateRender: false,
-          onComplete: settle, onReverseComplete: settle,
+          onComplete: land, onReverseComplete: land,
         })
         const toggle = (event: MouseEvent) => {
           event.preventDefault()
@@ -53,7 +59,7 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
           answer.setAttribute('aria-hidden', String(!expanded))
           if (reveal.progress() === (expanded ? 1 : 0)) {
             reveal.pause()
-            settle()
+            land()
           } else {
             reveal.reversed(!expanded).paused(false)
           }

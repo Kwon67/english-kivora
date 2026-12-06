@@ -766,6 +766,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
   :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: opacity; }
+  :global(html:not(.kivora-landing-lite)) .footerGiant span { will-change: transform; }
 }
 /*
  * Touch screens: nothing is tied to the scroll position. iPhone Safari gives JS animation only 60 frames a second,

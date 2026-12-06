@@ -26,7 +26,15 @@ export default function TutorFix() {
       const typed = select('[data-fix-typed]')[0] as HTMLElement
       const points = select('[data-fix-point]')
       const proxy = { chars: 0 }
-      const write = () => { typed.textContent = draft.slice(0, Math.round(proxy.chars)) }
+      // The scrub ticks every frame (120 or 240 times a second on fast screens), but the text only changes once per
+      // letter. Writing it each tick made the browser redo the sentence's layout and paint on every frame.
+      let shown = -1
+      const write = () => {
+        const next = Math.round(proxy.chars)
+        if (next === shown) return
+        shown = next
+        typed.textContent = draft.slice(0, next)
+      }
 
       gsap.set(points, { opacity: .32 })
       gsap.timeline({

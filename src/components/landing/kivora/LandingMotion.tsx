@@ -146,8 +146,11 @@ export default function LandingMotion() {
     media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
       if (giant) {
+        // force3D keeps each letter on its own layer for the whole scrub. With the default ('auto') GSAP drops the
+        // layer whenever the scrub settles and promotes it again on the next scroll, and each swap repaints a glyph
+        // hundreds of pixels tall: the hitch at the very end of the page.
         gsap.fromTo(giant.children, { yPercent: 70 }, {
-          yPercent: 0, ease: 'none', stagger: .08,
+          yPercent: 0, ease: 'none', stagger: .08, force3D: true,
           scrollTrigger: { trigger: giant.closest('footer'), start: 'top 75%', end: 'bottom bottom', scrub: .6 },
         })
       }
@@ -159,17 +162,32 @@ export default function LandingMotion() {
       for (const button of document.querySelectorAll<HTMLElement>('[data-magnetic]')) {
         const toX = gsap.quickTo(button, 'x', { duration: .5, ease: 'power3.out' })
         const toY = gsap.quickTo(button, 'y', { duration: .5, ease: 'power3.out' })
-        const move = (event: PointerEvent) => {
+        // The button's resting centre, measured once per hover instead of on every pointer move (a mouse at 1000 Hz
+        // fires far more moves than the screen has frames). The current lean is taken out of the measurement, so the
+        // pull no longer chases its own offset and jitters.
+        let centre: { x: number; y: number } | null = null
+        const measure = () => {
           const box = button.getBoundingClientRect()
-          toX((event.clientX - box.left - box.width / 2) * .22)
-          toY((event.clientY - box.top - box.height / 2) * .3)
+          return {
+            x: box.left + box.width / 2 - (gsap.getProperty(button, 'x') as number),
+            y: box.top + box.height / 2 - (gsap.getProperty(button, 'y') as number),
+          }
         }
-        const leave = () => { toX(0); toY(0) }
+        const move = (event: PointerEvent) => {
+          centre ??= measure()
+          toX((event.clientX - centre.x) * .22)
+          toY((event.clientY - centre.y) * .3)
+        }
+        const leave = () => { centre = null; toX(0); toY(0) }
+        // A scroll under a resting pointer moves the button, so the next move measures again.
+        const forget = () => { centre = null }
         button.addEventListener('pointermove', move)
         button.addEventListener('pointerleave', leave)
+        window.addEventListener('scroll', forget, { passive: true })
         cleanups.push(() => {
           button.removeEventListener('pointermove', move)
           button.removeEventListener('pointerleave', leave)
+          window.removeEventListener('scroll', forget)
           gsap.set(button, { clearProps: 'transform' })
         })
       }
