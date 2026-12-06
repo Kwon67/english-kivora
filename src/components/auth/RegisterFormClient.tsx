@@ -155,12 +155,15 @@ export default function RegisterFormClient() {
 
   if (!emailSelected) return (
     <div className="grid w-full gap-3">
-      <button type="button" className={authSubmitBtn} onClick={continueWithGoogle} disabled={loading}>
-        {loading ? 'Abrindo Google…' : 'Continuar com Google'}
-      </button>
+      {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true' && (
+        <button type="button" className={authSubmitBtn} onClick={continueWithGoogle} disabled={loading}>
+          {loading ? 'Abrindo Google…' : 'Continuar com Google'}
+        </button>
+      )}
       <button type="button" className={softBtn} disabled={loading} onClick={() => { setError(null); setEmailSelected(true) }}>
         <Mail size={18} aria-hidden="true" /> Criar conta com e-mail
       </button>
+      <Link href="/register/confirmacao" className="product-text-link text-center">Já tenho um código de confirmação</Link>
       {error && <p role="alert">{error}</p>}
     </div>
   )
