@@ -172,7 +172,7 @@ test('administrative assignment form writes only the selected synthetic learner'
  await request.post('/api/product-fixture',{data:{integration:true,identity:'admin'}})
  await page.addInitScript(()=>localStorage.setItem('fixture-role','admin'))
  await page.goto('/admin/assign')
- await page.getByLabel('Membro ou Grupo',{exact:true}).selectOption(owner)
+ await page.getByLabel('Membro ou grupo',{exact:true}).selectOption(owner)
  await page.locator('select[name="pack_id"]').selectOption(publicPack)
  await page.getByRole('button',{name:'Confirmar Atribuição',exact:true}).click()
  await page.getByRole('button',{name:'Confirmar agora?',exact:true}).click()

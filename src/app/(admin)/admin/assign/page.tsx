@@ -628,7 +628,7 @@ export default function AssignPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-2">
-            <label htmlFor="admin-assign-field-1" className={`${fieldLabel} ml-1`}>Membro ou Grupo</label>
+            <label htmlFor="admin-assign-field-1" className={`${fieldLabel} ml-1`}>Membro ou grupo</label>
             <select id="admin-assign-field-1" name="user_id" required className={`${fieldClass} cursor-pointer font-bold`} value={assignmentTargetId} onChange={(e) => setAssignmentTargetId(e.target.value)}>
               <option value="all">Todos os membros</option>
               {memberGroups.length > 0 && (
@@ -642,7 +642,7 @@ export default function AssignPage() {
             </select>
           </div>
           <div className="space-y-2">
-            <label htmlFor="admin-assign-field-2" className={`${fieldLabel} ml-1`}>Pack de Cartas</label>
+            <label htmlFor="admin-assign-field-2" className={`${fieldLabel} ml-1`}>Pack de cartas</label>
             <select id="admin-assign-field-2" name="pack_id" required className={`${fieldClass} cursor-pointer font-bold`} value={selectedAssignmentPackId} onChange={(e) => setSelectedAssignmentPackId(e.target.value)}>
               <option value="">Selecione...</option>
               {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -670,7 +670,7 @@ export default function AssignPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <label className={`${fieldLabel} ml-1`}>Data da Atribuição</label>
+            <label className={`${fieldLabel} ml-1`}>Data da atribuição</label>
             <DateInput value={assignmentDate} onChange={setAssignmentDate} name="assigned_date" />
           </div>
           <div className="flex items-end">
@@ -691,7 +691,7 @@ export default function AssignPage() {
           <div className="sm:col-span-2">
             <label className={`${fieldLabel} mb-2 flex items-center gap-2`}>
               <Award className="h-4 w-4 text-brand-dark" />
-              Medalha de Recompensa (Opcional)
+              Medalha de recompensa (opcional)
             </label>
             <select
               aria-label="Medalha de recompensa (opcional)"
@@ -700,7 +700,7 @@ export default function AssignPage() {
               onChange={(e) => setRewardBadgeId(e.target.value)}
               className={`${fieldClass} text-sm font-semibold sm:text-base`}
             >
-              <option value="">Nenhuma (Missão Normal)</option>
+              <option value="">Nenhuma (missão normal)</option>
               {manualBadges.map((badge) => (
                 <option key={badge.id} value={badge.id}>
                   {badge.name}
