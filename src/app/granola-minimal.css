@@ -1367,3 +1367,14 @@
 }
 @keyframes gm-mic-breathe { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.1); } }
 @keyframes gm-mic-wave { from { opacity: 1; transform: scale(.94); } to { opacity: 0; transform: scale(1.55); } }
+
+/* Áudio do exercício: pílula de papel com fio, sem o azul do tema antigo. */
+.premium-theme .gm.gm-exercises div:has(> [data-audio-play]):has(> [data-audio-speed]) {
+  border: 1px solid var(--g-line-strong) !important;
+  background: transparent !important;
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms ease;
+}
+.premium-theme .gm.gm-exercises div:has(> [data-audio-play]):has(> [data-audio-speed]):active { transform: scale(.97); }
+.premium-theme .gm.gm-exercises [data-audio-play] { color: var(--g-ink); }
+.premium-theme .gm.gm-exercises [data-audio-play]:is(.scale-110) { background: var(--g-lime) !important; color: var(--g-ink) !important; }
+.premium-theme .gm.gm-exercises [data-audio-speed] { color: var(--g-ink) !important; font-variant-numeric: tabular-nums; }
