@@ -23,7 +23,7 @@ export default function ReviewClock() {
       </div>
       <ReviewClockLive svg={svg} />
       <p className={styles.caption} data-rise>
-        O ponteiro verde marca a próxima revisão numa escala de 1 minuto a 1 ano. Os pinos contam as revisões certas seguidas e o mostrador pequeno mostra a facilidade da palavra.
+        O ponteiro verde marca a próxima revisão numa escala de 1 minuto a 1 ano. Os pinos contam as revisões em que você lembrou e o mostrador pequeno mostra a facilidade da palavra.
       </p>
     </section>
   )

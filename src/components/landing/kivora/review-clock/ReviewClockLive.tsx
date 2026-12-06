@@ -101,6 +101,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       ghost: null as number | null,
       hovered: null as number | null,
       hoverByUser: false,
+      swapping: false,
       clock: 0,
       timers: [] as { at: number; run: () => void }[],
       tour: { step: 0, wait: -1.4, dirty: false, armed: false },
@@ -120,7 +121,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
     const showReadout = () => {
       const text = sim.hovered != null
         ? `${GRADES[sim.hovered]!.label}: volta em ${formatWait(previewMinutes(sim.card, GRADES[sim.hovered]!.grade))}`
-        : readoutFor(WORDS[sim.word], sim.card, sim.due)
+        : sim.swapping ? 'próxima palavra' : readoutFor(WORDS[sim.word], sim.card, sim.due)
       if (readout.current && readout.current.textContent !== text) readout.current.textContent = text
     }
     const setDue = (due: boolean) => {
@@ -177,8 +178,9 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
     }
     /** Next word: the card sinks, its face changes out of sight, and it comes back up as a new card. */
     const swap = () => {
-      setDue(false)
+      sim.swapping = true
       sim.hovered = null
+      setDue(false)
       later(instant() ? 0 : 0.55, () => {
         sim.word = (sim.word + 1) % WORDS.length
         const word = WORDS[sim.word]
@@ -190,7 +192,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
         sim.ease.to = sim.card.easeFactor
         sim.nowMode = instant() ? { kind: 'still' } : { kind: 'back', from: sim.now, t: 0 }
         if (instant()) { snap(sim.hand); snap(sim.ease); sim.now = 0 }
-        later(instant() ? 0 : 0.45, () => setDue(true))
+        later(instant() ? 0 : 0.45, () => { sim.swapping = false; setDue(true) })
       })
     }
 
