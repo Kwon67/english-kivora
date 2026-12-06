@@ -42,7 +42,6 @@
 .grade:hover, .grade[data-hover] { border-color: var(--k-line-strong); background: var(--k-lime-soft); }
 .grade:active { transform: scale(.97); }
 .grade[data-pick] { background: var(--k-lime); border-color: var(--k-lime); }
-.caption { max-width: 46em; margin: 0; color: var(--k-muted); font-size: 14px; line-height: 1.55; text-align: center; }
 
 /* ---- Figure: kit tokens mapped onto the landing palette. Flat fills only. ---- */
 .stage :global(.iso-svg) { display: block; width: 100%; height: auto; overflow: visible; }

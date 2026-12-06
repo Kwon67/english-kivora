@@ -22,9 +22,6 @@ export default function ReviewClock() {
         <p data-rise=".1">Este relógio roda o mesmo cálculo da revisão do app. Diga o quanto lembrou e veja quando a palavra volta.</p>
       </div>
       <ReviewClockLive svg={svg} />
-      <p className={styles.caption} data-rise>
-        O ponteiro verde marca a próxima revisão numa escala de 1 minuto a 1 ano. Os pinos contam as revisões em que você lembrou e o mostrador pequeno mostra a facilidade da palavra.
-      </p>
     </section>
   )
 }
