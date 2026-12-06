@@ -337,7 +337,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
         <Figure svg={svg} />
       </div>
       <div className={styles.foot}>
-        <span className={styles.hint}>Toque numa tecla ou use 1–4</span>
+        <span className={styles.hint}>Toque numa tecla<span className={styles.keysHint}> ou use 1–4</span></span>
         <span className={styles.readout} ref={readout}>{readoutFor(WORDS[0], freshCard(), true)}</span>
       </div>
       <ul className={styles.grades} aria-label="Responder a palavra">
