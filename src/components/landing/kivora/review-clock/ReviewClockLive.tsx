@@ -1,7 +1,6 @@
 'use client'
 
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Pause, Play } from 'lucide-react'
 import { useLandingLite } from '../../useLandingLite'
 import { translateAlong } from './iso-kit'
 import { countdownPath, easeNeedle, ghostPath, handPath, nowPath, nowTip } from './frame'
@@ -59,9 +58,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
   const readout = useRef<HTMLSpanElement>(null)
   const pills = useRef<(HTMLButtonElement | null)[]>([])
   const [card, setCard] = useState<ClockCard>(freshCard)
-  const [paused, setPaused] = useState(false)
-  const [still, setStill] = useState(false)
-  const api = useRef<{ press: (index: number, byUser: boolean) => void; hover: (index: number | null, byUser: boolean) => void; pause: (on: boolean) => void } | null>(null)
+  const api = useRef<{ press: (index: number, byUser: boolean) => void; hover: (index: number | null, byUser: boolean) => void} | null>(null)
   const liteRef = useRef(lite)
   liteRef.current = lite
 
@@ -106,7 +103,6 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       timers: [] as { at: number; run: () => void }[],
       tour: { step: 0, wait: -1.4, dirty: false, armed: false },
       idle: IDLE_RESUME,
-      paused: false,
       visible: false,
     }
     const last = new Map<Element, string>()
@@ -215,7 +211,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
 
     // ---- The idle tour: one word through a week of reviews, then the next word.
     const tour = (dt: number) => {
-      const auto = !sim.paused && !instant() && sim.idle >= IDLE_RESUME
+      const auto = !instant() && sim.idle >= IDLE_RESUME
       if (!auto) { if (sim.tour.armed && !sim.hoverByUser) { hover(null, false); sim.tour.armed = false } return }
       if (sim.tour.dirty) { sim.tour.dirty = false; sim.tour.step = 0; sim.tour.wait = -0.4; swap(); return }
       if (!sim.due || sim.rise.x < 0.9) return
@@ -279,20 +275,14 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       else stop()
     }, { rootMargin: '80px 0px' })
     watch.observe(root)
-    const onMotion = () => setStill(instant())
-    reduced.addEventListener('change', onMotion)
-    onMotion()
 
     api.current = {
       press,
       hover,
-      pause: on => { sim.paused = on; if (on) sim.tour.wait = 0 },
     }
     showReadout()
-    return () => { stop(); watch.disconnect(); reduced.removeEventListener('change', onMotion); api.current = null }
+    return () => { stop(); watch.disconnect(); api.current = null }
   }, [])
-
-  useEffect(() => { setStill(lite || window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [lite])
 
   const keyOf = (event: PointerEvent<HTMLDivElement>) => {
     const key = (event.target as Element).closest?.('[data-part="key"]') as SVGGElement | null
@@ -304,25 +294,12 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
     event.preventDefault()
     api.current?.press(index, true)
   }
-  const togglePause = () => {
-    setPaused(on => {
-      api.current?.pause(!on)
-      return !on
-    })
-  }
-
   return (
     <div className={styles.window} data-rise=".15" onKeyDown={onKey}>
       <div className={styles.bar}>
         <i /><i /><i />
         <span className={styles.barTitle}>Relógio da revisão</span>
         <span className={styles.live}>ao vivo</span>
-        {!still && (
-          <button type="button" className={styles.pause} onClick={togglePause} aria-pressed={paused}>
-            {paused ? <Play aria-hidden="true" strokeWidth={2} /> : <Pause aria-hidden="true" strokeWidth={2} />}
-            {paused ? 'Continuar' : 'Pausar'}
-          </button>
-        )}
       </div>
       <div
         ref={stage}
