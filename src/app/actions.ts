@@ -49,6 +49,7 @@ import {
 } from '@/features/security/lib/security'
 import { isBlitzTableMissingError } from '@/features/blitz/lib/blitzTable'
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
+import { getProAccess, PRO_REQUIRED_ERROR } from '@/features/billing/lib/proGate'
 import { parseTutorReply } from '@/features/tutor/lib/tutorReply'
 import {
   getUserCefrProfile,
@@ -2122,6 +2123,10 @@ export async function generateTutorResponse(
     if (!user) {
       return { error: 'Não autenticado' }
     }
+    // Tutor de IA é Pro. Checado aqui, no servidor, a cada mensagem.
+    if (!(await getProAccess(user.id)).pro) {
+      return { error: PRO_REQUIRED_ERROR, proRequired: true as const }
+    }
 
     const transcript = TutorHistorySchema.safeParse(history)
     const scenario = getTutorScenario(scenarioId)
@@ -2358,7 +2363,7 @@ export async function getBlitzAiRateStatus(): Promise<{
 }> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { limited: false, retryAfterSeconds: 0 }
+  if (!user || !(await getProAccess(user.id)).pro) return { limited: false, retryAfterSeconds: 0 }
 
   return peekRateLimit('blitz_ai_generation', user.id, 10)
 }
@@ -2372,6 +2377,8 @@ export async function generateBlitzAiPack(limit = 32): Promise<{
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { cards: [], pack: null, error: 'Não autenticado' }
+  // Blitz com IA é Pro. Checado aqui, no servidor, antes de gastar qualquer chamada de IA.
+  if (!(await getProAccess(user.id)).pro) return { cards: [], pack: null, error: PRO_REQUIRED_ERROR }
   if ((await getSecurityBlock('user', user.id)).blocked) {
     return { cards: [], pack: null, error: 'Acesso temporariamente bloqueado por segurança.' }
   }
@@ -2451,6 +2458,7 @@ export async function saveBlitzAiPack(input: BlitzAiPackDraft, voice?: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false as const, error: 'Não autenticado' }
+  if (!(await getProAccess(user.id)).pro) return { success: false as const, error: PRO_REQUIRED_ERROR }
   if ((await getSecurityBlock('user', user.id)).blocked) {
     return { success: false as const, error: 'Acesso temporariamente bloqueado por segurança.' }
   }

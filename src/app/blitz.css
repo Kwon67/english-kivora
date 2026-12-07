@@ -625,3 +625,9 @@
 .premium-theme .blitz-arena .blitz-round h2 { font-family: var(--g-serif); font-weight: 400; letter-spacing: -.03em; }
 .premium-theme .blitz-round button[class*='confirm'] { border-radius: 999px; corner-shape: round; background: var(--g-ink); color: var(--g-paper); border-color: var(--g-ink); }
 .premium-theme .blitz-round button[class*='confirm']:disabled { background: var(--g-line); color: var(--g-muted); border-color: var(--g-line); }
+
+/* "Pro" beside the AI mode, for members without the plan. A quiet lime mono tag, no box. */
+.blitz-overview .blitz-entry-modes .blitz-pro-tag {
+  display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 999px; background: var(--g-lime-soft, #eef6cf);
+  color: var(--g-olive, #40552f); font: 500 10.5px/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px;
+}

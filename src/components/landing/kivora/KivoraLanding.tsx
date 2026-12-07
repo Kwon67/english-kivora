@@ -28,25 +28,27 @@ import Footer from './Footer'
 import RiseWords from './RiseWords'
 import LandingTracking from './LandingTracking'
 import styles from './KivoraLanding.module.css'
+import { FREE_FEATURES, PRO_FEATURES, PRO_PLAN } from '@/features/billing/lib/proPlan'
 
 const links = [
   { href: '#como-funciona', label: 'Como funciona' },
   { href: '#seu-caminho', label: 'Níveis' },
   { href: '#blitz', label: 'Blitz' },
+  { href: '#precos', label: 'Preços' },
   { href: '#faq', label: 'Dúvidas' },
 ]
 
 const faqs = [
   ['Preciso saber inglês para começar?', 'Você pode começar do zero, no A1, ou escolher seu nível.'],
   ['O que torna as revisões inteligentes?', 'Você indica o que lembrou. A Kivora usa seu histórico para trazer as palavras difíceis de volta mais cedo.'],
-  ['Como funciona o tutor de IA?', 'Escolha uma situação e converse por texto ou voz. O tutor dá dicas durante a conversa. O modo de voz depende do navegador.'],
-  ['Posso assinar o Pro agora?', 'Por enquanto, os novos cadastros são pelo plano gratuito.'],
+  ['Como funciona o tutor de IA?', 'Ele faz parte do Pro. Escolha uma situação e converse por texto ou voz, com dicas durante a conversa. O modo de voz depende do navegador.'],
+  ['Quanto custa o Pro?', `${PRO_PLAN.priceLabel} ${PRO_PLAN.periodLabel}, no cartão. Libera o tutor de IA e o Blitz com IA, e você cancela quando quiser nas configurações.`],
   ['Funciona no celular?', 'Sim. Abra no navegador ou adicione a Kivora à tela inicial.'],
 ]
 
 const facts = [
   { value: 'A1 → C2', label: 'seis níveis, do zero à fluência' },
-  { value: 'Voz e texto', label: 'conversas com o tutor de IA' },
+  { value: 'Voz e texto', label: 'conversas com o tutor de IA no Pro' },
   { value: 'Revisão espaçada', label: 'cada palavra volta na hora certa' },
   { value: 'Blitz', label: 'rodadas rápidas e ranking semanal' },
   { value: 'Áudio', label: 'ouça cada frase antes de falar' },
@@ -234,6 +236,45 @@ function Features() {
   )
 }
 
+function Pricing() {
+  return (
+    <section id="precos" className={styles.pricing} aria-labelledby="pricing-title">
+      <div className={styles.pricingHead}>
+        <p className={styles.kicker} data-rise>Preços</p>
+        <h2 data-reveal-lines id="pricing-title">Comece grátis. <em>Converse</em> no Pro.</h2>
+        <p data-rise=".1">Estude todo dia sem pagar nada. Quando quiser praticar conversação, o Pro libera a IA.</p>
+      </div>
+      <div className={styles.plans}>
+        <article className={styles.plan} data-plan="free" aria-labelledby="plan-free" data-rise=".05">
+          <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>kivora · grátis</span></div>
+          <h3 id="plan-free">Grátis</h3>
+          <p className={styles.planPrice}><span>R$ 0</span> para sempre</p>
+          <p className={styles.planLead}>Tudo para estudar um pouco todo dia.</p>
+          <ul className={styles.planList}>
+            {FREE_FEATURES.map(feature => <li key={feature}><Check size={16} strokeWidth={2.2} aria-hidden="true" />{feature}</li>)}
+          </ul>
+          <Cta at="pricing-free" />
+        </article>
+        <article className={styles.plan} data-plan="pro" aria-labelledby="plan-pro" data-rise=".16">
+          <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>kivora · pro</span></div>
+          <h3 id="plan-pro">Pro <span className={styles.chipTag}>Com IA</span></h3>
+          <p className={styles.planPrice}><span>{PRO_PLAN.priceLabel}</span> {PRO_PLAN.periodLabel}</p>
+          <p className={styles.planLead}>Tudo do grátis, mais:</p>
+          <ul className={styles.planList}>
+            {PRO_FEATURES.map(feature => (
+              <li key={feature.title}><Check size={16} strokeWidth={2.2} aria-hidden="true" /><span><strong>{feature.title}.</strong> {feature.text}</span></li>
+            ))}
+          </ul>
+          <Link href="/pro" className={styles.cta} data-tone="light" data-magnetic data-cta="pricing-pro">
+            Assinar o Pro<ArrowUpRight size={18} strokeWidth={1.9} aria-hidden="true" />
+          </Link>
+          <p className={styles.planNote}>Pagamento seguro pelo Abacate Pay. Cancele quando quiser.</p>
+        </article>
+      </div>
+    </section>
+  )
+}
+
 function Questions() {
   return (
     <section id="faq" className={styles.split} aria-labelledby="faq-title">
@@ -248,13 +289,13 @@ function Questions() {
 
 function FinalCall() {
   return (
-    <section id="precos" className={styles.final} aria-labelledby="final-title">
+    <section id="comece" className={styles.final} aria-labelledby="final-title">
       <ParallaxScene className={styles.finalScene}><Scenery name="dawn" /></ParallaxScene>
       <div className={`${styles.finalInner} ${styles.finalWindow}`} data-final-window>
         <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
         <p className={styles.kicker}>Comece hoje</p>
         <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en">hello</em> começa aqui.</h2>
-        <p>Plano gratuito com flashcards, tutor de IA, Blitz e acompanhamento do seu progresso.</p>
+        <p>Comece grátis com flashcards, trilhas, Blitz e acompanhamento do seu progresso.</p>
         <div className={styles.finalActions}>
           <Cta at="final" />
           <Link href="/login" transitionTypes={['kivora-auth']} className={styles.ghost}>Já tenho conta</Link>
@@ -286,6 +327,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
           <Levels />
           <Blitz />
           <Features />
+          <Pricing />
           <Questions />
           <FinalCall />
         </main>

@@ -6,6 +6,8 @@ import { generateBlitzAiPack, getBlitzCards, getUserBlitzBestScore } from '@/app
 import type { BlitzAiPackDraft } from '@/app/actions'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import BlitzShell from '@/features/blitz/components/BlitzShell'
+import ProLock from '@/features/billing/components/ProLock'
+import { PRO_REQUIRED_ERROR } from '@/features/billing/lib/proGate'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -33,6 +35,16 @@ export default async function BlitzPlayPage({
   if (error) {
     if (!isAiMode) {
       redirect('/blitz')
+    }
+
+    if (error === PRO_REQUIRED_ERROR) {
+      return (
+        <BlitzShell>
+          <div className="gm">
+            <ProLock feature="blitz" backHref="/blitz/play" backLabel="Jogar o modo padrão" />
+          </div>
+        </BlitzShell>
+      )
     }
 
     return (

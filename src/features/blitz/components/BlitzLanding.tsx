@@ -8,6 +8,7 @@ import type { BlitzLeaderboardEntry } from '@/features/blitz/lib/weeklyBlitzLead
 import { blitzModeOption } from '@/features/blitz/lib/blitzUi'
 import { getCefrLevelLabel, type LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { blitzLevelsInScope } from '@/features/blitz/lib/blitzLevelScope'
+import { PRO_PLAN } from '@/features/billing/lib/proPlan'
 
 interface BlitzLandingProps {
   personalBest: number
@@ -17,6 +18,8 @@ interface BlitzLandingProps {
   userLevel?: LearnerCefrLevel | null
   aiRateLimited?: boolean
   aiRetryAfterSeconds?: number
+  /** Decided on the server. It only changes what the screen offers; the AI pack itself is refused on the server too. */
+  isPro?: boolean
 }
 
 function formatCountdown(seconds: number): string {
@@ -37,6 +40,7 @@ export default function BlitzLanding({
   userLevel = null,
   aiRateLimited = false,
   aiRetryAfterSeconds = 0,
+  isPro = false,
 }: BlitzLandingProps) {
   const [selectedMode, setSelectedMode] = useState<'standard' | 'ai'>('standard')
   // Nenhum dos dois modos pergunta dificuldade: os dois usam o nível do usuário como teto. Sem
@@ -48,7 +52,8 @@ export default function BlitzLanding({
   const [secondsLeft, setSecondsLeft] = useState(aiRetryAfterSeconds)
   const isAiMode = selectedMode === 'ai'
   const isLimited = aiRateLimited && secondsLeft > 0
-  const playHref = isAiMode ? '/blitz/play?mode=ai' : '/blitz/play'
+  const aiLocked = isAiMode && !isPro
+  const playHref = aiLocked ? '/pro' : isAiMode ? '/blitz/play?mode=ai' : '/blitz/play'
 
   useEffect(() => {
     if (!aiRateLimited || aiRetryAfterSeconds <= 0) return
@@ -87,25 +92,27 @@ export default function BlitzLanding({
             Padrão
           </button>
           <button type="button" onClick={() => setSelectedMode('ai')} className={blitzModeOption(isAiMode)} aria-pressed={isAiMode}>
-            Com IA
+            Com IA{isPro ? null : <span className="blitz-pro-tag">Pro</span>}
           </button>
         </div>
         <div className="blitz-entry-mode-detail" aria-live="polite">
-          {isAiMode ? (
+          {aiLocked ? (
+            <p data-testid="blitz-ai-pro">Frases inéditas criadas na hora para o seu nível. O Blitz com IA faz parte do Pro, por {PRO_PLAN.priceLabel} {PRO_PLAN.periodLabel}.</p>
+          ) : isAiMode ? (
             <p data-testid="blitz-ai-level-scope">Frases inéditas na faixa {faixaLabel}, com foco no seu nível, {teto} ({getCefrLevelLabel(teto)}). No fim, você salva ou descarta o pack.</p>
           ) : (
             <p>Desafios em modos mistos: tradução, escrita, pares, escuta e fala.</p>
           )}
         </div>
 
-        {isAiMode && isLimited && (
+        {isAiMode && isPro && isLimited && (
           <p className="blitz-notice" role="status">
             Limite diário de 10 gerações atingido. Novas gerações em <span className="tabular-nums">{formatCountdown(secondsLeft)}</span>.
           </p>
         )}
 
         <Link href={playHref} data-testid="blitz-play-link" className="g-pill blitz-play-cta" transitionTypes={navForwardTransitionTypes}>
-          {isAiMode ? `Jogar com IA (${teto})` : 'Começar partida'}
+          {aiLocked ? 'Conhecer o Pro' : isAiMode ? `Jogar com IA (${teto})` : 'Começar partida'}
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </section>

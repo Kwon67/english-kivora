@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { cancelProSubscriptionAction } from '@/app/billing-actions'
 import type { BillingSummary } from '@/features/billing/lib/billingSummary'
@@ -33,7 +34,7 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
       setCancelError(result.error || 'Não foi possível cancelar.')
       return
     }
-    notify.success('Assinatura cancelada.')
+    notify.success('Assinatura cancelada. Nada mais será cobrado.')
     window.location.reload()
   }
 
@@ -50,10 +51,15 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
             ? 'Sua conta administrativa possui todos os recursos liberados.'
             : isPro && summary.status === 'past_due'
               ? `Pagamento pendente${formatDate(summary.gracePeriodEndsAt) ? ` até ${formatDate(summary.gracePeriodEndsAt)}` : ''}.`
-              : isPro
-                ? `Assinatura ativa${formatDate(summary.currentPeriodEnd) ? ` até ${formatDate(summary.currentPeriodEnd)}` : ''}.`
-                : 'As ferramentas de estudo estão disponíveis na sua conta. O upgrade para Pro está indisponível.'}
+              : isPro && summary.cancelAtPeriodEnd
+                ? `Cancelada. O Pro continua liberado${formatDate(summary.currentPeriodEnd) ? ` até ${formatDate(summary.currentPeriodEnd)}` : ' até o fim do mês pago'}, sem novas cobranças.`
+                : isPro
+                  ? `Renova em ${formatDate(summary.currentPeriodEnd) || 'cada mês'} por R$ 29,90.`
+                  : 'Flashcards, trilhas e Blitz padrão estão liberados. O tutor de IA e o Blitz com IA fazem parte do Pro.'}
         </p>
+        {!isAdmin && !isPro ? (
+          <Link href="/pro" className="gm-link">Conhecer o Pro <ArrowRight size={15} aria-hidden="true" /></Link>
+        ) : null}
 
         {!isAdmin && isPro && summary.canCancel ? (
           <button
@@ -72,7 +78,7 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
       {confirmingCancel ? (
         <ConfirmDialog
           title="Cancelar assinatura Pro?"
-          description="Cancelar agora remove imediatamente o acesso Pro e interrompe cobranças futuras."
+          description="Nada mais será cobrado. O Pro continua liberado até o fim do mês que você já pagou."
           confirmLabel="Cancelar assinatura"
           cancelLabel="Manter Pro"
           variant="danger"
