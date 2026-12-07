@@ -22,7 +22,7 @@ function buildContentSecurityPolicy(landingScenes = false) {
     landingScenes ? "worker-src 'self' blob:" : "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://abacatepay.com https://*.abacatepay.com",
     "manifest-src 'self'",
     "frame-ancestors 'none'",
     ...(isProd ? ['upgrade-insecure-requests'] : []),
