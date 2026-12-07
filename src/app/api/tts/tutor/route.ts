@@ -8,6 +8,7 @@ import { tutorPremiumAudio } from '@/lib/tutorSpeech'
 import { staticAudioUrl } from '@/lib/staticAudio'
 import { getTtsProviderConfig, synthesizeSpeechToBuffer, TtsTextSchema } from '@/lib/tts'
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
+import { getProAccess } from '@/features/billing/lib/proGate'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -24,6 +25,8 @@ export async function POST(req: Request) {
     data: { user },
   } = await client.auth.getUser()
   if (!user) return new Response(null, { status: 401 })
+  // The tutor is a Pro feature, checked here on the server for every request.
+  if (!(await getProAccess(user.id)).pro) return new Response(null, { status: 403 })
   const body = input.safeParse(await req.json().catch(() => null))
   if (!body.success || !getTutorScenario(body.data.scenario)) return new Response(null, { status: 400 })
   const { text, scenario } = body.data

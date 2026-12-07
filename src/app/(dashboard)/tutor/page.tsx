@@ -2,19 +2,31 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { TUTOR_SCENARIOS } from '@/features/tutor/lib/scenarios'
+import { createClient } from '@/lib/supabase/server'
+import { getProAccess } from '@/features/billing/lib/proGate'
+import { PRO_PLAN } from '@/features/billing/lib/proPlan'
 
 const groups = [
   { id: 'daily', label: 'Dia a dia' },
   { id: 'work', label: 'Trabalho' },
 ] as const
 
-export default function TutorPage() {
+export default async function TutorPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const isPro = user ? (await getProAccess(user.id)).pro : false
   return (
     <div className="gm gm-tutor" data-granola="tutor">
       <header>
         <p className="gm-eyebrow">Conversação com IA · Pro</p>
         <h1 className="gm-display">Converse em <em>inglês.</em></h1>
         <p className="gm-sub">Pratique por voz ou texto em situações do dia a dia e do trabalho. O tutor responde, corrige com leveza e deixa uma dica a cada turno.</p>
+        {isPro ? null : (
+          <div className="gm-actions">
+            <Link href="/pro" className="g-pill">Assinar o Pro <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <span className="gm-pro-lock-price"><span>{PRO_PLAN.priceLabel}</span> {PRO_PLAN.periodLabel}</span>
+          </div>
+        )}
         <nav className="gm-inline-links gm-tutor-index" aria-label="Temas de conversa">
           {groups.map(group => <a key={group.id} className="gm-link" href={`#tutor-${group.id}`}>{group.label}</a>)}
         </nav>

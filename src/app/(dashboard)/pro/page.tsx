@@ -1,0 +1,152 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { getProAccess } from '@/features/billing/lib/proGate'
+import { getBillingSummary } from '@/features/billing/lib/billingSummary'
+import { FREE_FEATURES, PRO_FEATURES, PRO_PLAN } from '@/features/billing/lib/proPlan'
+import { billingIsConfigured, reconcileProCheckouts } from '@/features/billing/providers/abacatePay'
+import SubscribeProButton from '@/features/billing/components/SubscribeProButton'
+
+export const metadata: Metadata = { title: 'Kivora Pro' }
+export const dynamic = 'force-dynamic'
+
+function formatDate(value: string | null) {
+  if (!value) return null
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Maceio' }).format(new Date(value))
+}
+
+const FEATURE_LINKS = { 'Tutor de IA': '/tutor', 'Blitz com IA': '/blitz' } as const
+
+export default async function ProPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/pro')
+
+  const returning = (await searchParams).checkout === 'retorno'
+  let access = await getProAccess(user.id)
+  let paymentPending = false
+
+  // Back from the payment page: ask Abacate Pay, from here, whether this person's checkout was paid.
+  if (returning && !access.pro) {
+    const result = await reconcileProCheckouts(user.id).catch(error => {
+      console.error('Pro checkout reconcile failed', error)
+      return { granted: false, pending: true }
+    })
+    if (result.granted) access = { pro: true, via: 'subscription' }
+    paymentPending = !result.granted && result.pending
+  }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  const summary = access.pro ? await getBillingSummary(user.id, profile?.role ?? null) : null
+  const justJoined = returning && access.pro
+
+  if (access.pro) {
+    const renewal = formatDate(summary?.currentPeriodEnd ?? null)
+    return (
+      <div className="gm gm-pro" data-granola="pro">
+        <header>
+          <p className="gm-eyebrow">Kivora Pro</p>
+          <h1 className="gm-display">{justJoined ? <>Pronto, você é <em>Pro.</em></> : <>Seu Pro está <em>ativo.</em></>}</h1>
+          <p className="gm-sub">
+            {access.via === 'admin'
+              ? 'Sua conta administrativa já tem todos os recursos liberados.'
+              : summary?.cancelAtPeriodEnd
+                ? `Você cancelou a renovação. O Pro continua liberado${renewal ? ` até ${renewal}` : ' até o fim do mês pago'}.`
+                : `O tutor de IA e o Blitz com IA estão liberados.${renewal ? ` A próxima cobrança de ${PRO_PLAN.priceLabel} é em ${renewal}.` : ''}`}
+          </p>
+        </header>
+        <section aria-labelledby="pro-open">
+          <div className="gm-section-head"><h2 id="pro-open">Comece por aqui</h2></div>
+          <ul className="gm-rows" role="list">
+            {PRO_FEATURES.map((feature, index) => (
+              <li key={feature.title}>
+                <Link href={FEATURE_LINKS[feature.title]} className="gm-row">
+                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="gm-row-copy">
+                    <span className="gm-row-title">{feature.title}</span>
+                    <span className="gm-row-meta">{feature.text}</span>
+                  </span>
+                  <ArrowUpRight className="gm-row-arrow" size={17} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {access.via === 'subscription' ? (
+          <nav className="gm-foot" aria-label="Assinatura">
+            <Link href="/settings#subscription" className="gm-link">Gerenciar assinatura</Link>
+          </nav>
+        ) : null}
+      </div>
+    )
+  }
+
+  const available = billingIsConfigured()
+  return (
+    <div className="gm gm-pro" data-granola="pro">
+      <header>
+        <p className="gm-eyebrow">Kivora Pro</p>
+        <h1 className="gm-display">Fale inglês com <em>a IA.</em></h1>
+        <p className="gm-sub">O Pro libera o tutor de conversação e o Blitz com frases criadas na hora para o seu nível. O resto do Kivora continua grátis.</p>
+      </header>
+
+      {paymentPending ? (
+        <p className="gm-pro-pending" role="status">
+          Ainda não recebemos a confirmação do pagamento. Se você concluiu agora, ela costuma chegar em alguns instantes.{' '}
+          <Link href="/pro?checkout=retorno" className="gm-link">Verificar de novo</Link>
+        </p>
+      ) : null}
+
+      <section className="gm-pro-offer" aria-labelledby="pro-price">
+        <p className="gm-prompt-label">Assinatura mensal</p>
+        <p id="pro-price" className="gm-pro-price">
+          <span className="gm-pro-price-value">{PRO_PLAN.priceLabel}</span>
+          <span className="gm-pro-price-period">{PRO_PLAN.periodLabel}</span>
+        </p>
+        <ul className="gm-pro-checks" role="list">
+          {PRO_FEATURES.map(feature => <li key={feature.title}><strong>{feature.title}.</strong> {feature.text}</li>)}
+        </ul>
+        <SubscribeProButton disabled={!available} />
+        <p className="gm-note">
+          {available
+            ? 'O pagamento é feito no Abacate Pay, com cartão. A cobrança se repete a cada mês e você cancela quando quiser, nas configurações.'
+            : 'A assinatura abre em breve. Enquanto isso, todo o plano grátis segue liberado.'}
+        </p>
+      </section>
+
+      <section aria-labelledby="pro-free">
+        <div className="gm-section-head"><h2 id="pro-free">Continua grátis</h2></div>
+        <ul className="gm-rows" role="list">
+          {FREE_FEATURES.map((feature, index) => (
+            <li key={feature} className="gm-row">
+              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <span className="gm-row-copy"><span className="gm-row-title">{feature}</span></span>
+              <span />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Perguntas">
+        <details className="gm-fold">
+          <summary>Quando sou cobrado?</summary>
+          <p>Na assinatura e depois a cada mês, no mesmo dia. O valor é {PRO_PLAN.priceLabel}.</p>
+        </details>
+        <details className="gm-fold">
+          <summary>Como cancelo?</summary>
+          <p>Em Configurações, na parte de assinatura. Nada mais é cobrado e o Pro fica liberado até o fim do mês que você já pagou.</p>
+        </details>
+        <details className="gm-fold">
+          <summary>O que acontece com meu progresso?</summary>
+          <p>Fica tudo na sua conta, com ou sem Pro. Seus cards, trilhas e packs salvos não somem.</p>
+        </details>
+      </section>
+
+      <nav className="gm-foot" aria-label="Voltar">
+        <Link href="/home" className="gm-link">Voltar para a revisão <ArrowRight size={15} aria-hidden="true" /></Link>
+      </nav>
+    </div>
+  )
+}

@@ -7,6 +7,7 @@ import { getUserBlitzBest, getWeeklyBlitzLeaderboard } from '@/features/blitz/li
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 import { getBlitzAiRateStatus } from '@/app/actions'
+import { getProAccess } from '@/features/billing/lib/proGate'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -24,12 +25,13 @@ export default async function BlitzPage() {
   const weeklyStart = shiftAppDate(getAppDateString(), -7)
   const windowStartIso = `${weeklyStart}T00:00:00.000Z`
 
-  const [personalBest, leaderboard, scoresReady, cefrProfile, aiRateLimit] = await Promise.all([
+  const [personalBest, leaderboard, scoresReady, cefrProfile, aiRateLimit, proAccess] = await Promise.all([
     getUserBlitzBest(supabase, user.id),
     getWeeklyBlitzLeaderboard(supabase, windowStartIso, 5),
     isBlitzTableReady(supabase),
     getUserCefrProfile(supabase, user.id, user.user_metadata),
     getBlitzAiRateStatus(),
+    getProAccess(user.id),
   ])
 
   return (
@@ -42,6 +44,7 @@ export default async function BlitzPage() {
         userLevel={cefrProfile.level}
         aiRateLimited={aiRateLimit.limited}
         aiRetryAfterSeconds={aiRateLimit.retryAfterSeconds}
+        isPro={proAccess.pro}
       />
     </BlitzShell>
   )

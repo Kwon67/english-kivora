@@ -26,8 +26,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Payload too large' }, { status: 413 })
   }
 
-  const url = new URL(request.url)
-  const secret = url.searchParams.get('webhookSecret')
+  // Abacate Pay sends the secret in X-Webhook-Secret; older setups put it in the URL.
+  const secret =
+    request.headers.get('x-webhook-secret') ||
+    new URL(request.url).searchParams.get('webhookSecret')
   const signature =
     request.headers.get('x-webhook-signature') ||
     request.headers.get('x-abacate-signature')

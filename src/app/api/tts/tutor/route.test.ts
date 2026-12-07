@@ -7,6 +7,7 @@ vi.mock('@/features/security/lib/security', () => ({
   getSecurityBlock: vi.fn().mockResolvedValue({ blocked: false }),
 }))
 vi.mock('@/lib/tutorSpeech', () => ({ tutorPremiumAudio: vi.fn() }))
+vi.mock('@/features/billing/lib/proGate', () => ({ getProAccess: vi.fn() }))
 vi.mock('@/lib/tts', async (orig) => ({
   ...(await orig<typeof import('@/lib/tts')>()),
   getTtsProviderConfig: () => ({ provider:'azure-f0' }),
@@ -15,6 +16,7 @@ vi.mock('@/lib/tts', async (orig) => ({
 import { createClient } from '@/lib/supabase/server'
 import { tutorPremiumAudio } from '@/lib/tutorSpeech'
 import { synthesizeSpeechToBuffer } from '@/lib/tts'
+import { getProAccess } from '@/features/billing/lib/proGate'
 import { POST } from './route'
 
 const req = (text = 'A reply.', scenario = 'coffee-shop') =>
@@ -30,6 +32,13 @@ const account = (id: string | null) =>
 beforeEach(() => {
   vi.clearAllMocks()
   account('alice')
+  vi.mocked(getProAccess).mockResolvedValue({ pro: true, via: 'subscription' })
+})
+it('refuses the tutor voice to members without Pro, before any synthesis', async () => {
+  vi.mocked(getProAccess).mockResolvedValue({ pro: false, via: null })
+  expect((await POST(req())).status).toBe(403)
+  expect(tutorPremiumAudio).not.toHaveBeenCalled()
+  expect(synthesizeSpeechToBuffer).not.toHaveBeenCalled()
 })
 it('rejects anonymous requests and unknown scenarios before synthesis', async () => {
   account(null)

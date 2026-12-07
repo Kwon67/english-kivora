@@ -126,7 +126,7 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
           <p>Inglês do A1 ao C2, praticado todo dia.</p>
         </div>
         <nav aria-label="Rodapé" className={styles.footerCols}>
-          <div data-footer-col><p>Produto</p><a href={`${base}#como-funciona`}>Como funciona</a><a href={`${base}#seu-caminho`}>Níveis</a><a href={`${base}#blitz`}>Blitz</a><a href={`${base}#precos`}>Plano gratuito</a></div>
+          <div data-footer-col><p>Produto</p><a href={`${base}#como-funciona`}>Como funciona</a><a href={`${base}#seu-caminho`}>Níveis</a><a href={`${base}#blitz`}>Blitz</a><a href={`${base}#precos`}>Preços</a></div>
           <div data-footer-col><p>Conta</p><Link href="/login" transitionTypes={['kivora-auth']}>Entrar</Link><Link href="/register" transitionTypes={['kivora-auth']}>Criar conta</Link></div>
           <div data-footer-col><p>Kivora</p><Link href="/contato">Contato</Link><Link href="/privacy">Privacidade</Link><Link href="/terms">Termos de uso</Link></div>
         </nav>

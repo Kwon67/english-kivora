@@ -3,7 +3,7 @@ import { parseReviewCardIds } from '@/features/review/lib/reviewCardIds'
 /** Preserve a learning destination across login without forwarding arbitrary URLs or query parameters. */
 export function studyReturnPath(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 2048) return null
-  const match = /^(\/(?:today|history|review|practice-path|home|tutor(?:\/[\w-]+)?|blitz(?:\/(?:play|ranking))?|play\/[\w-]+|exam\/[A-C][12]))(?:\?([^#]*))?$/.exec(value)
+  const match = /^(\/(?:pro|today|history|review|practice-path|home|tutor(?:\/[\w-]+)?|blitz(?:\/(?:play|ranking))?|play\/[\w-]+|exam\/[A-C][12]))(?:\?([^#]*))?$/.exec(value)
   if (!match) return null
   const [, path, query] = match
   const source = new URLSearchParams(query)
