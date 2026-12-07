@@ -9,7 +9,7 @@ vi.mock('./personalLearningContext', () => ({ collectPersonalLearningContext: mo
 vi.mock('./adaptiveGeneration', () => ({ generateAdaptiveCards: mocks.generate }))
 vi.mock('@/lib/cardAudio', () => ({ generateAndUploadCardAudio: mocks.audio }))
 
-import { processPersonalLearningJob } from './personalLearning'
+import { processPersonalLearningJob, withoutListening } from './personalLearning'
 
 describe('durable personal learning worker', () => {
   let job: PersonalLearningJob
@@ -60,6 +60,29 @@ describe('durable personal learning worker', () => {
     expect(publish).toHaveBeenCalledTimes(1)
   })
 
+  it('publishes without audio when no voice provider or recording exists, and drops listening', async () => {
+    const missing = Object.assign(new Error('Ainda não há gravação para este card.'), { name: 'TtsError', code: 'configuration' })
+    mocks.audio.mockImplementation(async ({ card }: { card: { english_phrase: string } }) => {
+      if (card.english_phrase === 'Phrase number 0.') return { audioUrl: '/audio/kivora/abc123.mp3' }
+      throw missing
+    })
+    mocks.context.mockResolvedValue({ plan: { ...buildAdaptiveLearningPlan({ level: 'A1' }), assignmentModes: ['multiple_choice', 'listening', 'speaking'] }, avoidPhrases: [] })
+    await processPersonalLearningJob(job.id)
+    expect(publish).toHaveBeenCalledTimes(1)
+    expect(job.status).not.toBe('failed')
+    expect(job.cards.filter((card) => card.audioUrl)).toHaveLength(1)
+    expect(job.plan?.assignmentModes).toEqual(['multiple_choice', 'speaking', 'typing'])
+  })
+
+  it('still fails and retries later on a transient provider error', async () => {
+    const transient = Object.assign(new Error('busy'), { name: 'TtsError', code: 'provider' })
+    mocks.audio.mockRejectedValueOnce(transient)
+    await processPersonalLearningJob(job.id)
+    expect(publish).not.toHaveBeenCalled()
+    expect(job.status).toBe('failed')
+    expect(job.error_code).toBe('audio_or_publication')
+  })
+
   it('does not call providers when review backlog requires consolidation', async () => {
     mocks.context.mockResolvedValue({ plan: buildAdaptiveLearningPlan({ level: 'A1', dueReviewCount: 40 }), avoidPhrases: [] })
     await processPersonalLearningJob(job.id)
@@ -84,5 +107,18 @@ describe('durable personal learning worker', () => {
     expect(job.error_code).toBe('content')
     expect(JSON.stringify(writes)).not.toContain('SECRET_KEY')
     expect(publish).not.toHaveBeenCalled()
+  })
+})
+
+describe('withoutListening', () => {
+  it('keeps plans without listening untouched', () => {
+    const modes = ['multiple_choice', 'speaking']
+    expect(withoutListening(modes)).toBe(modes)
+    expect(withoutListening(undefined)).toBeUndefined()
+  })
+
+  it('swaps listening for the first audio-free mode not already planned', () => {
+    expect(withoutListening(['listening', 'multiple_choice'])).toEqual(['multiple_choice', 'typing'])
+    expect(withoutListening(['listening'])).toEqual(['multiple_choice'])
   })
 })

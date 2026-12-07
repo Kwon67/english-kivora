@@ -68,6 +68,29 @@ async function saveJob(supabase: SupabaseClient, job: PersonalLearningJob, updat
   if (error || !data) throw new Error('Learning lease lost or persistence failed')
 }
 
+/** Safe to log: TtsError codes are a fixed enum, never provider text. */
+function ttsErrorCode(error: unknown): string | undefined {
+  if (!(error instanceof Error) || error.name !== 'TtsError') return undefined
+  const code = (error as Error & { code?: unknown }).code
+  return typeof code === 'string' ? code : undefined
+}
+
+/** "No provider configured" or "no recording for this phrase" never heals on retry. */
+function isMissingVoiceError(error: unknown) {
+  return ttsErrorCode(error) === 'configuration'
+}
+
+const AUDIO_FREE_MODES = ['multiple_choice', 'typing', 'matching', 'speaking'] as const
+
+/** A listening activity is unusable without audio; swap it for a mode not already planned. */
+export function withoutListening(modes: string[] | undefined): string[] | undefined {
+  if (!modes?.includes('listening')) return modes
+  const kept = modes.filter((mode) => mode !== 'listening')
+  const replacement = AUDIO_FREE_MODES.find((mode) => !kept.includes(mode))
+  const next = replacement ? [...kept, replacement] : kept
+  return next.length ? next : ['multiple_choice']
+}
+
 /** Runs inside Next after() or an awaited cron. Every completed audio is checkpointed. */
 export async function processPersonalLearningJob(jobId: string): Promise<void> {
   if (!isPersonalLearningEnabled()) return
@@ -77,6 +100,7 @@ export async function processPersonalLearningJob(jobId: string): Promise<void> {
   if (error) { console.error('Personal learning claim failed', { code: error.code }); return }
   const job = (data as PersonalLearningJob[] | null)?.[0]
   if (!job) return // Another invocation owns the lease, or daily retry budget is spent.
+  const audioIssues = new Set<string | undefined>()
   try {
     if (!job.cards.length) {
       const context = await collectPersonalLearningContext(supabase, job.user_id)
@@ -100,20 +124,43 @@ export async function processPersonalLearningJob(jobId: string): Promise<void> {
       const batch = job.cards.slice(index, index + 2)
       const results = await Promise.allSettled(batch.map(async (card) => {
         if (card.audioUrl) return
-        const audio = await generateAndUploadCardAudio({
-          supabase: supabase as unknown as Parameters<typeof generateAndUploadCardAudio>[0]['supabase'],
-          card: { id: card.id, english_phrase: card.en },
-        })
-        card.audioUrl = audio.audioUrl
+        try {
+          const audio = await generateAndUploadCardAudio({
+            supabase: supabase as unknown as Parameters<typeof generateAndUploadCardAudio>[0]['supabase'],
+            card: { id: card.id, english_phrase: card.en },
+          })
+          card.audioUrl = audio.audioUrl
+        } catch (error) {
+          // No voice provider and no recording for this phrase: retrying cannot help,
+          // so the card ships without audio instead of blocking the whole day.
+          if (!isMissingVoiceError(error)) throw error
+          audioIssues.add(ttsErrorCode(error))
+        }
       }))
       await saveJob(supabase, job, { cards: job.cards, status: 'audio' })
-      if (results.some((result) => result.status === 'rejected')) throw new Error('Audio generation incomplete')
+      const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected')
+      if (rejected) throw rejected.reason
     }
+    if (job.plan && job.cards.some((card) => !card.audioUrl)) {
+      const modes = withoutListening(job.plan.assignmentModes)
+      if (modes !== job.plan.assignmentModes) {
+        job.plan = { ...job.plan, assignmentModes: modes }
+        await saveJob(supabase, job, { plan: job.plan, status: 'audio' })
+      }
+    }
+    if (audioIssues.size) console.warn('Personal learning published without some audio', { jobId, missing: job.cards.filter((card) => !card.audioUrl).length, codes: [...audioIssues] })
     const publication = await supabase.rpc('publish_personal_learning_job', { p_job_id: job.id, p_lease_token: job.lease_token })
-    if (publication.error) throw new Error('Learning publication failed')
+    if (publication.error) {
+      // These are our own RAISE EXCEPTION texts from the publish function, not user content.
+      console.error('Personal learning publication rejected', { jobId, code: publication.error.code, reason: publication.error.message })
+      throw new Error('Learning publication failed')
+    }
   } catch (error) {
-    // Provider response text can contain prompts or keys. Persist a stable code only.
-    console.error('Personal learning attempt failed', { jobId, phase: job.cards.length ? 'audio_or_publication' : 'content', errorType: error instanceof Error ? error.name : 'unknown' })
+    // Provider response text can contain prompts or keys. Log stable codes only.
+    console.error('Personal learning attempt failed', {
+      jobId, phase: job.cards.length ? 'audio_or_publication' : 'content',
+      errorType: error instanceof Error ? error.name : 'unknown', ttsCode: ttsErrorCode(error),
+    })
     await saveJob(supabase, job, {
       status: 'failed', error_code: job.cards.length ? 'audio_or_publication' : 'content',
       next_attempt_at: new Date(Date.now() + 60_000 * job.attempts).toISOString(),
