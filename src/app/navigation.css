@@ -1,7 +1,7 @@
 /* One navigation contract for learner and administrator workspaces. */
 .workspace-navigation { position: sticky; top: 0; z-index: 45; background: var(--brand-gray); border-bottom: 1px solid var(--kivora-line); padding-top: env(safe-area-inset-top, 0px); }
 .workspace-navigation-bar { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 12px; padding: 8px var(--workspace-gutter); }
-.workspace-navigation-brand { display: inline-flex; align-items: center; min-height: 44px; max-width: 190px; min-width: 0; }
+.workspace-navigation-brand { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; max-width: 190px; }
 .workspace-navigation-account { display: flex; align-items: center; gap: 6px; flex: none; }
 .workspace-account-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: 10px; }
 .workspace-account-initial { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; corner-shape:round; background: var(--brand-light-purple); color: var(--brand-black); font-size: 13px; font-weight: 600; }
