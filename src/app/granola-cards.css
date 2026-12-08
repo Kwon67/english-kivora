@@ -272,7 +272,7 @@
   & .gm-plan { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
 
   /* The account area switch is a quiet text nav, so the page keeps one segmented control (its own tabs). */
-  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0; border-radius: 0; background: transparent; }
+  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; }
   & .gm-account-nav.gm-tabs > a {
     min-height: 36px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
   }
@@ -323,7 +323,7 @@
     font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase; transform: rotate(-1.5deg);
   }
   & .gc-next h2 { max-width: 20ch; margin-top: 16px; color: var(--g-paper); font: 400 clamp(26px, 5.4vw, 36px)/1.08 var(--g-serif); letter-spacing: -.025em; text-wrap: balance; }
-  & .gc-next .gm-actions { margin-top: 24px; gap: 10px 12px; }
+  & .gc-next .gm-actions { position: relative; z-index: 1; margin-top: 24px; gap: 10px 12px; }
   & .gc-next .g-pill:not(.g-pill--ghost) { border-color: var(--g-paper); background: var(--g-paper); color: var(--g-ink); }
   & .gc-next .g-pill:not(.g-pill--ghost):hover { border-color: var(--g-lime); background: var(--g-lime); }
   & .gc-next :is(a, button).gm-link {
