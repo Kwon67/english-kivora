@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import DateFilter from './DateFilter'
 import AdminDashboardHeader from './AdminDashboardHeader'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { summarizeRecentAccuracy } from '@/features/admin/lib/recentAccuracy'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
@@ -143,10 +144,8 @@ export default async function AdminDashboard({
     todayAssignments.length > 0
       ? Math.round((todayCompleted / todayAssignments.length) * 100)
       : 0
-  const totalCorrect = typedRecentSessions.reduce(
-    (sum, s) => sum + s.correct_answers,
-    0,
-  )
+  const recentAccuracy = summarizeRecentAccuracy(typedRecentSessions)
+  const totalCorrect = recentAccuracy.correct
   const memberCount = members?.length || 0
 
   type MemberRow = {
@@ -225,9 +224,15 @@ export default async function AdminDashboard({
     (row) => row.hasAny && !row.allCompleted,
   ).length
 
-  const spotlight = [...memberRows]
-    .filter((row) => row.hasAny && row.totalCorrect > 0)
-    .sort((a, b) => b.totalCorrect - a.totalCorrect)
+  // Mesmas sessões e mesma janela do "Acertos em 30 dias" lá em cima: o ranking fecha com o total.
+  const spotlight = (members ?? [])
+    .map((member: DashboardMember) => ({
+      memberId: member.id,
+      username: member.username,
+      ...(recentAccuracy.byMember.get(member.id) ?? { correct: 0, wrong: 0, bestStreak: 0 }),
+    }))
+    .filter((row) => row.correct > 0)
+    .sort((a, b) => b.correct - a.correct)
     .slice(0, 3)
 
 
@@ -315,12 +320,12 @@ export default async function AdminDashboard({
         <section aria-labelledby="destaques-title">
           <div className="gm-section-head">
             <h2 id="destaques-title" className="gm-h2">Quem está <em>na frente.</em></h2>
-            <span className="gm-head-meta">Por acertos</span>
+            <span className="gm-head-meta">Acertos em 30 dias</span>
           </div>
           <ol className="gm-rows">
             {spotlight.map((row, index) => {
-              const total = row.totalCorrect + row.totalWrong
-              const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : 0
+              const total = row.correct + row.wrong
+              const pct = total > 0 ? Math.round((row.correct / total) * 100) : 0
               return (
                 <li key={row.memberId}>
                   <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row" data-state={index === 0 ? 'current' : undefined}>
@@ -329,7 +334,7 @@ export default async function AdminDashboard({
                       <span className="gm-row-title">{row.username}</span>
                       <span className="gm-row-meta">{pct}% de acerto{row.bestStreak > 0 ? ` · melhor sequência ${row.bestStreak}` : ''}</span>
                     </span>
-                    <span className="gm-row-end"><span className="gm-row-score">{row.totalCorrect}</span> acertos</span>
+                    <span className="gm-row-end"><span className="gm-row-score">{row.correct}</span> {row.correct === 1 ? 'acerto' : 'acertos'}</span>
                   </Link>
                 </li>
               )
