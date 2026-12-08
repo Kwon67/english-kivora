@@ -87,6 +87,7 @@
 
   /* Numbers: tiles with a colour square. */
   & .gm-stats { gap: 10px; padding-top: 0; border-top: 0; }
+  & > * + .gm-stats { margin-top: clamp(20px, 4.4vw, 30px); }
   & .gm-stats--flush { margin-top: 16px; }
   & .gm-stats > div {
     position: relative; padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md);
@@ -249,6 +250,40 @@
     & .gm-row { gap: 12px; min-height: 72px; }
     & .gm-row-arrow { padding: 7px; }
   }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Figures, settings and plan: grouped sheets instead of hairline ledgers
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  & .gm-figures { gap: 10px; }
+  & .gm-figures > div {
+    padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet);
+  }
+  & .gm-figures dt { display: flex; align-items: center; gap: 8px; }
+  & .gm-figures dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--gc-tint-1); }
+  & .gm-figures > div:nth-child(2) dt::before { background: var(--gc-tint-2); }
+  & .gm-figures > div:nth-child(3) dt::before { background: var(--gc-tint-3); }
+  & .gm-figures > div:nth-child(4) dt::before { background: var(--gc-tint-4); }
+
+  & .gm-settings-list { padding: 0 var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-settings-list > .gm-setting:last-child { border-bottom: 0; }
+  & .gm-setting-mark { border-radius: 999px; padding: 0 9px; background: var(--gc-wash); }
+  & .gm-plan { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+
+  /* The account area switch is a quiet text nav, so the page keeps one segmented control (its own tabs). */
+  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0; border-radius: 0; background: transparent; }
+  & .gm-account-nav.gm-tabs > a {
+    min-height: 36px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
+  }
+  & .gm-account-nav.gm-tabs > a[aria-current='page'] { background: transparent; color: var(--g-ink); }
+  & .gm-account-nav.gm-tabs > a[aria-current='page']::before {
+    content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); outline: 1px solid var(--g-olive);
+  }
+}
+@media (max-width: 480px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) > div:first-child { grid-column: 1 / -1; }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
