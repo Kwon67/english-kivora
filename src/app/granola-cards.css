@@ -281,6 +281,25 @@
     content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); outline: 1px solid var(--g-olive);
   }
 }
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  /* Histórico: each block is its own sheet; the figures inside sit on paper so the card keeps one surface. */
+  & .gm-blocks { gap: 12px; }
+  & .gm-blocks > :not(.gm-blocks) { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-blocks > :first-child:not(.gm-blocks) { padding-top: var(--gc-pad); border-top: 1px solid var(--g-line); }
+  & .gm-blocks > .gm-blocks { gap: 12px; }
+  & .gm-blocks :is(.gm-figures, .gm-stats) > div { border-color: transparent; background: var(--g-paper); }
+  & .gm-blocks .gm-fold { background: var(--g-paper); border-color: transparent; }
+  & .gm-portfolio-levels { border-top: 0; }
+  & .gm-portfolio-levels > li { align-items: center; }
+  & .gm-portfolio-levels > li:last-child { border-bottom: 0; }
+  & .gm-portfolio-levels strong {
+    display: grid; place-items: center; width: 34px; height: 28px; border-radius: 8px; background: var(--gc-tint-1); font-weight: 600; line-height: 1;
+  }
+  & .gm-portfolio-levels > li:nth-child(4n + 2) strong { background: var(--gc-tint-2); }
+  & .gm-portfolio-levels > li:nth-child(4n + 3) strong { background: var(--gc-tint-3); }
+  & .gm-portfolio-levels > li:nth-child(4n + 4) strong { background: var(--gc-tint-4); }
+  & .gm-date-filter + * { margin-top: 0; }
+}
 @media (max-width: 480px) {
   .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) > div:first-child { grid-column: 1 / -1; }
