@@ -5,6 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/server'
 import { generateAndUploadCardAudio } from '@/lib/cardAudio'
 import { getAppDateString } from '@/lib/timezone'
+import { staticAudioUrl } from '@/lib/staticAudio'
+import { getTtsProviderConfig } from '@/lib/tts'
 import { generateAdaptiveCards } from './adaptiveGeneration'
 import { collectPersonalLearningContext } from './personalLearningContext'
 import { personalLearningStatus, type PersonalLearningJob, type PersonalLearningStatus } from './personalLearningTypes'
@@ -68,6 +70,26 @@ async function saveJob(supabase: SupabaseClient, job: PersonalLearningJob, updat
   if (error || !data) throw new Error('Learning lease lost or persistence failed')
 }
 
+const LISTENING_SUBSTITUTES = ['typing', 'multiple_choice', 'speaking']
+// What publish_personal_learning_job assigns when a plan names no modes.
+const DEFAULT_PLAN_MODES = ['multiple_choice', 'listening', 'speaking']
+
+/**
+ * A listening task cannot be answered without sound. With no speech provider,
+ * only phrases with a published recording can play, so a pack with any other
+ * phrase trades listening for a mode that works from text.
+ */
+export function withPlayableModes<T extends PersonalLearningJob['plan']>(plan: T, cards: PersonalLearningJob['cards']): T {
+  if (!plan) return plan
+  const modes: string[] = Array.isArray(plan.assignmentModes) ? plan.assignmentModes : DEFAULT_PLAN_MODES
+  if (!modes.includes('listening')) return plan
+  if (getTtsProviderConfig().provider !== 'recordings') return plan
+  if (cards.every((card) => staticAudioUrl(card.en))) return plan
+  const substitute = LISTENING_SUBSTITUTES.find((mode) => !modes.includes(mode)) ?? 'multiple_choice'
+  const assignmentModes = [...new Set(modes.map((mode) => (mode === 'listening' ? substitute : mode)))]
+  return { ...plan, assignmentModes }
+}
+
 /** Runs inside Next after() or an awaited cron. Every completed audio is checkpointed. */
 export async function processPersonalLearningJob(jobId: string): Promise<void> {
   if (!isPersonalLearningEnabled()) return
@@ -103,12 +125,19 @@ export async function processPersonalLearningJob(jobId: string): Promise<void> {
         const audio = await generateAndUploadCardAudio({
           supabase: supabase as unknown as Parameters<typeof generateAndUploadCardAudio>[0]['supabase'],
           card: { id: card.id, english_phrase: card.en },
+          // The pack is private to the member. Its cards use the authenticated
+          // audio route, like every other private pack: a published recording
+          // when one exists, on-demand speech otherwise. Requiring a stored MP3
+          // here blocked every plan once runtime synthesis was switched off.
+          privatePack: true,
         })
         card.audioUrl = audio.audioUrl
       }))
       await saveJob(supabase, job, { cards: job.cards, status: 'audio' })
       if (results.some((result) => result.status === 'rejected')) throw new Error('Audio generation incomplete')
     }
+    const plan = withPlayableModes(job.plan, job.cards)
+    if (plan !== job.plan) { job.plan = plan; await saveJob(supabase, job, { plan }) }
     const publication = await supabase.rpc('publish_personal_learning_job', { p_job_id: job.id, p_lease_token: job.lease_token })
     if (publication.error) throw new Error('Learning publication failed')
   } catch (error) {
