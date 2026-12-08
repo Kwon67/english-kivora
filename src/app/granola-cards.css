@@ -357,6 +357,59 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
+ * Blitz (entry and ranking): same objects as the rest of the app
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .blitz-overview {
+  & > * + * { margin-top: clamp(26px, 5vw, 40px); }
+  & .blitz-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px 0 10px; border: 1px solid var(--g-line);
+    border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase;
+  }
+  & .blitz-eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g-yellow); }
+  & .blitz-display { margin-top: 16px; }
+
+  /* Setup: a dark game card, the mode switch as a segmented control, the start pill in paper with the lime coin. */
+  & .blitz-setup { position: relative; overflow: hidden; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-ink); color: var(--g-paper); }
+  & .blitz-entry-modes { display: inline-flex; gap: 2px; padding: 4px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--g-paper) 10%, transparent); }
+  & .blitz-entry-modes .blitz-mode-option {
+    min-height: 38px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; color: color-mix(in oklab, var(--g-paper) 70%, transparent);
+  }
+  & .blitz-entry-modes .blitz-mode-option.blitz-mode-active { background: var(--g-paper); color: var(--g-ink); }
+  & .blitz-entry-mode-detail { margin-top: 18px; color: color-mix(in oklab, var(--g-paper) 82%, transparent); }
+  & .blitz-setup .blitz-play-cta { margin-top: 22px; border-color: var(--g-lime); background: var(--g-lime); color: var(--g-ink); }
+  & .blitz-setup .blitz-notice { color: var(--g-paper); }
+
+  & .blitz-stats { gap: 10px; padding-top: 0; border-top: 0; }
+  & .blitz-stats > div { padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet); }
+  & .blitz-stats dt { display: flex; align-items: center; gap: 8px; }
+  & .blitz-stats dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--gc-tint-2); }
+  & .blitz-stats > div:nth-child(2) dt::before { background: var(--gc-tint-3); }
+  & .blitz-stats > div:nth-child(3) dt::before { background: var(--gc-tint-1); }
+  & .blitz-stats dd { margin-top: 12px; }
+
+  & .blitz-text-link {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--g-line); border-radius: 999px;
+    background: var(--gc-sheet); text-decoration: none; font-size: .875rem;
+  }
+  & :is(.blitz-standing-list, .blitz-list-empty) {
+    margin-top: 14px; padding: 2px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet);
+  }
+  & .blitz-list-empty { padding-block: 18px; }
+  & .blitz-standing-row { align-items: center; }
+  & .blitz-standing-row:last-child { border-bottom: 0; }
+  & .blitz-standing-place {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--gc-wash);
+    color: var(--g-ink); font: 600 .75rem/1 var(--g-mono);
+  }
+  & .blitz-standing-row:nth-child(1) .blitz-standing-place { background: var(--gc-tint-2); }
+  & .blitz-standing-row:nth-child(2) .blitz-standing-place { background: var(--gc-tint-4); }
+  & .blitz-standing-row:nth-child(3) .blitz-standing-place { background: var(--gc-tint-3); }
+  & .blitz-standing-row[data-current='true'] .blitz-standing-place { background: var(--g-ink); color: var(--g-lime); }
+
+  & .blitz-entry-guide { padding: 0 var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet); }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
  * Motion: cards land in a short cascade, lift under the pointer and press in. Transform and opacity only.
  * ------------------------------------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
