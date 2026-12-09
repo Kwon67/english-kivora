@@ -2,6 +2,7 @@
 
 import { publicFonts } from '@/components/public/publicFonts'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -196,6 +197,7 @@ export default function BlitzResult({
         origin: { y: 0.65 },
         colors: CELEBRATION_COLORS,
       })
+      burstFollowThrough({ origin: { y: 0.65 }, target: document.querySelector('.blitz-result-count') })
     })
     return () => {
       cancelled = true

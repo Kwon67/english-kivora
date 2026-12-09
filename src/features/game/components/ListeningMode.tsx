@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect, useId } from 'react'
 import { ArrowRight, Check, Headphones, X } from 'lucide-react'
 import type { Card } from '@/types/database.types'
@@ -41,6 +42,7 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
       origin: { y: 0.7 },
       colors: CELEBRATION_COLORS,
     })
+    burstFollowThrough({ origin: { y: 0.7 } })
   }, [])
 
   const handleSubmit = useCallback((event?: React.FormEvent) => {

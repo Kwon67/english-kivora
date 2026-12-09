@@ -6,6 +6,7 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setupGmMotion } from './gmMotion'
+import { setupElastic } from '@/lib/elastic'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -65,8 +66,11 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
       })
       if (root.current) observer.observe(root.current, { childList: true, subtree: true })
       const stopGm = root.current ? setupGmMotion(root.current) : undefined
+      // Switches squash as they flip; segmented controls send their pill across like a rubber band.
+      const stopElastic = root.current ? setupElastic(root.current) : undefined
       return () => {
         stopGm?.()
+        stopElastic?.()
         observer.disconnect()
         animations.forEach(animation => animation.cancel())
       }
