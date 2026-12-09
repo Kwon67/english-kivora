@@ -68,6 +68,14 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
           from: 'translate3d(0, 28px, 0)', opacity: 0, duration: .9, ease: easeOutCubic, stagger: .07, delay: .25,
           trigger: footer, start: 'top 85%',
         }),
+        cssEnter(pick('[data-giant-letter]'), {
+          from: 'translate3d(0, 62%, 0)', duration: 1.3, ease: easeOutExpo, stagger: .07,
+          trigger: footer.querySelector('[data-footer-giant]')!, start: 'top 96%',
+        }),
+        cssEnter(pick('[data-footer-leaf]'), {
+          from: 'rotate(-38deg) scale(0)', origin: '0 100%', duration: 1.1, ease: 'cubic-bezier(.34, 1.56, .64, 1)', delay: .55,
+          trigger: footer.querySelector('[data-footer-giant]')!, start: 'top 96%',
+        }),
         cssEnter(pick('[data-footer-rule]'), {
           from: 'scaleX(0)', origin: '0 50%', duration: 1.4, ease: easeOutExpo, delay: .4,
           trigger: footer, start: 'top 85%',
@@ -140,10 +148,21 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
         </button>
       </div>
 
-      {/* The name lifts letter by letter under a mouse; a tap sends a wave through it. */}
+      {/* The name rises out of the floor letter by letter, and the i wears the logo's leaf in place of its dot. Under a
+          mouse each letter lifts and lights; a tap sends a wave through the word and sways the leaf. */}
       <p className={styles.footerGiant} data-footer-giant aria-hidden="true" onClick={wave}
         onAnimationEnd={event => { if (event.target === event.currentTarget.lastElementChild) delete event.currentTarget.dataset.wave }}>
-        {Array.from('Kivora', (letter, position) => <span key={position} style={{ '--i': position } as CSSProperties}>{letter}</span>)}
+        {Array.from('Kıvora', (letter, position) => (
+          <span key={position} style={{ '--i': position } as CSSProperties} data-giant-letter>
+            {letter}
+            {position === 1 && (
+              <svg className={styles.footerLeaf} data-footer-leaf viewBox="118 0 182 177" aria-hidden="true" focusable="false">
+                <path d="M118.95,176.26s15.44-88.85,61.29-122.52C222.53,22.69,299.57,0,299.57,0c0,0-2.26,56.91-69.14,122.84C197.44,155.37,118.95,176.26,118.95,176.26Z" />
+                <path className={styles.footerLeafVein} d="M118.95,176.26L299.57,0l-74.62,84.91q-7.21,8.2-15.59,15.26L118.95,176.26Z" />
+              </svg>
+            )}
+          </span>
+        ))}
       </p>
     </footer>
   )
