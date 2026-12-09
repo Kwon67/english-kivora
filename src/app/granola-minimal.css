@@ -120,7 +120,7 @@
 .premium-theme .gm-foot { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-top: 18px; border-top: 1px solid var(--g-line); }
 
 /* Focus screen (review, lesson): a thin header row, the meter, then the prompt on the paper. */
-.premium-theme .gm-session { display: grid; gap: 14px; }
+.premium-theme .gm-session { display: grid; gap: 14px; scroll-margin-top: 6rem; }
 .premium-theme .gm-session-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .premium-theme .gm-session-count { color: var(--g-muted); font: 500 .875rem/1 var(--g-sans); font-variant-numeric: tabular-nums; }
 .premium-theme .gm-session-count strong { color: var(--g-ink); font-weight: 600; }
