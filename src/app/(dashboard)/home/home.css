@@ -1,0 +1,160 @@
+/*
+ * Início (/home): the summary the app opens on. Same objects as the rest of the signed-in app (granola-cards.css):
+ * white sheets with a hairline, the olive "next step" card, tiles with colour squares, pills with the lime coin.
+ *
+ * Motion tells the story once, top to bottom: the greeting rises, the olive card lands, today's meter fills, the
+ * numbers pop in and count up (gmMotion), the week's bars grow day by day, and the calendar's squares cascade in when
+ * it is opened. Only transform and opacity move; nothing moves under prefers-reduced-motion. No gradients, and focus
+ * is a soft rounded ring in the brand's olive, never a black square.
+ */
+.premium-theme [data-kivora-workspace='learning'] .gm.kh {
+  --kh-ring: color-mix(in oklab, var(--g-olive) 42%, transparent);
+  --kh-heat-0: var(--gc-wash);
+  --kh-heat-1: var(--g-lime-soft);
+  --kh-heat-2: var(--g-lime);
+  --kh-heat-3: color-mix(in oklab, var(--g-olive) 48%, var(--g-lime));
+  --kh-heat-4: var(--g-olive);
+
+  & :is(a, button, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--kh-ring); outline-offset: 3px; box-shadow: none;
+  }
+
+  /* Greeting and the one-sentence read of the student's week. */
+  & .kh-hero .gm-display { max-width: 16ch; }
+  & .kh-summary {
+    margin-top: 18px; max-width: 34em; color: var(--g-ink-2); font-size: clamp(1.0625rem, 2.4vw, 1.1875rem); line-height: 1.55; text-wrap: pretty;
+  }
+
+  /* Next step: the olive card now also carries today's plan. */
+  & .kh-next { margin-top: 28px; }
+  & .kh-next h2 { max-width: 22ch; }
+  & .kh-next-desc { position: relative; z-index: 1; max-width: 34em; margin-top: 10px; color: color-mix(in oklab, var(--g-paper) 80%, transparent); font-size: .9375rem; line-height: 1.5; }
+  & .kh-next-mark {
+    position: absolute; top: 22px; right: 22px; width: 64px; height: 64px; color: color-mix(in oklab, var(--g-paper) 22%, transparent); pointer-events: none;
+  }
+  & .kh-next :is(a, button):focus-visible { outline-color: color-mix(in oklab, var(--g-lime) 80%, transparent); }
+  & .kh-day {
+    position: relative; z-index: 1; max-width: 440px; margin-top: 22px; padding: 14px 16px; border-radius: 16px;
+    background: color-mix(in oklab, var(--g-paper) 9%, transparent);
+  }
+  & .kh-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase; }
+  & .kh-day-head strong { color: var(--g-lime); font: 400 1.5rem/1 var(--g-serif); letter-spacing: -.02em; text-transform: none; }
+  & .kh-day-track { position: relative; overflow: hidden; height: 10px; margin-top: 12px; border-radius: 999px; background: color-mix(in oklab, var(--g-paper) 16%, transparent); }
+  & .kh-day-track > span { position: absolute; inset: 0; border-radius: inherit; background: var(--g-lime); transform-origin: left center; }
+  & .kh-day p { margin-top: 10px; color: color-mix(in oklab, var(--g-paper) 74%, transparent); font-size: .8125rem; line-height: 1.4; }
+
+  /* Four numbers, each a door to where it comes from. */
+  & .kh-tiles { --gm-cols: 4; margin-top: 14px; }
+  & .kh-tile { position: relative; display: flex; flex-direction: column; }
+  & .kh-tile dd:not(.kh-tile-note) { font-variant-numeric: tabular-nums; }
+  & .kh-tile-note { margin-top: auto; padding-top: 8px; font: 500 .8125rem/1.3 var(--g-sans); letter-spacing: 0; }
+  & .kh-tile-note a { color: var(--g-muted); text-decoration: none; }
+  & .kh-tile-note a::after { content: ''; position: absolute; inset: 0; border-radius: var(--gc-r-md); }
+  & .kh-tile-note a:focus-visible { outline: 0; }
+  & .kh-tile:has(a:focus-visible) { outline: 3px solid var(--kh-ring); outline-offset: 3px; }
+  & .kh-tile:hover .kh-tile-note a { color: var(--g-ink); }
+
+  & .kh-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+  & .kh-grid > .gc-card { margin: 0; }
+
+  /* The week: seven bars, today's in ink. */
+  & .kh-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  & .kh-bars > li { display: grid; grid-template-rows: auto 112px auto; justify-items: center; gap: 6px; min-width: 0; }
+  & .kh-bar { position: relative; overflow: hidden; width: 100%; max-width: 34px; height: 100%; border-radius: 10px; background: var(--gc-wash); }
+  & .kh-bar > span { position: absolute; inset: 0; border-radius: inherit; background: var(--g-olive); transform-origin: center bottom; }
+  & .kh-bars > li[data-today] .kh-bar > span { background: var(--g-ink); }
+  & .kh-bars > li[data-empty] .kh-bar > span { background: var(--g-line-strong); }
+  & .kh-bar-count { color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); font-variant-numeric: tabular-nums; }
+  & .kh-bars > li[data-empty] .kh-bar-count { color: var(--g-muted); opacity: .6; }
+  & .kh-bar-day { color: var(--g-muted); font: 500 .75rem/1 var(--g-sans); }
+  & .kh-bars > li[data-today] .kh-bar-day { color: var(--g-ink); font-weight: 600; }
+
+  /* Progress: two meters, the curriculum and the estimator. */
+  & .kh-meter-row + .kh-meter-row { margin-top: 18px; }
+  & .kh-meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: .875rem; }
+  & .kh-meter-head span { color: var(--g-muted); }
+  & .kh-meter-head strong { color: var(--g-ink); font-weight: 600; text-align: right; }
+  & .kh-progress .gm-meter { height: 10px; }
+
+  /* Calendar, folded by default. */
+  & .kh-fold { border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .kh-fold > summary {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) 36px; align-items: center; gap: 14px; min-height: 76px; padding: 14px var(--gc-pad);
+    border-radius: var(--gc-r); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+  }
+  & .kh-fold > summary::-webkit-details-marker { display: none; }
+  & .kh-fold-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--gc-tint-4); color: var(--g-ink); }
+  & .kh-fold-text { display: grid; gap: 3px; min-width: 0; }
+  & .kh-fold-text strong { font: 400 1.1875rem/1.2 var(--g-serif); letter-spacing: -.012em; }
+  & .kh-fold-text small { color: var(--g-muted); font-size: .8125rem; }
+  & .kh-fold-chevron { box-sizing: content-box; justify-self: end; padding: 8px; border: 1px solid var(--g-line); border-radius: 50%; color: var(--g-ink); }
+  & .kh-fold[open] .kh-fold-chevron { transform: rotate(180deg); }
+  & .kh-fold-body { padding: 0 var(--gc-pad) var(--gc-pad); }
+
+  & .kh-heat-scroll { overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  & .kh-heat {
+    display: grid; grid-template-columns: 30px repeat(var(--kh-weeks), minmax(14px, 1fr)); gap: 4px; min-width: calc(30px + var(--kh-weeks) * 18px);
+  }
+  & .kh-heat-month { overflow: hidden; color: var(--g-muted); font: 600 .625rem/1 var(--g-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  & .kh-heat-day { display: flex; align-items: center; color: var(--g-muted); font: 500 .6875rem/1 var(--g-sans); }
+  & .kh-cell { aspect-ratio: 1; border-radius: 5px; background: var(--kh-heat-0); }
+  & .kh-cell[data-level='1'] { background: var(--kh-heat-1); }
+  & .kh-cell[data-level='2'] { background: var(--kh-heat-2); }
+  & .kh-cell[data-level='3'] { background: var(--kh-heat-3); }
+  & .kh-cell[data-level='4'] { background: var(--kh-heat-4); }
+  & .kh-cell[data-future] { background: transparent; }
+  & .kh-heat-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; color: var(--g-muted); font-size: .8125rem; }
+  & .kh-legend { display: inline-flex; align-items: center; gap: 4px; font: 600 .625rem/1 var(--g-mono); letter-spacing: .05em; text-transform: uppercase; }
+  & .kh-legend i { width: 12px; height: 12px; border-radius: 4px; background: var(--kh-heat-0); }
+  & .kh-legend i[data-level='1'] { background: var(--kh-heat-1); }
+  & .kh-legend i[data-level='2'] { background: var(--kh-heat-2); }
+  & .kh-legend i[data-level='3'] { background: var(--kh-heat-3); }
+  & .kh-legend i[data-level='4'] { background: var(--kh-heat-4); }
+}
+
+@media (max-width: 760px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-tiles { --gm-cols: 2; gap: 10px; }
+    & .kh-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@media (max-width: 430px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-next-mark { display: none; }
+    & .kh-tiles > div { padding: 14px 14px 16px; }
+    & .kh-bars { gap: 5px; }
+    & .kh-bars > li { grid-template-rows: auto 96px auto; }
+    & .kh-fold > summary { grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-summary { animation: kh-lift .7s var(--g-ease) .12s backwards; }
+    & .kh-next-mark { animation: kh-mark .9s var(--g-spring) .5s backwards; }
+    & .kh-day { animation: kh-rise .6s var(--g-ease) .3s backwards; }
+    & .kh-day-track > span { animation: kh-fill 1s var(--g-ease) .55s backwards; }
+    & .kh-bar > span { animation: kh-grow .8s var(--g-spring) calc(.6s + var(--kh-i, 0) * 70ms) backwards; }
+    & .kh-bar-count { animation: kh-fade .4s var(--g-ease) calc(.85s + var(--kh-i, 0) * 70ms) backwards; }
+    & .kh-fold { animation: kh-rise .6s var(--g-ease) .7s backwards; }
+    & .kh-fold-chevron { transition: transform .45s var(--g-spring), background-color .2s var(--g-ease); }
+    & .kh-fold-icon { transition: transform .45s var(--g-spring); }
+    & .kh-fold[open] .kh-fold-body { animation: kh-rise .5s var(--g-ease) backwards; }
+    & .kh-fold[open] .kh-cell { animation: kh-pop .45s var(--g-spring) calc(.08s + var(--kh-c, 0) * 32ms) backwards; }
+    & .kh-tile { transition: transform .35s var(--g-ease); }
+    & .kh-tile:active { transform: scale(.98); transition-duration: .12s; }
+
+    @media (hover: hover) {
+      & .kh-tile:hover { transform: translate3d(0, -3px, 0); }
+      & .kh-fold > summary:hover .kh-fold-icon { transform: rotate(-8deg) scale(1.06); }
+    }
+  }
+  :root:active-view-transition .premium-theme [data-kivora-workspace='learning'] .gm.kh :is(.kh-summary, .kh-day, .kh-day-track > span, .kh-bar > span, .kh-bar-count, .kh-fold, .kh-next-mark) { animation-play-state: paused; }
+}
+@keyframes kh-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@keyframes kh-lift { from { opacity: .45; transform: translate3d(0, 10px, 0); } }
+@keyframes kh-fade { from { opacity: 0; } }
+@keyframes kh-fill { from { transform: scaleX(0); } }
+@keyframes kh-grow { from { transform: scaleY(0); } }
+@keyframes kh-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes kh-mark { from { opacity: 0; transform: rotate(-24deg) scale(.6); } }
