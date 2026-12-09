@@ -24,6 +24,8 @@ body.premium-theme:has(.admin-premium-shell) { background: var(--g-paper); }
   & .gm :is(h2, h3):not(.gm-display, .gm-row-title, .gm-h2, .gm-prompt) { color: var(--g-ink); font-family: var(--g-serif); font-weight: 400; letter-spacing: -.02em; }
   & .gm h2:not(.gm-display, .gm-h2) { font-size: clamp(26px, 4.6vw, 34px); line-height: 1.1; }
   & .gm h3:not(.gm-row-title) { font-size: 1.25rem; line-height: 1.2; }
+  /* The dark olive next-step card keeps its paper headline (same weight as the rule above, so order decides). */
+  & .gm .gc-next h2 { color: var(--g-paper); }
 
   /* Figures of a summary: label over a serif value, on one hairline. */
   & .admin-metric-band {
