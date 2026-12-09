@@ -756,8 +756,8 @@ export default function PacksPage() {
                   <ul className="gc-pack-facts" role="list">
                     <li>{activePack.level || 'Sem nível'}</li>
                     <li>{activePack.cards?.length || 0} {(activePack.cards?.length || 0) === 1 ? 'frase' : 'frases'}</li>
-                    {activePack.description && <li>{activePack.description}</li>}
                   </ul>
+                  {activePack.description && <p className="gc-pack-desc">{activePack.description}</p>}
                 </div>
               )}
             <div className="gc-pack-actions">

@@ -1173,7 +1173,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   /* Pack aberto: cabeçalho em folha clara, ações à direita, formulário de frase logo abaixo. */
   &.gc-pack { display: grid; gap: 14px; margin-top: 14px; }
   & .gc-pack-head {
-    display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: var(--gc-pad);
+    display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: 16px; padding: var(--gc-pad);
     border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet);
   }
   & .gc-pack-head[data-editing] { align-items: start; border-color: var(--g-ink); }
@@ -1186,6 +1186,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     font: 500 .75rem/1.3 var(--g-sans); overflow-wrap: anywhere;
   }
   & .gc-pack-facts li:first-child { background: var(--g-lime-soft); color: var(--g-olive); font-family: var(--g-mono); }
+  & .gc-pack-desc { margin: 10px 0 0; max-width: 46ch; color: var(--g-muted); font: 400 .875rem/1.5 var(--g-sans); overflow-wrap: anywhere; }
   & .gc-pack-edit { display: grid; gap: 8px; min-width: 0; }
   & .gc-pack-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: 8px; }
   & .gc-pack-edit .gm-admin-field { background: var(--g-paper); }

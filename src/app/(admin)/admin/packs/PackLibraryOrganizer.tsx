@@ -474,7 +474,7 @@ export default function PackLibraryOrganizer({
 
   return (
     <section id="biblioteca" className="gm-admin-library scroll-mt-4 space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4">
         <div>
           <SectionBadge label="Catálogo" animate={false} />
           <h2 className={`${adminPacksSectionTitle} mt-3 text-xl sm:text-2xl`}>Biblioteca de packs</h2>
@@ -485,7 +485,7 @@ export default function PackLibraryOrganizer({
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:max-w-sm sm:flex-1">
             <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--g-muted)]" />
             <input
               value={searchQuery}
