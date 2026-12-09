@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
@@ -36,7 +36,11 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const lock = useRef(false), revealButton = useRef<HTMLButtonElement>(null)
   const active = queue[0], total = completed + queue.length + pending.length
   const pool = active ? [...(packCardsByPackId[active.pack_id] ?? []), ...initialDueCards.map(item => item.cards)].filter(card => card.id !== active.card_id).map(card => card.english_phrase || card.en || '').filter(Boolean) : []
-  const challenge = active ? buildClozeChallenge(active.cards.english_phrase || '', pool) : null
+  const activeId = active?.card_id, activePhrase = active?.cards.english_phrase || ''
+  // Built once per card: saving the previous answer refreshes the server props, and the word bank
+  // must not reshuffle under the student's finger while they are answering.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const challenge = useMemo(() => activeId ? buildClozeChallenge(activePhrase, pool) : null, [activeId, activePhrase])
   const isCloze = mode === 'cloze' && Boolean(challenge)
   // Completar frase alternates: two cards with words to pick (banana peels among them), then one to write.
   const clozeFormat: 'pick' | 'write' = completed % 3 === 2 ? 'write' : 'pick'
@@ -118,7 +122,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     lock.current = true; setSaving(true); setError('')
     try {
       const result = await submitCardReview({ cardId: active.card_id, packId: active.pack_id, quality, expectedTotalReviews: active.total_reviews || 0,
-        ...(isCloze && (outcome === 'correct' || outcome === 'wrong') ? { practiceMode: 'multiple_choice', practiceOutcome: outcome } : {}) })
+        ...(isCloze && (outcome === 'correct' || outcome === 'wrong') ? { practiceMode: isWrite ? 'typing' : 'multiple_choice', practiceOutcome: outcome } : {}) })
       const nextAt = new Date(result.reviewResult.nextReviewDate).getTime()
       const scheduled = scheduleReview(quality, toSchedulingState(active))
       if (scheduled.learningStep !== null && Number.isFinite(nextAt)) {
@@ -132,7 +136,14 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       const next = queue.slice(1), count = completed + 1
       setQueue(next); setCompleted(count); setRevealed(false); setSelected([]); setActiveGap(0); setOutcome(null)
       if (!next.length) void fetch('/api/streak/update', { method: 'POST' }).catch(() => undefined)
-      requestAnimationFrame(() => revealButton.current?.focus())
+      requestAnimationFrame(() => {
+        // Bring the new sentence back into view: after grading, the page sits low and the
+        // prompt would stay hidden under the header (on a phone, under the keyboard too).
+        const session = reviewRoot.current?.querySelector<HTMLElement>('.gm-session')
+        if (session && session.getBoundingClientRect().top < 0) session.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        const write = document.getElementById('gc-write-0')
+        ;(write ?? revealButton.current)?.focus({ preventScroll: true })
+      })
     } catch { setError('Resposta não confirmada. Tente novamente ou recarregue para conferir.') }
     finally { lock.current = false; setSaving(false) }
   }
