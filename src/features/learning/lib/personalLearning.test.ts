@@ -42,6 +42,7 @@ describe('durable personal learning worker', () => {
     await processPersonalLearningJob(job.id)
     expect(mocks.context).toHaveBeenCalledWith(expect.anything(), 'member-a')
     expect(mocks.audio).toHaveBeenCalledTimes(4)
+    expect(mocks.audio).toHaveBeenCalledWith(expect.objectContaining({ privatePack: true }))
     expect(job.cards.every((card) => card.audioUrl)).toBe(true)
     expect(publish).toHaveBeenCalledTimes(1)
     expect(writes.filter((write) => write.cards).length).toBe(3)
@@ -84,5 +85,32 @@ describe('durable personal learning worker', () => {
     expect(job.error_code).toBe('content')
     expect(JSON.stringify(writes)).not.toContain('SECRET_KEY')
     expect(publish).not.toHaveBeenCalled()
+  })
+})
+
+describe('personal plan audio without a speech provider', () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs()
+    vi.stubEnv('AZURE_SPEECH_F0_ENABLED', 'false')
+  })
+
+  it('keeps listening out of a plan whose phrases have no recording', async () => {
+    const { withPlayableModes } = await import('./personalLearning')
+    const plan = { ...buildAdaptiveLearningPlan({ level: 'A1' }), assignmentModes: ['multiple_choice', 'listening', 'speaking'] }
+    const cards = [{ id: 'c1', en: 'A phrase nobody recorded yet.', pt: 'Uma frase.' }]
+    expect(withPlayableModes(plan, cards)?.assignmentModes).toEqual(['multiple_choice', 'typing', 'speaking'])
+  })
+
+  it('leaves plans without listening untouched', async () => {
+    const { withPlayableModes } = await import('./personalLearning')
+    const plan = { ...buildAdaptiveLearningPlan({ level: 'A1' }), assignmentModes: ['typing', 'speaking'] }
+    expect(withPlayableModes(plan, [{ id: 'c1', en: 'Hello there.', pt: 'Olá.' }])).toBe(plan)
+  })
+
+  it('replaces the default listening task of a plan that names no modes', async () => {
+    const { withPlayableModes } = await import('./personalLearning')
+    const plan = { ...buildAdaptiveLearningPlan({ level: 'A1' }), assignmentModes: undefined }
+    const cards = [{ id: 'c1', en: 'A phrase nobody recorded yet.', pt: 'Uma frase.' }]
+    expect(withPlayableModes(plan, cards)?.assignmentModes).toEqual(['multiple_choice', 'typing', 'speaking'])
   })
 })
