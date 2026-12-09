@@ -33,7 +33,8 @@
 
 /* Both nav bars are full pills with an even inset, so the current item is a full pill too: the curves stay concentric
  * at rest, on press and while the item switches. */
-.premium-theme [data-kivora-workspace='learning'] :is(.workspace-dock-link, .workspace-navigation-link) {
+.premium-theme [data-kivora-workspace='learning'] :is(.workspace-dock-items, .workspace-desktop-navigation)
+  :is(.workspace-dock-link, .workspace-navigation-link):is(*, [aria-current], [data-current]) {
   border-radius: 999px; corner-shape: round;
 }
 
