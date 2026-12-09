@@ -670,6 +670,21 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-chips button[aria-pressed='true'] .gc-key { background: var(--g-ink); color: var(--g-lime); }
   & .gc-tray .gm-review-instruction { margin: 12px 2px 0; font-size: .8125rem; }
 
+  /* Write: one field per gap, the key square on the left, the hint as placeholder. */
+  & .gc-write { display: grid; gap: 8px; }
+  & .gc-write-field {
+    display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px 0 12px; border: 1px solid var(--g-line); border-radius: 16px;
+    background: var(--gc-sheet); cursor: text;
+  }
+  & .gc-write-field:focus-within { border-color: var(--g-ink); outline: 3px solid color-mix(in oklab, var(--g-lime) 70%, transparent); outline-offset: 0; }
+  & .gc-write-field input {
+    flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: transparent; color: var(--g-ink); outline: 0;
+    font: 400 1.375rem/1 var(--g-serif); letter-spacing: -.005em; font-size: max(16px, 1.375rem);
+  }
+  & .gc-write-field input::placeholder { color: color-mix(in oklab, var(--g-ink) 30%, transparent); font-family: var(--g-mono); font-size: 1rem; letter-spacing: .04em; }
+  & .gm-cloze label.gm-blank { cursor: text; }
+  & .gm-cloze label.gm-blank[data-filled] { border-bottom-style: solid; border-bottom-color: var(--g-ink); background: color-mix(in oklab, var(--g-lime) 42%, transparent); }
+
   & .gc-feedback {
     display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: clamp(24px, 6vw, 32px); padding: 16px 18px;
     border-radius: var(--gc-r-md); background: color-mix(in oklab, var(--g-lime) 26%, var(--gc-sheet));

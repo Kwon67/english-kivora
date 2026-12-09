@@ -104,7 +104,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
       <SheetHeader>
         <SheetTitle>{admin ? 'Administração' : 'Seu espaço'}</SheetTitle>
         <SheetDescription>
-          {!admin && currentDestination ? `Página atual · ${currentDestination.label}` : 'Escolha uma área para continuar.'}
+          {currentDestination ? `Página atual · ${currentDestination.label}` : 'Escolha uma área'}
         </SheetDescription>
         <SheetClose className="learner-menu-close" aria-label="Fechar menu">
           <X size={19} aria-hidden="true" />
