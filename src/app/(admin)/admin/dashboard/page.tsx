@@ -1,6 +1,6 @@
 import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BarChart3, ClipboardList, Library, Sprout, Users } from 'lucide-react'
 import DateFilter from './DateFilter'
 import AdminDashboardHeader from './AdminDashboardHeader'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
@@ -243,15 +243,32 @@ export default async function AdminDashboard({
     ? formatAppDate(`${activeDate}T12:00:00Z`, { day: '2-digit', month: 'long', year: 'numeric' })
     : 'Últimas tarefas atribuídas'
   const tools = [
-    { href: '/admin/assign', title: 'Atribuir tarefa', meta: 'Escolha conteúdo, alunos e modo de prática.' },
-    { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências de estudo.' },
-    { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e importações.' },
-    { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção, precisão e planos travados.' },
+    { href: '/admin/assign', title: 'Atribuir tarefa', meta: 'Conteúdo, alunos e modo.', icon: ClipboardList },
+    { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências.', icon: Users },
+    { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e importações.', icon: Library },
+    { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção e precisão.', icon: BarChart3 },
   ]
+  const pendingToday = todayAssignments.length - todayCompleted
+  const nextKicker = todayAssignments.length > 0 ? `Hoje · ${completionRate}% concluído` : 'Hoje'
+  const nextTitle = todayAssignments.length === 0
+    ? 'Nenhuma tarefa marcada pra hoje.'
+    : pendingToday === 0
+      ? `Todas as ${todayAssignments.length} tarefas de hoje foram feitas.`
+      : `${todayCompleted} de ${todayAssignments.length} tarefas feitas hoje.`
 
   return (
     <div className="gm gm--wide gm-admin gm-admin-overview" data-granola="admin">
       <AdminDashboardHeader todayLabel={todayLabel} />
+
+      <div className="gc-next">
+        <span className="gc-next-label">{nextKicker}</span>
+        <h2>{nextTitle}</h2>
+        <div className="gm-actions">
+          <Link href="/admin/assign" transitionTypes={navForwardTransitionTypes} className="g-pill">Atribuir tarefa<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/admin/reports" transitionTypes={navForwardTransitionTypes} className="gm-link">Ver relatórios</Link>
+        </div>
+        <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
+      </div>
 
       <dl className="gm-stats gm-admin-stats" aria-label="Resumo de hoje">
         <div><dt>Conclusão hoje</dt><dd>{completionRate}<small>%</small></dd></div>
@@ -345,12 +362,13 @@ export default async function AdminDashboard({
 
       <section aria-labelledby="atalhos-title">
         <div className="gm-section-head"><h2 id="atalhos-title" className="gm-h2">Atalhos</h2></div>
-        <nav className="gm-rows" aria-label="Ferramentas de gestão">
-          {tools.map((tool, index) => (
-            <Link key={tool.href} href={tool.href} transitionTypes={navForwardTransitionTypes} className="gm-row">
-              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <span><span className="gm-row-title">{tool.title}</span><span className="gm-row-meta">{tool.meta}</span></span>
-              <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
+        <nav className="gc-modes gc-modes--four" aria-label="Ferramentas de gestão">
+          {tools.map((tool) => (
+            <Link key={tool.href} href={tool.href} transitionTypes={navForwardTransitionTypes} className="gc-mode">
+              <span className="gc-mode-icon" aria-hidden="true"><tool.icon size={19} strokeWidth={1.7} /></span>
+              <strong>{tool.title}</strong>
+              <small>{tool.meta}</small>
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           ))}
         </nav>

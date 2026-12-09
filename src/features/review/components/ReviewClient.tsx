@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Plus, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Plus, RotateCcw, X } from 'lucide-react'
 import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -186,8 +186,17 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
             {challenge.segments[index]}
             {revealed ? <span className="gm-blank">{answer}</span> : <button type="button" className="gm-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
           </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
-          <div className="gm-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
-          <p className="gm-review-instruction" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque numa lacuna para editá-la.`}</p>
+          {revealed ? <div className="gc-feedback" data-tone={outcome === 'correct' ? 'correct' : 'wrong'} aria-live="polite">
+            <span className="gc-feedback-coin" aria-hidden="true">{outcome === 'correct' ? <Check size={18} strokeWidth={2.2} /> : <RotateCcw size={17} strokeWidth={2} />}</span>
+            <p><strong>{outcome === 'correct' ? 'Muito bem!' : 'Quase lá.'}</strong>{outcome === 'correct' ? 'Você completou a frase. Agora diga quando ela deve voltar.' : 'Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.'}</p>
+          </div> : <div className="gc-tray">
+            <div className="gc-tray-head">
+              <span className="gc-tray-label">{allGapsFilled ? 'Tudo preenchido' : 'Escolha a palavra'}</span>
+              <span className="gc-tray-count">Lacuna {activeGap + 1} de {challenge.answers.length}</span>
+            </div>
+            <div className="gm-chips gc-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map((option, index) => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={saving || !ready} onClick={() => chooseWord(option)}><span className="gc-key" aria-hidden="true">{selected.includes(option) ? <Check size={12} strokeWidth={2.6} /> : String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}</div>
+            <p className="gm-review-instruction" aria-live="polite">{allGapsFilled ? 'Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : challenge.answers.length > 1 ? 'Toque numa lacuna da frase para escolher qual preencher.' : 'Toque numa palavra para colocar na lacuna.'}</p>
+          </div>}
         </> : <>
           <p className="gm-prompt-label">Como você diria em português?</p>
           <h2 className="gm-prompt" lang="en">{active.cards.english_phrase}</h2>
