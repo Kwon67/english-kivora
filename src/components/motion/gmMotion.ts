@@ -11,7 +11,7 @@
  */
 
 const EASE = 'cubic-bezier(.16, 1, .3, 1)'
-const RISE = '.gm :is(.gm-row, .gm-word, .gm-session-row, .gm-mypack, .gm-fold, .gm-empty, .gm-figures > div, .gm-stats > div, .gm-blocks > *, .gm-portfolio-levels > li, .gm-error, .gm-sense, .gm-preview > li, .gm-choice, .gm-level-value, .gm-setting, .gm-ob-option, .gm-ob-answer, .gm-ob-pick, .gm-ob-list > li, .gc-grid > *, .gc-mode, .gm-unit-head, .gm-exam, .gm-plan)'
+const RISE = '.gm :is(.gm-row, .gm-word, .gm-session-row, .gm-mypack, .gm-fold, .gm-empty, .gm-figures > div, .gm-stats > div, .gm-blocks > *, .gm-portfolio-levels > li, .gm-error, .gm-sense, .gm-preview > li, .gm-choice, .gm-level-value, .gm-setting, .gm-ob-option, .gm-ob-answer, .gm-ob-pick, .gm-ob-list > li, .gc-grid > *, .gc-mode, .gm-unit-head, .gm-exam, .gm-plan, .gc-assign-step)'
 const COUNT = '.gm :is(.gm-stats dd, .gm-figures dd, .gm-level-value, .gm-row-score, .gm-tally strong)'
 const DRAW = '.gm :is(.gm-meter > span, .gm-skill-fill, .gm-split > span)'
 const NUMBER = /^(\d{1,3}(?:\.\d{3})+|\d+)(\s*)$/
