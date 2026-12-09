@@ -668,7 +668,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .study-heatmap { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
   & .study-heatmap-heading { padding-bottom: 14px; border-bottom: 1px solid var(--g-line); }
   & .study-heatmap-month button { width: 40px; height: 40px; border-radius: 999px; background: var(--g-paper); }
-  & .study-heatmap-grid button[data-tone='empty'] { background: var(--gc-wash); border-color: transparent; }
+  & .study-heatmap-detail h3 { margin-top: 12px; }
   & .study-heatmap-legend i { border-radius: 4px; }
   & .study-heatmap-detail { padding: 18px; border: 0; border-radius: var(--gc-r-md); background: var(--gc-wash); }
   & .study-heatmap-detail .workspace-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink); font: 500 .6875rem/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase; }
