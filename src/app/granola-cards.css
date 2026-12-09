@@ -31,6 +31,12 @@
   .premium-theme [data-kivora-workspace='learning'] .workspace-navigation:not([data-workspace='admin']) .workspace-navigation-menu { display: none; }
 }
 
+/* Both nav bars are full pills with an even inset, so the current item is a full pill too: the curves stay concentric
+ * at rest, on press and while the item switches. */
+.premium-theme [data-kivora-workspace='learning'] :is(.workspace-dock-link, .workspace-navigation-link) {
+  border-radius: 999px; corner-shape: round;
+}
+
 /* Notifications: a dark capsule with a lime coin, like Granola's in-meeting toasts. */
 .premium-theme .kivora-toast[data-sonner-toast] {
   --notice-accent: var(--g-lime);
