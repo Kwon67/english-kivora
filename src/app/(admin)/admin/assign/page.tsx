@@ -7,14 +7,14 @@ import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CheckCircle2, Pencil, Keyboard, Layers, Puzzle, Target, Mic, X, Headphones, Trash2, Target as QuestIcon, CalendarClock, Users, Award } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, CheckCircle2, Pencil, Keyboard, Layers, Puzzle, Target, Mic, X, Headphones, Sprout, Timer, Trash2, Target as QuestIcon, CalendarClock, Users, Award } from 'lucide-react'
 import AssignHeader from './AssignHeader'
 import { createAssignment, createAssignmentTemplate, createScheduledReviewRule, createMemberGroup, deleteAssignment, deleteAllAssignments, deleteAssignmentTemplate, deleteMemberGroup, updateMemberGroup, updateScheduledReviewRule, createQuestAction, listQuestsAction, updateQuestAction, deleteQuestAction } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import { AdminBadge, adminAssignAlertError, adminAssignAlertSuccess, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
+import { adminAssignAlertError, adminAssignAlertSuccess, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
 import { createClient } from '@/lib/supabase/client'
-import { getAppDateString } from '@/lib/timezone'
+import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 import { parseScheduledReviewStatus } from '@/features/review/lib/reviewSchedules'
 import { DEFAULT_REVIEW_SESSION_CARD_LIMIT } from '@/features/review/lib/reviewQueue'
 import { notify } from '@/lib/toast'
@@ -23,12 +23,12 @@ import type { AssignmentTemplate, Card, MemberGroup, Pack, Profile } from '@/typ
 const publicProfileColumns = 'id,username,role,created_at,updated_at,last_seen_at'
 
 const gameModes = [
-  { value: 'multiple_choice', label: 'Múltipla escolha', icon: Target },
-  { value: 'flashcard', label: 'Flashcard', icon: Layers },
-  { value: 'typing', label: 'Digitação', icon: Keyboard },
-  { value: 'matching', label: 'Combinação', icon: Puzzle },
-  { value: 'listening', label: 'Escuta', icon: Headphones },
-  { value: 'speaking', label: 'Fala', icon: Mic },
+  { value: 'multiple_choice', label: 'Múltipla escolha', hint: 'Escolhe entre opções', icon: Target },
+  { value: 'flashcard', label: 'Flashcard', hint: 'Vira a carta e se avalia', icon: Layers },
+  { value: 'typing', label: 'Digitação', hint: 'Escreve a resposta', icon: Keyboard },
+  { value: 'matching', label: 'Combinação', hint: 'Liga os pares', icon: Puzzle },
+  { value: 'listening', label: 'Escuta', hint: 'Ouve e responde', icon: Headphones },
+  { value: 'speaking', label: 'Fala', hint: 'Responde em voz alta', icon: Mic },
 ]
 
 const weekdayLabelMap: Record<number, string> = {
@@ -557,6 +557,21 @@ export default function AssignPage() {
   }
 
   const activeQuests = userQuests.filter((quest) => quest.status !== 'completed').length
+  const assignToday = getAppDateString()
+  const assignTomorrow = shiftAppDate(assignToday, 1)
+  const assignPackName = packs.find(p => p.id === selectedAssignmentPackId)?.name
+  const assignModeLabel = gameModes.find(m => m.value === selectedAssignmentGameMode)?.label ?? 'Prática'
+  const assignBadgeName = manualBadges.find(badge => badge.id === rewardBadgeId)?.name
+  const assignTargetLabel = assignmentTargetId === 'all'
+    ? 'Todos os membros'
+    : assignmentTargetId.startsWith('group:')
+      ? `Grupo ${memberGroups.find(g => `group:${g.id}` === assignmentTargetId)?.name ?? ''}`.trim()
+      : members.find(m => m.id === assignmentTargetId)?.username ?? 'Um membro'
+  const assignDateLabel = assignmentDate === assignToday
+    ? 'Hoje'
+    : assignmentDate === assignTomorrow
+      ? 'Amanhã'
+      : /^\d{4}-\d{2}-\d{2}$/.test(assignmentDate) ? assignmentDate.split('-').reverse().join('/') : assignmentDate || 'Sem data'
 
   if (loadingData || loadError) return <DataLoadState title="Atribuições" loading={loadingData} onRetry={() => setLoadRevision(value => value + 1)} />
 
@@ -582,167 +597,180 @@ export default function AssignPage() {
 
 <WorkspaceSections label="Organização das atribuições" tabs={[{"id":"atribuir","label":"Atribuir","description":"Escolha o conteúdo, os alunos e o modo de prática.","icon":"assign","anchors":["assign-form"]},{"id":"equipes","label":"Grupos","description":"Organize alunos para atribuir atividades em conjunto.","icon":"users","anchors":["grupos"]},{"id":"missoes","label":"Missões","description":"Defina objetivos e acompanhe as missões criadas.","icon":"target","anchors":[]},{"id":"revisoes","label":"Programar","description":"Configure revisões recorrentes e gerencie suas regras.","icon":"calendar","anchors":[]}]} >
 <div className="workspace-panel-stack"><AdminMotionSection>
-      <form action={handleSubmit} className={`${styles.flushPanel} space-y-6`} id="assign-form">
+      <form action={handleSubmit} className="gc-assign" id="assign-form">
 
         {success && (
-          <div role="status" className={adminAssignAlertSuccess}>
-            <CheckCircle2 className="h-5 w-5 shrink-0" /> Tarefa enviada
+          <div role="status" className={`${adminAssignAlertSuccess} gc-assign-sent`}>
+            <CheckCircle2 size={18} aria-hidden="true" /> Tarefa enviada
           </div>
         )}
 
-        <details className="workspace-disclosure"><summary>Usar ou salvar um modelo de atribuição</summary><div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <AdminBadge label="Templates rápidos" />
-              <p className="mt-4 font-body text-sm text-brand-secondary">Ações frequentes salvas para um clique.</p>
-            </div>
-          </div>
+        <details className="workspace-disclosure gc-assign-templates">
+          <summary><span>Modelos salvos</span><span className="gm-head-meta">{assignmentTemplates.length}</span></summary>
+          <div>
+            {assignmentTemplates.length > 0 ? (
+              <ul className="gc-assign-template-list" role="list">
+                {assignmentTemplates.map((template) => (
+                  <li key={template.id} className="gc-assign-template">
+                    <span className="gc-assign-template-icon" aria-hidden="true"><Bookmark size={16} strokeWidth={1.7} /></span>
+                    <div className="gc-assign-template-copy">
+                      <strong>{template.name}</strong>
+                      <small>{relatedOne(template.packs)?.name || 'Pack'} · {gameModes.find(m => m.value === template.game_mode)?.label}{template.time_limit_minutes ? ` · ${template.time_limit_minutes} min` : ''}</small>
+                    </div>
+                    <button type="button" onClick={() => applyTemplate(template)} className="gm-row-action" aria-label={`Aplicar o modelo ${template.name}`}>Aplicar</button>
+                    <button type="button" onClick={() => setPendingConfirm({ type: 'template', id: template.id })} className="gc-assign-icon-button" aria-label={`Remover o modelo ${template.name}`}><Trash2 size={15} aria-hidden="true" /></button>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="gm-note">Nenhum modelo salvo ainda. Monte a tarefa abaixo e guarde aqui as que você repete.</p>}
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <input value={templateName} onChange={(e) => setTemplateName(e.target.value)} aria-label="Nome do modelo" placeholder="Nome" className={fieldClass} />
-            <input value={templateDescription} onChange={(e) => setTemplateDescription(e.target.value)} aria-label="Contexto do modelo" placeholder="Contexto" className={fieldClass} />
-            <button type="button" onClick={handleSaveTemplate} disabled={isPending || !templateName || !selectedAssignmentPackId} className={`${ghostBtn} px-6`}>
-              Salvar
-            </button>
-          </div>
-
-          {assignmentTemplates.length > 0 && (
-            <div className="mt-4 grid gap-3 lg:grid-cols-2">
-              {assignmentTemplates.map((template) => (
-                <div key={template.id} className={`${adminAssignTicket} ${nestedCardClass} flex flex-col gap-3 overflow-hidden p-3 sm:flex-row sm:items-center sm:justify-between`}>
-                  <div className="min-w-0">
-                    <p className="font-heading font-bold text-brand-dark">{template.name}</p>
-                    <p className="font-body text-xs font-medium text-brand-secondary">
-                      {(relatedOne(template.packs)?.name || 'Pack')} · {gameModes.find(m => m.value === template.game_mode)?.label}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => applyTemplate(template)} className={`${ghostBtn} px-3 py-1.5 font-heading text-2xs uppercase tracking-widest`}>Aplicar</button>
-                    <button type="button" onClick={() => setPendingConfirm({ type: 'template', id: template.id })} className={`${ghostBtn} px-3 py-1.5 font-heading text-2xs uppercase tracking-widest text-[var(--color-error)] hover:bg-[var(--color-error)]/10`}>Sair</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div></details>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-1" className={`${fieldLabel} ml-1`}>Membro ou grupo</label>
-            <select id="admin-assign-field-1" name="user_id" required className={`${fieldClass} cursor-pointer font-bold`} value={assignmentTargetId} onChange={(e) => setAssignmentTargetId(e.target.value)}>
-              <option value="all">Todos os membros</option>
-              {memberGroups.length > 0 && (
-                <optgroup label="Grupos">
-                  {memberGroups.map(g => <option key={g.id} value={`group:${g.id}`}>{g.name}</option>)}
-                </optgroup>
-              )}
-              <optgroup label="Membros">
-                {members.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
-              </optgroup>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-2" className={`${fieldLabel} ml-1`}>Pack de cartas</label>
-            <select id="admin-assign-field-2" name="pack_id" required className={`${fieldClass} cursor-pointer font-bold`} value={selectedAssignmentPackId} onChange={(e) => setSelectedAssignmentPackId(e.target.value)}>
-              <option value="">Selecione...</option>
-              {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <fieldset className="gm-admin-modes">
-          <legend className={fieldLabel}>Modo de jogo</legend>
-          <div className="gm-admin-mode-grid">
-            {gameModes.map((mode) => {
-              const Icon = mode.icon
-              const active = selectedAssignmentGameMode === mode.value
-              return (
-                <label key={mode.value} className="gm-admin-mode" data-on={active || undefined}>
-                  <input type="radio" name="game_mode" value={mode.value} checked={active} onChange={() => setSelectedAssignmentGameMode(mode.value as 'multiple_choice' | 'flashcard' | 'typing' | 'matching' | 'listening' | 'speaking')} className="sr-only" />
-                  <Icon aria-hidden strokeWidth={1.6} />
-                  <span>{mode.label}</span>
-                  <span className="gm-admin-mode-dot" aria-hidden />
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label className={`${fieldLabel} ml-1`}>Data da atribuição</label>
-            <DateInput value={assignmentDate} onChange={setAssignmentDate} name="assigned_date" />
-          </div>
-          <div className="flex items-end">
-            <label className={`${innerPanelClass} flex flex-1 cursor-pointer items-center justify-between gap-4 transition-colors hover:bg-bg-card`}>
-              <div className="flex items-center gap-3">
-                <input type="checkbox" name="timed" checked={timedMode} onChange={(e) => setTimedMode(e.target.checked)} className="h-5 w-5 rounded border-2 border-brand-dark text-brand-dark focus:ring-brand-accent/40" />
-                <span className="font-heading text-sm font-bold uppercase tracking-widest text-brand-secondary">Cronômetro</span>
+            <div className="gc-assign-template-save">
+              <p className={fieldLabel}>Guardar a tarefa abaixo como modelo</p>
+              <div className="gc-assign-template-fields">
+                <input value={templateName} onChange={(e) => setTemplateName(e.target.value)} aria-label="Nome do modelo" placeholder="Nome do modelo" className={fieldClass} />
+                <input value={templateDescription} onChange={(e) => setTemplateDescription(e.target.value)} aria-label="Contexto do modelo" placeholder="Contexto" className={fieldClass} />
+                <button type="button" onClick={handleSaveTemplate} disabled={isPending || !templateName || !selectedAssignmentPackId} className="g-pill g-pill--ghost">
+                  Salvar modelo
+                </button>
               </div>
-              {timedMode && (
-                <div className="flex items-center gap-2">
-                  <input type="number" aria-label="Limite de tempo em minutos" name="time_limit_minutes" value={timeLimitMinutes} onChange={(e) => setTimeLimitMinutes(e.target.value)} className="h-8 w-16 rounded-lg border-2 border-brand-dark bg-bg-primary text-center font-body text-sm font-bold text-brand-dark focus:outline-none focus:ring-2 focus:ring-brand-accent/40" />
-                  <span className={`${fieldLabel} uppercase`}>min</span>
-                </div>
-              )}
-            </label>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className={`${fieldLabel} mb-2 flex items-center gap-2`}>
-              <Award className="h-4 w-4 text-brand-dark" />
-              Medalha de recompensa (opcional)
-            </label>
-            <select
-              aria-label="Medalha de recompensa (opcional)"
-              name="reward_badge_id"
-              value={rewardBadgeId}
-              onChange={(e) => setRewardBadgeId(e.target.value)}
-              className={`${fieldClass} text-sm font-semibold sm:text-base`}
-            >
-              <option value="">Nenhuma (missão normal)</option>
-              {manualBadges.map((badge) => (
-                <option key={badge.id} value={badge.id}>
-                  {badge.name}
-                </option>
-              ))}
-            </select>
-            <p className="mt-2 font-body text-xs font-medium text-brand-secondary">
-              Selecione uma medalha para missões muito difíceis. Ela ficará registrada no progresso do aluno ao completar a missão.
-            </p>
-          </div>
-        </div>
-
-        <div className={`flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:gap-4 ${sectionDivider}`}>
-          {!showAssignConfirm ? (
-            <button
-              type="button"
-              onClick={() => setShowAssignConfirm(true)}
-              disabled={isPending}
-              className={`${primaryBtn} flex-1 py-4 text-sm`}
-            >
-              Confirmar Atribuição
-            </button>
-          ) : (
-            <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-              <button
-                type="submit"
-                disabled={isPending}
-                className={`${primaryBtn} flex-1 py-4 text-sm`}
-              >
-                {isPending ? 'Processando...' : 'Confirmar agora?'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAssignConfirm(false)}
-                className={`${ghostBtn} px-8 py-4`}
-              >
-                Cancelar
-              </button>
             </div>
-          )}
-          <ClearAllAssignmentsButton isPending={isPending} />
+          </div>
+        </details>
+
+        <ol className="gc-assign-steps" role="list">
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">01</span>
+            <div className="gc-assign-body">
+              <h3 className="gc-assign-title">Para quem</h3>
+              <label htmlFor="admin-assign-field-1" className={fieldLabel}>Membro ou grupo</label>
+              <select id="admin-assign-field-1" name="user_id" required className={fieldClass} value={assignmentTargetId} onChange={(e) => setAssignmentTargetId(e.target.value)}>
+                <option value="all">Todos os membros</option>
+                {memberGroups.length > 0 && (
+                  <optgroup label="Grupos">
+                    {memberGroups.map(g => <option key={g.id} value={`group:${g.id}`}>{g.name}</option>)}
+                  </optgroup>
+                )}
+                <optgroup label="Membros">
+                  {members.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
+                </optgroup>
+              </select>
+            </div>
+          </li>
+
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">02</span>
+            <div className="gc-assign-body">
+              <h3 className="gc-assign-title">O que praticar</h3>
+              <label htmlFor="admin-assign-field-2" className={fieldLabel}>Pack de cartas</label>
+              <select id="admin-assign-field-2" name="pack_id" required className={fieldClass} value={selectedAssignmentPackId} onChange={(e) => setSelectedAssignmentPackId(e.target.value)}>
+                <option value="">Escolha um pack</option>
+                {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+          </li>
+
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">03</span>
+            <fieldset className="gc-assign-body gc-assign-modes">
+              <legend className="gc-assign-title">Como praticar</legend>
+              <div className="gc-assign-mode-grid">
+                {gameModes.map((mode) => {
+                  const Icon = mode.icon
+                  const active = selectedAssignmentGameMode === mode.value
+                  return (
+                    <label key={mode.value} className="gc-assign-mode" data-on={active || undefined}>
+                      <input type="radio" name="game_mode" value={mode.value} checked={active} onChange={() => setSelectedAssignmentGameMode(mode.value as 'multiple_choice' | 'flashcard' | 'typing' | 'matching' | 'listening' | 'speaking')} className="sr-only" />
+                      <span className="gc-assign-mode-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
+                      <span className="gc-assign-mode-copy"><strong>{mode.label}</strong><small>{mode.hint}</small></span>
+                      <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+          </li>
+
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">04</span>
+            <div className="gc-assign-body">
+              <h3 className="gc-assign-title">Quando</h3>
+              <p className={fieldLabel} aria-hidden="true">Data da atribuição</p>
+              <div className="gc-assign-when">
+                <DateInput value={assignmentDate} onChange={setAssignmentDate} name="assigned_date" />
+                <div className="gc-assign-quick" role="group" aria-label="Atalhos de data">
+                  <button type="button" aria-pressed={assignmentDate === assignToday} onClick={() => setAssignmentDate(assignToday)}>Hoje</button>
+                  <button type="button" aria-pressed={assignmentDate === assignTomorrow} onClick={() => setAssignmentDate(assignTomorrow)}>Amanhã</button>
+                </div>
+              </div>
+              <div className="gc-assign-timer" data-on={timedMode || undefined}>
+                <label className="gc-switch">
+                  <input type="checkbox" role="switch" name="timed" checked={timedMode} onChange={(e) => setTimedMode(e.target.checked)} />
+                  <span className="gc-switch-track" aria-hidden="true"><span className="gc-switch-knob" /></span>
+                  <span className="gc-switch-copy"><strong>Cronômetro</strong><small>{timedMode ? 'A tarefa termina quando o tempo acaba.' : 'Sem limite de tempo.'}</small></span>
+                </label>
+                {timedMode && (
+                  <label className="gc-assign-minutes">
+                    <input type="number" inputMode="numeric" min={1} aria-label="Limite de tempo em minutos" name="time_limit_minutes" value={timeLimitMinutes} onChange={(e) => setTimeLimitMinutes(e.target.value)} />
+                    <span aria-hidden="true">min</span>
+                  </label>
+                )}
+              </div>
+            </div>
+          </li>
+
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">05</span>
+            <div className="gc-assign-body">
+              <h3 className="gc-assign-title">Recompensa <small>opcional</small></h3>
+              <label htmlFor="admin-assign-field-reward" className={fieldLabel}>Medalha</label>
+              <select
+                id="admin-assign-field-reward"
+                name="reward_badge_id"
+                value={rewardBadgeId}
+                onChange={(e) => setRewardBadgeId(e.target.value)}
+                className={fieldClass}
+              >
+                <option value="">Nenhuma (missão normal)</option>
+                {manualBadges.map((badge) => (
+                  <option key={badge.id} value={badge.id}>
+                    {badge.name}
+                  </option>
+                ))}
+              </select>
+              <p className="gm-note">Use em missões difíceis. A medalha fica no progresso do aluno quando ele completa a missão.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div className="gc-next gc-assign-summary" data-confirm={showAssignConfirm || undefined}>
+          <span className="gc-next-label">{showAssignConfirm ? 'Confira e envie' : 'Resumo da tarefa'}</span>
+          <h2 key={`${selectedAssignmentGameMode}:${selectedAssignmentPackId}`}>
+            {assignPackName ? <>{assignModeLabel} com <em>{assignPackName}</em></> : <>Escolha um pack <em>para começar.</em></>}
+          </h2>
+          <ul className="gc-assign-facts" role="list">
+            <li><Users size={15} aria-hidden="true" />{assignTargetLabel}</li>
+            <li><CalendarClock size={15} aria-hidden="true" />{assignDateLabel}</li>
+            {timedMode && <li><Timer size={15} aria-hidden="true" />{timeLimitMinutes || '0'} min</li>}
+            {assignBadgeName && <li><Award size={15} aria-hidden="true" />{assignBadgeName}</li>}
+          </ul>
+          <div className="gm-actions">
+            {!showAssignConfirm ? (
+              <button type="button" onClick={() => setShowAssignConfirm(true)} disabled={isPending || !selectedAssignmentPackId} className="g-pill">
+                Atribuir tarefa<ArrowRight size={18} aria-hidden="true" />
+              </button>
+            ) : (
+              <>
+                <button type="submit" disabled={isPending} className="g-pill">
+                  {isPending ? 'Enviando…' : 'Confirmar envio'}<ArrowRight size={18} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => setShowAssignConfirm(false)} className="gm-link">Cancelar</button>
+              </>
+            )}
+          </div>
+          <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
         </div>
+
+        <div className="gc-assign-danger"><ClearAllAssignmentsButton isPending={isPending} /></div>
       </form>
         </AdminMotionSection></div>
 <div className="workspace-panel-stack"><AdminMotionSection>
@@ -1088,10 +1116,10 @@ function ClearAllAssignmentsButton({ isPending }: { isPending: boolean }) {
         type="button"
         onClick={() => setConfirmOpen(true)}
         disabled={isPending || clearing}
-        className={`${dangerBtn} gap-2 px-5 py-4 text-[var(--color-error)] hover:bg-[var(--color-error)]/10`}
+        className={`${dangerBtn} gap-2`}
       >
-        <Trash2 className="h-4 w-4" />
-        {clearing ? 'Removendo...' : 'Limpar atribuições'}
+        <Trash2 size={15} aria-hidden="true" />
+        {clearing ? 'Removendo…' : 'Limpar atribuições pendentes'}
       </button>
       {confirmOpen && (
         <ConfirmDialog

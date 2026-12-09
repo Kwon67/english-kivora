@@ -98,7 +98,7 @@ async function fillExtension(page:Page,answer:number){
 const correctChoices={A1:[1,1,0],A2:[0,1,2],B1:[2,0,1],B2:[0,2,0],C1:[1,1,0],C2:[2,2,1]}
 for(const band of bands)test(`${band}: three situations, interaction, mediation and persistent progression`,async({page},info)=>{
  await page.goto('/practice-path')
- await page.getByLabel('Faixa de prática',{exact:true}).selectOption(band)
+ await page.getByRole('radio',{name:band,exact:true}).check()
  await expect(page.locator('main').getByRole('button',{name:/^Abrir /}).nth(1)).toBeDisabled()
  for(let index=0;index<3;index++){
   await page.getByRole('button',{name:`Continuar sequência ${band}`,exact:true}).click()
@@ -123,7 +123,7 @@ for(const band of bands)test(`${band}: three situations, interaction, mediation 
   await page.getByRole('button',{name:'Voltar e continuar',exact:true}).click()
  }
  await expect(page.getByText(`Sequência ${band} registrada.`,{exact:false})).toBeVisible()
- await page.reload();await page.getByLabel('Faixa de prática',{exact:true}).selectOption(band)
+ await page.reload();await page.getByRole('radio',{name:band,exact:true}).check()
  await expect(page.getByText(`Sequência ${band} registrada.`,{exact:false})).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await page.goto('/history');await expect(page.getByRole('heading',{name:'Portfólio de prática por competências'})).toBeVisible()
@@ -174,8 +174,8 @@ test('administrative assignment form writes only the selected synthetic learner'
  await page.goto('/admin/assign')
  await page.getByLabel('Membro ou grupo',{exact:true}).selectOption(owner)
  await page.locator('select[name="pack_id"]').selectOption(publicPack)
- await page.getByRole('button',{name:'Confirmar Atribuição',exact:true}).click()
- await page.getByRole('button',{name:'Confirmar agora?',exact:true}).click()
+ await page.getByRole('button',{name:'Atribuir tarefa',exact:true}).click()
+ await page.getByRole('button',{name:'Confirmar envio',exact:true}).click()
  await expect(page.getByRole('status').filter({hasText:'Tarefa enviada'})).toBeVisible()
  const result=await request.post(DB+'/query',{data:{role:'learner',table:'assignments',operations:[['select',['*']]]}})
  const rows=(await result.json()).data
