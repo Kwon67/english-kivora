@@ -25,6 +25,6 @@
   letter-spacing: -.035em;
 }
 .study :is(a, button, summary):focus-visible {
-  outline: 2px solid var(--landing-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }

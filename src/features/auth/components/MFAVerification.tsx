@@ -75,7 +75,7 @@ export default function MFAVerification({ factorId, destination }: MFAVerificati
 
         <button
           type="submit"
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-brand-dark bg-brand-accent px-6 py-3 font-heading text-lg font-bold text-brand-dark transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand-dark/20 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-brand-dark bg-brand-accent px-6 py-3 font-heading text-lg font-bold text-brand-dark transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--focus-halo)] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={loading || code.length !== 6}
         >
           {loading ? 'Verificando...' : 'Verificar'}

@@ -1,0 +1,41 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Focus, site-wide. No black square outline anywhere.
+ * Keyboard focus shows a soft green ring that follows the element's corners (outline follows border-radius).
+ * A mouse or touch press shows nothing. Fields mark focus with their own border and lime halo instead of an
+ * outline. Imported last so it wins over older per-page rules.
+ * ------------------------------------------------------------------------------------------------------------- */
+:root {
+  /* Olive mixed into lime: green, never black, still 3:1 against the paper. */
+  --focus-ring: #7c934e;
+  --focus-halo: color-mix(in oklab, #d6ee7c 75%, transparent);
+}
+
+:focus:not(:focus-visible) { outline: none !important; }
+
+:focus-visible { outline-color: var(--focus-ring) !important; }
+
+/* Fallbacks sit in the base layer, so any corner or border an element sets for itself still wins. */
+@layer base {
+  /* Links and summaries have square corners by default; round the ring. */
+  :where(a, summary, [tabindex]):focus-visible { border-radius: 10px; }
+
+  :where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='submit'], [type='button']),
+    textarea,
+    select
+  ):focus-visible {
+    border-color: var(--focus-ring);
+  }
+}
+
+/* Text fields: no outline. Their border turns green; the redone fields also add a soft lime halo. */
+:is(
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='submit'], [type='button']),
+  textarea,
+  select
+):is(:focus, :focus-visible) {
+  outline: none !important;
+}
+
+/* The browser's own tap flash on phones is a grey box; drop it. */
+:where(a, button, [role='button'], summary, label) { -webkit-tap-highlight-color: transparent; }

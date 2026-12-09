@@ -28,14 +28,6 @@ import {
   type LearningProfileRecommendation,
 } from '@/features/learning-profile/lib/learningProfile'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import {
-  homeCardButton,
-  homeIconBox,
-  homeIconBoxSm,
-  homePrimaryButton,
-  homeSecondaryButton,
-  homeWrapPillClass,
-} from '@/lib/homeStyles'
 
 type TodayPrimaryAction = {
   href: string
@@ -114,101 +106,69 @@ export default function TodaysStudyButton({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="learning-plan-dialog flex max-w-[min(48rem,calc(100%-2rem))] flex-col gap-0 overflow-hidden border border-brand-border p-0 sm:max-w-[min(48rem,calc(100%-2rem))]"
+        className="tsp flex max-w-[min(44rem,calc(100%-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(44rem,calc(100%-2rem))]"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-brand-border px-4 py-3 sm:px-6">
-          <DialogTitle className="min-w-0 font-heading text-lg font-semibold">
-            Seu estudo de hoje
+        <header className="tsp-head">
+          <DialogTitle className="tsp-heading">
+            Seu estudo <em>de hoje</em>
           </DialogTitle>
-          <DialogClose
-            className="learning-icon-link"
-            aria-label="Fechar plano de estudo"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
+          <DialogClose className="tsp-close" aria-label="Fechar plano de estudo">
+            <X className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.75} />
           </DialogClose>
         </header>
-        <div className="min-h-0 overflow-y-auto overscroll-contain">
-          <div className="space-y-4 p-4 sm:p-6">
-            <section className="rounded-container border border-brand-border bg-surface-container-low p-4 sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className={`h-11 w-11 shrink-0 ${homeIconBox}`}>
-                  <ActionIcon
-                    href={primaryAction.href}
-                    className="h-5 w-5"
-                    strokeWidth={1.5}
-                  />
-                </div>
-                <span className="tone-chip" data-tone="streak">
-                  Prioridade agora
+        <div className="tsp-scroll">
+          <div className="tsp-body">
+            <section className="tsp-card tsp-card--lead">
+              <div className="tsp-row">
+                <span className="tsp-icon">
+                  <ActionIcon href={primaryAction.href} className="h-5 w-5" strokeWidth={1.5} />
                 </span>
+                <span className="tsp-sticker">Prioridade agora</span>
               </div>
-              <h3 className="mt-4 font-heading text-lg font-bold leading-tight text-brand-dark sm:text-xl">
-                {primaryAction.title}
-              </h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-brand-secondary">
-                {primaryAction.description}
-              </p>
+              <h3 className="tsp-title">{primaryAction.title}</h3>
+              <p className="tsp-text">{primaryAction.description}</p>
               <Link
                 href={primaryAction.href}
                 transitionTypes={navForwardTransitionTypes}
                 prefetch={false}
-                className={`${homePrimaryButton} mt-5 w-full text-base sm:w-auto sm:text-lg`}
+                className="tsp-pill"
                 onClick={() => setOpen(false)}
               >
-                <ActionIcon
-                  href={primaryAction.href}
-                  className="h-4 w-4 shrink-0"
-                />
                 {primaryAction.label}
+                <span className="tsp-pill-arrow" aria-hidden="true">
+                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
+                </span>
               </Link>
             </section>
 
-            <section className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-              <div className="home-frosted-subtle rounded-control border border-brand-dark p-4 sm:p-5">
-                {/* The heading used to sit in a column beside the icon while the summary
-                        below started at the card edge, so the two left edges disagreed. */}
-                <div className="flex items-center gap-3">
-                  <div className={`h-10 w-10 shrink-0 ${homeIconBoxSm}`}>
+            <section className="tsp-pair">
+              <div className="tsp-card">
+                <div className="tsp-row">
+                  <span className="tsp-icon tsp-icon--small">
                     <ActionIcon
                       href={plan.primaryAction.href}
                       id={plan.primaryAction.id}
                       className="h-4 w-4"
                       strokeWidth={1.5}
                     />
-                  </div>
-                  <span className="tone-chip" data-tone="tutor">
-                    {getLearningFocusLabel(plan.stage)}
                   </span>
+                  <span className="tsp-sticker">{getLearningFocusLabel(plan.stage)}</span>
                 </div>
-                <h3 className="mt-4 font-heading text-lg font-bold leading-tight text-brand-dark">
-                  {plan.headline}
-                </h3>
-                <p className="mt-2 font-body text-sm leading-relaxed text-brand-secondary">
-                  {plan.summary}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2">
+                <h3 className="tsp-title tsp-title--small">{plan.headline}</h3>
+                <p className="tsp-text">{plan.summary}</p>
+                <div className="tsp-tags">
                   {plan.focusAreas.map((area) => (
-                    <span key={area} className={homeWrapPillClass}>
-                      {area}
-                    </span>
+                    <span key={area}>{area}</span>
                   ))}
                 </div>
               </div>
 
-              <div className="home-frosted-subtle rounded-control border border-brand-dark p-4 sm:p-5">
-                <p className="font-heading text-sm font-bold uppercase tracking-widest text-brand-secondary">
-                  Faça nesta ordem
-                </p>
-                <ol className="mt-4 space-y-3">
+              <div className="tsp-card">
+                <p className="tsp-label">Faça nesta ordem</p>
+                <ol className="tsp-steps">
                   {plan.studySteps.map((step, index) => (
-                    <li
-                      key={step}
-                      className="flex gap-3 font-body text-sm leading-relaxed text-brand-secondary"
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brand-dark bg-brand-accent font-heading text-xs font-bold text-brand-dark">
-                        {index + 1}
-                      </span>
+                    <li key={step}>
+                      <span className="tsp-num">{index + 1}</span>
                       <span>{step}</span>
                     </li>
                   ))}
@@ -217,75 +177,54 @@ export default function TodaysStudyButton({
             </section>
 
             {plan.resources.length > 0 ? (
-              <section className="rounded-container border border-brand-dark bg-bg-primary p-4 sm:p-5">
-                <p className="font-heading text-sm font-bold uppercase tracking-widest text-brand-secondary">
-                  Conteúdo recomendado
-                </p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {plan.resources.map((resource) => {
-                    return (
-                      <LearningResourceLink
-                        key={resource.id}
-                        resource={resource}
-                        stage={plan.stage}
-                        level={plan.level}
-                        className="home-frosted-subtle flex h-full items-start gap-3 rounded-control border border-brand-dark p-3 transition-colors hover:bg-brand-accent/30"
-                      >
-                        <div className={`h-9 w-9 ${homeIconBoxSm}`}>
-                          <ResourceIcon
-                            resource={resource}
-                            className="h-4 w-4"
-                            strokeWidth={1.5}
-                          />
-                        </div>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-heading text-sm font-bold text-brand-dark">
-                            {resource.title}
-                          </span>
-                          <span className="mt-1 block font-body text-xs leading-relaxed text-brand-secondary">
-                            {resource.description}
-                          </span>
-                        </span>
-                        <ArrowRight className="h-4 w-4 shrink-0 text-brand-secondary" />
-                      </LearningResourceLink>
-                    )
-                  })}
+              <section className="tsp-card">
+                <p className="tsp-label">Conteúdo recomendado</p>
+                <div className="tsp-resources">
+                  {plan.resources.map((resource) => (
+                    <LearningResourceLink
+                      key={resource.id}
+                      resource={resource}
+                      stage={plan.stage}
+                      level={plan.level}
+                      className="tsp-resource"
+                    >
+                      <span className="tsp-icon tsp-icon--small">
+                        <ResourceIcon resource={resource} className="h-4 w-4" strokeWidth={1.5} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="tsp-resource-title">{resource.title}</span>
+                        <span className="tsp-resource-text">{resource.description}</span>
+                      </span>
+                      <ArrowRight className="tsp-resource-arrow h-4 w-4 shrink-0" />
+                    </LearningResourceLink>
+                  ))}
                 </div>
               </section>
             ) : null}
 
-            <section className="rounded-control border border-brand-dark/25 bg-bg-primary p-4">
-              <div className="flex items-start gap-3">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-dark"
-                  strokeWidth={1.5}
-                />
-                <div className="min-w-0">
-                  <p className="font-heading text-sm font-bold text-brand-dark">
-                    Por que essa sugestão?
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {/* Signals are full sentences and wrap on mobile — wrap-safe radius. */}
-                    {plan.signals.map((signal) => (
-                      <span key={signal} className={homeWrapPillClass}>
-                        {signal}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+            <section className="tsp-why">
+              <p className="tsp-why-title">
+                <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                Por que essa sugestão?
+              </p>
+              <div className="tsp-tags">
+                {/* Signals are full sentences and wrap on mobile. */}
+                {plan.signals.map((signal) => (
+                  <span key={signal}>{signal}</span>
+                ))}
               </div>
             </section>
 
             {/* The footer link repeats the priority CTA whenever the plan resolves to the
                     same place, which is the common case — then "Fechar" is all that is left to do. */}
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <DialogClose className={homeCardButton}>Fechar</DialogClose>
+            <div className="tsp-foot">
+              <DialogClose className="tsp-pill tsp-pill--ghost">Fechar</DialogClose>
               {plan.primaryAction.href !== primaryAction.href ? (
                 <Link
                   href={plan.primaryAction.href}
                   transitionTypes={navForwardTransitionTypes}
                   prefetch={false}
-                  className={homeSecondaryButton}
+                  className="tsp-pill tsp-pill--ghost"
                   onClick={() => setOpen(false)}
                 >
                   <ActionIcon

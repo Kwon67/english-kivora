@@ -218,7 +218,7 @@ export default function TypingMode({
                   : answerResult === 'partial'
                     ? 'border-[rgba(115,88,2,0.18)] bg-[rgba(115,88,2,0.08)]'
                     : 'border-[rgba(186,26,26,0.18)] bg-[rgba(186,26,26,0.07)] animate-shake'
-                : 'home-frosted-subtle border-brand-dark/15 focus:border-brand-dark focus:shadow-offset-accent'
+                : 'home-frosted-subtle border-brand-dark/15 focus:border-[var(--focus-ring)]'
             }`}
           />
 

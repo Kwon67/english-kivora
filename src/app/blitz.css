@@ -256,7 +256,7 @@
 .blitz-round [data-testid='matching-item'] p { font-size: .875rem; }
 .blitz-round [data-blitz-mic] { width: 48px; height: 48px; border-radius: 50%; transform: none; }
 .blitz-round [data-blitz-mic] svg { width: 26px; height: 26px; }
-.blitz-round :is(button, input, [role='button']):focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+.blitz-round :is(button, input, [role='button']):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .blitz-round :is(.btn-primary, button[data-testid="typing-submit"]) {
   min-height: 50px;
   border-radius: 999px;
@@ -276,7 +276,7 @@
   font-weight: 500;
 }
 .blitz-round :is(input[type="text"], textarea):focus {
-  outline: 2px solid var(--g-ink);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -1px;
 }
 .blitz-round button.btn-primary:disabled,

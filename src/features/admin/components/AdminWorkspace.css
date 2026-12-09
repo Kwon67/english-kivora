@@ -52,7 +52,7 @@ body.premium-theme:has(.admin-premium-shell) { background: var(--g-paper); }
   }
   & textarea.gm-admin-field { min-height: 120px; padding-block: 12px; line-height: 1.5; }
   & select.gm-admin-field { padding-right: 36px; }
-  & .gm-admin-field:focus-visible { border-color: var(--g-ink); outline: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--g-lime) 70%, transparent); }
+  & .gm-admin-field:focus-visible { border-color: var(--focus-ring); outline: 0; box-shadow: 0 0 0 3px color-mix(in oklab, var(--g-lime) 70%, transparent); }
   & .gm-admin-label { color: var(--g-muted); font: 500 .8125rem/1.25 var(--g-sans); letter-spacing: .01em; text-transform: none; }
   & .gm-admin-badge {
     display: inline-flex; align-items: center; gap: 8px; color: var(--g-ink-2); font: 500 .8125rem/1.2 var(--g-sans); text-transform: none; letter-spacing: .01em;
@@ -230,7 +230,7 @@ body.premium-theme:has(.admin-premium-shell) { background: var(--g-paper); }
 .premium-theme .gm-admin-mode[data-on] { border-color: var(--g-ink); background: var(--g-ink); color: var(--g-paper); }
 .premium-theme .gm-admin-mode[data-on] > svg { color: var(--g-lime); transform: rotate(-8deg) scale(1.08); }
 .premium-theme .gm-admin-mode[data-on] .gm-admin-mode-dot { opacity: 1; transform: scale(1); }
-.premium-theme .gm-admin-mode:has(input:focus-visible) { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+.premium-theme .gm-admin-mode:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .premium-theme .gm-admin-mode:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .premium-theme .gm-admin-mode:not([data-on]):hover { border-color: var(--g-ink); } }
 @media (prefers-reduced-motion: reduce) { .premium-theme :is(.gm-admin-mode, .gm-admin-mode > svg, .gm-admin-mode-dot) { transition: none; } }
