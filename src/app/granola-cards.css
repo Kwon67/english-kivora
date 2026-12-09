@@ -682,6 +682,12 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .study-heatmap-detail { padding-left: 22px; border-left: 0; }
 }
 
+/* Adicionar palavra, Dicionário and Gerar: the fields sit on one white sheet, like a page of the notebook. */
+.premium-theme [data-kivora-workspace='learning'] .gm :is(.gm-add-form fieldset, .gm-lookup, .gm-generate > .gm-form) {
+  gap: 26px; padding: clamp(20px, 5vw, 28px); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet);
+}
+.premium-theme [data-kivora-workspace='learning'] .gm :is(.gm-add-form, .gm-generate > .gm-form) .gm-field { background: var(--g-paper); }
+
 /* ---------------------------------------------------------------------------------------------------------------
  * Revisão, "Completar frase": the sentence keeps its air, the words wait in their own tray below it (a tinted
  * sheet with a label and the gap count), each word is a big tile with a letter key, and the answer comes back as a
