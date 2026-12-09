@@ -44,11 +44,23 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
           })
         })
       })
-      if (root.current) reveal(root.current)
+      // The leaf on the next-step card drifts a little against the scroll: one scrubbed transform, nothing else.
+      const drift = context.add('driftLeaf', (container: Element) => {
+        const leaves = container.matches('.gc-next-leaf') ? [container] : [...container.querySelectorAll('.gc-next-leaf')]
+        leaves.forEach(leaf => {
+          if (seen.has(leaf)) return
+          seen.add(leaf)
+          gsap.fromTo(leaf, { yPercent: 10, rotate: 6 }, {
+            yPercent: -14, rotate: -8, ease: 'none',
+            scrollTrigger: { trigger: leaf.parentElement ?? leaf, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+          })
+        })
+      })
+      if (root.current) { reveal(root.current); drift(root.current) }
       // Streaming sections and client-loaded panels get the same entrance.
       const observer = new MutationObserver(records => {
         records.forEach(record => record.addedNodes.forEach(node => {
-          if (node instanceof Element) reveal(node)
+          if (node instanceof Element) { reveal(node); drift(node) }
         }))
       })
       if (root.current) observer.observe(root.current, { childList: true, subtree: true })

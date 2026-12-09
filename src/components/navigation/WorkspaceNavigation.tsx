@@ -47,7 +47,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
       <a href="#main-content" className="workspace-skip-link">Pular para o conteúdo</a>
       <div className="workspace-navigation-bar">
         <WorkspaceLink href={admin ? '/admin/dashboard' : '/home'} className="workspace-navigation-brand" aria-label={admin ? 'Kivora — administração' : 'Kivora — início'}>
-          <BrandMark showSubtitle={false} />
+          <BrandMark compact />
         </WorkspaceLink>
         <nav className="workspace-desktop-navigation" aria-label={admin ? 'Administração' : 'Navegação principal'}>
           {primary.map(item => <div key={item.href}>{destination(item)}</div>)}

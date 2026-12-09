@@ -1,0 +1,470 @@
+/*
+ * Granola cards: the signed-in app after Bruce's Dec 8 brief ("tá muito minimalista", "cards, botões, badges,
+ * notificações muito mais interessantes", "sem abandonar o minimalismo").
+ *
+ * Same paper, serif and palette as the landing. What changes is the object language: content now sits in white
+ * flat white sheets with a hairline (the workspace keeps no shadows), lists are grouped cards with numbered colour squares, numbers are tiles,
+ * page labels are mono badges, the main pill carries its arrow in a lime coin, tabs are a segmented control and the
+ * study surface (review, today) is a window card with three dots, like the product shots on granola.ai.
+ *
+ * Rules kept: no gradients; motion moves only transform and opacity (120 Hz on ProMotion); everything sits under the
+ * learning workspace so the landing, auth and admin keep their look. Loaded after granola-minimal.css.
+ */
+:root {
+  --gc-sheet: #ffffff;
+  --gc-r: 22px;
+  --gc-r-md: 18px;
+  --gc-r-sm: 12px;
+  --gc-pad: clamp(18px, 4.4vw, 28px);
+  --gc-tint-1: #d6ee7c;
+  --gc-tint-2: #f1cd5c;
+  --gc-tint-3: #f2b89a;
+  --gc-tint-4: #d9e8e7;
+  --gc-wash: #f3f1e8;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Shell
+ * ------------------------------------------------------------------------------------------------------------- */
+/* On phones the floating dock already has "Mais", which opens the same sheet: the second Menu button goes. */
+@media (max-width: 1023px) {
+  .premium-theme [data-kivora-workspace='learning'] .workspace-navigation:not([data-workspace='admin']) .workspace-navigation-menu { display: none; }
+}
+
+/* Both nav bars are full pills with an even inset, so the current item is a full pill too: the curves stay concentric
+ * at rest, on press and while the item switches. */
+.premium-theme [data-kivora-workspace='learning'] :is(.workspace-dock-items, .workspace-desktop-navigation)
+  :is(.workspace-dock-link, .workspace-navigation-link):is(*, [aria-current], [data-current]) {
+  border-radius: 999px; corner-shape: round;
+}
+
+/* Notifications: a dark capsule with a lime coin, like Granola's in-meeting toasts. */
+.premium-theme .kivora-toast[data-sonner-toast] {
+  --notice-accent: var(--g-lime);
+  background: var(--g-ink); color: var(--g-paper); border: 0; border-inline-start: 0; border-radius: 20px;
+  font: 400 .875rem/1.45 var(--g-sans);
+}
+.premium-theme .kivora-toast[data-sonner-toast] [data-title] { color: var(--g-paper); font: 500 1.0625rem/1.25 var(--g-sans); letter-spacing: -.005em; }
+.premium-theme .kivora-toast[data-sonner-toast] [data-description] { color: color-mix(in oklab, var(--g-paper) 72%, transparent); }
+.premium-theme .kivora-toast[data-sonner-toast] [data-icon] {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--notice-accent); color: var(--g-ink);
+}
+.premium-theme .kivora-toast[data-sonner-toast] [data-icon] svg { width: 15px; height: 15px; }
+.premium-theme .kivora-toast[data-sonner-toast] [data-close-button] { background: var(--g-ink); color: var(--g-paper); border-color: color-mix(in oklab, var(--g-paper) 25%, transparent); }
+.premium-theme .kivora-toast[data-type='error'] { --notice-accent: var(--gc-tint-3); }
+.premium-theme .kivora-toast[data-type='warning'] { --notice-accent: var(--gc-tint-2); }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Page primitives (every .gm page in the learning workspace)
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  --gm-gap: clamp(26px, 5vw, 40px);
+
+  /* Page label: a mono badge with the lime dot. */
+  & .gm-eyebrow {
+    gap: 8px; padding: 7px 12px 7px 10px; border: 1px solid var(--g-line); border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase;
+  }
+  & .gm-eyebrow::before { width: 8px; height: 8px; }
+  & .gm-display { margin-top: 18px; }
+
+  /* Main pill: the arrow rides in a lime coin. Secondary actions are white pills, not bare links. */
+  & :is(.g-pill, .product-primary):not(.g-pill--ghost):has(> svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-move-right):last-child) { padding-right: 8px; gap: 12px; }
+  & :is(.g-pill, .product-primary):not(.g-pill--ghost) > svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-move-right):last-child {
+    box-sizing: content-box; width: 16px; height: 16px; padding: 8px; border-radius: 50%; background: var(--g-lime); color: var(--g-ink);
+  }
+  & .g-pill--ghost { background: var(--gc-sheet); }
+  & :is(.gm-actions, .gm-inline-links, .gm-foot) > :is(a, button).gm-link {
+    min-height: 44px; padding: 0 18px; border: 1px solid var(--g-line); border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink); text-decoration: none; font-size: .9375rem;
+  }
+  & :is(.gm-inline-links, .gm-foot) > :is(a, button).gm-link { min-height: 40px; padding: 0 16px; font-size: .875rem; }
+  & :is(.gm-actions, .gm-inline-links, .gm-foot) > :is(a, button).gm-link:hover { border-color: var(--g-line-strong); }
+  & .gm-inline-links { gap: 8px; margin-top: 16px; }
+  & .gm-foot { gap: 8px; padding-top: 0; border-top: 0; }
+
+  /* Section heading with a count badge. */
+  & .gm-section-head { align-items: center; }
+  & .gm-head-meta {
+    padding: 6px 10px; border-radius: 999px; background: var(--g-lime-soft); color: var(--g-olive);
+    font: 600 .6875rem/1 var(--g-mono); letter-spacing: .04em;
+  }
+
+  /* Meters: a soft 8px track, olive fill. */
+  & .gm-meter { height: 8px; border-radius: 999px; background: var(--gc-wash); }
+  & .gm-meter > span { border-radius: inherit; background: var(--g-olive); }
+
+  /* Numbers: tiles with a colour square. */
+  & .gm-stats { gap: 10px; padding-top: 0; border-top: 0; }
+  & > * + .gm-stats { margin-top: clamp(20px, 4.4vw, 30px); }
+  & .gm-stats--flush { margin-top: 16px; }
+  & .gm-stats > div {
+    position: relative; padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md);
+    background: var(--gc-sheet);
+  }
+  & .gm-stats dt { display: flex; align-items: center; gap: 8px; }
+  & .gm-stats dt::before { content: ''; width: 10px; height: 10px; flex: none; border-radius: 3px; background: var(--gc-tint-1); }
+  & .gm-stats > div:nth-child(4n + 2) dt::before { background: var(--gc-tint-2); }
+  & .gm-stats > div:nth-child(4n + 3) dt::before { background: var(--gc-tint-3); }
+  & .gm-stats > div:nth-child(4n + 4) dt::before { background: var(--gc-tint-4); }
+  & .gm-stats dd { margin-top: 12px; }
+
+  /* Lists: one grouped card, rows split by hairlines, numbered colour squares, arrows in a round button. */
+  & .gm-rows {
+    padding: 2px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet);
+  }
+  & .gm-rows > :last-child, & .gm-rows > :last-child > .gm-row { border-bottom: 0; }
+  & .gm-row { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 76px; }
+  & .gm-row--plain { grid-template-columns: minmax(0, 1fr) auto; }
+  & .gm-row-index {
+    align-self: center; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px;
+    background: var(--gc-tint-1); color: var(--g-ink); font: 600 .75rem/1 var(--g-mono);
+  }
+  & .gm-rows > :nth-child(4n + 2) :is(.gm-row-index), & .gm-rows > .gm-row:nth-child(4n + 2) > .gm-row-index { background: var(--gc-tint-2); }
+  & .gm-rows > :nth-child(4n + 3) :is(.gm-row-index), & .gm-rows > .gm-row:nth-child(4n + 3) > .gm-row-index { background: var(--gc-tint-3); }
+  & .gm-rows > :nth-child(4n + 4) :is(.gm-row-index), & .gm-rows > .gm-row:nth-child(4n + 4) > .gm-row-index { background: var(--gc-tint-4); }
+  & .gm-row-index:empty { visibility: hidden; }
+  & .gm-row-index svg { color: var(--g-ink); }
+  & .gm-row[data-state='current'] .gm-row-index { background: var(--g-ink); color: var(--g-lime); }
+  & .gm-row[data-state='current'] .gm-row-index::before { display: none; }
+  & .gm-row[data-state='done'] .gm-row-index { background: var(--gc-wash); color: var(--g-olive); }
+  & .gm-row[data-state='locked'] .gm-row-index { background: transparent; outline: 1px solid var(--g-line-strong); outline-offset: -1px; color: var(--g-muted); }
+  & .gm-row-arrow {
+    box-sizing: content-box; width: 16px; height: 16px; padding: 9px; border: 1px solid var(--g-line); border-radius: 50%; background: var(--gc-sheet);
+  }
+  & :is(a.gm-row, .gm-row:has(a.gm-row-cover))::before { inset: 0 calc(-1 * var(--gc-pad) + 6px); border-radius: 14px; background: var(--gc-wash); }
+  & .gm-rows > :first-child:is(a.gm-row, .gm-row:has(a.gm-row-cover))::before, & .gm-rows > :first-child > :is(a.gm-row, .gm-row:has(a.gm-row-cover))::before { top: 6px; }
+  & .gm-rows > :last-child:is(a.gm-row, .gm-row:has(a.gm-row-cover))::before, & .gm-rows > :last-child > :is(a.gm-row, .gm-row:has(a.gm-row-cover))::before { bottom: 6px; }
+  & .gm-row-action {
+    min-height: 40px; padding: 0 14px; border: 1px solid var(--g-line); border-radius: 999px; background: var(--gc-sheet);
+    text-decoration: none; font-size: .875rem;
+  }
+  & .gm-row-action:hover { border-color: var(--g-line-strong); }
+  & .gm-row-meta :is(span, small) + :is(span, small) { margin-left: 0; }
+
+  /* Small status badges inside rows (A1, "No seu plano", "Concluída"...). */
+  & .gm-row-tags { gap: 6px; }
+  & .gm-row-tags > * {
+    display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 6px; background: var(--gc-wash);
+    color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .03em;
+  }
+  & .gm-row-tags > :first-child { background: var(--g-lime); color: var(--g-ink); }
+
+  /* Round icon buttons sit on a sheet. */
+  & .gm-icon-button { border-color: var(--g-line); background: var(--gc-sheet); }
+
+  /* Segmented tabs: a tinted track, the current one is a raised white pill. */
+  & .gm-tabs, & .workspace-section-tabs {
+    display: inline-flex; max-width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--g-line); border-radius: 999px;
+    background: var(--gc-wash); overflow-x: auto; scrollbar-width: none;
+  }
+  & .gm-tabs > :is(button, a), & .workspace-section-tabs button {
+    flex: none; min-height: 40px; margin: 0; padding: 0 18px; border: 0; border-radius: 999px; color: var(--g-muted); font: 600 .875rem/1 var(--g-sans);
+  }
+  & .gm-tabs > :is(button, a):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']),
+  & .workspace-section-tabs button[aria-selected='true'] {
+    border: 0; background: var(--gc-sheet); color: var(--g-ink);
+  }
+  & .workspace-section-indicator { display: none; }
+  & .workspace-section-panel { padding-top: 26px; }
+
+  /* Folds: each is its own card. */
+  & .gm-fold {
+    padding: 0 var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet);
+  }
+  & .gm-fold + .gm-fold, & .gm-folds > .gm-fold + .gm-fold { margin-top: 10px; border-top: 1px solid var(--g-line); }
+  & .gm-fold > summary { min-height: 62px; font-size: 1.125rem; }
+  & .gm-fold > summary::after { width: 7px; height: 7px; margin-right: 4px; }
+  & .gm-fold .gm-rows { padding: 0; border: 0; border-radius: 0; }
+
+  /* Empty states: a dashed card. */
+  & .gm-empty { padding: 28px var(--gc-pad); border: 1px dashed var(--g-line-strong); border-radius: var(--gc-r); background: color-mix(in oklab, var(--gc-sheet) 50%, transparent); }
+
+  /* Choices and checks: option cards. */
+  & :is(.gm-choice, .gm-check) {
+    margin-top: 8px; padding: 16px 18px; border: 1px solid var(--g-line); border-radius: 16px; background: var(--gc-sheet);
+  }
+  & :is(.gm-choice, .gm-check):last-of-type { border-bottom: 1px solid var(--g-line); }
+  & :is(.gm-choice, .gm-check):has(input:checked) { border-color: var(--g-olive); background: color-mix(in oklab, var(--g-lime) 18%, var(--gc-sheet)); }
+  & .gm-defs { padding: 2px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-defs > div:first-child { border-top: 0; }
+  & .gm-chips button { background: var(--gc-sheet); border-color: var(--g-line); }
+
+  /* Trilhas: each level is a card head, its lessons a grouped card under it. */
+  & .gm-unit + .gm-unit { margin-top: 12px; }
+  & .gm-unit-head {
+    min-height: 78px; padding: 16px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r);
+    background: var(--gc-sheet);
+  }
+  & .gm-unit-head .gm-chevron { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--gc-wash); }
+  & .gm-unit-body { padding-top: 10px; }
+  & .gm-unit-body .gm-rows { border: 1px solid var(--g-line); }
+  & .gm-unit-more { padding: 0 4px; }
+  & .gm-exam { padding: 18px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-exam-mark { border-color: var(--g-line); background: var(--gc-tint-2); border-radius: 12px; }
+
+  /* Study surfaces (review, today, practice): a window card with three dots, like the product shots. */
+  & :is(.gm-review-exercise, .gm-today-step, .gm-practice-card) {
+    position: relative; padding: 58px var(--gc-pad) var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r);
+    background: var(--gc-sheet);
+  }
+  & :is(.gm-review-exercise, .gm-today-step, .gm-practice-card)::before {
+    content: ''; position: absolute; top: 20px; left: var(--gc-pad); width: 42px; height: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23ec8b6c'/%3E%3Ccircle cx='21' cy='5' r='5' fill='%23f1cd5c'/%3E%3Ccircle cx='37' cy='5' r='5' fill='%23a9c95a'/%3E%3C/svg%3E") no-repeat 0 0 / 42px 10px;
+    transform-origin: 5px 50%;
+  }
+  & :is(.gm-review-exercise, .gm-today-step, .gm-practice-card)::after {
+    content: ''; position: absolute; top: 46px; left: 0; right: 0; height: 1px; background: var(--g-line);
+  }
+  & .gm-practice-card > legend { float: none; position: relative; }
+  & .gm-review-exercise > .gm-tabs:first-child { position: absolute; top: 9px; right: calc(var(--gc-pad) - 10px); padding: 3px; }
+  & .gm-review-exercise > .gm-tabs:first-child > :is(button, a) { min-height: 30px; padding: 0 12px; font-size: .8125rem; }
+  & .gm-review-exercise > .gm-tabs:first-child + * { margin-top: 8px; }
+  & .gm-review-exercise .gm-prompt { font-size: clamp(30px, 6.4vw, 52px); }
+  & .gm-review-answer:not(:empty) {
+    padding: 18px 20px; border-top: 0; border-radius: 16px; background: color-mix(in oklab, var(--g-lime) 26%, var(--gc-sheet));
+  }
+  & .gm-audio { background: var(--gc-sheet); border-color: var(--g-line); }
+  & .gm-tag { padding: 6px 10px; border-radius: 999px; background: var(--gc-wash); font-size: .75rem; }
+
+  /* Grades: four coloured tiles. */
+  & .gm-grades { gap: 8px; border: 0; }
+  & .gm-grades > button, & .gm-grades > button:first-child {
+    min-height: 88px; padding: 14px 16px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in oklab, var(--gc-tint-1) 34%, var(--gc-sheet));
+  }
+  & .gm-grades > button[data-grade='0'] { background: color-mix(in oklab, var(--gc-tint-3) 40%, var(--gc-sheet)); }
+  & .gm-grades > button[data-grade='1'] { background: color-mix(in oklab, var(--gc-tint-2) 36%, var(--gc-sheet)); }
+  & .gm-grades > button[data-grade='3'] { background: color-mix(in oklab, var(--gc-tint-4) 80%, var(--gc-sheet)); }
+  & .gm-grades > button:hover:not(:disabled) { border-color: color-mix(in oklab, var(--g-ink) 22%, transparent); background-color: inherit; }
+  & .gm-grades > button[data-grade]:hover:not(:disabled) { filter: none; }
+  & .gm-grades span { color: var(--g-ink-2); }
+  & .gm-grades kbd { color: color-mix(in oklab, var(--g-ink) 35%, transparent); }
+
+  /* Hoje steps: thicker segments. */
+  & .gm-steps { gap: 6px; }
+  & .gm-steps > span { height: 6px; border-radius: 999px; background: var(--gc-wash); }
+  & .gm-steps > span::after { background: var(--g-olive); }
+  & .gm-today-passage { padding: 16px 18px; border-left: 0; border-radius: 14px; background: color-mix(in oklab, var(--g-lime) 22%, var(--gc-sheet)); }
+  & .gm-today-feedback { padding: 16px 18px; border-top: 0; border-radius: 14px; background: var(--gc-wash); }
+  & .gm-today-save { padding-top: 0; border-top: 0; }
+  & .gm-today-step > .gm-actions { margin-top: 26px; }
+}
+
+@media (max-width: 560px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .gm-grades > button:nth-child(3) { padding-left: 16px; }
+    & .gm-grades > button:nth-child(n + 3) { border-top: 1px solid transparent; }
+    & .gm-review-exercise > .gm-tabs:first-child { position: static; margin-bottom: 4px; }
+    & .gm-review-exercise > .gm-tabs:first-child + * { margin-top: 18px; }
+    & .gm-row { gap: 12px; min-height: 72px; }
+    & .gm-row-arrow { padding: 7px; }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Figures, settings and plan: grouped sheets instead of hairline ledgers
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  & .gm-figures { gap: 10px; }
+  & .gm-figures > div {
+    padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet);
+  }
+  & .gm-figures dt { display: flex; align-items: center; gap: 8px; }
+  & .gm-figures dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--gc-tint-1); }
+  & .gm-figures > div:nth-child(2) dt::before { background: var(--gc-tint-2); }
+  & .gm-figures > div:nth-child(3) dt::before { background: var(--gc-tint-3); }
+  & .gm-figures > div:nth-child(4) dt::before { background: var(--gc-tint-4); }
+
+  & .gm-settings-list { padding: 0 var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-settings-list > .gm-setting:last-child { border-bottom: 0; }
+  & .gm-setting-mark { border-radius: 999px; padding: 0 9px; background: var(--gc-wash); }
+  & .gm-plan { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+
+  /* The account area switch is a quiet text nav, so the page keeps one segmented control (its own tabs). */
+  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0 2px; border: 0; border-radius: 0; background: transparent; }
+  & .gm-account-nav.gm-tabs > a {
+    min-height: 36px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
+  }
+  & .gm-account-nav.gm-tabs > a[aria-current='page'] { background: transparent; color: var(--g-ink); }
+  & .gm-account-nav.gm-tabs > a[aria-current='page']::before {
+    content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); border: 1px solid var(--g-olive); box-sizing: border-box; flex: none;
+  }
+}
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  /* Histórico: each block is its own sheet; the figures inside sit on paper so the card keeps one surface. */
+  & .gm-blocks { gap: 12px; }
+  & .gm-blocks > :not(.gm-blocks) { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-blocks > :first-child:not(.gm-blocks) { padding-top: var(--gc-pad); border-top: 1px solid var(--g-line); }
+  & .gm-blocks > .gm-blocks { gap: 12px; }
+  & .gm-blocks :is(.gm-figures, .gm-stats) > div { border-color: transparent; background: var(--g-paper); }
+  & .gm-blocks .gm-fold { background: var(--g-paper); border-color: transparent; }
+  & .gm-portfolio-levels { border-top: 0; }
+  & .gm-portfolio-levels > li { align-items: center; }
+  & .gm-portfolio-levels > li:last-child { border-bottom: 0; }
+  & .gm-portfolio-levels strong {
+    display: grid; place-items: center; width: 34px; height: 28px; border-radius: 8px; background: var(--gc-tint-1); font-weight: 600; line-height: 1;
+  }
+  & .gm-portfolio-levels > li:nth-child(4n + 2) strong { background: var(--gc-tint-2); }
+  & .gm-portfolio-levels > li:nth-child(4n + 3) strong { background: var(--gc-tint-3); }
+  & .gm-portfolio-levels > li:nth-child(4n + 4) strong { background: var(--gc-tint-4); }
+  & .gm-date-filter + * { margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premium-theme [data-kivora-workspace='learning'] .gm .gm-figures:not(.gm-figures--two) > div:first-child { grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Trilhas (/courses): a bento instead of a column of hairlines
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  & .gc-card { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gc-card .gm-section-head { padding-bottom: 16px; }
+  & .gc-card .gm-stats > div { padding: 14px 14px 16px; background: var(--g-paper); }
+  & .gc-card .gm-note { font-size: .875rem; }
+
+  /* The next step: a dark olive card with the lime coin, the one place the eye lands. */
+  & .gc-next {
+    position: relative; overflow: hidden; margin-top: 30px; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-olive); color: var(--g-paper);
+  }
+  & .gc-next-label {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 6px; background: var(--g-lime); color: var(--g-ink);
+    font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase; transform: rotate(-1.5deg);
+  }
+  & .gc-next h2 { max-width: 20ch; margin-top: 16px; color: var(--g-paper); font: 400 clamp(26px, 5.4vw, 36px)/1.08 var(--g-serif); letter-spacing: -.025em; text-wrap: balance; }
+  & .gc-next .gm-actions { position: relative; z-index: 1; margin-top: 24px; gap: 10px 12px; }
+  & .gc-next .g-pill:not(.g-pill--ghost) { border-color: var(--g-paper); background: var(--g-paper); color: var(--g-ink); }
+  & .gc-next .g-pill:not(.g-pill--ghost):hover { border-color: var(--g-lime); background: var(--g-lime); }
+  & .gc-next :is(a, button).gm-link {
+    border-color: color-mix(in oklab, var(--g-paper) 28%, transparent); background: transparent; color: var(--g-paper);
+  }
+  & .gc-next-leaf { position: absolute; right: -18px; bottom: -26px; width: 150px; height: 150px; color: color-mix(in oklab, var(--g-lime) 22%, transparent); pointer-events: none; }
+
+  & .gc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  & .gc-grid > .gc-card { margin: 0; }
+  & .gc-grid > .gc-span { grid-column: 1 / -1; }
+
+  /* Ways to practise: three tiles with a tinted icon square. */
+  & .gc-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  & .gc-mode {
+    position: relative; display: grid; align-content: start; gap: 4px; min-height: 148px; padding: 16px; border: 1px solid var(--g-line);
+    border-radius: var(--gc-r-md); background: var(--gc-sheet); color: var(--g-ink); text-decoration: none;
+  }
+  & .gc-mode-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 12px; background: var(--gc-tint-1); }
+  & .gc-mode:nth-child(2) .gc-mode-icon { background: var(--gc-tint-2); }
+  & .gc-mode:nth-child(3) .gc-mode-icon { background: var(--gc-tint-3); }
+  & .gc-mode strong { font: 400 1.1875rem/1.2 var(--g-serif); letter-spacing: -.012em; }
+  & .gc-mode small { color: var(--g-muted); font-size: .8125rem; line-height: 1.35; }
+  & .gc-mode > svg:last-child { position: absolute; top: 16px; right: 16px; color: var(--g-muted); }
+  & .gc-mode[data-badge]::after {
+    content: attr(data-badge); position: absolute; top: 14px; right: 14px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 999px; background: var(--g-ink); color: var(--g-lime); font: 600 .6875rem/1 var(--g-mono);
+  }
+  & .gc-mode[data-badge] > svg:last-child { display: none; }
+}
+@media (max-width: 640px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .gc-grid { grid-template-columns: minmax(0, 1fr); }
+    & .gc-modes { gap: 8px; }
+    & .gc-mode { min-height: 128px; padding: 14px 12px; }
+    & .gc-mode-icon { width: 36px; height: 36px; margin-bottom: 10px; }
+    & .gc-mode strong { font-size: 1.0625rem; }
+    & .gc-mode small { font-size: .75rem; }
+    & .gc-mode > svg:last-child { top: 12px; right: 12px; }
+    & .gc-next .gm-actions > .g-pill { flex: 1 1 100%; justify-content: space-between; }
+  }
+}
+/* Small phones: three tiles get too narrow to read, so each mode becomes a row with its icon on the left. */
+@media (max-width: 430px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .gc-modes { grid-template-columns: minmax(0, 1fr); }
+    & .gc-mode { grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 0 14px; min-height: 0; padding: 14px 52px 14px 14px; }
+    & .gc-mode-icon { grid-row: span 2; margin: 0; }
+    & .gc-mode > svg:last-child, & .gc-mode[data-badge]::after { top: 50%; translate: 0 -50%; }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Blitz (entry and ranking): same objects as the rest of the app
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .blitz-overview {
+  & > * + * { margin-top: clamp(26px, 5vw, 40px); }
+  & .blitz-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px 0 10px; border: 1px solid var(--g-line);
+    border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase;
+  }
+  & .blitz-eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g-yellow); }
+  & .blitz-display { margin-top: 16px; }
+
+  /* Setup: a dark game card, the mode switch as a segmented control, the start pill in paper with the lime coin. */
+  & .blitz-setup { position: relative; overflow: hidden; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-ink); color: var(--g-paper); }
+  & .blitz-entry-modes { display: inline-flex; gap: 2px; padding: 4px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--g-paper) 10%, transparent); }
+  & .blitz-entry-modes .blitz-mode-option {
+    min-height: 38px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; color: color-mix(in oklab, var(--g-paper) 70%, transparent);
+  }
+  & .blitz-entry-modes .blitz-mode-option.blitz-mode-active { background: var(--g-paper); color: var(--g-ink); }
+  & .blitz-entry-mode-detail { margin-top: 18px; color: color-mix(in oklab, var(--g-paper) 82%, transparent); }
+  & .blitz-setup .blitz-play-cta { margin-top: 22px; border-color: var(--g-lime); background: var(--g-lime); color: var(--g-ink); }
+  & .blitz-setup .blitz-notice { color: var(--g-paper); }
+
+  & .blitz-stats { gap: 10px; padding-top: 0; border-top: 0; }
+  & .blitz-stats > div { padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet); }
+  & .blitz-stats dt { display: flex; align-items: center; gap: 8px; }
+  & .blitz-stats dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--gc-tint-2); }
+  & .blitz-stats > div:nth-child(2) dt::before { background: var(--gc-tint-3); }
+  & .blitz-stats > div:nth-child(3) dt::before { background: var(--gc-tint-1); }
+  & .blitz-stats dd { margin-top: 12px; }
+
+  & .blitz-text-link {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--g-line); border-radius: 999px;
+    background: var(--gc-sheet); text-decoration: none; font-size: .875rem;
+  }
+  & :is(.blitz-standing-list, .blitz-list-empty) {
+    margin-top: 14px; padding: 2px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet);
+  }
+  & .blitz-list-empty { padding-block: 18px; }
+  & .blitz-standing-row { align-items: center; }
+  & .blitz-standing-row:last-child { border-bottom: 0; }
+  & .blitz-standing-place {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--gc-wash);
+    color: var(--g-ink); font: 600 .75rem/1 var(--g-mono);
+  }
+  & .blitz-standing-row:nth-child(1) .blitz-standing-place { background: var(--gc-tint-2); }
+  & .blitz-standing-row:nth-child(2) .blitz-standing-place { background: var(--gc-tint-4); }
+  & .blitz-standing-row:nth-child(3) .blitz-standing-place { background: var(--gc-tint-3); }
+  & .blitz-standing-row[data-current='true'] .blitz-standing-place { background: var(--g-ink); color: var(--g-lime); }
+
+  & .blitz-entry-guide { padding: 0 var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet); }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Motion: cards land in a short cascade, lift under the pointer and press in. Transform and opacity only.
+ * ------------------------------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .gm-eyebrow { animation: gc-badge .7s var(--g-spring) backwards; }
+    /* Tiles, cards and rows rise as they scroll into view through gmMotion (WAAPI + IntersectionObserver), not here. */
+    & .gc-next { animation: gc-land .7s var(--g-ease) .08s backwards; }
+    & .gc-next-label { animation: gc-sticker .8s var(--g-spring) .45s backwards; }
+    & :is(.gm-review-exercise, .gm-today-step, .gm-practice-card)::before { animation: gc-dots .6s var(--g-spring) .2s backwards; }
+
+    & :is(.gc-mode, .gm-stats > div, .gm-unit-head, .gm-exam, .gm-fold, .gm-choice) { transition: transform .35s var(--g-ease); }
+    & :is(.gc-mode, .gm-unit-head):active { transform: scale(.98); transition-duration: .12s; }
+    & .gm-row-index { transition: transform .45s var(--g-spring); }
+    & .gm-row-arrow { transition: transform .35s var(--g-ease), background-color .2s var(--g-ease), color .2s var(--g-ease), border-color .2s var(--g-ease); }
+    & .gc-mode-icon { transition: transform .45s var(--g-spring); }
+    & :is(.g-pill, .product-primary):not(.g-pill--ghost) > svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-move-right):last-child { transition: transform .4s var(--g-spring); }
+    & .gm-unit-head .gm-chevron { transition: transform .35s var(--g-ease); }
+
+    @media (hover: hover) {
+      & :is(.gc-mode, .gm-stats > div, .gm-unit-head):hover { transform: translate3d(0, -3px, 0); }
+      & .gc-mode:hover .gc-mode-icon { transform: rotate(-8deg) scale(1.06); }
+      & :is(a.gm-row, .gm-row:has(a.gm-row-cover)):hover .gm-row-index { transform: translate3d(4px, 0, 0) rotate(-6deg); }
+      & :is(a.gm-row, .gm-row:has(a.gm-row-cover)):hover .gm-row-arrow { border-color: var(--g-ink); background: var(--g-ink); color: var(--g-lime); transform: translate3d(3px, 0, 0); }
+      & :is(.g-pill, .product-primary):not(.g-pill--ghost):hover > svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-move-right):last-child { transform: translate3d(3px, 0, 0) rotate(-12deg); }
+    }
+  }
+  :root:active-view-transition .premium-theme [data-kivora-workspace='learning'] .gm :is(.gm-eyebrow, .gc-next, .gc-next-label) { animation-play-state: paused; }
+}
+@keyframes gc-land { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); } }
+@keyframes gc-badge { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.92); } }
+@keyframes gc-sticker { from { opacity: 0; transform: rotate(-14deg) scale(.6); } }
+@keyframes gc-dots { from { opacity: 0; transform: scale(.4); } }
