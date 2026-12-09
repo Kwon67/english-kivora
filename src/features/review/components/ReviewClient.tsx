@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Plus, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Plus, RotateCcw, X } from 'lucide-react'
 import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -38,7 +38,23 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const pool = active ? [...(packCardsByPackId[active.pack_id] ?? []), ...initialDueCards.map(item => item.cards)].filter(card => card.id !== active.card_id).map(card => card.english_phrase || card.en || '').filter(Boolean) : []
   const challenge = active ? buildClozeChallenge(active.cards.english_phrase || '', pool) : null
   const isCloze = mode === 'cloze' && Boolean(challenge)
-  const allGapsFilled = Boolean(challenge?.answers.every((_, index) => selected[index]))
+  // Completar frase alternates: two cards with words to pick (banana peels among them), then one to write.
+  const clozeFormat: 'pick' | 'write' = completed % 3 === 2 ? 'write' : 'pick'
+  const isWrite = isCloze && clozeFormat === 'write'
+  const allGapsFilled = Boolean(challenge?.answers.every((_, index) => selected[index]?.trim()))
+  const sameWord = (typed: string | null | undefined, answer: string) => (typed ?? '').trim().replace(/[’`]/g, "'").toLowerCase() === answer.replace(/[’`]/g, "'").toLowerCase()
+  const fellForTrap = Boolean(challenge && !isWrite && selected.some(word => word && challenge.traps.includes(word)))
+  const typedWrong = isWrite && challenge ? challenge.answers.map((answer, index) => ({ answer, typed: selected[index]?.trim() || '' })).filter(item => !sameWord(item.typed, item.answer)) : []
+  function confirmCloze() {
+    if (!challenge || !allGapsFilled || !ready || revealed) return
+    setOutcome(challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer) ? 'correct' : 'wrong')
+    setRevealed(true)
+  }
+  function typeWord(index: number, value: string) {
+    if (!challenge || revealed || saving || !ready) return
+    setSelected(challenge.answers.map((_, gap) => gap === index ? value : selected[gap] ?? null))
+    setActiveGap(index)
+  }
   useGSAP(() => {
     if (!revealed || !reviewRoot.current) return
     const media = gsap.matchMedia()
@@ -180,14 +196,29 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       <ProductMotion motionKey={`${active.card_id}-${isCloze}`} className="gm-review-card" subtle>
         <div className="gm-review-meta"><span className="gm-tag" data-tone={active.isNew ? 'new' : 'review'}>{tag}</span>{(!isCloze || revealed) && <AudioButton url={active.cards.audio_url} fallbackText={active.cards.english_phrase} autoPlay={false} className="gm-audio" />}</div>
         {isCloze && challenge ? <>
-          <p className="gm-prompt-label">Complete a frase original</p>
+          <p className="gm-prompt-label">{isWrite ? 'Escreva o que falta na frase' : 'Complete a frase original'}</p>
           <p className="gm-review-hint">{active.cards.portuguese_translation}</p>
           <h2 className="gm-prompt gm-cloze" lang="en" aria-live="polite" aria-atomic="true">{challenge.answers.map((answer, index) => <Fragment key={index}>
             {challenge.segments[index]}
-            {revealed ? <span className="gm-blank">{answer}</span> : <button type="button" className="gm-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
+            {revealed ? <span className="gm-blank">{answer}</span> : isWrite ? <label htmlFor={`gc-write-${index}`} className="gm-blank" data-filled={selected[index]?.trim() ? true : undefined}>{selected[index]?.trim() || '____'}</label> : <button type="button" className="gm-blank" aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}: ${selected[index] || 'vazia'}`} aria-pressed={activeGap === index} disabled={saving || !ready} onClick={() => setActiveGap(index)}>{selected[index] || '____'}</button>}
           </Fragment>)}{challenge.segments[challenge.answers.length]}</h2>
-          <div className="gm-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={revealed || saving || !ready} onClick={() => chooseWord(option)}>{option}</button>)}</div>
-          <p className="gm-review-instruction" aria-live="polite">{revealed ? outcome === 'correct' ? 'Muito bem! Você completou a frase.' : `Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.` : allGapsFilled ? 'Tudo preenchido. Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : `Escolha uma palavra para a lacuna ${activeGap + 1} de ${challenge.answers.length}. Toque numa lacuna para editá-la.`}</p>
+          {revealed ? <div className="gc-feedback" data-tone={outcome === 'correct' ? 'correct' : 'wrong'} aria-live="polite">
+            <span className="gc-feedback-coin" aria-hidden="true">{outcome === 'correct' ? <Check size={18} strokeWidth={2.2} /> : <RotateCcw size={17} strokeWidth={2} />}</span>
+            <p><strong>{outcome === 'correct' ? isWrite ? 'Escreveu certinho!' : 'Muito bem!' : fellForTrap ? 'Era casca de banana.' : 'Quase lá.'}</strong>{outcome === 'correct' ? 'Você completou a frase. Agora diga quando ela deve voltar.' : typedWrong.length ? `Você escreveu ${typedWrong.map(item => `“${item.typed}”, o certo é “${item.answer}”`).join('; ')}. Escolha “De novo” pra treinar outra vez.` : fellForTrap ? 'A palavra parecia certa, mas não é. A frase corrigida está acima. Escolha “De novo” pra treinar outra vez.' : 'Confira a frase corrigida acima. Escolha “De novo” para praticá-la outra vez.'}</p>
+          </div> : <div className="gc-tray" data-format={clozeFormat}>
+            <div className="gc-tray-head">
+              <span className="gc-tray-label">{isWrite ? 'Escreva a palavra' : allGapsFilled ? 'Tudo preenchido' : 'Escolha a palavra'}</span>
+              <span className="gc-tray-count">{isWrite ? challenge.answers.length === 1 ? 'Sem opções' : `${challenge.answers.length} lacunas` : `Lacuna ${activeGap + 1} de ${challenge.answers.length}`}</span>
+            </div>
+            {isWrite ? <div className="gc-write">{challenge.answers.map((answer, index) => <label key={index} className="gc-write-field">
+              <span className="gc-key" aria-hidden="true">{index + 1}</span>
+              <input id={`gc-write-${index}`} type="text" lang="en" inputMode="text" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint={index === challenge.answers.length - 1 ? 'done' : 'next'}
+                aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}`} placeholder={`${answer[0]}${' _'.repeat(Math.max(0, answer.length - 1))}`} value={selected[index] ?? ''} disabled={saving || !ready}
+                onChange={event => typeWord(index, event.target.value)}
+                onKeyDown={event => { if (event.key !== 'Enter') return; event.preventDefault(); const next = document.getElementById(`gc-write-${index + 1}`); if (next) next.focus(); else confirmCloze() }} />
+            </label>)}</div> : <div className="gm-chips gc-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map((option, index) => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={saving || !ready} onClick={() => chooseWord(option)}><span className="gc-key" aria-hidden="true">{selected.includes(option) ? <Check size={12} strokeWidth={2.6} /> : String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}</div>}
+            <p className="gm-review-instruction" aria-live="polite">{isWrite ? 'A dica mostra a primeira letra e o tamanho. Maiúsculas não contam.' : allGapsFilled ? 'Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : 'Cuidado: tem palavra parecida de propósito.'}</p>
+          </div>}
         </> : <>
           <p className="gm-prompt-label">Como você diria em português?</p>
           <h2 className="gm-prompt" lang="en">{active.cards.english_phrase}</h2>
@@ -199,7 +230,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
         {revealed ? <>
           <div className="gm-grades">{grades.map((grade, index) => <button key={grade.value} type="button" disabled={saving || !ready || !isGradeAllowedAfterPractice(grade.value, outcome)} onClick={() => void rate(grade.value)} data-grade={index}><strong>{grade.label}</strong><span>{formatMinutesEstimate(scheduleReview(grade.value, toSchedulingState(active)).intervalMinutes)}</span><kbd aria-hidden="true">{index + 1}</kbd></button>)}</div>
           <p className="gm-review-save" role="status">{saving ? 'Salvando resposta…' : 'Sua resposta define quando esta palavra volta.'}</p>
-        </> : isCloze && challenge ? <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready || !allGapsFilled} onClick={() => { setOutcome(challenge.answers.every((answer, index) => selected[index] === answer) ? 'correct' : 'wrong'); setRevealed(true) }}>Confirmar resposta <ArrowRight size={18} aria-hidden="true" /></button> : <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready} onClick={() => setRevealed(true)}>Mostrar resposta <ArrowRight size={18} aria-hidden="true" /></button>}
+        </> : isCloze && challenge ? <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready || !allGapsFilled} onClick={confirmCloze}>Confirmar resposta <ArrowRight size={18} aria-hidden="true" /></button> : <button ref={revealButton} type="button" className="g-pill gm-review-reveal" disabled={!ready} onClick={() => setRevealed(true)}>Mostrar resposta <ArrowRight size={18} aria-hidden="true" /></button>}
         {error && <div className="gm-review-error" role="alert"><p>{error}</p><button type="button" className="gm-link" onClick={() => window.location.reload()}>Recarregar</button></div>}
       </div>
     </section>

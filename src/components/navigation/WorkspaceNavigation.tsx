@@ -99,18 +99,16 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
       </div>
     </nav>}
     <SheetContent side="right" data-workspace={workspace} className="workspace-navigation-sheet"
-      showCloseButton={admin}
+      showCloseButton={false}
       onCloseAutoFocus={event => { event.preventDefault(); drawerTrigger.current?.focus() }}>
       <SheetHeader>
         <SheetTitle>{admin ? 'Administração' : 'Seu espaço'}</SheetTitle>
         <SheetDescription>
-          {!admin && currentDestination ? `Página atual · ${currentDestination.label}` : 'Escolha uma área para continuar.'}
+          {currentDestination ? `Página atual · ${currentDestination.label}` : 'Escolha uma área'}
         </SheetDescription>
-        {!admin && (
-          <SheetClose className="learner-menu-close" aria-label="Fechar menu">
-            <X size={19} aria-hidden="true" />
-          </SheetClose>
-        )}
+        <SheetClose className="learner-menu-close" aria-label="Fechar menu">
+          <X size={19} aria-hidden="true" />
+        </SheetClose>
       </SheetHeader>
       <nav aria-label="Todas as áreas" className="workspace-navigation-groups">
         {groups.map(group => (
@@ -123,11 +121,9 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
                 return (
                   <li key={item.href}>
                     <WorkspaceLink href={item.href} className="workspace-menu-destination" aria-current={active ? 'page' : undefined} onNavigate={() => navigate(item)}>
-                      {admin ? <Icon size={20} strokeWidth={1.5} aria-hidden="true" /> : (
-                        <span className="learner-menu-icon"><Icon size={19} strokeWidth={1.6} aria-hidden="true" /></span>
-                      )}
+                      <span className="learner-menu-icon"><Icon size={19} strokeWidth={1.6} aria-hidden="true" /></span>
                       <span><strong>{item.label}</strong>{item.description && <small>{item.description}</small>}</span>
-                      {!admin && active ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
+                      {active ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
                     </WorkspaceLink>
                   </li>
                 )
@@ -136,7 +132,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
           </section>
         ))}
       </nav>
-      {isAdmin && <WorkspaceLink className="workspace-switch-link" href={switchHref} onNavigate={() => setDrawerOpen(false)}><ArrowLeftRight size={18} />{switchLabel}<ChevronRight size={15} /></WorkspaceLink>}
+      {isAdmin && <WorkspaceLink className="workspace-switch-link" href={switchHref} onNavigate={() => setDrawerOpen(false)}><span className="learner-menu-icon" aria-hidden="true"><ArrowLeftRight size={18} /></span><span>{switchLabel}</span><ChevronRight size={15} aria-hidden="true" /></WorkspaceLink>}
     </SheetContent>
   </Sheet>
 }
