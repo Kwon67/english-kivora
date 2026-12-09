@@ -61,8 +61,8 @@
   & .kh-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
   & .kh-bars > li { display: grid; grid-template-rows: auto 112px auto; justify-items: center; gap: 6px; min-width: 0; }
   & .kh-bar { position: relative; overflow: hidden; width: 100%; max-width: 34px; height: 100%; border-radius: 10px; background: var(--gc-wash); }
-  & .kh-bar > span { position: absolute; inset: 0; border-radius: inherit; background: var(--g-olive); transform-origin: center bottom; }
-  & .kh-bars > li[data-today] .kh-bar > span { background: var(--g-ink); }
+  & .kh-bar > span { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in oklab, var(--g-olive) 48%, var(--gc-wash)); transform-origin: center bottom; }
+  & .kh-bars > li[data-today] .kh-bar > span { background: var(--g-olive); }
   & .kh-bars > li[data-empty] .kh-bar > span { background: var(--g-line-strong); }
   & .kh-bar-count { color: var(--g-ink-2); font: 600 .6875rem/1 var(--g-mono); font-variant-numeric: tabular-nums; }
   & .kh-bars > li[data-empty] .kh-bar-count { color: var(--g-muted); opacity: .6; }

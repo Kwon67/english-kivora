@@ -205,8 +205,12 @@ export default async function HomePage({
 
   // Today's plan: lessons on today's list plus the review work (reviewed today + still due).
   const reviewedToday = reviewStats.dailyCardsReviewed
-  const dailyTotal = assignments.length + reviewedToday + reviewStats.totalDue
-  const dailyDone = completedCount + reviewedToday
+  // Today's plan: lessons dated today plus any still open from before, never the whole history of assignments.
+  const todaysAssignments = assignments.filter(assignment =>
+    assignment.assigned_date === today || (assignment.assigned_date < today && !isAssignmentCompleted(assignment.status)))
+  const todaysDone = todaysAssignments.filter(assignment => isAssignmentCompleted(assignment.status)).length
+  const dailyTotal = todaysAssignments.length + reviewedToday + reviewStats.totalDue
+  const dailyDone = todaysDone + reviewedToday
   const dailyPercent = percent(dailyDone, dailyTotal)
 
   const quests = questsResult.data || []
