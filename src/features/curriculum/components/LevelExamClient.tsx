@@ -13,6 +13,7 @@ import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import type { PublicExamQuestion } from '@/features/curriculum/lib/levelExam'
 import AudioButton from '@/components/ui/AudioButton'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
+import { stagger } from '@/lib/stagger'
 
 type LevelExamClientProps = {
   level: LearnerCefrLevel
@@ -232,7 +233,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
             />
           </div>
         ) : (
-          <fieldset className="gm-choices gm-quiz-choices" disabled={isPending}>
+          <fieldset className="gm-choices gm-quiz-choices" disabled={isPending} {...stagger({ delay: 80, step: 55 })}>
             <legend className="sr-only">Alternativas</legend>
             {question.options?.map((option, index) => (
               <label key={option} className="gm-choice">

@@ -2,6 +2,7 @@
 
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
@@ -369,6 +370,8 @@ export default function ReviewClient({
 
     void import('canvas-confetti').then(({ default: confetti }) => {
       if (disposed) return
+      // Follow-through: the marked word of the title bounces and rings spread from it.
+      burstFollowThrough({ target: document.querySelector('.gm-guided .gm-display em') })
       interval = window.setInterval(() => {
         const remaining = animationEnd - Date.now()
         if (remaining <= 0) {

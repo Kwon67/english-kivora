@@ -7,6 +7,7 @@ import { getPackLockReason, type LevelGate } from '@/features/learning/lib/level
 import { useRef, useState } from 'react'
 import { groupPacksByLevel } from '@/features/cards/lib/packFolders'
 import { filtrarPacks, listarCategorias } from '@/features/explore/lib/packFiltering'
+import { stagger } from '@/lib/stagger'
 
 type PackRow = {
   id: string
@@ -134,7 +135,7 @@ export default function SkillTree({
 
       <details className="gm-fold gm-catalog-themes">
         <summary>Filtrar por tema{categoria && <span className="gm-head-meta">{categoria}</span>}</summary>
-        <div className="gm-filter-chips">
+        <div className="gm-filter-chips" {...stagger({ variant: 'pop', delay: 80, step: 35, max: 10 })}>
           <button type="button" onClick={() => setCategoria(null)} aria-pressed={categoria === null}>Todos os temas</button>
           {categorias.map((item) => (
             <button key={item.name} type="button" onClick={() => setCategoria(categoria === item.name ? null : item.name)} aria-pressed={categoria === item.name}>

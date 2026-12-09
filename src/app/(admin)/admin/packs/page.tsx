@@ -25,6 +25,7 @@ import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
 import PacksHeader from './PacksHeader'
 import { fieldClass, fieldLabel } from '@/features/admin/lib/adminPacksUi'
 import { ArrowRight, Check, ListPlus, Lock, Package, PackagePlus, Plus, Sprout, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play, Users } from 'lucide-react'
+import { stagger } from '@/lib/stagger'
 
 type PendingDeleteAction =
   | { type: 'pack'; id: string; name: string }
@@ -891,7 +892,7 @@ export default function PacksPage() {
               <span className="gc-assign-num" aria-hidden="true">02</span>
               <fieldset className="gc-assign-body gc-assign-modes">
                 <legend className="gc-assign-title">Quem pode usar</legend>
-                <div className="gc-assign-mode-grid gc-tool-two">
+                <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
                   <label className="gc-assign-mode" data-on={newPackVisibility === 'public' || undefined}>
                     <input type="radio" name="visibility" value="public" checked={newPackVisibility === 'public'} onChange={() => setNewPackVisibility('public')} className="sr-only" />
                     <span className="gc-assign-mode-icon" aria-hidden="true"><Users size={18} strokeWidth={1.7} /></span>
@@ -983,7 +984,7 @@ export default function PacksPage() {
               <span className="gc-assign-num" aria-hidden="true">02</span>
               <fieldset className="gc-assign-body gc-assign-modes">
                 <legend className="gc-assign-title">Para onde vão</legend>
-                <div className="gc-assign-mode-grid gc-tool-two">
+                <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
                   <label className="gc-assign-mode" data-on={importMode === 'new' || undefined}>
                     <input type="radio" name="import_mode" value="new" checked={importMode === 'new'} onChange={() => setImportMode('new')} className="sr-only" />
                     <span className="gc-assign-mode-icon" aria-hidden="true"><PackagePlus size={18} strokeWidth={1.7} /></span>

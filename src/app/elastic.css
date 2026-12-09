@@ -1,0 +1,12 @@
+/* Elastic switching (src/lib/elastic.ts). While the pill travels, the old and the new option hand their fill to it. */
+.k-elastic-pill {
+  position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+  transform-origin: 0 50%; will-change: transform;
+}
+[data-elastic-hold] {
+  border-color: transparent !important; background-color: transparent !important; box-shadow: none !important;
+  transition-property: color, opacity, transform !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-elastic-pill { display: none; }
+}

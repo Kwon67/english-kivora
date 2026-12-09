@@ -1,0 +1,8 @@
+/* Follow-through rings behind confetti bursts (src/lib/celebrate.ts). Solid lines, transform and opacity only. */
+.k-burst-ring {
+  position: fixed; z-index: 99; box-sizing: border-box; border: 2px solid; border-radius: 50%;
+  pointer-events: none; opacity: 0; will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-burst-ring { display: none; }
+}

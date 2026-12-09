@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { Check, X, ArrowRight } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
@@ -86,6 +87,8 @@ export default function MultipleChoice({
       shapes: ['circle', 'square'],
       origin: { x: 0.5, y: 0.58 },
     })
+    // The rings start at the chosen answer, which bounces once.
+    burstFollowThrough({ origin: { x: 0.5, y: 0.58 }, target: root.current?.querySelector('[aria-pressed="true"]') })
   }, [])
 
   const handleCheck = useCallback(() => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Eye, ThumbsDown, ThumbsUp, ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Card } from '@/types/database.types'
@@ -62,6 +63,7 @@ export default function Flashcard({
       origin: { y: 0.6 },
       colors: CELEBRATION_COLORS,
     })
+    burstFollowThrough({ origin: { y: 0.6 } })
   }
 
   const handleFlip = useCallback(() => {

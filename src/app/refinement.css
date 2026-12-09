@@ -390,9 +390,8 @@
   .sheet-motion-panel[data-state='closed'] { animation-duration: 300ms; }
   .sheet-motion-overlay[data-state='open'] { animation-duration: 360ms; }
   .sheet-motion-overlay[data-state='closed'] { animation-duration: 300ms; }
-  .workspace-navigation-sheet[data-state='open'] .workspace-navigation-groups section { animation: kivora-menu-item-in 460ms cubic-bezier(.22,1,.36,1) 140ms both; }
-  .workspace-navigation-sheet[data-state='open'] .workspace-navigation-groups section:nth-child(2) { animation-delay: 210ms; }
-  .workspace-navigation-sheet[data-state='open'] .workspace-navigation-groups section:nth-child(3) { animation-delay: 280ms; }
+  /* Each heading and its card lead the group in; the destinations inside cascade through data-stagger (src/app/stagger.css). */
+  .workspace-navigation-sheet[data-state='open'] .workspace-navigation-groups section > :is(h2, ul) { animation: kivora-menu-item-in 460ms cubic-bezier(.22,1,.36,1) var(--stagger-delay, 140ms) both; }
   :is(.workspace-navigation-link,.workspace-dock-link,.workspace-account-trigger,.workspace-menu-destination) { transition: background-color 180ms, color 180ms, scale 180ms; }
   :is(.workspace-navigation-link,.workspace-dock-link,.workspace-account-trigger,.workspace-menu-destination):active { scale: .96; }
   .study-grades button:active,.product-primary:active,.review-cloze-options button:active { scale: .96; }

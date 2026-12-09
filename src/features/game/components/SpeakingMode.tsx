@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Mic, MicOff, Check, X, RefreshCw } from 'lucide-react'
 import type { Card } from '@/types/database.types'
@@ -477,6 +478,7 @@ export default function SpeakingMode({
             origin: { y: 0.7 },
             colors: CELEBRATION_COLORS,
           })
+          burstFollowThrough({ origin: { y: 0.7 } })
         })
       }
       feedback.success()

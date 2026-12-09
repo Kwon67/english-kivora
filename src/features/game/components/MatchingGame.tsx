@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useMemo, useState } from 'react'
 import { Check, Puzzle } from 'lucide-react'
 import { shuffleArrayDeterministic } from '@/lib/utils'
@@ -73,6 +74,7 @@ export default function MatchingGame({
       origin: { y: 0.5 },
       colors: CELEBRATION_COLORS,
     })
+    burstFollowThrough({ origin: { y: 0.5 } })
   }
 
   function handleSelect(item: MatchItem) {
@@ -112,6 +114,7 @@ export default function MatchingGame({
               origin: { y: 0.6 },
               colors: CELEBRATION_COLORS,
             })
+            burstFollowThrough({ origin: { y: 0.6 } })
           }
           onFinish()
         }, 1000)

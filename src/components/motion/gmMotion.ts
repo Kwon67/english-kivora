@@ -8,12 +8,23 @@
  * - Rows, folds and blocks rise in a short cascade as they scroll into view.
  * - Numbers count up from zero the first time they are seen.
  * - Meters and skill bars draw from the left.
+ * - Children of a `data-stagger="view"` container (see `@/lib/stagger`) cascade the same way, anywhere in the
+ *   workspace, with the container's own variant, step and delay.
  */
+
+import { staggerDelay, type StaggerVariant } from '@/lib/stagger'
 
 const EASE = 'cubic-bezier(.16, 1, .3, 1)'
 const RISE = '.gm :is(.gm-row, .gm-word, .gm-session-row, .gm-mypack, .gm-fold, .gm-empty, .gm-figures > div, .gm-stats > div, .gm-blocks > *, .gm-portfolio-levels > li, .gm-error, .gm-sense, .gm-preview > li, .gm-choice, .gm-level-value, .gm-setting, .gm-ob-option, .gm-ob-answer, .gm-ob-pick, .gm-ob-list > li, .gc-grid > *, .gc-mode, .gm-unit-head, .gm-exam, .gm-plan, .gc-assign-step)'
 const COUNT = '.gm :is(.gm-stats dd, .gm-figures dd, .gm-level-value, .gm-row-score, .gm-tally strong)'
 const DRAW = '.gm :is(.gm-meter > span, .gm-skill-fill, .gm-split > span)'
+const VIEW = '[data-stagger="view"] > *'
+const ALL = `${RISE}, ${COUNT}, ${DRAW}, ${VIEW}`
+const FROM: Record<StaggerVariant, Keyframe> = {
+  rise: { opacity: 0, transform: 'translate3d(0, 14px, 0)' },
+  pop: { opacity: 0, transform: 'translate3d(0, 6px, 0) scale(.9)' },
+  slide: { opacity: 0, transform: 'translate3d(18px, 0, 0)' },
+}
 const NUMBER = /^(\d{1,3}(?:\.\d{3})+|\d+)(\s*)$/
 
 type Cleanup = () => void
@@ -23,6 +34,14 @@ function isEntering(element: Element) {
   // otherwise it is already on screen and moving it again would flicker.
   const section = element.closest('.gm > *')
   return Boolean(section?.getAnimations().some((animation) => animation.playState === 'running' || animation.playState === 'paused'))
+}
+
+function ancestorEntering(element: Element, root: Element) {
+  // Outside `.gm` there is no single page section to ask, so any ancestor still in its CSS entrance counts.
+  for (let node = element.parentElement; node && node !== root; node = node.parentElement) {
+    if (node.getAnimations().some((animation) => !(animation instanceof CSSTransition) && (animation.playState === 'running' || animation.playState === 'paused'))) return true
+  }
+  return false
 }
 
 function countUp(element: Element, delay: number, frames: Set<number>, restores: Set<() => void>) {
@@ -78,7 +97,16 @@ export function setupGmMotion(root: HTMLElement): Cleanup {
     let step = 0
     for (const element of items) {
       const delay = Math.min(step, 9) * 55
-      if (element.matches(RISE)) {
+      if (element.matches(VIEW)) {
+        const container = element.parentElement
+        const variant = (container?.getAttribute('data-stagger-variant') ?? 'rise') as StaggerVariant
+        play(element, [FROM[variant] ?? FROM.rise, { opacity: 1, transform: 'none' }], {
+          duration: 640,
+          delay: staggerDelay(container, step) + (ancestorEntering(element, root) ? 140 : 0),
+          easing: variant === 'pop' ? 'cubic-bezier(.34, 1.56, .64, 1)' : EASE,
+        })
+        step += 1
+      } else if (element.matches(RISE)) {
         play(element, [{ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, { opacity: 1, transform: 'none' }], {
           duration: 720,
           delay: delay + (isEntering(element) ? 140 : 0),
@@ -107,10 +135,12 @@ export function setupGmMotion(root: HTMLElement): Cleanup {
   )
 
   const watch = (container: Element) => {
-    const found = [container, ...container.querySelectorAll(`${RISE}, ${COUNT}, ${DRAW}`)]
+    const found = [container, ...container.querySelectorAll(ALL)]
     for (const element of found) {
-      if (seen.has(element) || !element.matches(`${RISE}, ${COUNT}, ${DRAW}`)) continue
+      if (seen.has(element) || !element.matches(ALL)) continue
       if (element.closest('details:not([open]), [hidden], [data-product-motion]')) continue
+      // Children of a data-stagger="mount" container already have their CSS entrance.
+      if (element.closest('[data-stagger="mount"] > *')) continue
       seen.add(element)
       const rect = element.getBoundingClientRect()
       const inView = rect.width > 0 && rect.top < innerHeight && rect.bottom > 0
@@ -119,7 +149,8 @@ export function setupGmMotion(root: HTMLElement): Cleanup {
         continue
       }
       // On screen already: join the page's own entrance now, before the next paint, or stay put.
-      if (isEntering(element) && !element.contains(document.activeElement)) batch.push(element)
+      const entering = element.matches(VIEW) ? ancestorEntering(element, root) : isEntering(element)
+      if (entering && !element.contains(document.activeElement)) batch.push(element)
     }
     if (batch.length) {
       if (flush) cancelAnimationFrame(flush)

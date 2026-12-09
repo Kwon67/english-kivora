@@ -2,6 +2,7 @@
 
 import { publicFonts } from '@/components/public/publicFonts'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -18,6 +19,7 @@ import { BLITZ_NOTABLE_SCORE } from '@/features/blitz/lib/blitzScoring'
 import { blitzKicker, blitzPrimaryBtn, blitzSoftBtn } from '@/features/blitz/lib/blitzUi'
 import { getBlitzStudyRecommendation } from '@/features/blitz/lib/blitzRecommendation'
 import { getUniqueBlitzMissCardIds, type BlitzMiss } from '@/features/blitz/lib/blitzMisses'
+import { stagger } from '@/lib/stagger'
 
 const QUEST_LABELS: Record<string, string> = {
   any_session: 'Missão diária concluída',
@@ -195,6 +197,7 @@ export default function BlitzResult({
         origin: { y: 0.65 },
         colors: CELEBRATION_COLORS,
       })
+      burstFollowThrough({ origin: { y: 0.65 }, target: document.querySelector('.blitz-result-count') })
     })
     return () => {
       cancelled = true
@@ -232,7 +235,7 @@ export default function BlitzResult({
       </header>
 
       <div className="blitz-result-body" tabIndex={0} role="region" aria-label="Detalhes da partida">
-        <dl className="blitz-result-metrics">
+        <dl className="blitz-result-metrics" {...stagger({ variant: 'pop', delay: 180, step: 80 })}>
           <div><dt>Pontuação</dt><dd><BlitzCountUpNumber value={score} duration={0.35} /></dd></div>
           <div><dt>Melhor combo</dt><dd>{maxCombo}</dd></div>
           <div><dt>Recorde</dt><dd>{personalBest}</dd></div>
@@ -344,7 +347,7 @@ export default function BlitzResult({
         {rewardMessages.length > 0 && (
           <section className="blitz-result-rewards">
             <h2>Conquistas da partida</h2>
-            <ul>
+            <ul {...stagger({ delay: 420, step: 60 })}>
               {rewardMessages.map((message) => (
                 <li key={message}><CheckCircle2 size={15} aria-hidden="true" />{message}</li>
               ))}

@@ -1,6 +1,7 @@
 'use client'
 
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect } from 'react'
 import { Check, Minus, X } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
@@ -75,6 +76,7 @@ export default function TypingMode({
       origin: { y: 0.7 },
       colors: CELEBRATION_COLORS,
     })
+    burstFollowThrough({ origin: { y: 0.7 } })
   }, [])
 
   const handleSubmit = useCallback(
