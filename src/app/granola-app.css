@@ -338,10 +338,10 @@ html:has([data-kivora-workspace='admin']) body.premium-theme,
 html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; color: #1d2019; }
 
 /* Loading skeleton inside the app: white window sheets on the paper, bars in the landing's line tone. */
-.premium-theme [data-kivora-workspace='learning'] .workspace-loading-surface {
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .workspace-loading-surface {
   background: var(--g-sheet); border: 1px solid var(--g-line); border-radius: 22px; corner-shape: round;
-  box-shadow: 0 2px 0 rgb(29 32 25 / .03), 0 24px 48px -36px rgb(29 32 25 / .4);
+  box-shadow: none;
 }
-.premium-theme [data-kivora-workspace='learning'] .skeleton-block { background-color: #efede4; corner-shape: round; }
-.premium-theme [data-kivora-workspace='learning'] .workspace-loading-surface .skeleton-block { background-color: #f1efe5; }
-.premium-theme [data-kivora-workspace='learning'] .skeleton-block::after { background: var(--g-lime-soft); }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .skeleton-block { background-color: #efede4; corner-shape: round; }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .workspace-loading-surface .skeleton-block { background-color: #f1efe5; }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .skeleton-block::after { background: var(--g-lime-soft); }

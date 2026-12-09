@@ -73,7 +73,7 @@
 .assessment-option:has(input:checked) { background: var(--brand-highlight); }
 .assessment-option:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .assessment-option:has(input:disabled) { cursor: default; }
-.assessment-input:focus-visible { border-color: var(--kivora-ink); }
+.assessment-input:focus-visible { border-color: var(--focus-ring); }
 
 .assessment-actions,
 .activity-actions {
