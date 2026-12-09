@@ -23,8 +23,8 @@ import type { Pack, Card } from '@/types/database.types'
 import { groupPacksByFolder } from '@/features/cards/lib/packFolders'
 import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
 import PacksHeader from './PacksHeader'
-import { AdminBadge, accentBadge, fieldClass, fieldLabel, ghostBtn, iconClass, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider, adminPacksChoiceCard, adminPacksChoiceCardActive, adminPacksChoiceCardIdle, adminPacksImportDropzone } from '@/features/admin/lib/adminPacksUi'
-import { Package, Plus, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play } from 'lucide-react'
+import { fieldClass, fieldLabel } from '@/features/admin/lib/adminPacksUi'
+import { ArrowRight, Check, ListPlus, Lock, Package, PackagePlus, Plus, Sprout, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play, Users } from 'lucide-react'
 
 type PendingDeleteAction =
   | { type: 'pack'; id: string; name: string }
@@ -44,6 +44,7 @@ export default function PacksPage() {
     setShowNewPack(view === "novo")
     setContentView(view === "audio" ? "audio" : "biblioteca")
   }
+  const [newPackVisibility, setNewPackVisibility] = useState<'public' | 'private'>('public')
   const [showNewPack, setShowNewPack] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -720,74 +721,68 @@ export default function PacksPage() {
           />
         </AdminMotionSection></div>{activePack && (
           <AdminMotionSection><button type="button" className="workspace-back-button" onClick={() => setSelectedPack(null)}>← Voltar à biblioteca</button>
-            <div ref={selectedPackDetailRef}>
-            <div className={`${styles.flushPanel} space-y-6 p-4 sm:p-5 lg:p-6`}>
-          <div className={`flex flex-col items-start justify-between gap-5 pb-5 sm:flex-row sm:items-center ${sectionDivider}`}>
-            <div className="flex flex-1 items-center gap-4">
-              <div className={iconClass}>
-                <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-              </div>
+            <div ref={selectedPackDetailRef} className="gc-assign gc-tool gc-pack">
+          <header className="gc-pack-head" data-editing={editingPack === activePack.id ? '' : undefined}>
+            <span className="gc-pack-icon" aria-hidden="true"><Package size={20} strokeWidth={1.6} /></span>
               {editingPack === activePack.id ? (
-                <div className="grid w-full flex-1 gap-3">
+                <div className="gc-pack-edit">
                   <input
                     value={packEditForm.name}
                     onChange={(e) => setPackEditForm({ ...packEditForm, name: e.target.value })}
                     className={fieldClass}
                     aria-label="Nome do pack" placeholder="Nome do pack"
                   />
-                  <div className="flex flex-col gap-3 sm:flex-row">
+                  <div className="gc-pack-edit-row">
                     <input
                       value={packEditForm.description}
                       onChange={(e) => setPackEditForm({ ...packEditForm, description: e.target.value })}
+                      aria-label="Descrição do pack"
                       placeholder="Descrição"
-                      className={`${fieldClass} flex-1`}
+                      className={fieldClass}
                     />
                     <select
                       value={packEditForm.level}
                       onChange={(e) => setPackEditForm({ ...packEditForm, level: e.target.value })}
-                      className={`${fieldClass} w-full cursor-pointer sm:w-auto`}
+                      aria-label="Nível do pack"
+                      className={fieldClass}
                     >
-                      <option value="A1">A1</option>
-                      <option value="A2">A2</option>
-                      <option value="B1">B1</option>
-                      <option value="B2">B2</option>
-                      <option value="C1">C1</option>
-                      <option value="C2">C2</option>
+                      {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => <option key={level} value={level}>{level}</option>)}
                     </select>
                   </div>
                 </div>
               ) : (
-                <div className="min-w-0">
-                  <h2 className="truncate font-heading text-2xl font-bold text-brand-dark">
-                    {activePack.name}
-                  </h2>
-                  <p className="mt-1 font-body text-sm font-bold uppercase tracking-widest text-brand-secondary">
-                    {activePack.cards?.length || 0} cards · {activePack.level || 'Sem nível'}
-                  </p>
+                <div className="gc-pack-copy">
+                  <h2 className="gm-h2">{activePack.name}</h2>
+                  <ul className="gc-pack-facts" role="list">
+                    <li>{activePack.level || 'Sem nível'}</li>
+                    <li>{activePack.cards?.length || 0} {(activePack.cards?.length || 0) === 1 ? 'frase' : 'frases'}</li>
+                    {activePack.description && <li>{activePack.description}</li>}
+                  </ul>
                 </div>
               )}
-            </div>
-            <div className="flex gap-3">
+            <div className="gc-pack-actions">
               {editingPack === activePack.id ? (
                 <>
-                  <button onClick={() => handleUpdatePack(activePack.id)} className={primaryBtn}>
+                  <button type="button" onClick={() => handleUpdatePack(activePack.id)} className="g-pill">
                     Salvar
                   </button>
-                  <button onClick={() => setEditingPack(null)} className={ghostBtn}>
+                  <button type="button" onClick={() => setEditingPack(null)} className="g-pill g-pill--ghost">
                     Cancelar
                   </button>
                 </>
               ) : (
                 <>
                   <button
+                    type="button"
                     onClick={() => setShowRegenerateTts(activePack.id)}
-                    className={ghostBtn}
+                    className="g-pill g-pill--ghost gc-pack-voices"
                     title="Refazer todas as vozes do pack"
                   >
-                    <Mic className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                    <span className="font-body text-xs font-bold uppercase tracking-wider">Refazer Vozes</span>
+                    <Mic size={16} strokeWidth={1.7} aria-hidden="true" />
+                    Refazer vozes
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingPack(activePack.id)
                       setPackEditForm({
@@ -796,51 +791,47 @@ export default function PacksPage() {
                         level: activePack.level || 'B1',
                       })
                     }}
-                    className={ghostBtn}
+                    className="gc-tool-icon"
                     aria-label={`Editar pack ${activePack.name}`}
                   >
-                    <Edit2 className="h-4 w-4" strokeWidth={1.5} />
+                    <Edit2 size={15} aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() =>
                       setPendingDeleteAction({ type: 'pack', id: activePack.id, name: activePack.name })
                     }
-                    className={ghostBtn}
+                    className="gc-assign-icon-button"
                     aria-label={`Excluir pack ${activePack.name}`}
                   >
-                    <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                    <Trash2 size={15} aria-hidden="true" />
                   </button>
                 </>
               )}
             </div>
-          </div>
+          </header>
 
-          <div className={innerPanelClass}>
-            <span className={`${accentBadge} mb-6 inline-flex`}>Adicionar Frase</span>
-            <form action={handleCreateCard} className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[1fr_1fr_1fr_auto]">
-              <input type="hidden" name="pack_id" value={activePack.id} />
-              <input name="en" placeholder="Inglês" required className={fieldClass} />
-              <input name="pt" placeholder="Tradução" required className={fieldClass} />
+          <form action={handleCreateCard} className="gc-pack-add">
+            <input type="hidden" name="pack_id" value={activePack.id} />
+            <div className="gc-pack-add-head">
+              <span className="gc-assign-num" aria-hidden="true"><Plus size={16} strokeWidth={2} /></span>
+              <h3 className="gc-assign-title">Adicionar frase</h3>
+            </div>
+            <div className="gc-pack-add-fields">
+              <input name="en" aria-label="Frase em inglês" placeholder="Inglês" required className={fieldClass} />
+              <input name="pt" aria-label="Tradução em português" placeholder="Tradução" required className={fieldClass} />
               <input
                 name="accepted_translations"
-                placeholder="Sinônimos (separados por ;)"
+                aria-label="Outras traduções aceitas"
+                placeholder="Outras traduções aceitas, separadas por ;"
                 className={fieldClass}
               />
-              <button type="submit" disabled={isPending} className={`${primaryBtn} px-10 py-4 lg:py-0`}>
-                {isPending ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <>
-                    <Plus className="h-5 w-5 sm:hidden" strokeWidth={1.5} />
-                    <span className="hidden sm:inline-block">
-                      <Plus className="h-5 w-5" strokeWidth={1.5} />
-                    </span>
-                    <span className="ml-2 font-bold sm:hidden">Adicionar</span>
-                  </>
-                )}
+              <button type="submit" disabled={isPending} className="g-pill">
+                {isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} strokeWidth={2} aria-hidden="true" />}
+                Adicionar
               </button>
-            </form>
-          </div>
+            </div>
+          </form>
 
           <PackCardsOrganizer
             cards={activePack.cards || []}
@@ -867,104 +858,72 @@ export default function PacksPage() {
             }
           />
             </div>
-            </div>
           </AdminMotionSection>
         )}</div>
 <div className="workspace-panel-stack"><AdminMotionSection>
-            <form onSubmit={handleCreatePack} className={`${styles.flushPanel} space-y-5`}>
-          <div>
-            <h3 className="font-heading text-2xl font-bold text-brand-dark">Novo pack</h3>
+            <form onSubmit={handleCreatePack} className="gc-assign gc-tool">
+          <div className="gm-admin-section-head">
+            <p className="gm-eyebrow">Novo pack</p>
+            <h2 className="gm-h2">Criar um <em>pack.</em></h2>
+            <p className="gm-note">Dê um nome, escolha o nível e quem pode usar. As frases você adiciona depois, dentro do pack.</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <input name="name" aria-label="Nome do pack" placeholder="Nome do pack" required className={fieldClass} />
-            <select aria-label="Nível CEFR do pack" name="difficulty" className={`${fieldClass} cursor-pointer appearance-none`}>
-              <option value="">Nível CEFR</option>
-              <option value="A1">A1 — Iniciante</option>
-              <option value="A2">A2 — Básico</option>
-              <option value="B1">B1 — Intermediário</option>
-              <option value="B2">B2 — Intermediário superior</option>
-              <option value="C1">C1 — Avançado</option>
-              <option value="C2">C2 — Proficiente</option>
-            </select>
-          </div>
-          <input name="description" placeholder="Descrição (opcional)" className={fieldClass} />
-          <fieldset className="grid gap-3 sm:grid-cols-2">
-            <legend className="sr-only">Visibilidade do pack</legend>
-            <label className={`${nestedCardClass} px-4 py-4 text-brand-dark transition-all has-[:checked]:border-brand-accent has-[:checked]:bg-brand-accent/20`}>
-              <span className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="visibility"
-                  value="private"
-                  className="mt-1 h-4 w-4 border-2 border-brand-dark text-brand-dark focus:ring-brand-accent/40"
-                />
-                <span>
-                  <span className="block font-body text-sm font-bold tracking-tight">Adicionar privado</span>
-                  <span className="mt-1 block font-body text-xs font-medium text-brand-secondary">
-                    Só você verá este pack no Blitz.
-                  </span>
-                </span>
-              </span>
-            </label>
-            <label className={`${nestedCardClass} px-4 py-4 text-brand-dark transition-all has-[:checked]:border-brand-accent has-[:checked]:bg-brand-accent/20`}>
-              <span className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="visibility"
-                  value="public"
-                  defaultChecked
-                  className="mt-1 h-4 w-4 border-2 border-brand-dark text-brand-dark focus:ring-brand-accent/40"
-                />
-                <span>
-                  <span className="block font-body text-sm font-bold tracking-tight">Adicionar para todos</span>
-                  <span className="mt-1 block font-body text-xs font-medium text-brand-secondary">
-                    Todos os membros poderão usar no Blitz.
-                  </span>
-                </span>
-              </span>
-            </label>
-          </fieldset>
-          <div className="flex gap-3 pt-2">
-            <button type="submit" disabled={isPending} className={primaryBtn}>
-              {isPending ? 'Salvando...' : 'Criar Pack'}
+          <ol className="gc-assign-steps" role="list">
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Nome e nível</h3>
+                <div className="gc-tool-pair">
+                  <input name="name" aria-label="Nome do pack" placeholder="Nome do pack" required className={fieldClass} />
+                  <select aria-label="Nível CEFR do pack" name="difficulty" className={fieldClass}>
+                    <option value="">Nível CEFR</option>
+                    <option value="A1">A1 · Iniciante</option>
+                    <option value="A2">A2 · Básico</option>
+                    <option value="B1">B1 · Intermediário</option>
+                    <option value="B2">B2 · Intermediário superior</option>
+                    <option value="C1">C1 · Avançado</option>
+                    <option value="C2">C2 · Proficiente</option>
+                  </select>
+                </div>
+                <input name="description" aria-label="Descrição do pack" placeholder="Descrição (opcional)" className={fieldClass} />
+              </div>
+            </li>
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <fieldset className="gc-assign-body gc-assign-modes">
+                <legend className="gc-assign-title">Quem pode usar</legend>
+                <div className="gc-assign-mode-grid gc-tool-two">
+                  <label className="gc-assign-mode" data-on={newPackVisibility === 'public' || undefined}>
+                    <input type="radio" name="visibility" value="public" checked={newPackVisibility === 'public'} onChange={() => setNewPackVisibility('public')} className="sr-only" />
+                    <span className="gc-assign-mode-icon" aria-hidden="true"><Users size={18} strokeWidth={1.7} /></span>
+                    <span className="gc-assign-mode-copy"><strong>Todos os membros</strong><small>Aparece no Blitz de todo mundo</small></span>
+                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                  </label>
+                  <label className="gc-assign-mode" data-on={newPackVisibility === 'private' || undefined}>
+                    <input type="radio" name="visibility" value="private" checked={newPackVisibility === 'private'} onChange={() => setNewPackVisibility('private')} className="sr-only" />
+                    <span className="gc-assign-mode-icon" aria-hidden="true"><Lock size={18} strokeWidth={1.7} /></span>
+                    <span className="gc-assign-mode-copy"><strong>Só você</strong><small>Fica privado no seu Blitz</small></span>
+                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                  </label>
+                </div>
+              </fieldset>
+            </li>
+          </ol>
+          <div className="gm-actions gc-tool-actions">
+            <button type="submit" disabled={isPending} className="g-pill">
+              {isPending ? 'Criando…' : 'Criar pack'}<ArrowRight size={18} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setShowNewPack(false)} className={ghostBtn}>
+            <button type="button" onClick={() => setShowNewPack(false)} className="gm-link">
               Cancelar
             </button>
           </div>
             </form>
           </AdminMotionSection></div>
 <div className="workspace-panel-stack"><AdminMotionSection>
-            <div className={`${styles.flushPanel} space-y-5 p-4 sm:p-5`}>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <AdminBadge label="Importação" />
-              <h3 className="mt-4 font-heading text-2xl font-bold text-brand-dark">Importar pack</h3>
-              <p className="mt-1 max-w-2xl font-body text-sm font-medium text-brand-secondary">
-                Selecione um arquivo `.apkg`, `.json`, `.csv` ou `.txt`, ou cole linhas no formato
-                ` inglês | tradução `, ` inglês, tradução ` ou separadas por tabulação.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={importLoading}
-                className={primaryBtn}
-              >
-                {importLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" strokeWidth={1.5} />}
-                Selecionar arquivo
-              </button>
-              <button
-                type="button"
-                onClick={handleTextImport}
-                disabled={importLoading}
-                className={ghostBtn}
-              >
-                <FileText className="h-4 w-4" strokeWidth={1.5} />
-                Ler texto colado
-              </button>
-            </div>
+            <div className="gc-assign gc-tool">
+          <div className="gm-admin-section-head">
+            <p className="gm-eyebrow">Importação</p>
+            <h2 className="gm-h2">Importar <em>frases.</em></h2>
+            <p className="gm-note">Envie um arquivo ou cole as frases com a tradução ao lado. Você confere uma prévia antes de salvar.</p>
           </div>
 
           <input
@@ -975,331 +934,261 @@ export default function PacksPage() {
             onChange={handleImportFileSelection}
           />
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-            <div className={`${innerPanelClass} sm:p-5`}>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className={accentBadge}>Fonte</span>
-                  <h4 className="mt-3 font-heading text-lg font-bold tracking-tight text-brand-dark">
-                    Arquivo ou texto bruto
-                  </h4>
-                </div>
-                <span className={accentBadge}>APKG pronto</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={importLoading}
-                className={`${adminPacksImportDropzone} mt-5`}
-              >
-                {importLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Upload className="h-5 w-5" strokeWidth={1.5} />}
-                {importLoading ? 'Processando arquivo...' : 'Escolher .apkg, .json, .csv ou .txt'}
-              </button>
-
-              <div className={`${nestedCardClass} mt-5 p-4`}>
-                <p className={fieldLabel}>Colar conteúdo</p>
-                <textarea
-                  ref={textareaRef}
-                  rows={8}
-                  placeholder={`hello there | olá\nI am waiting here | estou esperando aqui`}
-                  className={`${fieldClass} mt-3 resize-y`}
-                />
-              </div>
-            </div>
-
-            <div className={`${innerPanelClass} space-y-4 sm:p-5`}>
-              <div>
-                <p className={fieldLabel}>Destino</p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                  <button
-                    type="button"
-                    onClick={() => setImportMode('new')}
-                    className={`${adminPacksChoiceCard} ${
-                      importMode === 'new' ? adminPacksChoiceCardActive : adminPacksChoiceCardIdle
-                    }`}
-                  >
-                    <p className="font-body text-sm font-bold tracking-tight">Criar novo pack</p>
-                    <p className="mt-1 font-body text-xs font-medium">
-                      Usa o nome e a descrição vindos do arquivo.
-                    </p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImportMode('existing')
-                      if (!selectedPackForImport && activePack) {
-                        setSelectedPackForImport(activePack.id)
-                      }
-                    }}
-                    className={`${adminPacksChoiceCard} ${
-                      importMode === 'existing' ? adminPacksChoiceCardActive : adminPacksChoiceCardIdle
-                    }`}
-                  >
-                    <p className="font-body text-sm font-bold tracking-tight">Adicionar a pack existente</p>
-                    <p className="mt-1 font-body text-xs font-medium">
-                      Remove vazios e duplicados antes de inserir.
-                    </p>
-                  </button>
-                </div>
-              </div>
-
-              {importMode === 'existing' && (
-                <div>
-                  <label htmlFor="admin-packs-field-1" className={fieldLabel}>Pack de destino</label>
-                  <select id="admin-packs-field-1"
-                    value={selectedPackForImport}
-                    onChange={(e) => setSelectedPackForImport(e.target.value)}
-                    className={`${fieldClass} mt-3 cursor-pointer`}
-                  >
-                    <option value="">Selecione um pack</option>
-                    {packs.map((pack) => (
-                      <option key={pack.id} value={pack.id}>
-                        {pack.name} ({pack.cards?.length || 0} cards)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {importMode === 'new' && (
-                <div>
-                  <p className={fieldLabel}>Visibilidade</p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                    <button
-                      type="button"
-                      onClick={() => setImportPackVisibility('private')}
-                      className={`${adminPacksChoiceCard} ${
-                        importPackVisibility === 'private' ? adminPacksChoiceCardActive : adminPacksChoiceCardIdle
-                      }`}
-                    >
-                      <p className="font-body text-sm font-bold tracking-tight">Adicionar privado</p>
-                      <p className="mt-1 font-body text-xs font-medium">
-                        Só você verá este pack no Blitz e na biblioteca.
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImportPackVisibility('public')}
-                      className={`${adminPacksChoiceCard} ${
-                        importPackVisibility === 'public' ? adminPacksChoiceCardActive : adminPacksChoiceCardIdle
-                      }`}
-                    >
-                      <p className="font-body text-sm font-bold tracking-tight">Adicionar para todos</p>
-                      <p className="mt-1 font-body text-xs font-medium">
-                        Todos os membros poderão usar no Blitz.
-                      </p>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <label className={`${nestedCardClass} flex items-start gap-3 px-4 py-4 font-body text-sm text-brand-dark`}>
-                <input
-                  type="checkbox"
-                  checked={autoGenerateTts}
-                  onChange={(e) => setAutoGenerateTts(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-2 border-brand-dark text-brand-dark focus:ring-brand-accent/40"
-                />
-                <span>
-                  <span className="block font-bold tracking-tight">Gerar TTS após importar</span>
-                  <span className="mt-1 block text-xs font-medium text-brand-secondary">
-                    Usa a voz padrão configurada nesta tela para as novas frases.
+          <ol className="gc-assign-steps" role="list">
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">De onde vêm</h3>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importLoading}
+                  className="gc-drop"
+                >
+                  <span className="gc-drop-icon" aria-hidden="true">
+                    {importLoading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} strokeWidth={1.7} />}
                   </span>
-                </span>
-              </label>
+                  <span className="gc-drop-copy">
+                    <strong>{importLoading ? 'Lendo o arquivo…' : 'Escolher arquivo'}</strong>
+                    <small>.apkg do Anki, .json, .csv ou .txt</small>
+                  </span>
+                  <ArrowRight className="gc-drop-arrow" size={16} aria-hidden="true" />
+                </button>
 
-              <div className={`${nestedCardClass} px-4 py-4`}>
-                <p className={fieldLabel}>Formatos aceitos</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {['.apkg', '.json', '.csv', '.txt'].map((format) => (
-                    <span key={format} className={neutralBadge}>
-                      {format}
+                <p className="gc-tool-or"><span>ou cole as frases</span></p>
+                <label htmlFor="admin-packs-import-text" className={fieldLabel}>Frases coladas</label>
+                <textarea
+                  id="admin-packs-import-text"
+                  ref={textareaRef}
+                  rows={6}
+                  placeholder={`hello there | olá\nI am waiting here | estou esperando aqui`}
+                  className={fieldClass}
+                />
+                <p className="gm-note">
+                  Uma frase por linha, no formato <code>inglês | tradução</code>, <code>inglês, tradução</code> ou separadas por tabulação.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleTextImport}
+                  disabled={importLoading}
+                  className="g-pill g-pill--ghost gc-tool-start"
+                >
+                  <FileText size={16} strokeWidth={1.7} aria-hidden="true" />
+                  Ler texto colado
+                </button>
+              </div>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <fieldset className="gc-assign-body gc-assign-modes">
+                <legend className="gc-assign-title">Para onde vão</legend>
+                <div className="gc-assign-mode-grid gc-tool-two">
+                  <label className="gc-assign-mode" data-on={importMode === 'new' || undefined}>
+                    <input type="radio" name="import_mode" value="new" checked={importMode === 'new'} onChange={() => setImportMode('new')} className="sr-only" />
+                    <span className="gc-assign-mode-icon" aria-hidden="true"><PackagePlus size={18} strokeWidth={1.7} /></span>
+                    <span className="gc-assign-mode-copy"><strong>Criar novo pack</strong><small>Usa o nome e a descrição do arquivo</small></span>
+                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                  </label>
+                  <label className="gc-assign-mode" data-on={importMode === 'existing' || undefined}>
+                    <input
+                      type="radio"
+                      name="import_mode"
+                      value="existing"
+                      checked={importMode === 'existing'}
+                      onChange={() => {
+                        setImportMode('existing')
+                        if (!selectedPackForImport && activePack) {
+                          setSelectedPackForImport(activePack.id)
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                    <span className="gc-assign-mode-icon" aria-hidden="true"><ListPlus size={18} strokeWidth={1.7} /></span>
+                    <span className="gc-assign-mode-copy"><strong>Pack que já existe</strong><small>Tira vazias e repetidas antes</small></span>
+                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                  </label>
+                </div>
+
+                {importMode === 'existing' && (
+                  <div className="gc-tool-field gc-tool-sub">
+                    <label htmlFor="admin-packs-field-1" className={fieldLabel}>Pack de destino</label>
+                    <select id="admin-packs-field-1"
+                      value={selectedPackForImport}
+                      onChange={(e) => setSelectedPackForImport(e.target.value)}
+                      className={fieldClass}
+                    >
+                      <option value="">Escolha um pack</option>
+                      {packs.map((pack) => (
+                        <option key={pack.id} value={pack.id}>
+                          {pack.name} ({pack.cards?.length || 0} frases)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {importMode === 'new' && (
+                  <div className="gc-tool-field gc-tool-sub">
+                    <p className={fieldLabel}>Quem pode usar</p>
+                    <div className="gc-assign-quick" role="group" aria-label="Quem pode usar o pack importado">
+                      <button type="button" aria-pressed={importPackVisibility === 'public'} onClick={() => setImportPackVisibility('public')}>Todos os membros</button>
+                      <button type="button" aria-pressed={importPackVisibility === 'private'} onClick={() => setImportPackVisibility('private')}>Só você</button>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">03</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Áudio</h3>
+                <div className="gc-assign-timer" data-on={autoGenerateTts || undefined}>
+                  <label className="gc-switch">
+                    <input type="checkbox" role="switch" checked={autoGenerateTts} onChange={(e) => setAutoGenerateTts(e.target.checked)} />
+                    <span className="gc-switch-track" aria-hidden="true"><span className="gc-switch-knob" /></span>
+                    <span className="gc-switch-copy">
+                      <strong>Gerar áudio depois de importar</strong>
+                      <small>{autoGenerateTts ? 'Usa a voz escolhida na aba Áudio.' : 'As frases entram sem áudio.'}</small>
                     </span>
-                  ))}
+                  </label>
                 </div>
               </div>
-            </div>
-          </div>
+            </li>
+          </ol>
 
           {importError && (
-            <div className="rounded-xl border-2 border-brand-dark bg-bg-primary px-5 py-4 font-body text-sm font-bold text-brand-dark">
+            <div role="alert" className="gm-admin-alert" data-tone="error">
               {importError}
             </div>
           )}
 
           {importPreview && importAnalysis && (
-            <div className={`${innerPanelClass} space-y-5 sm:p-5`}>
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div>
-                  <span className={accentBadge}>Pré-visualização</span>
-                  <h4 className="mt-3 font-heading text-2xl font-bold tracking-tight text-brand-dark">
-                    {importMode === 'existing'
-                      ? `Adicionar em ${selectedImportPack?.name || 'pack existente'}`
-                      : importPreview.name}
-                  </h4>
-                  {importPreview.description && importMode === 'new' && (
-                    <p className="mt-2 max-w-3xl font-body text-sm font-medium leading-relaxed text-brand-secondary">
-                      {importPreview.description}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={neutralBadge}>{importPreview.source}</span>
-                  <span className={accentBadge}>{importAnalysis.validCount} válidos</span>
-                </div>
-              </div>
+            <>
+              <dl className="gm-stats gm-admin-stats gc-import-stats" aria-label="Resumo da prévia">
+                <div><dt>Linhas lidas</dt><dd>{importAnalysis.totalInput}</dd></div>
+                <div><dt>Válidas</dt><dd>{importAnalysis.validCount}</dd></div>
+                <div><dt>Repetidas</dt><dd>{importAnalysis.duplicateWithinImportCount + importAnalysis.duplicateAgainstExistingCount}</dd></div>
+                <div><dt>Vazias</dt><dd>{importAnalysis.emptyCount}</dd></div>
+                <div><dt>Longas</dt><dd>{importAnalysis.longCardCount}</dd></div>
+              </dl>
 
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                <div className={`${nestedCardClass} px-4 py-4`}>
-                  <p className={fieldLabel}>Entrada</p>
-                  <p className="mt-2 font-heading text-2xl font-bold text-brand-dark">{importAnalysis.totalInput}</p>
-                </div>
-                <div className={`${nestedCardClass} border-brand-accent px-4 py-4`}>
-                  <p className={accentBadge}>Válidos</p>
-                  <p className="mt-2 font-heading text-2xl font-bold text-brand-dark">{importAnalysis.validCount}</p>
-                </div>
-                <div className={`${nestedCardClass} px-4 py-4`}>
-                  <p className={fieldLabel}>Duplicados</p>
-                  <p className="mt-2 font-heading text-2xl font-bold text-brand-dark">
-                    {importAnalysis.duplicateWithinImportCount + importAnalysis.duplicateAgainstExistingCount}
-                  </p>
-                </div>
-                <div className={`${nestedCardClass} px-4 py-4`}>
-                  <p className={fieldLabel}>Vazios</p>
-                  <p className="mt-2 font-heading text-2xl font-bold text-brand-dark">{importAnalysis.emptyCount}</p>
-                </div>
-                <div className={`${nestedCardClass} px-4 py-4`}>
-                  <p className={fieldLabel}>Longos</p>
-                  <p className="mt-2 font-heading text-2xl font-bold text-brand-dark">{importAnalysis.longCardCount}</p>
-                </div>
-              </div>
-
-              <div className={`${nestedCardClass} p-5`}>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className={fieldLabel}>Amostra</p>
-                    <p className="mt-1 font-body text-sm font-medium text-brand-secondary">
-                      Primeiros {Math.min(importAnalysis.validCards.length, 5)} cards válidos detectados.
-                    </p>
+              {importAnalysis.validCards.length > 0 && (
+                <div className="gc-tool-list">
+                  <div className="gc-tool-list-head"><h3>Amostra</h3><span className="gm-head-meta">{Math.min(importAnalysis.validCards.length, 5)} primeiras</span></div>
+                  <div className="gm-rows">
+                    {importAnalysis.validCards.slice(0, 5).map((card, index) => (
+                      <div key={`${card.en}-${card.pt}-${index}`} className="gm-row gc-tool-row">
+                        <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                        <div className="gm-row-copy">
+                          <span className="gm-row-title">{card.en}</span>
+                          <span className="gm-row-meta">{card.pt}</span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <BookOpen className="h-5 w-5 text-brand-secondary" strokeWidth={1.5} />
                 </div>
+              )}
 
-                <div className="mt-4 grid gap-3">
-                  {importAnalysis.validCards.slice(0, 5).map((card, index) => (
-                    <div
-                      key={`${card.en}-${card.pt}-${index}`}
-                      className={`${innerPanelClass} grid gap-3 md:grid-cols-2`}
-                    >
-                      <div>
-                        <p className={fieldLabel}>English</p>
-                        <p className="mt-1 font-body text-sm font-semibold leading-relaxed text-brand-dark">
-                          {card.en}
-                        </p>
-                      </div>
-                      <div>
-                        <p className={fieldLabel}>Português</p>
-                        <p className="mt-1 font-body text-sm font-semibold leading-relaxed text-brand-dark">
-                          {card.pt}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+              <div className="gc-next gc-assign-summary">
+                <span className="gc-next-label">Prévia da importação</span>
+                <h2>
+                  {importMode === 'existing'
+                    ? <>Adicionar em <em>{selectedImportPack?.name || 'um pack'}</em></>
+                    : <>Novo pack <em>{importPreview.name}</em></>}
+                </h2>
+                {importPreview.description && importMode === 'new' && <p className="gc-import-desc">{importPreview.description}</p>}
+                <ul className="gc-assign-facts" role="list">
+                  <li><FileText size={15} aria-hidden="true" />{importPreview.source}</li>
+                  <li><CheckCircle2 size={15} aria-hidden="true" />{importAnalysis.validCount} {importAnalysis.validCount === 1 ? 'frase válida' : 'frases válidas'}</li>
+                  {importMode === 'new' && <li><Users size={15} aria-hidden="true" />{importPackVisibility === 'public' ? 'Todos os membros' : 'Só você'}</li>}
+                </ul>
+                <div className="gm-actions">
+                  <button
+                    type="button"
+                    onClick={confirmImport}
+                    disabled={isPending || importLoading || importAnalysis.validCount === 0}
+                    className="g-pill"
+                  >
+                    {isPending ? 'Salvando…' : importMode === 'existing' ? 'Adicionar frases' : 'Criar pack importado'}
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearImportPreview}
+                    disabled={isPending || importLoading}
+                    className="gm-link"
+                  >
+                    Limpar prévia
+                  </button>
                 </div>
+                <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
               </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={confirmImport}
-                  disabled={isPending || importLoading || importAnalysis.validCount === 0}
-                  className={primaryBtn}
-                >
-                  {isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
-                  )}
-                  {importMode === 'existing' ? 'Adicionar cards' : 'Criar pack importado'}
-                </button>
-                <button
-                  type="button"
-                  onClick={clearImportPreview}
-                  disabled={isPending || importLoading}
-                  className={ghostBtn}
-                >
-                  Limpar prévia
-                </button>
-              </div>
-            </div>
+            </>
           )}
             </div>
           </AdminMotionSection></div>
 <div className="workspace-panel-stack"><AdminMotionSection>
-          <div className={`${styles.flushPanel} p-4 sm:p-5`}>
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h3 className="font-heading text-lg font-bold text-brand-dark">Voz Padrão (TTS)</h3>
-            <p className="mt-1 font-body text-xs font-medium text-brand-secondary">
-              Usada para gerar os áudios das novas frases.
-            </p>
-          </div>
-          <div className={`${nestedCardClass} flex w-full min-w-0 items-center gap-2 px-3 py-2 sm:w-60`}>
-            <select
-              aria-label="Voz dos áudios"
-              value={selectedVoice}
-              onChange={(e) => setSelectedVoice(e.target.value)}
-              className="w-full min-w-0 flex-1 cursor-pointer bg-transparent font-body text-sm font-semibold text-brand-dark focus:outline-none"
-            >
-              {VOICES.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handlePreviewVoice}
-              disabled={previewingVoice}
-              aria-label="Pré-visualizar voz"
-              className={`rounded-lg border-2 border-brand-dark p-2 transition-colors ${
-                previewingVoice
-                  ? 'bg-bg-primary text-brand-secondary'
-                  : 'bg-bg-card text-brand-dark hover:bg-brand-dark hover:text-white'
-              }`}
-            >
-              {previewingVoice ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Play className="h-4 w-4" />
-              )}
-            </button>
-          </div>
+          <div className="gc-assign gc-tool">
+        <div className="gm-admin-section-head">
+          <p className="gm-eyebrow">Áudio</p>
+          <h2 className="gm-h2">Voz das <em>frases.</em></h2>
+          <p className="gm-note">A voz escolhida aqui é usada nas frases novas e nos áudios que estão faltando.</p>
         </div>
 
-        {missingAudioCount > 0 && (
-          <div className={`${innerPanelClass} mt-5`}>
-            <div className="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
-              <div>
-                <h3 className="font-heading text-sm font-bold text-brand-dark">Áudios pendentes</h3>
-                <p className="mt-1 max-w-xl font-body text-sm text-brand-secondary">
-                  Existem <strong className="text-brand-dark">{missingAudioCount} frases</strong> sem
-                  pronúncia. Gere usando a voz{' '}
-                  <strong className="text-brand-dark">
-                    {VOICES.find((v) => v.id === selectedVoice)?.name}
-                  </strong>
-                  .
-                </p>
+        <ol className="gc-assign-steps" role="list">
+          <li className="gc-assign-step">
+            <span className="gc-assign-num" aria-hidden="true">01</span>
+            <div className="gc-assign-body">
+              <h3 className="gc-assign-title">Voz padrão</h3>
+              <label htmlFor="admin-packs-voice" className={fieldLabel}>Voz dos áudios</label>
+              <div className="gc-voice">
+                <select
+                  id="admin-packs-voice"
+                  aria-label="Voz dos áudios"
+                  value={selectedVoice}
+                  onChange={(e) => setSelectedVoice(e.target.value)}
+                  className={fieldClass}
+                >
+                  {VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handlePreviewVoice}
+                  disabled={previewingVoice}
+                  aria-label="Pré-visualizar voz"
+                  className="gc-voice-play"
+                >
+                  {previewingVoice ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                </button>
               </div>
-              <button
-                onClick={generateAllMissingTts}
-                disabled={ttsState?.active}
-                className={primaryBtn}
-              >
-                Gerar áudios
+            </div>
+          </li>
+        </ol>
+
+        {missingAudioCount > 0 ? (
+          <div className="gc-next gc-assign-summary">
+            <span className="gc-next-label">Áudios pendentes</span>
+            <h2>{missingAudioCount} {missingAudioCount === 1 ? 'frase' : 'frases'} <em>sem áudio.</em></h2>
+            <ul className="gc-assign-facts" role="list">
+              <li><Mic size={15} aria-hidden="true" />{VOICES.find((v) => v.id === selectedVoice)?.name}</li>
+            </ul>
+            <div className="gm-actions">
+              <button type="button" onClick={generateAllMissingTts} disabled={ttsState?.active} className="g-pill">
+                Gerar áudios<ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
+            <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
+          </div>
+        ) : (
+          <div className="gm-empty gc-tool-empty">
+            <CheckCircle2 size={18} aria-hidden="true" />
+            <p>Todas as frases já têm áudio.<span>Quando entrar uma frase sem áudio, ela aparece aqui.</span></p>
           </div>
         )}
           </div>
@@ -1311,29 +1200,30 @@ export default function PacksPage() {
             closeOnBackdrop={false}
             className="fixed inset-0 z-[99999] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-brand-dark/15 p-4 backdrop-blur-2xl"
           >
-            <div className={`${styles.dialog} mx-4 flex w-full max-w-sm flex-col items-center p-6 text-center`}>
-              <Loader2 className="mb-4 h-6 w-6 animate-spin text-brand-dark" strokeWidth={2} />
-              <h3 className="mb-2 font-heading text-lg font-bold text-brand-dark">Processando áudio</h3>
-              <p className="mb-6 font-body text-sm text-brand-secondary">
-                Gerando narrações neurais. Mantenha esta aba aberta.
-              </p>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="tts-progress-title"
+              data-granola="dialog"
+              className="gm-dialog gm-tts-dialog relative my-auto w-full max-w-sm"
+            >
+              <span className="gm-tts-spinner" aria-hidden="true"><Loader2 size={18} className="animate-spin" /></span>
+              <h2 id="tts-progress-title" className="gm-dialog-title">Gerando <em>áudio.</em></h2>
+              <p className="gm-dialog-copy">Deixe esta aba aberta até terminar.</p>
               {ttsState.currentPhrase && (
-                <div className={`${innerPanelClass} mb-6 w-full`}>
-                  <p className={fieldLabel}>Frase atual</p>
-                  <p className="mt-2 line-clamp-2 font-body text-sm font-semibold leading-relaxed text-brand-dark">
-                    &quot;{ttsState.currentPhrase}&quot;
-                  </p>
-                </div>
+                <p className="gm-tts-phrase">“{ttsState.currentPhrase}”</p>
               )}
-              <div className="mb-3 h-2 w-full overflow-hidden rounded-full border-2 border-brand-dark bg-bg-primary">
-                <div
-                  className="h-full rounded-full bg-brand-accent transition-all duration-500"
-                  style={{ width: `${(ttsState.currentCount / ttsState.totalCount) * 100}%` }}
-                />
+              <div
+                className="gm-tts-meter"
+                role="progressbar"
+                aria-label="Progresso dos áudios"
+                aria-valuemin={0}
+                aria-valuemax={ttsState.totalCount}
+                aria-valuenow={ttsState.currentCount}
+              >
+                <span style={{ transform: `scaleX(${ttsState.totalCount ? ttsState.currentCount / ttsState.totalCount : 0})` }} />
               </div>
-              <p className="font-body text-sm font-semibold text-brand-secondary">
-                {ttsState.currentCount} / {ttsState.totalCount}
-              </p>
+              <p className="gm-tts-count">{ttsState.currentCount} de {ttsState.totalCount}</p>
             </div>
           </ModalPortal>
         )}
@@ -1348,63 +1238,48 @@ export default function PacksPage() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="regenerate-tts-title"
-              className={`${styles.dialog} max-w-md p-6`}
+              data-granola="dialog"
+              className="gm-dialog relative my-auto w-full max-w-md"
             >
-              <AdminBadge label="TTS" />
-              <h3 id="regenerate-tts-title" className="mt-4 font-heading text-lg font-bold text-brand-dark">
-                Refazer vozes
-              </h3>
-              <p className="mb-6 mt-2 font-body text-sm leading-relaxed text-brand-secondary">
-                Isso irá recriar os áudios de{' '}
-                <strong className="text-brand-dark">todas as frases</strong> deste pack, substituindo
-                os antigos. Escolha a voz que deseja usar.
+              <h2 id="regenerate-tts-title" className="gm-dialog-title">Refazer <em>vozes.</em></h2>
+              <p className="gm-dialog-copy">
+                Os áudios de todas as frases deste pack serão gerados de novo, no lugar dos atuais.
               </p>
 
-              <div className="mb-8 space-y-4">
-                <div>
-                  <label className={fieldLabel}>Selecione a Voz</label>
-                  <div className={`${nestedCardClass} mt-2 flex items-center gap-2 px-4 py-2`}>
-                    <select
-                      value={regenerateVoice}
-                      onChange={(e) => setRegenerateVoice(e.target.value)}
-                      className="w-full cursor-pointer bg-transparent font-body text-sm font-semibold text-brand-dark focus:outline-none"
-                    >
-                      {VOICES.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={(e) => handlePreviewVoice(e, regenerateVoice)}
-                      disabled={previewingVoice}
-                      aria-label="Pré-visualizar voz"
-                      className={`rounded-lg border-2 border-brand-dark p-2 transition-all ${
-                        previewingVoice
-                          ? 'bg-bg-primary text-brand-secondary'
-                          : 'bg-bg-card text-brand-dark hover:bg-brand-dark hover:text-white'
-                      }`}
-                    >
-                      {previewingVoice ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Play className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+              <label htmlFor="admin-packs-regenerate-voice" className="gm-tts-label">Voz</label>
+              <div className="gm-tts-voice">
+                <select
+                  id="admin-packs-regenerate-voice"
+                  value={regenerateVoice}
+                  onChange={(e) => setRegenerateVoice(e.target.value)}
+                >
+                  {VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={(e) => handlePreviewVoice(e, regenerateVoice)}
+                  disabled={previewingVoice}
+                  aria-label="Pré-visualizar voz"
+                  className="gm-tts-play"
+                >
+                  {previewingVoice ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                </button>
               </div>
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => regenerateAllTtsForPack(showRegenerateTts)}
-                  className={`${primaryBtn} flex-1 py-3`}
-                >
-                  <Mic className="mr-1.5 h-4 w-4" strokeWidth={1.5} /> Iniciar
-                </button>
-                <button onClick={closeRegenerate} className={`${ghostBtn} flex-1 py-3`}>
+              <div className="gm-dialog-actions">
+                <button type="button" onClick={closeRegenerate} className="g-pill g-pill--ghost g-pill--small">
                   Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => regenerateAllTtsForPack(showRegenerateTts)}
+                  className="g-pill g-pill--small g-pill--ink"
+                >
+                  <Mic size={16} strokeWidth={1.7} aria-hidden="true" /> Refazer vozes
                 </button>
               </div>
             </div>

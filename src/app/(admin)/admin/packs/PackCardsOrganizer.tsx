@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ChevronDown,
-  ChevronRight,
   Edit2,
   Folder,
   FolderOpen,
@@ -16,28 +15,16 @@ import {
 import AudioButton from '@/components/ui/AudioButton'
 import { usePublishedAudio } from '@/lib/usePublishedAudio'
 import { formatAcceptedTranslations } from '@/features/cards/lib/cardTranslations'
-import SectionBadge from '@/components/ui/SectionBadge'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
-import {
-  accentBadge,
-  adminPacksSectionTitle,
-  fieldClass,
-  fieldLabel,
-  ghostBtn,
-  iconClass,
-  nestedCardClass,
-  primaryBtn,
-  sectionDivider,
-} from '@/features/admin/lib/adminPacksUi'
+import { fieldClass } from '@/features/admin/lib/adminPacksUi'
 import type { Card } from '@/types/database.types'
 
 const CARDS_PER_FOLDER = 20
 
 function CardRecording({ url, text }: { url?: string | null; text: string }) {
   const premium = usePublishedAudio(text)
-  if (url || premium.url) return <AudioButton url={url} fallbackText={text} className="scale-75 shrink-0" />
+  if (url || premium.url) return <AudioButton url={url} fallbackText={text} className="gc-card-audio" variant="tile" />
   if (premium.loading) return null
-  return <span className={`${accentBadge} shrink-0 px-2 py-0.5 text-[9px]`}>Sem áudio</span>
+  return <span className="gc-card-noaudio">Sem áudio</span>
 }
 
 type CardEditForm = {
@@ -206,59 +193,46 @@ export default function PackCardsOrganizer({
     const isEditing = editingCardId === card.id
     const english = card.english_phrase || card.en || ''
     const portuguese = card.portuguese_translation || card.pt || ''
+    const number = (index + 1).toString().padStart(2, '0')
 
     if (isEditing) {
       return (
-        <div
-          key={card.id}
-          className="border-b border-brand-dark/10 bg-bg-card p-4 last:border-b-0"
-        >
-          <div className="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
-            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3">
-              <div className="space-y-1">
-                <p className={fieldLabel}>Inglês</p>
-                <input
-                  value={editForm.en}
-                  onChange={(event) => onEditFormChange({ ...editForm, en: event.target.value })}
-                  className={fieldClass}
-                />
-              </div>
-              <div className="space-y-1">
-                <p className={fieldLabel}>Tradução</p>
-                <input
-                  value={editForm.pt}
-                  onChange={(event) => onEditFormChange({ ...editForm, pt: event.target.value })}
-                  className={fieldClass}
-                />
-              </div>
-              <div className="space-y-1 sm:col-span-2 lg:col-span-1">
-                <p className={fieldLabel}>Sinônimos</p>
-                <input
-                  value={editForm.acceptedTranslations}
-                  onChange={(event) =>
-                    onEditFormChange({ ...editForm, acceptedTranslations: event.target.value })
-                  }
-                  placeholder="separados por ;"
-                  className={fieldClass}
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => onSaveEdit(card.id)}
-                className={`${primaryBtn} p-3`}
-                aria-label="Salvar card"
-              >
-                <Save className="mx-auto h-5 w-5" />
+        <div key={card.id} className="gc-card-row gc-card-edit">
+          <span className="gc-card-num" aria-hidden="true">{number}</span>
+          <div className="gc-card-edit-fields">
+            <label className="gc-card-edit-field">
+              <span>Inglês</span>
+              <input
+                value={editForm.en}
+                onChange={(event) => onEditFormChange({ ...editForm, en: event.target.value })}
+                className={fieldClass}
+              />
+            </label>
+            <label className="gc-card-edit-field">
+              <span>Tradução</span>
+              <input
+                value={editForm.pt}
+                onChange={(event) => onEditFormChange({ ...editForm, pt: event.target.value })}
+                className={fieldClass}
+              />
+            </label>
+            <label className="gc-card-edit-field">
+              <span>Outras traduções aceitas</span>
+              <input
+                value={editForm.acceptedTranslations}
+                onChange={(event) =>
+                  onEditFormChange({ ...editForm, acceptedTranslations: event.target.value })
+                }
+                placeholder="separadas por ;"
+                className={fieldClass}
+              />
+            </label>
+            <div className="gc-card-edit-actions">
+              <button type="button" onClick={() => onSaveEdit(card.id)} className="g-pill g-pill--small" aria-label="Salvar card">
+                <Save size={15} aria-hidden="true" /> Salvar
               </button>
-              <button
-                type="button"
-                onClick={onCancelEdit}
-                className={`${ghostBtn} p-3`}
-                aria-label="Cancelar edição do card"
-              >
-                <X className="mx-auto h-5 w-5" />
+              <button type="button" onClick={onCancelEdit} className="g-pill g-pill--ghost g-pill--small" aria-label="Cancelar edição do card">
+                <X size={15} aria-hidden="true" /> Cancelar
               </button>
             </div>
           </div>
@@ -267,49 +241,40 @@ export default function PackCardsOrganizer({
     }
 
     return (
-      <div
-        key={card.id}
-        className="group flex flex-col gap-2 border-b border-brand-dark/10 px-3 py-2.5 transition-colors last:border-b-0 hover:bg-bg-primary sm:flex-row sm:items-center sm:gap-3"
-      >
-        <span className="w-8 shrink-0 font-heading text-2xs font-bold tabular-nums text-brand-secondary opacity-60">
-          {(index + 1).toString().padStart(2, '0')}
-        </span>
-
-        <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:items-center sm:gap-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-body text-sm font-bold text-brand-dark">{english}</span>
+      <div key={card.id} className="gc-card-row">
+        <span className="gc-card-num" aria-hidden="true">{number}</span>
+        <div className="gc-card-copy">
+          <p className="gc-card-en">
+            <span>{english}</span>
             <CardRecording url={card.audio_url} text={english} />
-          </div>
-          <p className="truncate font-body text-xs font-medium text-brand-secondary sm:text-sm">
-            {portuguese}
           </p>
+          <p className="gc-card-pt">{portuguese}</p>
         </div>
-
-        <div className="flex items-center justify-end gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+        <div className="gc-card-actions">
           <button
             type="button"
             onClick={() => onRegenerateTts(card.id, english)}
-            className="rounded-md p-2 text-brand-secondary transition-colors hover:text-brand-dark"
+            className="gc-card-icon"
             title="Refazer voz"
             aria-label={`Refazer voz do card ${english}`}
           >
-            <Mic className="h-4 w-4" strokeWidth={1.5} />
+            <Mic size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onStartEdit(card)}
-            className="rounded-md p-2 text-brand-secondary transition-colors hover:text-brand-dark"
+            className="gc-card-icon"
             aria-label={`Editar card ${english}`}
           >
-            <Edit2 className="h-4 w-4" strokeWidth={1.5} />
+            <Edit2 size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => onDelete(card)}
-            className="rounded-md p-2 text-brand-secondary transition-colors hover:text-brand-dark"
+            className="gc-card-icon gc-card-icon--danger"
             aria-label={`Excluir card ${english}`}
           >
-            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+            <Trash2 size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -317,61 +282,54 @@ export default function PackCardsOrganizer({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+    <section className="gc-cards" aria-labelledby="pack-cards-title">
+      <div className="gc-cards-head">
         <div>
-          <SectionBadge label="Frases" animate={false} />
-          <h3 className={`${adminPacksSectionTitle} mt-3 text-xl`}>Cards no pack</h3>
-          <p className="mt-2 font-body text-sm text-brand-secondary">
-            {sortedCards.length} cards organizados em pastas de {CARDS_PER_FOLDER}.
-            {missingAudioCount > 0 && (
-              <span className="ml-1 font-semibold text-brand-dark">
-                {missingAudioCount} sem áudio.
-              </span>
-            )}
+          <h3 id="pack-cards-title" className="gc-assign-title">Frases do pack</h3>
+          <p className="gc-cards-meta">
+            {sortedCards.length} {sortedCards.length === 1 ? 'frase' : 'frases'} em pastas de {CARDS_PER_FOLDER}
+            {missingAudioCount > 0 && <> · <strong>{missingAudioCount} sem áudio</strong></>}
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-secondary" />
+        <div className="gc-cards-tools">
+          <label className="gc-search">
+            <Search size={16} aria-hidden="true" />
             <input
+              type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Buscar frase ou tradução"
-              className={`${fieldClass} w-full py-2 pl-9 text-sm`}
+              aria-label="Buscar frase ou tradução"
             />
-          </div>
+          </label>
           {!isSearching && filteredFolders.length > 1 && (
-            <div className="flex gap-2">
-              <button type="button" onClick={expandAll} className={`${ghostBtn} px-3 py-2 text-xs`}>
-                Abrir todas
-              </button>
-              <button type="button" onClick={collapseAll} className={`${ghostBtn} px-3 py-2 text-xs`}>
-                Fechar todas
-              </button>
+            <div className="gc-assign-quick" role="group" aria-label="Pastas">
+              <button type="button" onClick={expandAll}>Abrir todas</button>
+              <button type="button" onClick={collapseAll}>Fechar todas</button>
             </div>
           )}
         </div>
       </div>
 
       {sortedCards.length === 0 ? (
-        <div className="rounded-control border border-dashed border-brand-dark/30 px-4 py-10 text-center">
-          <p className="font-body text-sm font-medium text-brand-secondary">Nenhum card neste pack ainda.</p>
+        <div className="gm-empty gc-tool-empty">
+          <p>Este pack ainda não tem frases.<span>Use o formulário acima para adicionar a primeira.</span></p>
         </div>
       ) : visibleCardCount === 0 ? (
-        <div className="rounded-control border border-dashed border-brand-dark/30 px-4 py-10 text-center">
-          <p className="font-body text-sm font-medium text-brand-secondary">Nenhum card corresponde à busca.</p>
+        <div className="gm-empty gc-tool-empty">
+          <p>Nenhuma frase encontrada.<span>Tente outra palavra, em inglês ou em português.</span></p>
         </div>
       ) : isSearching ? (
-        <section className={`${nestedCardClass} overflow-hidden`}>
-          <div className={`home-frosted-subtle px-4 py-3 ${sectionDivider}`}>
-            <p className="font-body text-sm font-bold text-brand-dark">Resultados da busca</p>
-            <p className="mt-0.5 font-body text-xs text-brand-secondary">
-              {visibleCardCount} {visibleCardCount === 1 ? 'card encontrado' : 'cards encontrados'}
-            </p>
+        <div className="gc-folder" data-open="">
+          <div className="gc-folder-toggle gc-folder-toggle--static">
+            <span className="gc-folder-icon" aria-hidden="true"><Search size={16} /></span>
+            <span className="gc-folder-copy">
+              <strong>Resultados da busca</strong>
+              <small>{visibleCardCount} {visibleCardCount === 1 ? 'frase encontrada' : 'frases encontradas'}</small>
+            </span>
           </div>
-          <div>
+          <div className="gc-folder-list">
             {filteredFolders.flatMap((folder) =>
               folder.cards.map((card) => {
                 const globalIndex = sortedCards.findIndex((item) => item.id === card.id)
@@ -379,62 +337,46 @@ export default function PackCardsOrganizer({
               })
             )}
           </div>
-        </section>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="gc-folders">
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
             const folderMissingAudio = folder.cards.filter((card) => !card.audio_url).length
             const FolderIcon = isExpanded ? FolderOpen : Folder
 
             return (
-              <section
-                key={folder.id}
-                className={`${nestedCardClass} overflow-hidden`}
-              >
+              <div key={folder.id} className="gc-folder" data-open={isExpanded ? '' : undefined}>
                 <button
                   type="button"
                   onClick={() => toggleFolder(folder.id)}
-                  className={`home-frosted-subtle flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-brand-accent/10 ${sectionDivider}`}
+                  className="gc-folder-toggle"
                   aria-expanded={isExpanded}
                 >
-                  <span className={iconClass}>
-                    <FolderIcon className={homeIconGlyphSm} strokeWidth={1.5} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-body text-sm font-bold text-brand-dark">{folder.label}</p>
-                      <span className={accentBadge}>Cards {folder.rangeLabel}</span>
-                    </div>
-                    <p className="mt-0.5 font-body text-xs text-brand-secondary">
+                  <span className="gc-folder-icon" aria-hidden="true"><FolderIcon size={16} strokeWidth={1.6} /></span>
+                  <span className="gc-folder-copy">
+                    <strong>{folder.label} <em>· {folder.rangeLabel}</em></strong>
+                    <small>
                       {folder.cards.length} {folder.cards.length === 1 ? 'frase' : 'frases'}
-                      {folderMissingAudio > 0 && (
-                        <span className="ml-1 text-brand-dark">
-                          · {folderMissingAudio} sem áudio
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  {isExpanded ? (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-brand-secondary" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 shrink-0 text-brand-secondary" />
-                  )}
+                      {folderMissingAudio > 0 && <> · {folderMissingAudio} sem áudio</>}
+                    </small>
+                  </span>
+                  <ChevronDown className="gc-folder-chevron" size={18} aria-hidden="true" />
                 </button>
 
                 {isExpanded && (
-                  <div className="max-h-[28rem] overflow-y-auto">
+                  <div className="gc-folder-list">
                     {folder.cards.map((card) => {
                       const globalIndex = sortedCards.findIndex((item) => item.id === card.id)
                       return renderCardRow(card, globalIndex)
                     })}
                   </div>
                 )}
-              </section>
+              </div>
             )
           })}
         </div>
       )}
-    </div>
+    </section>
   )
 }
