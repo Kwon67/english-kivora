@@ -632,6 +632,56 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   }
 }
 
+/* Admin leftovers: the pack library, the remove action on members and the study heatmap (also on /history). */
+.premium-theme [data-kivora-workspace='admin'] .gm {
+  & .gm-admin-folders { padding: 4px; border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .gm-admin-folder { position: relative; border-bottom: 0; }
+  & .gm-admin-folder + .gm-admin-folder::before { content: ''; position: absolute; top: 0; left: 64px; right: 14px; height: 1px; background: var(--g-line); }
+  & .gm-admin-folder[data-open]::before, & .gm-admin-folder[data-open] + .gm-admin-folder::before { opacity: 0; }
+  & .gm-admin-folder[data-open] { margin-block: 4px; border-radius: 18px; background: var(--gc-wash); }
+  & .gm-admin-folder-head { min-height: 64px; padding: 6px 8px 6px 10px; border-radius: 18px; }
+  & .gm-admin-folder-head .gm-admin-icon { width: 38px; height: 38px; border-radius: 12px; background: var(--gc-tint-1); color: var(--g-ink); }
+  & .gm-admin-folder:nth-child(4n + 2) .gm-admin-folder-head .gm-admin-icon { background: var(--gc-tint-2); }
+  & .gm-admin-folder:nth-child(4n + 3) .gm-admin-folder-head .gm-admin-icon { background: var(--gc-tint-3); }
+  & .gm-admin-folder:nth-child(4n + 4) .gm-admin-folder-head .gm-admin-icon { background: var(--gc-tint-4); }
+  & .gm-admin-folder[data-open] .gm-admin-folder-head .gm-admin-icon { background: var(--g-ink); color: var(--g-lime); }
+  & .gm-admin-folder-head > button:last-child { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-color: var(--g-line); background: var(--g-paper); }
+  & .gm-admin-folder-body { padding: 0 8px 10px; }
+  & .gm-admin-pack-row { margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 14px; background: var(--gc-sheet); }
+  & .gm-admin-pack-row .gm-admin-icon { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--gc-wash); }
+  & .gm-admin-pack-row[data-selected] { outline: 1.5px solid var(--g-ink); outline-offset: -1.5px; }
+  & .gm-admin-pack-row[data-selected] .gm-admin-icon { background: var(--g-ink); color: var(--g-lime); }
+  & .gm-admin-library > div:first-child .gm-admin-badge { margin-bottom: 2px; }
+
+  & .gm-admin-remove {
+    min-height: 32px !important; padding: 0 12px !important; border: 1px solid color-mix(in oklab, var(--gc-tint-3) 70%, var(--g-line)); border-radius: 999px;
+    background: color-mix(in oklab, var(--gc-tint-3) 22%, var(--gc-sheet)); text-decoration: none; transition: transform .25s var(--g-ease), background-color .25s var(--g-ease);
+  }
+  & .gm-admin-remove:active { transform: scale(.96); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .premium-theme [data-kivora-workspace='admin'] .gm .gm-admin-remove:hover { background: color-mix(in oklab, var(--gc-tint-3) 45%, var(--gc-sheet)); }
+  .premium-theme [data-kivora-workspace='admin'] .gm .gm-admin-folder:not([data-open]) .gm-admin-folder-head:hover { background: var(--gc-wash); }
+}
+
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
+  & .study-heatmap { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+  & .study-heatmap-heading { padding-bottom: 14px; border-bottom: 1px solid var(--g-line); }
+  & .study-heatmap-month button { width: 40px; height: 40px; border-radius: 999px; background: var(--g-paper); }
+  & .study-heatmap-grid button[data-tone='empty'] { background: var(--gc-wash); border-color: transparent; }
+  & .study-heatmap-legend i { border-radius: 4px; }
+  & .study-heatmap-detail { padding: 18px; border: 0; border-radius: var(--gc-r-md); background: var(--gc-wash); }
+  & .study-heatmap-detail .workspace-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink); font: 500 .6875rem/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase; }
+  & .study-heatmap-detail .workspace-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--g-lime); }
+  & .study-heatmap-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  & .study-heatmap-results > div { padding: 14px 16px; border-radius: 14px; background: var(--gc-sheet); }
+  & .study-heatmap-method { margin-top: 14px; padding: 4px 16px; border: 0; border-radius: var(--gc-r-md); background: var(--gc-wash); }
+  & .study-heatmap-method summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; }
+}
+@media (min-width: 768px) {
+  .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .study-heatmap-detail { padding-left: 22px; border-left: 0; }
+}
+
 /* ---------------------------------------------------------------------------------------------------------------
  * Revisão, "Completar frase": the sentence keeps its air, the words wait in their own tray below it (a tinted
  * sheet with a label and the gap count), each word is a big tile with a letter key, and the answer comes back as a
