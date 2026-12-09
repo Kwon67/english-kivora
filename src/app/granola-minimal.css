@@ -1203,7 +1203,7 @@
 .premium-theme .gm-play-clock[data-expired='true'] { color: #a2482f; }
 .premium-theme .gm-play-timer { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--g-muted); font: 500 .8125rem/1 var(--g-mono); }
 .premium-theme .gm-play-timer[data-expired='true'] { color: #a2482f; }
-.premium-theme [data-kivora-workspace] .gm-play-format, .premium-theme .gm-play-format { font-size: clamp(20px, 4.4vw, 26px); line-height: 1.15; letter-spacing: -.015em; }
+.premium-theme [data-kivora-workspace] .gm-stats dd.gm-play-format, .premium-theme .gm-stats dd.gm-play-format { font-size: clamp(20px, 4.4vw, 26px); line-height: 1.15; letter-spacing: -.015em; overflow-wrap: normal; word-break: normal; hyphens: none; }
 .premium-theme .gm-play-side { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
 .premium-theme .gm-play-side .gm-h2 { margin-top: 12px; }
 .premium-theme .gm-play-side .gm-note { margin-top: 10px; }

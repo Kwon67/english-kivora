@@ -106,3 +106,9 @@
   .premium-theme .tsp .tsp-pill-arrow { transition: transform .35s var(--g-spring); }
   @media (hover: hover) { .premium-theme .tsp .tsp-pill:hover .tsp-pill-arrow { transform: translate3d(3px, 0, 0); } }
 }
+
+/* Janelas do admin: o título segue a serifa do visual novo, não o título sem serifa do painel antigo. */
+.premium-theme [data-granola='dialog'].admin-premium-shell .gm-dialog-title {
+  font: 400 1.75rem/1.1 var(--g-serif);
+  letter-spacing: -.025em;
+}
