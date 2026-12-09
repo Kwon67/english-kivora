@@ -138,7 +138,7 @@ export function setupGmMotion(root: HTMLElement): Cleanup {
     const found = [container, ...container.querySelectorAll(ALL)]
     for (const element of found) {
       if (seen.has(element) || !element.matches(ALL)) continue
-      if (element.closest('details:not([open]), [hidden], [data-product-motion]')) continue
+      if (element.closest('details:not([open]), [hidden], [data-product-motion], [data-own-motion]')) continue
       // Children of a data-stagger="mount" container already have their CSS entrance.
       if (element.closest('[data-stagger="mount"] > *')) continue
       seen.add(element)

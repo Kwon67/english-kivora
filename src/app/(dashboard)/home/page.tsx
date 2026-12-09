@@ -1,4 +1,5 @@
 import './home.css'
+import HomeMotion from '@/features/home/components/HomeMotion'
 import Link from 'next/link'
 import { Suspense, type CSSProperties } from 'react'
 import { redirect } from 'next/navigation'
@@ -43,7 +44,6 @@ import { createClient } from '@/lib/supabase/server'
 import { APP_TIME_ZONE, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { withTimeout } from '@/lib/withTimeout'
 import { logger } from '@/lib/logger'
-import { stagger } from '@/lib/stagger'
 import DailyQuestsWidget from './DailyQuestsWidget'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
@@ -254,7 +254,7 @@ export default async function HomePage({
   const ActionIcon = action.icon
 
   return (
-    <div className="gm kh" data-granola="home">
+    <HomeMotion>
       <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
       <HomeRealtime />
       <Suspense fallback={null}><HomeNotice /></Suspense>
@@ -288,7 +288,7 @@ export default async function HomePage({
 
       {isRecentSignup && !hasAssignedPack ? <OnboardingChecklist variant="panel" showTertiary /> : null}
 
-      <dl className="gm-stats kh-tiles" aria-label="Seus números" {...stagger({ variant: 'pop', delay: 260, step: 60 })}>
+      <dl className="gm-stats kh-tiles" aria-label="Seus números">
         {tiles.map(tile => (
           <div key={tile.label} className="kh-tile">
             <dt>{tile.label}</dt>
@@ -298,8 +298,8 @@ export default async function HomePage({
         ))}
       </dl>
 
-      <div className="kh-grid" {...stagger({ delay: 420, step: 80 })}>
-        <section className="gc-card kh-week" aria-labelledby="kh-week-title">
+      <div className="kh-grid">
+        <section className="gc-card kh-week" data-kh-block aria-labelledby="kh-week-title">
           <div className="gm-section-head">
             <h2 id="kh-week-title">Sua semana</h2>
             <span className="gm-head-meta">{behavior.activeDays7} de 7 dias</span>
@@ -321,7 +321,7 @@ export default async function HomePage({
           </p>
         </section>
 
-        <section id="trilha" className="gc-card kh-progress scroll-mt-4" aria-labelledby="kh-progress-title">
+        <section id="trilha" className="gc-card kh-progress scroll-mt-4" data-kh-block aria-labelledby="kh-progress-title">
           <div className="gm-section-head">
             <h2 id="kh-progress-title">Seu progresso</h2>
             <span className="gm-head-meta">Nível {path.currentLevel}</span>
@@ -348,7 +348,7 @@ export default async function HomePage({
         </section>
       </div>
 
-      <details className="kh-fold">
+      <details className="kh-fold" data-kh-block>
         <summary>
           <span className="kh-fold-icon" aria-hidden="true"><CalendarDays size={19} strokeWidth={1.6} /></span>
           <span className="kh-fold-text"><strong>Calendário de estudo</strong><small>{heatmap.stats.activeDays} dias ativos nas últimas {HEATMAP_WEEKS_FULL} semanas</small></span>
@@ -387,9 +387,9 @@ export default async function HomePage({
         </div>
       </details>
 
-      <DailyQuestsWidget quests={quests} />
+      <div data-kh-block><DailyQuestsWidget quests={quests} /></div>
 
-      <section aria-labelledby="kh-modes-title">
+      <section aria-labelledby="kh-modes-title" data-kh-block>
         <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Todas as lições</Link></div>
         <nav className="gc-modes" aria-label="Outros jeitos de praticar">
           {modes.map(mode => (
@@ -402,6 +402,6 @@ export default async function HomePage({
           ))}
         </nav>
       </section>
-    </div>
+    </HomeMotion>
   )
 }

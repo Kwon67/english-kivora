@@ -24,7 +24,7 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
       const reveal = context.add('revealPanel', (container: Element) => {
         const candidates = [container, ...container.querySelectorAll(targets)]
         candidates.forEach(element => {
-          if (!element.matches(targets) || seen.has(element) || element.closest('[data-product-motion], [data-motion-surface]')) return
+          if (!element.matches(targets) || seen.has(element) || element.closest('[data-product-motion], [data-own-motion], [data-motion-surface]')) return
           if (element.parentElement?.closest(targets) || element.closest('details:not([open])')) return
           seen.add(element)
           ScrollTrigger.create({

@@ -3,8 +3,8 @@
  * white sheets with a hairline, the olive "next step" card, tiles with colour squares, pills with the lime coin.
  *
  * Motion tells the story once, top to bottom: the greeting rises, the olive card lands, today's meter fills, the
- * numbers pop in and count up (gmMotion), the week's bars grow day by day, and the calendar's squares cascade in when
- * it is opened. Only transform and opacity move; nothing moves under prefers-reduced-motion. No gradients, and focus
+ * numbers pop in and count up, the week's bars grow day by day, and the calendar's squares cascade in when it is
+ * opened. GSAP and ScrollTrigger run it (src/features/home/components/HomeMotion.tsx). Only transform and opacity move; nothing moves under prefers-reduced-motion. No gradients, and focus
  * is a soft rounded ring in the brand's olive, never a black square.
  */
 .premium-theme [data-kivora-workspace='learning'] .gm.kh {
@@ -128,19 +128,15 @@
   }
 }
 
+/* Before HomeMotion (GSAP) takes over, the blocks it animates wait hidden, so nothing flashes in and out between
+   the server's HTML and hydration. If the script never runs, they show by themselves after a moment. */
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-    & .kh-summary { animation: kh-lift .7s var(--g-ease) .12s backwards; }
-    & .kh-next-mark { animation: kh-mark .9s var(--g-spring) .5s backwards; }
-    & .kh-day { animation: kh-rise .6s var(--g-ease) .3s backwards; }
-    & .kh-day-track > span { animation: kh-fill 1s var(--g-ease) .55s backwards; }
-    & .kh-bar > span { animation: kh-grow .8s var(--g-spring) calc(.6s + var(--kh-i, 0) * 70ms) backwards; }
-    & .kh-bar-count { animation: kh-fade .4s var(--g-ease) calc(.85s + var(--kh-i, 0) * 70ms) backwards; }
-    & .kh-fold { animation: kh-rise .6s var(--g-ease) .7s backwards; }
+    /* The shared CSS entrances of granola-cards.css would fight the timeline here. */
+    & :is(.gm-eyebrow, .gc-next, .gc-next-label) { animation: none; }
+    &:not([data-kh-motion]) :is(.kh-hero > *, .kh-next, .kh-tile, [data-kh-block]) { opacity: 0; animation: kh-failsafe .01s linear 1.8s forwards; }
     & .kh-fold-chevron { transition: transform .45s var(--g-spring), background-color .2s var(--g-ease); }
     & .kh-fold-icon { transition: transform .45s var(--g-spring); }
-    & .kh-fold[open] .kh-fold-body { animation: kh-rise .5s var(--g-ease) backwards; }
-    & .kh-fold[open] .kh-cell { animation: kh-pop .45s var(--g-spring) calc(.08s + var(--kh-c, 0) * 32ms) backwards; }
     & .kh-tile { transition: transform .35s var(--g-ease); }
     & .kh-tile:active { transform: scale(.98); transition-duration: .12s; }
 
@@ -149,12 +145,6 @@
       & .kh-fold > summary:hover .kh-fold-icon { transform: rotate(-8deg) scale(1.06); }
     }
   }
-  :root:active-view-transition .premium-theme [data-kivora-workspace='learning'] .gm.kh :is(.kh-summary, .kh-day, .kh-day-track > span, .kh-bar > span, .kh-bar-count, .kh-fold, .kh-next-mark) { animation-play-state: paused; }
 }
-@keyframes kh-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
-@keyframes kh-lift { from { opacity: .45; transform: translate3d(0, 10px, 0); } }
-@keyframes kh-fade { from { opacity: 0; } }
-@keyframes kh-fill { from { transform: scaleX(0); } }
-@keyframes kh-grow { from { transform: scaleY(0); } }
-@keyframes kh-pop { from { opacity: 0; transform: scale(.4); } }
-@keyframes kh-mark { from { opacity: 0; transform: rotate(-24deg) scale(.6); } }
+.premium-theme [data-kivora-workspace='learning'] .gm.kh [data-kh-block]:empty { display: none; }
+@keyframes kh-failsafe { to { opacity: 1; } }
