@@ -7,12 +7,12 @@ import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight, Bookmark, Check, CheckCircle2, Pencil, Keyboard, Layers, Puzzle, Target, Mic, X, Headphones, Sprout, Timer, Trash2, Target as QuestIcon, CalendarClock, Users, Award } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, CheckCircle2, Flame, Pencil, Keyboard, Layers, Puzzle, Target, Mic, Headphones, Sprout, Timer, Trash2, Target as QuestIcon, CalendarClock, Users, Award, Zap } from 'lucide-react'
 import AssignHeader from './AssignHeader'
 import { createAssignment, createAssignmentTemplate, createScheduledReviewRule, createMemberGroup, deleteAssignment, deleteAllAssignments, deleteAssignmentTemplate, deleteMemberGroup, updateMemberGroup, updateScheduledReviewRule, createQuestAction, listQuestsAction, updateQuestAction, deleteQuestAction } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import { adminAssignAlertError, adminAssignAlertSuccess, adminAssignTicket, adminAssignWeekdayActive, adminAssignWeekdayIdle, dangerBtn, fieldClass, fieldLabel, ghostBtn, innerPanelClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminAssignUi'
+import { adminAssignAlertError, adminAssignAlertSuccess, dangerBtn, fieldClass, fieldLabel } from '@/features/admin/lib/adminAssignUi'
 import { createClient } from '@/lib/supabase/client'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 import { parseScheduledReviewStatus } from '@/features/review/lib/reviewSchedules'
@@ -33,6 +33,49 @@ const gameModes = [
 
 const weekdayLabelMap: Record<number, string> = {
   0: 'Dom', 1: 'Seg', 2: 'Ter', 3: 'Qua', 4: 'Qui', 5: 'Sex', 6: 'Sáb',
+}
+// Monday first, the way the week reads in Brazil. Values stay the 0 (Sunday) to 6 the rule stores.
+const weekdayOrder = ['1', '2', '3', '4', '5', '6', '0']
+const workdays = ['1', '2', '3', '4', '5']
+
+const questTypes: { value: string; label: string; hint: string; unit: [string, string]; icon: LucideIcon }[] = [
+  { value: 'any_session', label: 'Qualquer lição', hint: 'Lições em qualquer modo', unit: ['lição', 'lições'], icon: Layers },
+  { value: 'listening_game', label: 'Escuta', hint: 'Lições no modo Escuta', unit: ['lição', 'lições'], icon: Headphones },
+  { value: 'speaking_game', label: 'Fala', hint: 'Lições no modo Fala', unit: ['lição', 'lições'], icon: Mic },
+  { value: 'perfect_accuracy', label: 'Sem erros', hint: 'Lições com 100% de acerto', unit: ['lição', 'lições'], icon: CheckCircle2 },
+  { value: 'blitz_session', label: 'Blitz', hint: 'Partidas de Blitz', unit: ['partida', 'partidas'], icon: Zap },
+  { value: 'blitz_combo', label: 'Combo no Blitz', hint: 'A meta é o combo mínimo', unit: ['combo', 'combo'], icon: Flame },
+]
+
+/** The mission in one sentence, split so the last words can sit in italic: ["3 lições de", "Escuta"]. */
+function questTitle(type: string, target: number): [string, string] {
+  const n = Number.isFinite(target) && target > 0 ? target : 0
+  const lessons = n === 1 ? 'lição' : 'lições'
+  switch (type) {
+    case 'listening_game': return [`${n} ${lessons} de`, 'Escuta']
+    case 'speaking_game': return [`${n} ${lessons} de`, 'Fala']
+    case 'perfect_accuracy': return [`${n} ${lessons} com`, '100% de acerto']
+    case 'blitz_session': return [`${n} ${n === 1 ? 'partida' : 'partidas'} de`, 'Blitz']
+    case 'blitz_combo': return [`Combo de ${n} no`, 'Blitz']
+    default: return [`Completar ${n}`, lessons]
+  }
+}
+
+function formatDay(value?: string | null) {
+  if (!value) return ''
+  const day = value.slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day.split('-').reverse().join('/') : value
+}
+
+function initialOf(name?: string | null) {
+  return (name?.trim().charAt(0) || '?').toUpperCase()
+}
+
+/** Brings the form back into view when a row is opened for editing, without the smooth scroll under reduced motion. */
+function revealForm(element: HTMLElement | null) {
+  if (!element) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
 function AssignSectionHeading({
@@ -184,6 +227,9 @@ export default function AssignPage() {
   const [groupName, setGroupName] = useState('')
   const [groupDescription, setGroupDescription] = useState('')
   const [selectedGroupMemberIds, setSelectedGroupMemberIds] = useState<string[]>([])
+  const groupFormRef = useRef<HTMLDivElement>(null)
+  const questFormRef = useRef<HTMLDivElement>(null)
+  const ruleFormRef = useRef<HTMLFormElement>(null)
   const [supabase] = useState(() => createClient())
   const [loadingData, setLoadingData] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -573,6 +619,19 @@ export default function AssignPage() {
       ? 'Amanhã'
       : /^\d{4}-\d{2}-\d{2}$/.test(assignmentDate) ? assignmentDate.split('-').reverse().join('/') : assignmentDate || 'Sem data'
 
+  const questInAWeek = shiftAppDate(assignToday, 7)
+  const questUnit = questTypes.find((type) => type.value === questType) ?? questTypes[0]
+  const questUnitLabel = questUnit.unit[Number.parseInt(questTargetValue, 10) === 1 ? 0 : 1]
+  const [questLead, questEm] = questTitle(questType, Number.parseInt(questTargetValue, 10))
+  const questTargetLabel = questTargetId === 'all' ? 'Todos os membros' : members.find(m => m.id === questTargetId)?.username ?? 'Um membro'
+  const reviewPackName = packs.find(p => p.id === selectedReviewPackId)?.name
+  const reviewTargetLabel = selectedReviewUserId === 'all'
+    ? 'Todos os membros'
+    : selectedReviewUserId ? members.find(m => m.id === selectedReviewUserId)?.username ?? 'Um membro' : 'Escolha um membro'
+  const reviewDaysLabel = selectedWeekdays.length === 7
+    ? 'Todos os dias'
+    : selectedWeekdays.length ? weekdayOrder.filter(d => selectedWeekdays.includes(d)).map(d => weekdayLabelMap[Number(d)]).join(', ') : 'Escolha os dias'
+
   if (loadingData || loadError) return <DataLoadState title="Atribuições" loading={loadingData} onRetry={() => setLoadRevision(value => value + 1)} />
 
   return (
@@ -774,281 +833,401 @@ export default function AssignPage() {
       </form>
         </AdminMotionSection></div>
 <div className="workspace-panel-stack"><AdminMotionSection>
-      <section className={`${styles.flushPanel} space-y-6`} id="grupos">
+      <section className="gc-assign gc-tool" id="grupos">
         <AssignSectionHeading
-          badge="Grupos de membros"
-          title="Segmentação de alunos"
-          description="Monte times para atribuição rápida de conteúdos específicos."
-          icon={Users}
+          badge="Grupos"
+          title="Grupos de alunos"
+          description="Junte alunos para mandar a mesma tarefa para todos de uma vez."
         />
 
-        <div className="grid gap-4 xl:grid-cols-[0.85fr_1.15fr]">
-          <div className={`${innerPanelClass} space-y-4`}>
-            <h3 className={fieldLabel}>{editingGroupId ? 'Editar Grupo' : 'Novo Grupo'}</h3>
-            <div className="space-y-3">
-              <input value={groupName} onChange={(e) => setGroupName(e.target.value)} aria-label="Nome do grupo" placeholder="Nome do grupo" className={fieldClass} />
-              <input value={groupDescription} onChange={(e) => setGroupDescription(e.target.value)} aria-label="Objetivo ou nível do grupo" placeholder="Objetivo/Nível" className={fieldClass} />
-              <div className={`${nestedCardClass} max-h-60 space-y-2 overflow-y-auto p-3`}>
-                {members.map(m => (
-                  <label key={m.id} className={`${nestedCardClass} flex cursor-pointer items-center gap-3 p-3 transition-colors hover:bg-brand-accent/20`}>
-                    <input type="checkbox" checked={selectedGroupMemberIds.includes(m.id)} onChange={(e) => setSelectedGroupMemberIds(curr => e.target.checked ? [...curr, m.id] : curr.filter(id => id !== m.id))} className="h-4 w-4 rounded border-2 border-brand-dark text-brand-dark focus:ring-brand-accent/40" />
-                    <span className="font-body text-sm font-bold text-brand-dark">{m.username}</span>
-                  </label>
-                ))}
-              </div>
-              <div className="flex gap-3 pt-2">
-                <button onClick={handleGroupSubmit} disabled={isPending} className={`${primaryBtn} flex-1 px-8`}>Salvar</button>
-                {editingGroupId && <button onClick={resetGroupForm} className={`${ghostBtn} px-6`}>Sair</button>}
-              </div>
-            </div>
-          </div>
-
-          <WorkspaceList pageSize={4} className="grid gap-3">
-            {memberGroups.map(g => (
-              <article key={g.id} className={`${adminAssignTicket} ${nestedCardClass} overflow-hidden p-4 transition-colors hover:bg-bg-card`}>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-heading font-bold text-brand-dark">{g.name}</p>
-                    <p className="mt-1 font-body text-xs font-medium text-brand-secondary">{g.description}</p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {(g.member_group_members || []).map(m => (
-                        <span key={m.user_id} className={neutralBadge}>
-                          {relatedOne(m.profiles)?.username || '...'}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    <button onClick={() => startEditingGroup(g)} className="p-2 text-brand-secondary transition-colors hover:text-brand-dark" aria-label={`Editar grupo ${g.name}`}><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => setPendingConfirm({ type: 'group', id: g.id })} className="p-2 text-brand-secondary transition-colors hover:text-[var(--color-error)]" aria-label={`Remover grupo ${g.name}`}><X className="h-4 w-4" /></button>
-                  </div>
+        <div className="gc-tool-form" ref={groupFormRef} data-editing={editingGroupId ? '' : undefined}>
+          <ol className="gc-assign-steps" role="list">
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Nome</h3>
+                <div className="gc-tool-pair">
+                  <input value={groupName} onChange={(e) => setGroupName(e.target.value)} aria-label="Nome do grupo" placeholder="Nome do grupo" className={fieldClass} />
+                  <input value={groupDescription} onChange={(e) => setGroupDescription(e.target.value)} aria-label="Objetivo ou nível do grupo" placeholder="Objetivo ou nível" className={fieldClass} />
                 </div>
-              </article>
-            ))}
-          </WorkspaceList>
+              </div>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <fieldset className="gc-assign-body">
+                <legend className="gc-assign-title">Quem entra <small>{selectedGroupMemberIds.length} de {members.length}</small></legend>
+                {members.length > 0 ? (
+                  <>
+                    <div className="gc-assign-quick" role="group" aria-label="Seleção rápida de membros">
+                      <button type="button" aria-pressed={selectedGroupMemberIds.length === members.length} onClick={() => setSelectedGroupMemberIds(members.map((m) => m.id))}>Todos</button>
+                      <button type="button" aria-pressed={selectedGroupMemberIds.length === 0} onClick={() => setSelectedGroupMemberIds([])}>Nenhum</button>
+                    </div>
+                    <div className="gc-pick">
+                      {members.map((m) => {
+                        const on = selectedGroupMemberIds.includes(m.id)
+                        return (
+                          <label key={m.id} className="gc-pick-item" data-on={on || undefined}>
+                            <span className="gc-pick-avatar" aria-hidden="true">{initialOf(m.username)}</span>
+                            <span className="gc-pick-name">{m.username}</span>
+                            <input type="checkbox" className="gc-check" checked={on} onChange={(e) => setSelectedGroupMemberIds(curr => e.target.checked ? [...curr, m.id] : curr.filter(id => id !== m.id))} />
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : <p className="gm-note">Ainda não há membros para colocar no grupo.</p>}
+              </fieldset>
+            </li>
+          </ol>
+
+          <div className="gc-next gc-assign-summary">
+            <span className="gc-next-label">{editingGroupId ? 'Editando grupo' : 'Novo grupo'}</span>
+            <h2>{groupName.trim() ? <>Grupo <em>{groupName.trim()}</em></> : <>Dê um nome <em>ao grupo.</em></>}</h2>
+            <ul className="gc-assign-facts" role="list">
+              <li><Users size={15} aria-hidden="true" />{selectedGroupMemberIds.length} {selectedGroupMemberIds.length === 1 ? 'aluno' : 'alunos'}</li>
+              {groupDescription.trim() && <li><Target size={15} aria-hidden="true" />{groupDescription.trim()}</li>}
+            </ul>
+            <div className="gm-actions">
+              <button type="button" onClick={handleGroupSubmit} disabled={isPending || !groupName.trim()} className="g-pill">
+                {editingGroupId ? 'Salvar grupo' : 'Criar grupo'}<ArrowRight size={18} aria-hidden="true" />
+              </button>
+              {editingGroupId && <button type="button" onClick={resetGroupForm} className="gm-link">Cancelar edição</button>}
+            </div>
+            <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
+          </div>
+        </div>
+
+        <div className="gc-tool-list">
+          <div className="gc-tool-list-head"><h3>Grupos criados</h3><span className="gm-head-meta">{memberGroups.length}</span></div>
+          {memberGroups.length === 0 ? (
+            <div className="gm-empty gc-tool-empty">
+              <Users size={18} aria-hidden="true" />
+              <p>Nenhum grupo ainda.<span>Crie o primeiro acima e ele aparece aqui.</span></p>
+            </div>
+          ) : (
+            <WorkspaceList pageSize={4} className="gm-rows">
+              {memberGroups.map((g, index) => {
+                const people = g.member_group_members || []
+                return (
+                  <article key={g.id} className="gm-row gc-tool-row" data-state={editingGroupId === g.id ? 'current' : undefined}>
+                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <div className="gm-row-copy">
+                      <span className="gm-row-title">{g.name}</span>
+                      <span className="gm-row-meta">{g.description ? `${g.description} · ` : ''}{people.length} {people.length === 1 ? 'aluno' : 'alunos'}</span>
+                      {people.length > 0 && (
+                        <ul className="gc-tool-people" role="list">
+                          {people.map((m) => <li key={m.user_id}>{relatedOne(m.profiles)?.username || '…'}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="gc-tool-row-actions">
+                      <button type="button" onClick={() => { startEditingGroup(g); revealForm(groupFormRef.current) }} className="gc-tool-icon" aria-label={`Editar grupo ${g.name}`}><Pencil size={15} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setPendingConfirm({ type: 'group', id: g.id })} className="gc-assign-icon-button" aria-label={`Remover grupo ${g.name}`}><Trash2 size={15} aria-hidden="true" /></button>
+                    </div>
+                  </article>
+                )
+              })}
+            </WorkspaceList>
+          )}
         </div>
       </section>
         </AdminMotionSection></div>
 <div className="workspace-panel-stack"><AdminMotionSection>
-      <section className={`${styles.flushPanel} space-y-6`}>
+      <section className="gc-assign gc-tool">
         <AssignSectionHeading
-          badge="Missões e metas"
-          title="Missões diárias"
-          description="Defina objetivos específicos para os alunos e acompanhe o progresso em tempo real."
-          icon={QuestIcon}
+          badge="Missões"
+          title="Missões dos alunos"
+          description="Metas curtas que o aluno vê no início e cumpre jogando. O progresso de cada uma aparece aqui."
         />
 
-        <div className="grid gap-4 xl:grid-cols-[0.85fr_1.15fr]">
-          <div className={`${innerPanelClass} space-y-4`}>
-            <h3 className={fieldLabel}>{editingQuestId ? 'Editar Missão' : 'Nova Missão'}</h3>
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <label htmlFor="admin-assign-field-3" className={`${fieldLabel} ml-1`}>Para quem?</label>
-                <select id="admin-assign-field-3"
-                  value={questTargetId}
-                  onChange={(e) => setQuestTargetId(e.target.value)}
-                  disabled={!!editingQuestId}
-                  className={fieldClass}
-                >
+        <div className="gc-tool-form" ref={questFormRef} data-editing={editingQuestId ? '' : undefined}>
+          <ol className="gc-assign-steps" role="list">
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Para quem</h3>
+                <label htmlFor="admin-assign-field-3" className={fieldLabel}>Membro</label>
+                <select id="admin-assign-field-3" value={questTargetId} onChange={(e) => setQuestTargetId(e.target.value)} disabled={!!editingQuestId} className={fieldClass}>
+                  <option value="all">Todos os membros</option>
+                  {members.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
+                </select>
+                {editingQuestId && <p className="gm-note">O membro de uma missão já criada não muda. Para outra pessoa, crie uma missão nova.</p>}
+              </div>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <fieldset className="gc-assign-body gc-assign-modes">
+                <legend className="gc-assign-title">Qual missão</legend>
+                <div className="gc-assign-mode-grid">
+                  {questTypes.map((type) => {
+                    const Icon = type.icon
+                    const active = questType === type.value
+                    return (
+                      <label key={type.value} className="gc-assign-mode" data-on={active || undefined}>
+                        <input type="radio" name="quest_type" value={type.value} checked={active} onChange={() => setQuestType(type.value)} className="sr-only" />
+                        <span className="gc-assign-mode-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.7} /></span>
+                        <span className="gc-assign-mode-copy"><strong>{type.label}</strong><small>{type.hint}</small></span>
+                        <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">03</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Meta e prazo</h3>
+                <div className="gc-tool-pair">
+                  <div className="gc-tool-field">
+                    <label htmlFor="admin-assign-field-5" className={fieldLabel}>Meta</label>
+                    <span className="gc-assign-minutes gc-tool-count">
+                      <input id="admin-assign-field-5" type="number" inputMode="numeric" min={1} value={questTargetValue} onChange={(e) => setQuestTargetValue(e.target.value)} />
+                      <span aria-hidden="true">{questUnitLabel}</span>
+                    </span>
+                  </div>
+                  <div className="gc-tool-field">
+                    <label htmlFor="admin-assign-field-6" className={fieldLabel}>Prazo</label>
+                    <input id="admin-assign-field-6" type="date" value={questExpiresAt} onChange={(e) => setQuestExpiresAt(e.target.value)} className={fieldClass} />
+                    <div className="gc-assign-quick" role="group" aria-label="Atalhos de prazo">
+                      <button type="button" aria-pressed={!questExpiresAt} onClick={() => setQuestExpiresAt('')}>Sem prazo</button>
+                      <button type="button" aria-pressed={questExpiresAt === assignTomorrow} onClick={() => setQuestExpiresAt(assignTomorrow)}>Amanhã</button>
+                      <button type="button" aria-pressed={questExpiresAt === questInAWeek} onClick={() => setQuestExpiresAt(questInAWeek)}>7 dias</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
+
+          <div className="gc-next gc-assign-summary">
+            <span className="gc-next-label">{editingQuestId ? 'Editando missão' : 'Resumo da missão'}</span>
+            <h2 key={questType}>{questLead} <em>{questEm}</em></h2>
+            <ul className="gc-assign-facts" role="list">
+              <li><Users size={15} aria-hidden="true" />{questTargetLabel}</li>
+              <li><CalendarClock size={15} aria-hidden="true" />{questExpiresAt ? `Até ${formatDay(questExpiresAt)}` : 'Sem prazo'}</li>
+            </ul>
+            <div className="gm-actions">
+              <button type="button" onClick={handleQuestSubmit} disabled={isPending || !(Number.parseInt(questTargetValue, 10) > 0)} className="g-pill">
+                {editingQuestId ? 'Salvar missão' : 'Criar missão'}<ArrowRight size={18} aria-hidden="true" />
+              </button>
+              {editingQuestId && <button type="button" onClick={resetQuestForm} className="gm-link">Cancelar edição</button>}
+            </div>
+            <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
+          </div>
+        </div>
+
+        <div className="gc-tool-list">
+          <div className="gc-tool-list-head"><h3>Missões criadas</h3><span className="gm-head-meta">{userQuests.length}</span></div>
+          {userQuests.length === 0 ? (
+            <div className="gm-empty gc-tool-empty">
+              <QuestIcon size={18} aria-hidden="true" />
+              <p>Nenhuma missão ainda.<span>Crie a primeira acima e acompanhe o progresso aqui.</span></p>
+            </div>
+          ) : (
+            <WorkspaceList pageSize={4} className="gm-rows">
+              {userQuests.map((q) => {
+                const Icon = questTypes.find((type) => type.value === q.quest_type)?.icon ?? QuestIcon
+                const [lead, em] = questTitle(q.quest_type, q.target)
+                const done = q.status === 'completed'
+                const ratio = q.target > 0 ? Math.min(1, Math.max(0, q.progress / q.target)) : 0
+                return (
+                  <article key={q.id} className="gm-row gc-tool-row" data-state={done ? 'done' : editingQuestId === q.id ? 'current' : undefined}>
+                    <span className="gm-row-index" aria-hidden="true">{done ? <Check size={16} strokeWidth={2.2} /> : <Icon size={16} strokeWidth={1.8} />}</span>
+                    <div className="gm-row-copy">
+                      <span className="gm-row-title">{lead} {em}</span>
+                      <span className="gm-row-meta">{q.profiles?.username || '—'} · {q.expires_at ? `até ${formatDay(q.expires_at)}` : 'sem prazo'}{done ? ' · concluída' : ''}</span>
+                      <div className="gc-tool-progress">
+                        <span className="gm-meter" aria-hidden="true"><span style={{ transform: `scaleX(${ratio})` }} /></span>
+                        <small>{q.progress} / {q.target}</small>
+                      </div>
+                    </div>
+                    <div className="gc-tool-row-actions">
+                      <button type="button" onClick={() => { startEditingQuest(q); revealForm(questFormRef.current) }} className="gc-tool-icon" aria-label="Editar missão"><Pencil size={15} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setPendingConfirm({ type: 'quest', id: q.id })} className="gc-assign-icon-button" aria-label="Excluir missão"><Trash2 size={15} aria-hidden="true" /></button>
+                    </div>
+                  </article>
+                )
+              })}
+            </WorkspaceList>
+          )}
+        </div>
+      </section>
+        </AdminMotionSection></div>
+<div className="workspace-panel-stack"><AdminMotionSection>
+      <section className="gc-assign gc-tool">
+        <AssignSectionHeading
+          badge="Revisão automática"
+          title="Revisões programadas"
+          description="Escolha as cartas e os dias. O aluno recebe a revisão no horário marcado, sem você precisar lembrar."
+        />
+
+        <form action={handleScheduleSubmit} className="gc-tool-form" ref={ruleFormRef} data-editing={editingRuleId ? '' : undefined}>
+          <ol className="gc-assign-steps" role="list">
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Para quem</h3>
+                <label htmlFor="admin-assign-field-7" className={fieldLabel}>Membro</label>
+                <select id="admin-assign-field-7" name="review_user_id" required className={fieldClass} value={selectedReviewUserId} onChange={(e) => setSelectedReviewUserId(e.target.value)}>
+                  <option value="">Escolha um membro</option>
                   <option value="all">Todos os membros</option>
                   {members.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
                 </select>
               </div>
+            </li>
 
-              <div className="space-y-2">
-                <label htmlFor="admin-assign-field-4" className={`${fieldLabel} ml-1`}>Tipo de Missão</label>
-                <select id="admin-assign-field-4" value={questType} onChange={(e) => setQuestType(e.target.value)} className={fieldClass}>
-                  <option value="any_session">Completar qualquer lição</option>
-                  <option value="listening_game">Completar lição de Escuta</option>
-                  <option value="speaking_game">Completar lição de Fala</option>
-                  <option value="perfect_accuracy">Conseguir 100% de precisão</option>
-                  <option value="blitz_session">Jogar partida de Blitz</option>
-                  <option value="blitz_combo">Atingir combo no Blitz (meta = combo mínimo)</option>
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Qual pack</h3>
+                <label htmlFor="admin-assign-field-8" className={fieldLabel}>Pack de cartas</label>
+                <select id="admin-assign-field-8" name="review_pack_id" required className={fieldClass} value={selectedReviewPackId} onChange={(e) => setSelectedReviewPackId(e.target.value)}>
+                  <option value="">Escolha um pack</option>
+                  {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
+            </li>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="admin-assign-field-5" className={`${fieldLabel} ml-1`}>Meta (Quantidade)</label>
-                  <input id="admin-assign-field-5" type="number" value={questTargetValue} onChange={(e) => setQuestTargetValue(e.target.value)} className={fieldClass} />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="admin-assign-field-6" className={`${fieldLabel} ml-1`}>Expira em</label>
-                  <input id="admin-assign-field-6" type="date" value={questExpiresAt} onChange={(e) => setQuestExpiresAt(e.target.value)} className={`${fieldClass} text-xs`} />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button onClick={handleQuestSubmit} disabled={isPending} className={`${primaryBtn} flex-1 px-8`}>
-                  {editingQuestId ? 'Salvar Alteração' : 'Criar Missão'}
-                </button>
-                {editingQuestId && <button onClick={resetQuestForm} className={`${ghostBtn} px-6`}>Cancelar</button>}
-              </div>
-            </div>
-          </div>
-
-          <WorkspaceList pageSize={4} className="grid gap-3">
-            {userQuests.length === 0 ? (
-              <p className="rounded-control border border-dashed border-brand-dark/30 py-10 text-center font-body text-sm font-medium text-brand-secondary">Nenhuma missão ativa.</p>
-            ) : (
-              userQuests.map(q => (
-                <article key={q.id} className={`${adminAssignTicket} ${nestedCardClass} overflow-hidden p-4`}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex items-center gap-2">
-                        <QuestIcon className="h-4 w-4 text-brand-dark" />
-                        <span className="font-heading text-sm font-bold uppercase tracking-tight text-brand-dark">
-                          {q.quest_type.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <p className="font-body text-sm font-bold text-brand-secondary">
-                        Membro: <span className="text-brand-dark">{q.profiles?.username || '—'}</span>
-                      </p>
-                      <div className="mt-3">
-                        <div className="mb-1 flex justify-between font-heading text-2xs font-bold uppercase text-brand-secondary">
-                          <span>Progresso</span>
-                          <span>{q.progress} / {q.target}</span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full border border-brand-dark/20 bg-bg-primary">
-                          <div
-                            className={`h-full transition-all duration-500 ${q.status === 'completed' ? 'bg-[var(--color-success)]' : 'bg-brand-dark'}`}
-                            style={{ width: `${Math.min(100, (q.progress / q.target) * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                      {q.expires_at && (
-                        <p className="mt-2 font-heading text-2xs font-bold uppercase text-[var(--color-error)]">
-                          Expira em: {new Date(q.expires_at).toLocaleDateString()}
-                        </p>
-                      )}
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">03</span>
+              <fieldset className="gc-assign-body">
+                <legend className="gc-assign-title">Quais cartas {selectedReviewPackId && <small>{selectedReviewCardIds.length} de {packCards.length}</small>}</legend>
+                {!selectedReviewPackId ? (
+                  <p className="gm-note">Escolha um pack para ver as cartas dele.</p>
+                ) : (
+                  <>
+                    <div className="gc-assign-quick" role="group" aria-label="Seleção rápida de cartas">
+                      <button type="button" disabled={!packCards.length} aria-pressed={packCards.length > 0 && selectedReviewCardIds.length === Math.min(10, packCards.length) && packCards.slice(0, 10).every(c => selectedReviewCardIds.includes(c.id))} onClick={() => setSelectedReviewCardIds(packCards.slice(0, 10).map(c => c.id))}>10 primeiras</button>
+                      <button type="button" disabled={!packCards.length} aria-pressed={packCards.length > 0 && selectedReviewCardIds.length === packCards.length} onClick={() => setSelectedReviewCardIds(packCards.map(c => c.id))}>Todas</button>
+                      <button type="button" disabled={!packCards.length} aria-pressed={packCards.length > 0 && selectedReviewCardIds.length === 0} onClick={() => setSelectedReviewCardIds([])}>Nenhuma</button>
                     </div>
-                    <div className="flex gap-1">
-                      <button onClick={() => startEditingQuest(q)} className="p-2 text-brand-secondary transition-colors hover:text-brand-dark" aria-label="Editar missão"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => setPendingConfirm({ type: 'quest', id: q.id })} className="p-2 text-brand-secondary transition-colors hover:text-[var(--color-error)]" aria-label="Excluir missão"><X className="h-4 w-4" /></button>
-                    </div>
+                    {cardsLoading && <p role="status" className="gc-tool-wait">Carregando cartas…</p>}
+                    {cardsError && (
+                      <div role="alert" className={`${adminAssignAlertError} gc-tool-alert`} data-tone="error">
+                        Não foi possível carregar as cartas.
+                        <button type="button" className="gm-row-action" onClick={() => setCardsRevision(value => value + 1)}>Tentar de novo</button>
+                      </div>
+                    )}
+                    {!cardsLoading && !cardsError && packCards.length === 0 && <p className="gm-note">Este pack ainda não tem cartas.</p>}
+                    {packCards.length > 0 && (
+                      <div className="gc-pick gc-pick--cards">
+                        {packCards.map(c => {
+                          const on = selectedReviewCardIds.includes(c.id)
+                          return (
+                            <label key={c.id} className="gc-pick-item" data-on={on || undefined}>
+                              <span className="gc-pick-copy"><strong>{c.english_phrase}</strong><small>{c.portuguese_translation}</small></span>
+                              <input type="checkbox" name="review_card_ids" value={c.id} className="gc-check" checked={on} onChange={(e) => setSelectedReviewCardIds(curr => e.target.checked ? [...curr, c.id] : curr.filter(id => id !== c.id))} />
+                            </label>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+              </fieldset>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">04</span>
+              <fieldset className="gc-assign-body">
+                <legend className="gc-assign-title">Quando</legend>
+                <div className="gc-days">
+                  {weekdayOrder.map(d => {
+                    const active = selectedWeekdays.includes(d)
+                    return (
+                      <label key={d} className="gc-day" data-on={active || undefined}>
+                        <input type="checkbox" name="review_weekdays" value={d} checked={active} onChange={(e) => setSelectedWeekdays(curr => e.target.checked ? [...curr, d] : curr.filter(x => x !== d))} className="sr-only" />
+                        <span>{weekdayLabelMap[Number(d)]}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+                <div className="gc-assign-quick" role="group" aria-label="Atalhos de dias">
+                  <button type="button" aria-pressed={selectedWeekdays.length === 5 && workdays.every(d => selectedWeekdays.includes(d))} onClick={() => setSelectedWeekdays(workdays)}>Dias úteis</button>
+                  <button type="button" aria-pressed={selectedWeekdays.length === 7} onClick={() => setSelectedWeekdays(weekdayOrder)}>Todos os dias</button>
+                </div>
+                <div className="gc-tool-pair gc-tool-pair--gap">
+                  <div className="gc-tool-field">
+                    <label htmlFor="admin-assign-field-9" className={fieldLabel}>Horário</label>
+                    <input id="admin-assign-field-9" type="time" name="review_time" value={reviewTime} onChange={(e) => setReviewTime(e.target.value)} className={fieldClass} />
                   </div>
-                </article>
-              ))
-            )}
-          </WorkspaceList>
+                  <div className="gc-tool-field">
+                    <label htmlFor="admin-assign-field-11" className={fieldLabel}>Termina em (opcional)</label>
+                    <input id="admin-assign-field-11" type="date" name="review_expires_on" value={reviewExpiresOn} onChange={(e) => setReviewExpiresOn(e.target.value)} className={fieldClass} />
+                  </div>
+                </div>
+              </fieldset>
+            </li>
+
+            <li className="gc-assign-step">
+              <span className="gc-assign-num" aria-hidden="true">05</span>
+              <div className="gc-assign-body">
+                <h3 className="gc-assign-title">Quantas por vez</h3>
+                <label htmlFor="admin-assign-field-10" className={fieldLabel}>Cartas em cada revisão</label>
+                <span className="gc-assign-minutes gc-tool-count">
+                  <input id="admin-assign-field-10" type="number" inputMode="numeric" name="cards_per_release" min={1} max={DEFAULT_REVIEW_SESSION_CARD_LIMIT} value={cardsPerRelease} onChange={(e) => setCardsPerRelease(e.target.value)} />
+                  <span aria-hidden="true">cartas</span>
+                </span>
+                <p className="gm-note">Até {DEFAULT_REVIEW_SESSION_CARD_LIMIT} por revisão. As que sobrarem entram nas próximas.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div className="gc-next gc-assign-summary">
+            <span className="gc-next-label">{editingRuleId ? 'Editando regra' : 'Resumo da revisão'}</span>
+            <h2 key={selectedReviewPackId}>{reviewPackName ? <>Revisão de <em>{reviewPackName}</em></> : <>Escolha um pack <em>para começar.</em></>}</h2>
+            <ul className="gc-assign-facts" role="list">
+              <li><Users size={15} aria-hidden="true" />{reviewTargetLabel}</li>
+              <li><CalendarClock size={15} aria-hidden="true" />{reviewDaysLabel} · {reviewTime || '--:--'}</li>
+              <li><Layers size={15} aria-hidden="true" />{cardsPerRelease || '0'} por vez</li>
+              {reviewExpiresOn && <li><Timer size={15} aria-hidden="true" />Até {formatDay(reviewExpiresOn)}</li>}
+            </ul>
+            <div className="gm-actions">
+              <button type="submit" disabled={isPending || cardsLoading || cardsError} className="g-pill">
+                {editingRuleId ? 'Salvar regra' : 'Ativar revisão'}<ArrowRight size={18} aria-hidden="true" />
+              </button>
+              {editingRuleId && <button type="button" onClick={resetScheduleForm} className="gm-link">Cancelar edição</button>}
+            </div>
+            <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
+          </div>
+        </form>
+
+        <div className="gc-tool-list">
+          <div className="gc-tool-list-head"><h3>Regras criadas</h3><span className="gm-head-meta">{filteredScheduledReviews.length}</span></div>
+          {filteredScheduledReviews.length === 0 ? (
+            <div className="gm-empty gc-tool-empty">
+              <CalendarClock size={18} aria-hidden="true" />
+              <p>Nenhuma revisão programada ainda.<span>Ative a primeira acima e ela aparece aqui.</span></p>
+            </div>
+          ) : (
+            <WorkspaceList pageSize={4} className="gm-rows">
+              {filteredScheduledReviews.map(s => {
+                const meta = parseScheduledReviewStatus(s.status)
+                if (!meta) return null
+                const days = weekdayOrder.filter(d => meta.weekdays.map(String).includes(d)).map(d => weekdayLabelMap[Number(d)])
+                return (
+                  <article key={s.id} className="gm-row gc-tool-row" data-state={editingRuleId === s.id ? 'current' : undefined}>
+                    <span className="gm-row-index" aria-hidden="true"><CalendarClock size={16} strokeWidth={1.8} /></span>
+                    <div className="gm-row-copy">
+                      <span className="gm-row-title">{relatedOne(s.packs)?.name || 'Pack removido'}</span>
+                      <span className="gm-row-meta"><span>{relatedOne(s.profiles)?.username || 'Todos os membros'}</span> · {days.length === 7 ? 'Todos os dias' : days.join(', ')} · {meta.time}</span>
+                      <span className="gc-tool-tags"><span className="gc-tool-tag" data-on={meta.active || undefined}>{meta.active ? 'Ativa' : 'Pausada'}</span></span>
+                    </div>
+                    <div className="gc-tool-row-actions">
+                      <button type="button" onClick={() => { startEditingRule(s); revealForm(ruleFormRef.current) }} className="gc-tool-icon" aria-label="Editar regra recorrente"><Pencil size={15} aria-hidden="true" /></button>
+                      <button type="button" onClick={() => setPendingConfirm({ type: 'schedule', id: s.id })} className="gc-assign-icon-button" aria-label="Remover regra recorrente"><Trash2 size={15} aria-hidden="true" /></button>
+                    </div>
+                  </article>
+                )
+              })}
+            </WorkspaceList>
+          )}
         </div>
       </section>
-        </AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-      <form action={handleScheduleSubmit} className={`${styles.flushPanel} space-y-6`}>
-        <AssignSectionHeading
-          badge="Revisão automática"
-          title="Regras recorrentes"
-          description="Agende disparos automáticos de vocabulário específico para reforço contínuo."
-          icon={CalendarClock}
-        />
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-7" className={`${fieldLabel} ml-1`}>Membro Alvo</label>
-            <select id="admin-assign-field-7" name="review_user_id" required className={`${fieldClass} cursor-pointer font-bold`} value={selectedReviewUserId} onChange={(e) => setSelectedReviewUserId(e.target.value)}>
-              <option value="">Selecione...</option>
-              <option value="all">Todos</option>
-              {members.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-8" className={`${fieldLabel} ml-1`}>Origem do Pack</label>
-            <select id="admin-assign-field-8" name="review_pack_id" required className={`${fieldClass} cursor-pointer font-bold`} value={selectedReviewPackId} onChange={(e) => setSelectedReviewPackId(e.target.value)}>
-              <option value="">Selecione...</option>
-              {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <label className={`${fieldLabel} ml-1`}>Agenda Semanal</label>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-            {['0','1','2','3','4','5','6'].map(d => {
-              const active = selectedWeekdays.includes(d)
-              return (
-                <label key={d} className="cursor-pointer">
-                  <input type="checkbox" name="review_weekdays" value={d} checked={active} onChange={(e) => setSelectedWeekdays(curr => e.target.checked ? [...curr, d] : curr.filter(x => x !== d))} className="sr-only peer" />
-                  <div className={`peer-focus-visible:outline-2 peer-focus-visible:outline-primary peer-focus-visible:outline-offset-2 ${active ? adminAssignWeekdayActive : adminAssignWeekdayIdle}`}>
-                    {weekdayLabelMap[Number(d)]}
-                  </div>
-                </label>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-9" className={`${fieldLabel} ml-1`}>Horário</label>
-            <input id="admin-assign-field-9" type="time" name="review_time" value={reviewTime} onChange={(e) => setReviewTime(e.target.value)} className={`${fieldClass} font-bold`} />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-10" className={`${fieldLabel} ml-1`}>Cards / Sessão</label>
-            <input id="admin-assign-field-10" type="number" name="cards_per_release" min={1} max={DEFAULT_REVIEW_SESSION_CARD_LIMIT} value={cardsPerRelease} onChange={(e) => setCardsPerRelease(e.target.value)} className={`${fieldClass} font-bold`} />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="admin-assign-field-11" className={`${fieldLabel} ml-1`}>Fim do Ciclo</label>
-            <input id="admin-assign-field-11" type="date" name="review_expires_on" value={reviewExpiresOn} onChange={(e) => setReviewExpiresOn(e.target.value)} className={`${fieldClass} text-xs font-bold`} />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <p className={fieldLabel}>Cards ({selectedReviewCardIds.length})</p>
-            <div className="flex min-w-0 flex-wrap gap-2">
-              <button type="button" onClick={() => setSelectedReviewCardIds(packCards.slice(0, 10).map(c => c.id))} className={`${ghostBtn} px-2.5 py-1.5 font-heading text-2xs uppercase tracking-widest`}>Top 10</button>
-              <button type="button" onClick={() => setSelectedReviewCardIds(packCards.map(c => c.id))} className={`${ghostBtn} px-2.5 py-1.5 font-heading text-2xs uppercase tracking-widest`}>Tudo</button>
-              <button type="button" onClick={() => setSelectedReviewCardIds([])} className={`${ghostBtn} px-2.5 py-1.5 font-heading text-2xs uppercase tracking-widest`}>Reset</button>
-            </div>
-          </div>
-          {cardsLoading && <p role="status">Carregando cards…</p>}
-          {cardsError && <div role="alert">Não foi possível carregar os cards. <button type="button" onClick={() => setCardsRevision(value => value + 1)}>Tentar carregar cards novamente</button></div>}
-          <div className={`${innerPanelClass} grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2`}>
-            {packCards.map(c => (
-              <label key={c.id} className={`${nestedCardClass} flex cursor-pointer items-center gap-3 overflow-hidden p-3 transition-all hover:bg-brand-accent/20`}>
-                <input type="checkbox" name="review_card_ids" value={c.id} checked={selectedReviewCardIds.includes(c.id)} onChange={(e) => setSelectedReviewCardIds(curr => e.target.checked ? [...curr, c.id] : curr.filter(id => id !== c.id))} className="h-4 w-4 rounded border-2 border-brand-dark text-brand-dark" />
-                <span className="line-clamp-1 font-body text-sm font-bold text-brand-dark">{c.english_phrase}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className={`flex flex-col gap-4 pt-6 sm:flex-row ${sectionDivider}`}>
-          <button type="submit" disabled={isPending || cardsLoading || cardsError} className={`${primaryBtn} flex-1 py-4`}>
-            {editingRuleId ? 'Salvar Regra' : 'Ativar Ciclo de Revisão'}
-          </button>
-          {editingRuleId && <button type="button" onClick={resetScheduleForm} className={`${ghostBtn} px-10 py-4`}>Cancelar</button>}
-        </div>
-
-        <div className={`space-y-4 pt-6 ${sectionDivider}`}>
-           <h3 className="px-1 font-heading text-xl font-bold tracking-tight text-brand-dark">Status das regras</h3>
-           <WorkspaceList pageSize={4} className="grid gap-3">
-             {filteredScheduledReviews.map(s => {
-               const meta = parseScheduledReviewStatus(s.status)
-               if (!meta) return null
-               return (
-                 <article key={s.id} className={`${adminAssignTicket} ${nestedCardClass} flex flex-col justify-between gap-4 overflow-hidden p-4 md:flex-row md:items-center`}>
-                    <div>
-                      <div className="mb-2 flex items-center gap-3">
-                        <p className="font-heading font-bold uppercase tracking-tight text-brand-dark">{relatedOne(s.profiles)?.username || '...'}</p>
-                        <span className={`${neutralBadge} ${meta.active ? 'bg-brand-accent text-brand-dark' : ''}`}>
-                          {meta.active ? 'Ativa' : 'Pausada'}
-                        </span>
-                      </div>
-                      <p className="font-body text-sm font-bold text-brand-secondary">{relatedOne(s.packs)?.name}</p>
-                      <p className="mt-2 font-heading text-2xs font-bold uppercase text-brand-secondary">{meta.weekdays.map(d => weekdayLabelMap[Number(d)]).join(', ')} · {meta.time}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => startEditingRule(s)} className={`${ghostBtn} p-3`} aria-label="Editar regra recorrente"><Pencil className="h-4 w-4" /></button>
-                      <button type="button" onClick={() => setPendingConfirm({ type: 'schedule', id: s.id })} className={`${ghostBtn} p-3 text-[var(--color-error)] hover:bg-[var(--color-error)]/10`} aria-label="Remover regra recorrente"><X className="h-4 w-4" /></button>
-                    </div>
-                 </article>
-               )
-             })}
-           </WorkspaceList>
-        </div>
-      </form>
         </AdminMotionSection></div>
 </WorkspaceSections>
 
