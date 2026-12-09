@@ -19,6 +19,7 @@ import { parseScheduledReviewStatus } from '@/features/review/lib/reviewSchedule
 import { DEFAULT_REVIEW_SESSION_CARD_LIMIT } from '@/features/review/lib/reviewQueue'
 import { notify } from '@/lib/toast'
 import type { AssignmentTemplate, Card, MemberGroup, Pack, Profile } from '@/types/database.types'
+import { stagger } from '@/lib/stagger'
 
 const publicProfileColumns = 'id,username,role,created_at,updated_at,last_seen_at'
 
@@ -732,7 +733,7 @@ export default function AssignPage() {
             <span className="gc-assign-num" aria-hidden="true">03</span>
             <fieldset className="gc-assign-body gc-assign-modes">
               <legend className="gc-assign-title">Como praticar</legend>
-              <div className="gc-assign-mode-grid">
+              <div className="gc-assign-mode-grid" {...stagger({ variant: 'pop', delay: 80, step: 45 })}>
                 {gameModes.map((mode) => {
                   const Icon = mode.icon
                   const active = selectedAssignmentGameMode === mode.value
@@ -960,7 +961,7 @@ export default function AssignPage() {
               <span className="gc-assign-num" aria-hidden="true">02</span>
               <fieldset className="gc-assign-body gc-assign-modes">
                 <legend className="gc-assign-title">Qual missão</legend>
-                <div className="gc-assign-mode-grid">
+                <div className="gc-assign-mode-grid" {...stagger({ variant: 'pop', delay: 80, step: 45 })}>
                   {questTypes.map((type) => {
                     const Icon = type.icon
                     const active = questType === type.value
@@ -1135,7 +1136,7 @@ export default function AssignPage() {
               <span className="gc-assign-num" aria-hidden="true">04</span>
               <fieldset className="gc-assign-body">
                 <legend className="gc-assign-title">Quando</legend>
-                <div className="gc-days">
+                <div className="gc-days" {...stagger({ variant: 'pop', delay: 60, step: 40 })}>
                   {weekdayOrder.map(d => {
                     const active = selectedWeekdays.includes(d)
                     return (

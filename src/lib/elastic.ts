@@ -38,6 +38,24 @@ export function playElastic(thumb: Element | null | undefined) {
   )
 }
 
+/** Choice cards (a mode, a weekday) give a soft rubber press when picked. Uses `scale`, like the thumbs. */
+export const CHOICE_CARDS = '.gc-assign-mode, .gc-day, [data-elastic-choice]'
+
+export function playPress(card: Element | null | undefined) {
+  if (!card || typeof (card as HTMLElement).animate !== 'function' || reduced()) return
+  card.getAnimations().forEach((animation) => { if (animation.id === 'elastic-press') animation.cancel() })
+  card.animate(
+    [
+      { scale: '1' },
+      { scale: '0.95', offset: 0.22 },
+      { scale: '1.03', offset: 0.52 },
+      { scale: '0.995', offset: 0.78 },
+      { scale: '1' },
+    ],
+    { id: 'elastic-press', duration: 520, easing: 'cubic-bezier(.3, .7, .4, 1)' },
+  )
+}
+
 /** Damped spring from 0 to 1. Low damping overshoots: that is the rubber in the band. */
 export function spring(t: number, damping: number, stiffness = 22) {
   if (t <= 0) return 0
@@ -179,6 +197,7 @@ export function setupElastic(root: HTMLElement) {
     if (input.type === 'checkbox') playElastic(input.closest('label, [data-elastic-switch]')?.querySelector(SWITCH_THUMBS))
     // The practice band switch already slides its thumb; the thumb squashes on the way.
     if (input.type === 'radio') playElastic(input.closest('.gc-levels-track')?.querySelector('.gc-levels-thumb'))
+    playPress(input.closest(CHOICE_CARDS))
   }
 
   const observer = new MutationObserver((records) => {
