@@ -83,7 +83,7 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
             <div className={`flex items-center justify-between px-6 py-4 ${sectionDivider}`}>
               <div>
 
-                <h2 id="add-member-title" className="font-[family-name:var(--g-serif)] text-[26px] font-normal leading-tight tracking-[-0.01em] text-[var(--g-ink)]">
+                <h2 id="add-member-title" className="text-[26px] font-normal leading-tight tracking-[-0.01em] text-[var(--g-ink)]" style={{ fontFamily: 'var(--g-serif)' }}>
                   Novo membro
                 </h2>
                 <p className="mt-1 text-[13px] text-[var(--g-muted)]">
