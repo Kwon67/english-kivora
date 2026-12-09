@@ -10,6 +10,7 @@ import {
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
+import { stagger } from '@/lib/stagger'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -60,7 +61,7 @@ export default async function BlitzRankingPage() {
           </Link>
         </header>
 
-        <dl className="blitz-stats blitz-stats--three">
+        <dl className="blitz-stats blitz-stats--three" {...stagger({ mode: 'view', variant: 'pop', step: 70 })}>
           <div><dt>Sua posição</dt><dd>{myRank ? `#${myRank.rank}` : '—'}</dd></div>
           <div><dt>Participantes</dt><dd>{leaderboard.length}</dd></div>
           <div><dt>Média</dt><dd>{averageScore}<small> pts</small></dd></div>
@@ -71,7 +72,7 @@ export default async function BlitzRankingPage() {
             <h2 id="blitz-ranking-title">Classificação</h2>
           </div>
           {leaderboard.length > 0 ? (
-            <ol className="blitz-standing-list">
+            <ol className="blitz-standing-list" {...stagger({ mode: 'view', step: 45 })}>
               {leaderboard.map((entry, index) => (
                 <li key={entry.rank} data-current={entry.userId === user.id} className="blitz-standing-row">
                   <span className="blitz-standing-place">{entry.rank}</span>

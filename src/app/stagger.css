@@ -1,0 +1,44 @@
+/*
+ * Staggered entrances: `data-stagger` on a container makes its direct children arrive one after another.
+ * Build the attributes with `stagger()` from `@/lib/stagger` instead of writing them by hand.
+ *
+ * - data-stagger="mount": pure CSS, plays when the container is inserted or shown (an opened menu, a dropdown,
+ *   a result card, a fold that opens, a page that streams in). Nothing waits on JavaScript, so if CSS animations
+ *   are off the content is simply there.
+ * - data-stagger="view": the children cascade as they scroll into view, through gmMotion (WAAPI + IntersectionObserver).
+ *   Use it for lists that can run past the fold. No CSS here for it.
+ *
+ * Only transform and opacity move. Steps follow the CLAUDE.md token range (stagger 40-90 ms) and the index caps at
+ * --stagger-max, so a long list never makes the last item wait. Reduced motion: nothing moves.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-stagger='mount'] > * {
+    --stagger-i: 0;
+    animation: k-stagger-rise var(--stagger-duration, 620ms) var(--stagger-ease, cubic-bezier(.16, 1, .3, 1)) backwards;
+    animation-delay: calc(var(--stagger-delay, 0ms) + min(var(--stagger-i), var(--stagger-max, 8)) * var(--stagger-step, 50ms));
+  }
+  [data-stagger='mount'] > :nth-child(2) { --stagger-i: 1; }
+  [data-stagger='mount'] > :nth-child(3) { --stagger-i: 2; }
+  [data-stagger='mount'] > :nth-child(4) { --stagger-i: 3; }
+  [data-stagger='mount'] > :nth-child(5) { --stagger-i: 4; }
+  [data-stagger='mount'] > :nth-child(6) { --stagger-i: 5; }
+  [data-stagger='mount'] > :nth-child(7) { --stagger-i: 6; }
+  [data-stagger='mount'] > :nth-child(8) { --stagger-i: 7; }
+  [data-stagger='mount'] > :nth-child(9) { --stagger-i: 8; }
+  [data-stagger='mount'] > :nth-child(10) { --stagger-i: 9; }
+  [data-stagger='mount'] > :nth-child(11) { --stagger-i: 10; }
+  [data-stagger='mount'] > :nth-child(n + 12) { --stagger-i: 11; }
+
+  /* Chips, tiles and small buttons land with a little spring. */
+  [data-stagger='mount'][data-stagger-variant='pop'] > * {
+    animation-name: k-stagger-pop;
+    animation-timing-function: var(--stagger-ease, cubic-bezier(.34, 1.56, .64, 1));
+  }
+  /* Items in a drawer that opens from the right follow it in. */
+  [data-stagger='mount'][data-stagger-variant='slide'] > * { animation-name: k-stagger-slide; }
+
+  :root:active-view-transition [data-stagger='mount'] > * { animation-play-state: paused; }
+}
+@keyframes k-stagger-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes k-stagger-pop { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.9); } }
+@keyframes k-stagger-slide { from { opacity: 0; transform: translate3d(18px, 0, 0); } }

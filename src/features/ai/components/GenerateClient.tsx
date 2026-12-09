@@ -7,6 +7,7 @@ import { previewDeckAction, saveDeckAction } from '@/app/ai-actions'
 import { CEFR_LEVELS, type CefrLevel } from '@/features/ai/lib/deckGeneration'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { VOICES } from '@/lib/voices'
+import { stagger } from '@/lib/stagger'
 
 const SUGGESTIONS = [
   'Inglês para Medicina',
@@ -135,7 +136,7 @@ export default function GenerateClient() {
             </div>
             <div className="gm-field-group">
               <span className="gm-label" id="generate-suggestions">Sugestões de tema</span>
-              <div className="gm-filter-chips" role="group" aria-labelledby="generate-suggestions">
+              <div className="gm-filter-chips" role="group" aria-labelledby="generate-suggestions" {...stagger({ variant: 'pop', delay: 260, step: 45 })}>
                 {SUGGESTIONS.map((suggestion) => (
                   <button key={suggestion} type="button" onClick={() => setTopic(suggestion)} disabled={loading} aria-pressed={topic === suggestion}>
                     {suggestion}
@@ -217,7 +218,7 @@ export default function GenerateClient() {
           {saving && <p className="gm-note" role="status">Salvando as frases do pack.</p>}
           {error && <p className="gm-alert" role="alert">{error}</p>}
           {previewCards.length ? (
-            <ol className="gm-rows gm-generate-list">
+            <ol className="gm-rows gm-generate-list" {...stagger({ delay: 160, step: 55 })}>
               {previewCards.map((card, index) => (
                 <li key={`${card.en}-${index}`} className="gm-row gm-row--sample">
                   <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>

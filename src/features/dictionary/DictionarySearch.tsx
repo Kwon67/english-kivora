@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
+import { stagger } from '@/lib/stagger'
 
 type Entry = { partOfSpeech?: string; pronunciation?: string; senses?: { definition?: string; example?: string; exampleTranslation?: string | null; translations?: string[] }[] }
 type Result = { word: string; lookup: string; entries: Entry[]; dictionaryAvailable: boolean; translation: string | null }
@@ -97,7 +98,7 @@ export default function DictionarySearch() {
       </form>
 
       {result && (
-        <section className="gm-entry" aria-labelledby="dictionary-result">
+        <section key={result.word} className="gm-entry" aria-labelledby="dictionary-result" {...stagger({ step: 60, max: 6 })}>
           <h2 id="dictionary-result" className="gm-prompt" lang="en">{result.word}</h2>
           {result.translation ? (
             <div className="gm-translation">
@@ -116,7 +117,7 @@ export default function DictionarySearch() {
                   <span lang={entry.partOfSpeech ? 'en' : 'pt-BR'}>{entry.partOfSpeech || 'Definições'}</span>
                   {entry.pronunciation && <span className="gm-ipa" lang="en">{entry.pronunciation}</span>}
                 </summary>
-                <ol className="gm-senses">
+                <ol className="gm-senses" {...stagger({ delay: 260, step: 55, max: 6 })}>
                   {entry.senses?.map((sense, i) => (
                     <li key={i}>
                       <span className="gm-row-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -140,7 +141,7 @@ export default function DictionarySearch() {
 
           {words.length > 1 && <div className="gm-phrase-words">
             <p className="gm-prompt-label">Explorar palavras da frase</p>
-            <div className="gm-filter-chips">
+            <div className="gm-filter-chips" {...stagger({ variant: 'pop', delay: 360, step: 40, max: 10 })}>
               {[...new Set(words)].slice(0, 15).map(word => <button key={word} type="button" lang="en"
                 onClick={() => { input.current?.focus(); void search(word) }}>{word}</button>)}
             </div>

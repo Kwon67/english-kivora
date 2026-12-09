@@ -9,6 +9,7 @@ import { blitzModeOption } from '@/features/blitz/lib/blitzUi'
 import { getCefrLevelLabel, type LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { blitzLevelsInScope } from '@/features/blitz/lib/blitzLevelScope'
 import { PRO_PLAN } from '@/features/billing/lib/proPlan'
+import { stagger } from '@/lib/stagger'
 
 interface BlitzLandingProps {
   personalBest: number
@@ -117,7 +118,7 @@ export default function BlitzLanding({
         </Link>
       </section>
 
-      <dl className="blitz-stats">
+      <dl className="blitz-stats" {...stagger({ mode: 'view', variant: 'pop', step: 70 })}>
         <div><dt>Recorde</dt><dd>{personalBest}<small> pts</small></dd></div>
         <div><dt>Melhor combo</dt><dd>{bestCombo}<small>x</small></dd></div>
       </dl>
@@ -132,7 +133,7 @@ export default function BlitzLanding({
         {leaderboard.length === 0 ? (
           <p className="blitz-list-empty">{scoresReady ? 'Ninguém pontuou esta semana ainda.' : 'A classificação aparecerá quando o ranking voltar.'}</p>
         ) : (
-          <ol className="blitz-standing-list">
+          <ol className="blitz-standing-list" {...stagger({ mode: 'view', step: 45 })}>
             {leaderboard.map((entry) => (
               <li key={entry.rank} className="blitz-standing-row">
                 <span className="blitz-standing-place">{entry.rank}</span>

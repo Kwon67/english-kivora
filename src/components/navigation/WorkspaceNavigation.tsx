@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useRef, useState } from 'react'
+import { useActionState, useRef, useState, type CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
 import { Check, ChevronDown, ChevronRight, X, LogOut, Menu, MoreHorizontal, ArrowLeftRight, UserRound } from 'lucide-react'
 import { logoutAction } from '@/app/actions'
@@ -10,6 +10,7 @@ import { learningNavigation, administrationNavigation, learningPrimary, adminPri
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/shadcn/dropdown-menu'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/shadcn/sheet'
 import { trackUxEvent } from '@/lib/uxAnalytics'
+import { stagger } from '@/lib/stagger'
 
 export default function WorkspaceNavigation({ username, isAdmin, workspace = 'learning' }: {
   username: string
@@ -26,6 +27,8 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
   const overflow = groups.map(group => ({ ...group, items: group.items.filter(item => !primary.some(p => p.href === item.href)) })).filter(group => group.items.length)
   const moreActive = overflow.some(group => group.items.some(item => destinationIsActive(pathname, item)))
   const currentDestination = groups.flatMap(group => group.items).find(item => destinationIsActive(pathname, item))
+  // The drawer reads as one cascade across its groups: each heading follows the last item of the group above.
+  const menuDelay = (groupIndex: number) => Math.min(480, 120 + groups.slice(0, groupIndex).reduce((total, group) => total + Math.min(group.items.length, 8) + 1, 0) * 40)
   const initials = username.trim().charAt(0).toUpperCase() || 'K'
   const navigate = (item: WorkspaceDestination) => {
     setDrawerOpen(false)
@@ -49,11 +52,11 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
         <WorkspaceLink href={admin ? '/admin/dashboard' : '/home'} className="workspace-navigation-brand" aria-label={admin ? 'Kivora — administração' : 'Kivora — início'}>
           <BrandMark compact />
         </WorkspaceLink>
-        <nav className="workspace-desktop-navigation" aria-label={admin ? 'Administração' : 'Navegação principal'}>
+        <nav className="workspace-desktop-navigation" aria-label={admin ? 'Administração' : 'Navegação principal'} {...stagger({ variant: 'pop', delay: 80, step: 40 })}>
           {primary.map(item => <div key={item.href}>{destination(item)}</div>)}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><button className="workspace-navigation-link" data-current={moreActive || undefined}>Mais <ChevronDown size={16} aria-hidden="true" /></button></DropdownMenuTrigger>
-            <DropdownMenuContent className="workspace-navigation-popup" align="end" sideOffset={10}>
+            <DropdownMenuContent className="workspace-navigation-popup" align="end" sideOffset={10} {...stagger({ delay: 60, step: 40, duration: 420 })}>
               {overflow.map(group => <DropdownMenuGroup key={group.label}>
                 <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
                 {group.items.map(item => <DropdownMenuItem key={item.href} asChild>
@@ -68,7 +71,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
         <div className="workspace-navigation-account">
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild><button className="workspace-account-trigger" aria-label="Abrir opções da conta"><span className="workspace-account-initial" aria-hidden="true">{initials}</span><ChevronDown size={14} aria-hidden="true" /></button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="workspace-navigation-popup workspace-account-popup" sideOffset={12} collisionPadding={16}>
+            <DropdownMenuContent align="end" className="workspace-navigation-popup workspace-account-popup" sideOffset={12} collisionPadding={16} {...stagger({ delay: 60, step: 40, duration: 420 })}>
               <DropdownMenuLabel className="workspace-account-heading">
                 <span className="workspace-account-initial" aria-hidden="true">{initials}</span>
                 <span className="workspace-account-identity"><small>SUA CONTA</small><strong title={username}>{username}</strong></span>
@@ -93,7 +96,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
 
     </header>
     {!admin && <nav className="stitch-mobile-nav workspace-navigation-dock" aria-label="Navegação rápida">
-      <div className="workspace-dock-items">
+      <div className="workspace-dock-items" {...stagger({ variant: 'pop', delay: 120, step: 45 })}>
         {primary.map(item => <div key={item.href}>{destination(item, true)}</div>)}
         <SheetTrigger asChild><button onClick={event => { drawerTrigger.current = event.currentTarget }} className="workspace-dock-link" aria-label="Abrir mais opções" data-current={moreActive || undefined}><MoreHorizontal size={21} strokeWidth={1.5} /><span>Mais</span></button></SheetTrigger>
       </div>
@@ -111,10 +114,10 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
         </SheetClose>
       </SheetHeader>
       <nav aria-label="Todas as áreas" className="workspace-navigation-groups">
-        {groups.map(group => (
-          <section key={group.label}>
+        {groups.map((group, index) => (
+          <section key={group.label} style={{ '--stagger-delay': `${menuDelay(index)}ms` } as CSSProperties}>
             <h2>{group.label}</h2>
-            <ul>
+            <ul {...stagger({ variant: 'slide', step: 40, delay: menuDelay(index) + 40, max: 7 })}>
               {group.items.map(item => {
                 const active = destinationIsActive(pathname, item)
                 const Icon = item.icon
