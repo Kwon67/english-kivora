@@ -272,13 +272,13 @@
   & .gm-plan { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
 
   /* The account area switch is a quiet text nav, so the page keeps one segmented control (its own tabs). */
-  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0 2px; border: 0; border-radius: 0; background: transparent; }
   & .gm-account-nav.gm-tabs > a {
     min-height: 36px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
   }
   & .gm-account-nav.gm-tabs > a[aria-current='page'] { background: transparent; color: var(--g-ink); }
   & .gm-account-nav.gm-tabs > a[aria-current='page']::before {
-    content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); outline: 1px solid var(--g-olive);
+    content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); border: 1px solid var(--g-olive); box-sizing: border-box; flex: none;
   }
 }
 .premium-theme [data-kivora-workspace='learning'] .gm {
