@@ -24,7 +24,7 @@ body.frame { padding-top: env(safe-area-inset-top, 0px); }
 .footer { flex-wrap: wrap; padding-block: 12px max(12px, env(safe-area-inset-bottom, 0px)); font-size: .875rem; color: var(--landing-text-secondary); border-top: 1px solid var(--landing-divider); }
 .footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .footer a:hover, .description a:hover { color: var(--landing-primary); text-decoration: underline; }
-.frame :is(a, button, summary, input):focus-visible { outline: 2px solid var(--landing-primary); outline-offset: 3px; }
+.frame :is(a, button, summary, input):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .frame h1, .article h2 { font-family: var(--landing-serif), Georgia, serif; font-weight: 450; letter-spacing: -.04em; }
 .frame h1 { font-size: clamp(3rem, 6.5vw, 5.25rem); line-height: 1.02; margin-block: 8px 16px; }
 .kicker { font-size: .875rem; font-weight: 650; color: var(--landing-primary); }
@@ -35,7 +35,7 @@ body.frame { padding-top: env(safe-area-inset-top, 0px); }
 .art img { width: 100%; height: auto; max-height: 410px; object-fit: contain; }
 .fields { margin-top: 24px; }
 .fields :global(.Input) { box-shadow: none; border-radius: 12px; border: 1px solid var(--landing-control-border); background: var(--landing-surface); }
-.fields :global(.Input):focus-within { outline: 2px solid var(--landing-primary); outline-offset: 2px; }
+.fields :global(.Input):focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .fields :global(.Input) input { color: var(--landing-text-primary); outline: 0; background: transparent; }
 .fields button[type="submit"], .frame .action {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 10px 24px;

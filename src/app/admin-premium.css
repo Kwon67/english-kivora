@@ -194,12 +194,12 @@
   border-radius: 12px;
 }
 .admin-table-scroll:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .admin-premium-shell :is(a, button, input, select, textarea):focus-visible,
 .admin-mobile-sheet :is(a, button):focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 @media (min-width: 640px) {
@@ -254,7 +254,7 @@
   min-height: 44px;
 }
 .admin-dialog :is(button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 @media (max-width: 639px) {

@@ -15,6 +15,8 @@
 @import "./stagger.css";
 @import "./elastic.css";
 @import "./burst.css";
+@import "./plan-dialog.css";
+@import "./focus-ring.css"; /* last: focus look for the whole site */
 
 @source "../";
 
@@ -693,8 +695,8 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(28, 25, 21, 0.24);
-  outline: 3px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  outline: 3px solid var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -1951,7 +1953,7 @@ html[data-scroll-lock='true'] body {
 }
 
 .learning-path-node:focus-visible {
-  outline: 3px solid var(--color-brand-dark);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 5px;
 }
 
@@ -2081,7 +2083,7 @@ html.kivora-landing-scroll {
   cursor: pointer;
 }
 .pwa-notice-actions button:enabled:hover { background: var(--landing-primary-hover); }
-.pwa-notice-actions button:focus-visible { outline: 2px solid var(--landing-primary); outline-offset: 3px; }
+.pwa-notice-actions button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .pwa-notice-actions button:disabled { opacity: .6; cursor: default; }
 .pwa-notice-actions .pwa-notice-dismiss {
   display: grid;
@@ -2096,7 +2098,7 @@ html.kivora-landing-scroll {
 
 ::selection { background:#ebc1ff; color:#2c2e2a; }
 :where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
-  outline:2px solid #477c2d;
+  outline:2px solid var(--focus-ring);
   outline-offset:4px;
 }
 @media (hover:hover) and (pointer:fine) {

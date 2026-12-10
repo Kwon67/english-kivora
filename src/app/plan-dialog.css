@@ -1,0 +1,114 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * "Seu estudo de hoje" (TodaysStudyButton). The dialog renders in a portal outside the page's workspace, so it
+ * carries its own copy of the new look: paper window, hairline white sheets, serif titles, mono stickers, olive pill.
+ * No black borders, no shadows, no gradients.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme .tsp[data-slot='dialog-content'] {
+  max-block-size: calc(100dvh - 2rem);
+  border: 1px solid var(--g-line);
+  border-radius: 26px;
+  background: var(--g-paper);
+  color: var(--g-ink);
+  font-family: var(--g-sans);
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+.premium-theme .tsp {
+  & .tsp-head {
+    display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 18px 18px 16px 22px; border-bottom: 1px solid var(--g-line);
+  }
+  & .tsp-heading { min-width: 0; font: 400 26px/1.1 var(--g-serif); letter-spacing: -.01em; color: var(--g-ink); }
+  & .tsp-heading em { font-style: italic; color: var(--g-olive); }
+  & .tsp-close {
+    display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--g-line-strong);
+    border-radius: 999px; background: transparent; color: var(--g-ink); cursor: pointer;
+    transition: background-color .2s var(--g-ease), border-color .2s var(--g-ease);
+  }
+  & .tsp-close:hover { background: var(--g-sheet); border-color: var(--g-ink-2); }
+
+  & .tsp-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  & .tsp-body { display: grid; gap: 12px; padding: 18px; }
+  @media (min-width: 640px) { & .tsp-body { gap: 14px; padding: 22px; } }
+
+  & .tsp-card { padding: 20px; border: 1px solid var(--g-line); border-radius: 20px; background: var(--g-sheet); }
+  & .tsp-pair { display: grid; gap: 12px; }
+  @media (min-width: 1024px) { & .tsp-pair { grid-template-columns: .95fr 1.05fr; gap: 14px; } }
+
+  & .tsp-row { display: flex; align-items: center; gap: 12px; }
+  & .tsp-icon {
+    display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+    background: var(--g-lime-soft); color: var(--g-olive);
+  }
+  & .tsp-icon--small { width: 38px; height: 38px; border-radius: 12px; }
+  & .tsp-sticker {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid var(--g-line);
+    border-radius: 999px; background: var(--g-paper); color: var(--g-ink-2);
+    font: 600 11px/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  & .tsp-sticker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g-lime); }
+
+  & .tsp-title { margin-top: 16px; font: 400 23px/1.15 var(--g-serif); letter-spacing: -.01em; color: var(--g-ink); }
+  & .tsp-title--small { font-size: 20px; }
+  & .tsp-text { margin-top: 8px; color: var(--g-muted); font-size: 14.5px; line-height: 1.55; }
+  & .tsp-label { color: var(--g-muted); font: 600 11px/1 var(--g-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+  & .tsp-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px;
+    padding: 0 8px 0 22px; border: 1px solid var(--g-olive-cta); border-radius: 999px;
+    background: var(--g-olive-cta); color: var(--g-paper); font: 600 15px/1 var(--g-sans); text-decoration: none; cursor: pointer;
+  }
+  & .tsp-card--lead .tsp-pill { margin-top: 20px; }
+  & .tsp-pill-arrow {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--g-lime); color: var(--g-olive);
+  }
+  & .tsp-pill--ghost { padding: 0 22px; border-color: var(--g-line-strong); background: transparent; color: var(--g-ink); }
+  & .tsp-pill--ghost:hover { border-color: var(--g-ink-2); background: var(--g-sheet); }
+  @media (max-width: 639px) { & .tsp-card--lead .tsp-pill { width: 100%; justify-content: space-between; } }
+
+  & .tsp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  & .tsp-tags > span {
+    padding: 7px 12px; border: 1px solid var(--g-line); border-radius: 14px; background: var(--g-paper);
+    color: var(--g-ink-2); font-size: 13px; line-height: 1.35;
+  }
+
+  & .tsp-steps { display: grid; gap: 12px; margin-top: 16px; }
+  & .tsp-steps li { display: flex; gap: 12px; color: var(--g-ink-2); font-size: 14.5px; line-height: 1.5; }
+  & .tsp-num {
+    display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+    background: var(--g-lime); color: var(--g-ink); font: 500 12px/1 var(--g-mono); font-variant-numeric: tabular-nums;
+  }
+
+  & .tsp-resources { display: grid; gap: 10px; margin-top: 14px; }
+  @media (min-width: 640px) { & .tsp-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  & .tsp-resource {
+    display: flex; height: 100%; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--g-line);
+    border-radius: 16px; background: var(--g-paper); color: var(--g-ink); text-decoration: none;
+    transition: background-color .2s var(--g-ease), border-color .2s var(--g-ease);
+  }
+  & .tsp-resource:hover { border-color: var(--g-line-strong); background: var(--g-lime-soft); }
+  & .tsp-resource-title { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+  & .tsp-resource-text { display: block; margin-top: 4px; color: var(--g-muted); font-size: 13px; line-height: 1.45; }
+  & .tsp-resource-arrow { margin-top: 2px; color: var(--g-muted); }
+
+  & .tsp-why { padding: 18px 20px; border: 1px dashed var(--g-line-strong); border-radius: 20px; }
+  & .tsp-why-title { display: flex; align-items: center; gap: 8px; color: var(--g-ink); font-size: 14.5px; font-weight: 600; }
+  & .tsp-why-title svg { color: var(--g-olive); }
+
+  & .tsp-foot { display: flex; flex-direction: column-reverse; gap: 10px; padding-top: 4px; }
+  @media (min-width: 640px) { & .tsp-foot { flex-direction: row; justify-content: flex-end; } }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .tsp :is(.tsp-pill, .tsp-close) { transition: transform .22s var(--g-ease), background-color .2s var(--g-ease), border-color .2s var(--g-ease); }
+  .premium-theme .tsp :is(.tsp-pill, .tsp-close):active { transform: scale(.97); }
+  .premium-theme .tsp .tsp-pill-arrow { transition: transform .35s var(--g-spring); }
+  @media (hover: hover) { .premium-theme .tsp .tsp-pill:hover .tsp-pill-arrow { transform: translate3d(3px, 0, 0); } }
+}
+
+/* Janelas do admin: o título segue a serifa do visual novo, não o título sem serifa do painel antigo. */
+.premium-theme [data-granola='dialog'].admin-premium-shell .gm-dialog-title {
+  font: 400 1.75rem/1.1 var(--g-serif);
+  letter-spacing: -.025em;
+}

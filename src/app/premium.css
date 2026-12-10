@@ -68,11 +68,11 @@
   accent-color: var(--premium-violet);
 }
 .premium-theme :is(input, textarea, select):focus-visible {
-  outline: 2px solid var(--premium-violet);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .premium-theme :is(button, a, [tabindex]):focus-visible {
-  outline: 2px solid var(--kivora-action);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .premium-theme button {

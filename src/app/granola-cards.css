@@ -649,7 +649,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gm-admin-folder-body { padding: 0 8px 10px; }
   & .gm-admin-pack-row { margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 14px; background: var(--gc-sheet); }
   & .gm-admin-pack-row .gm-admin-icon { width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--gc-wash); }
-  & .gm-admin-pack-row[data-selected] { outline: 1.5px solid var(--g-ink); outline-offset: -1.5px; }
+  & .gm-admin-pack-row[data-selected] { box-shadow: inset 0 0 0 1.5px var(--focus-ring); }
   & .gm-admin-pack-row[data-selected] .gm-admin-icon { background: var(--g-ink); color: var(--g-lime); }
   & .gm-admin-library > div:first-child .gm-admin-badge { margin-bottom: 2px; }
 
@@ -732,7 +732,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px 0 12px; border: 1px solid var(--g-line); border-radius: 16px;
     background: var(--gc-sheet); cursor: text;
   }
-  & .gc-write-field:focus-within { border-color: var(--g-ink); outline: 3px solid color-mix(in oklab, var(--g-lime) 70%, transparent); outline-offset: 0; }
+  & .gc-write-field:focus-within { border-color: var(--focus-ring); outline: 3px solid color-mix(in oklab, var(--g-lime) 70%, transparent); outline-offset: 0; }
   & .gc-write-field input {
     flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: transparent; color: var(--g-ink); outline: 0;
     font: 400 1.375rem/1 var(--g-serif); letter-spacing: -.005em; font-size: max(16px, 1.375rem);
@@ -804,7 +804,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-level small { font: 500 .625rem/1 var(--g-mono); letter-spacing: .04em; }
   & .gc-level:has(input:checked) { color: var(--g-ink); }
   & .gc-level[data-done] small { color: var(--g-olive); font-weight: 700; }
-  & .gc-level:has(input:focus-visible) { outline: 2px solid var(--g-ink); outline-offset: -3px; }
+  & .gc-level:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   & .gc-levels .gm-note { margin-top: 10px; }
 
   & .gc-practice-next { margin-top: 22px; }
@@ -923,7 +923,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-assign-mode[data-on] .gc-assign-mode-icon { background: var(--g-lime); }
   & .gc-assign-mode[data-on] .gc-assign-mode-copy small { color: color-mix(in oklab, var(--g-paper) 72%, transparent); }
   & .gc-assign-mode[data-on] .gc-assign-mode-check { opacity: 1; transform: scale(1); }
-  & .gc-assign-mode:has(input:focus-visible) { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  & .gc-assign-mode:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   /* When: the date with two quick chips, then the timer as a switch. */
   & .gc-assign-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -941,7 +941,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-switch-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--gc-sheet); }
   & .gc-switch input:checked + .gc-switch-track { background: var(--g-ink); }
   & .gc-switch input:checked + .gc-switch-track .gc-switch-knob { background: var(--g-lime); transform: translate3d(18px, 0, 0); }
-  & .gc-switch input:focus-visible + .gc-switch-track { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  & .gc-switch input:focus-visible + .gc-switch-track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   & .gc-switch-copy { display: grid; gap: 2px; }
   & .gc-switch-copy strong { color: var(--g-ink); font: 500 .9375rem/1.2 var(--g-sans); }
   & .gc-switch-copy small { color: var(--g-muted); font-size: .8125rem; line-height: 1.3; }
@@ -951,7 +951,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     font: 600 1rem/1 var(--g-mono); font-size: max(16px, 1rem); -moz-appearance: textfield;
   }
   & .gc-assign-minutes input::-webkit-inner-spin-button, & .gc-assign-minutes input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
-  & .gc-assign-minutes input:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 1px; }
+  & .gc-assign-minutes input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   & .gc-assign-minutes span { color: var(--g-muted); font: 500 .75rem/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase; }
 
   /* The summary: the task in one sentence, its facts as pills, then the send. */
@@ -1058,7 +1058,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     border-color: var(--g-ink); background-color: var(--g-ink);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d6ee7c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
-  & .gc-check:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  & .gc-check:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   /* The week: seven chips, Monday first; the chosen days turn ink with lime letters. */
   & .gc-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -1067,7 +1067,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     color: var(--g-ink-2); font: 600 .75rem/1 var(--g-mono); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   & .gc-day[data-on] { border-color: var(--g-ink); background: var(--g-ink); color: var(--g-lime); }
-  & .gc-day:has(input:focus-visible) { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  & .gc-day:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   /* What was created: one grouped card under a heading with its count. */
   & .gc-tool-list { display: grid; gap: 10px; margin-top: 22px; }
@@ -1148,7 +1148,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 18px;
     border: 1px dashed var(--g-line-strong); border-radius: 18px; background: var(--g-paper); color: var(--g-ink); text-align: left; cursor: pointer;
   }
-  & .gc-drop:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  & .gc-drop:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   & .gc-drop:disabled { cursor: progress; opacity: .7; }
   & .gc-drop-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--gc-tint-2); }
   & .gc-drop-copy { display: grid; gap: 3px; min-width: 0; }
@@ -1168,7 +1168,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     background: var(--g-ink); color: var(--g-lime); cursor: pointer;
   }
   & .gc-voice-play:disabled { opacity: .55; cursor: progress; }
-  & .gc-voice-play:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 3px; }
+  & .gc-voice-play:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 
   /* Pack aberto: cabeçalho em folha clara, ações à direita, formulário de frase logo abaixo. */
   &.gc-pack { display: grid; gap: 14px; margin-top: 14px; }
@@ -1249,7 +1249,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--g-ink); border-radius: 999px; background: var(--g-ink); color: var(--g-lime); cursor: pointer;
 }
 .premium-theme .gm-tts-play:disabled { opacity: .55; cursor: progress; }
-.premium-theme :is(.gm-tts-voice select, .gm-tts-play):focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+.premium-theme :is(.gm-tts-voice select, .gm-tts-play):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .gm-tts-meter > span { transition: transform .26s var(--g-ease); }
 }
@@ -1267,7 +1267,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     display: flex; align-items: center; gap: 10px; width: min(100%, 20rem); min-height: 44px; padding: 0 16px;
     border: 1px solid var(--g-line-strong); border-radius: 999px; background: var(--g-paper); color: var(--g-muted);
   }
-  & .gc-search:focus-within { outline: 2px solid var(--g-ink); outline-offset: 2px; color: var(--g-ink); }
+  & .gc-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; color: var(--g-ink); }
   & .gc-search svg { flex: none; }
   & .gc-search input {
     flex: 1; min-width: 0; min-height: 42px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--g-ink);
@@ -1284,7 +1284,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     border: 0; background: transparent; color: var(--g-ink); text-align: left; cursor: pointer;
   }
   & .gc-folder-toggle--static { grid-template-columns: 36px minmax(0, 1fr); cursor: default; }
-  & .gc-folder-toggle:focus-visible { outline: 2px solid var(--g-ink); outline-offset: -2px; border-radius: 18px; }
+  & .gc-folder-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: 18px; }
   & .gc-folder-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--gc-tint-2); }
   & .gc-folder[data-open] .gc-folder-icon { background: var(--g-lime-soft); color: var(--g-olive); }
   & .gc-folder-copy { display: grid; gap: 3px; min-width: 0; }
@@ -1313,7 +1313,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-card-icon {
     display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--g-muted); cursor: pointer;
   }
-  & .gc-card-icon:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 1px; color: var(--g-ink); }
+  & .gc-card-icon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; color: var(--g-ink); }
 
   & .gc-card-edit { grid-template-columns: 30px minmax(0, 1fr); background: color-mix(in oklab, var(--g-lime) 14%, var(--g-paper)); }
   & .gc-card-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }

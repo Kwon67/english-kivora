@@ -194,7 +194,7 @@ export default function TestimonialsCarousel() {
             if (event.key === 'ArrowLeft') goTo(index - 1)
             if (event.key === 'ArrowRight') goTo(index + 1)
           }}
-          className="relative mx-auto mt-12 max-w-[1440px] overflow-hidden py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-dark"
+          className="relative mx-auto mt-12 max-w-[1440px] overflow-hidden py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
         >
           <div ref={track} {...bindDrag()}
             className={`flex cursor-grab touch-pan-y gap-6 [will-change:transform] active:cursor-grabbing transition-opacity duration-300 ${

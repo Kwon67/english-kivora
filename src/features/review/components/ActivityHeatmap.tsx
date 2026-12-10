@@ -97,7 +97,7 @@ export function HeatmapGrid({ weeks, grid, monthLabels, label, compact = false }
               {grid.map((column, week) => {
                 const cell = column[weekday]
                 const title = cell.date
-                  ? `${cell.count} interação${cell.count === 1 ? '' : 'ões'} em ${formatHeatmapDisplayDate(cell.date)}`
+                  ? `${cell.count} ${cell.count === 1 ? 'interação' : 'interações'} em ${formatHeatmapDisplayDate(cell.date)}`
                   : undefined
 
                 return (

@@ -24,9 +24,14 @@ export default function ModalPortal({
   lockScroll = true,
 }: ModalPortalProps) {
   const overlay = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
+  // The portal renders into <body>, outside the page's workspace. Copy the
+  // workspace marker so dialogs get the same new look as the page behind them.
+  const [workspace, setWorkspace] = useState<string | null>(null)
 
   useEffect(() => {
+    setWorkspace(document.querySelector('[data-kivora-workspace]')?.getAttribute('data-kivora-workspace') ?? null)
     setMounted(true)
   }, [])
 
@@ -46,7 +51,7 @@ export default function ModalPortal({
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from(overlay.current, { opacity: 0, duration: .3, clearProps: 'opacity' })
-      const panel = overlay.current?.firstElementChild
+      const panel = content.current?.firstElementChild
       if (panel) gsap.from(panel, { y: 38, scale: .94, opacity: 0, duration: .52, ease: 'power3.out', clearProps: 'transform,opacity' })
     })
     return () => media.revert()
@@ -58,6 +63,7 @@ export default function ModalPortal({
     <div
       ref={overlay}
       data-modal-overlay
+      data-kivora-workspace={workspace ?? undefined}
       className={className}
       role="presentation"
       onMouseDown={(event) => {
@@ -66,7 +72,14 @@ export default function ModalPortal({
         }
       }}
     >
-      {children}
+      <div
+        ref={content}
+        data-granola="dialog"
+        className={workspace === 'admin' ? 'admin-premium-shell' : undefined}
+        style={{ display: 'contents' }}
+      >
+        {children}
+      </div>
     </div>,
     document.body
   )

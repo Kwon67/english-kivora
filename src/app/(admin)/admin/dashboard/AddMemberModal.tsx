@@ -83,17 +83,17 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
             <div className={`flex items-center justify-between px-6 py-4 ${sectionDivider}`}>
               <div>
 
-                <h2 id="add-member-title" className="font-heading text-xl font-bold text-brand-dark">
+                <h2 id="add-member-title" className="text-[26px] font-normal leading-tight tracking-[-0.01em] text-[var(--g-ink)]" style={{ fontFamily: 'var(--g-serif)' }}>
                   Novo membro
                 </h2>
-                <p className="mt-1 font-body text-xs font-semibold text-brand-secondary">
+                <p className="mt-1 text-[13px] text-[var(--g-muted)]">
                   O email será gerado automaticamente
                 </p>
               </div>
               <button
                 type="button"
                 onClick={close}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-control border border-brand-border p-2 text-brand-secondary transition hover:bg-brand-dark hover:text-white"
+                className="grid h-10 min-h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--g-line-strong)] bg-transparent text-[var(--g-ink)] transition-colors hover:bg-[var(--g-sheet)]"
                 aria-label="Fechar"
               >
                 <X className="h-4 w-4" />
@@ -117,7 +117,7 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
                     autoComplete="off"
                     className={fieldClass}
                   />
-                  <p className="mt-2 font-body text-xs font-semibold text-brand-secondary">
+                  <p className="mt-2 text-[13px] text-[var(--g-muted)]">
                     Só letras minúsculas, números e _
                   </p>
                 </div>
@@ -141,7 +141,7 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
                     <button
                       type="button"
                       onClick={() => setShowPass(v => !v)}
-                      className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center text-brand-secondary transition hover:text-brand-dark"
+                      className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--g-muted)] transition-colors hover:text-[var(--g-ink)]"
                       aria-label={showPass ? 'Esconder senha' : 'Mostrar senha'}
                     >
                       {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -150,12 +150,12 @@ export default function AddMemberModal({ triggerClassName = primaryBtn }: AddMem
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-lg border border-error/30 bg-error-soft px-3 py-2 font-body text-xs font-semibold text-error">
+                  <p role="alert" className="rounded-2xl border border-error/25 bg-error-soft px-3.5 py-2.5 text-[13px] text-error">
                     {error}
                   </p>
                 )}
                 {success && (
-                  <p role="status" className="rounded-lg border border-brand-border bg-brand-accent px-3 py-2 font-body text-xs font-semibold text-brand-dark">
+                  <p role="status" className="rounded-2xl border border-[var(--g-line)] bg-[var(--g-lime-soft)] px-3.5 py-2.5 text-[13px] text-[var(--g-ink)]">
                     Membro criado com sucesso.
                   </p>
                 )}

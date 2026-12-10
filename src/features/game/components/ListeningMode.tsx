@@ -145,7 +145,7 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
                 ? isExactAnswer
                   ? 'border-[rgba(70,98,89,0.16)] bg-[rgba(70,98,89,0.08)] hidden'
                   : 'border-[rgba(186,26,26,0.18)] bg-[rgba(186,26,26,0.07)] hidden'
-                : 'home-frosted-subtle border-brand-dark/15 focus:border-brand-dark focus:shadow-offset-accent'
+                : 'home-frosted-subtle border-brand-dark/15 focus:border-[var(--focus-ring)]'
             }`}
           />
           

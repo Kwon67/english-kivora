@@ -96,12 +96,12 @@
 /* The focus ring is its own layer, so it can glide in with opacity and scale alone. */
 .fields div:global(.Input)::after {
   content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
-  border: 1.5px solid var(--k-olive); box-shadow: 0 0 0 4px rgb(214 238 124 / .55);
+  border: 1.5px solid var(--focus-ring); box-shadow: 0 0 0 4px rgb(214 238 124 / .55);
   opacity: 0; transform: scale(.97); transition: opacity .2s ease, transform .4s var(--spring);
 }
 .fields div:global(.Input):focus-within::after { opacity: 1; transform: none; }
 .fields input:global(.Input) { padding-inline: 16px; }
-.fields input:global(.Input):focus { border-color: var(--k-olive); box-shadow: 0 0 0 4px rgb(214 238 124 / .55); }
+.fields input:global(.Input):focus { border-color: var(--focus-ring); box-shadow: 0 0 0 4px rgb(214 238 124 / .55); }
 .page :is(a, button, input) { transition: none; }
 .fields :global(.Input) input, .fields input:global(.Input) { color: var(--k-ink); font: 400 16px/1.4 var(--landing-sans), sans-serif; }
 .fields :global(.Input) input:focus, .fields input:global(.Input):focus { outline: 0; }
