@@ -40,10 +40,9 @@ export default async function TutorPage() {
               <span className="gm-head-meta">{scenarios.length} conversas</span>
             </div>
             <ul className="gm-rows" role="list">
-              {scenarios.map(({ id, name, description, level, duration, focus }, index) => (
+              {scenarios.map(({ id, name, description, level, duration, focus }) => (
                 <li key={id}>
-                  <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row">
-                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row gm-row--plain">
                     <span className="gm-row-copy">
                       <span className="gm-row-title">{name}</span>
                       <span className="gm-row-meta">{description}</span>
