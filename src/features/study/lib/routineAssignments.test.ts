@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterRoutineAssignments,
+  isAssignmentInDailyPlan,
   getRoutinePackIds,
   isPackInRoutine,
   isSelfRoutineAssignment,
@@ -171,5 +172,20 @@ describe('getRoutinePackIds', () => {
     expect(isPackInRoutine(assignments, 'pack-a', today)).toBe(true)
     expect(isPackInRoutine(assignments, 'pack-b', today)).toBe(false)
     expect(isPackInRoutine(assignments, 'pack-c', today)).toBe(false)
+  })
+})
+
+describe('isAssignmentInDailyPlan', () => {
+  it('drops an automatic lesson left open on a past day, so missed days do not pile up', () => {
+    expect(isAssignmentInDailyPlan(row({ assigned_by: 'auto', status: 'pending', assigned_date: '2026-06-15' }), today)).toBe(false)
+  })
+
+  it("keeps today's automatic lesson, done or not", () => {
+    expect(isAssignmentInDailyPlan(row({ assigned_by: 'auto', status: 'pending' }), today)).toBe(true)
+    expect(isAssignmentInDailyPlan(row({ assigned_by: 'auto', status: 'completed' }), today)).toBe(true)
+  })
+
+  it('keeps what the student added themselves open across days', () => {
+    expect(isAssignmentInDailyPlan(row({ assigned_by: 'self', status: 'pending', assigned_date: '2026-06-10' }), today)).toBe(true)
   })
 })

@@ -1,6 +1,6 @@
 import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BarChart3, ClipboardList, Library, Sprout, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BarChart3, Library, Sprout, Users } from 'lucide-react'
 import DateFilter from './DateFilter'
 import AdminDashboardHeader from './AdminDashboardHeader'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
@@ -241,9 +241,8 @@ export default async function AdminDashboard({
   const withoutTasks = memberRows.filter((row) => !row.hasAny)
   const periodLabel = activeDate
     ? formatAppDate(`${activeDate}T12:00:00Z`, { day: '2-digit', month: 'long', year: 'numeric' })
-    : 'Últimas tarefas atribuídas'
+    : 'Últimas lições do plano automático'
   const tools = [
-    { href: '/admin/assign', title: 'Atribuir tarefa', meta: 'Conteúdo, alunos e modo.', icon: ClipboardList },
     { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências.', icon: Users },
     { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e importações.', icon: Library },
     { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção e precisão.', icon: BarChart3 },
@@ -251,10 +250,10 @@ export default async function AdminDashboard({
   const pendingToday = todayAssignments.length - todayCompleted
   const nextKicker = todayAssignments.length > 0 ? `Hoje · ${completionRate}% concluído` : 'Hoje'
   const nextTitle = todayAssignments.length === 0
-    ? 'Nenhuma tarefa marcada pra hoje.'
+    ? 'Ninguém tem lição no plano de hoje ainda.'
     : pendingToday === 0
-      ? `Todas as ${todayAssignments.length} tarefas de hoje foram feitas.`
-      : `${todayCompleted} de ${todayAssignments.length} tarefas feitas hoje.`
+      ? `Todas as ${todayAssignments.length} lições do plano de hoje foram feitas.`
+      : `${todayCompleted} de ${todayAssignments.length} lições do plano automático feitas hoje.`
 
   return (
     <div className="gm gm--wide gm-admin gm-admin-overview" data-granola="admin">
@@ -264,15 +263,15 @@ export default async function AdminDashboard({
         <span className="gc-next-label">{nextKicker}</span>
         <h2>{nextTitle}</h2>
         <div className="gm-actions">
-          <Link href="/admin/assign" transitionTypes={navForwardTransitionTypes} className="g-pill">Atribuir tarefa<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/admin/reports" transitionTypes={navForwardTransitionTypes} className="gm-link">Ver relatórios</Link>
+          <Link href="/admin/reports" transitionTypes={navForwardTransitionTypes} className="g-pill">Ver relatórios<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/admin/members" transitionTypes={navForwardTransitionTypes} className="gm-link">Ver membros</Link>
         </div>
         <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
       </div>
 
       <dl className="gm-stats gm-admin-stats" aria-label="Resumo de hoje">
         <div><dt>Conclusão hoje</dt><dd>{completionRate}<small>%</small></dd></div>
-        <div><dt>Tarefas hoje</dt><dd>{todayAssignments.length > 0 ? <>{todayCompleted}<small>/{todayAssignments.length}</small></> : '—'}</dd></div>
+        <div><dt>Lições hoje</dt><dd>{todayAssignments.length > 0 ? <>{todayCompleted}<small>/{todayAssignments.length}</small></> : '—'}</dd></div>
         <div><dt>Acertos em 30 dias</dt><dd>{totalCorrect.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Membros</dt><dd>{memberCount}</dd></div>
         <div><dt>Ativos hoje</dt><dd>{activeToday}</dd></div>
@@ -292,7 +291,7 @@ export default async function AdminDashboard({
               const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : null
               const progress = getCompletionPct(row.completedAssignments, row.totalAssignments) / 100
               const meta = [
-                `${row.completedAssignments} de ${row.totalAssignments} tarefas`,
+                `${row.completedAssignments} de ${row.totalAssignments} lições`,
                 pct === null ? null : `${pct}% de acerto`,
                 row.bestStreak > 0 ? `sequência ${row.bestStreak}` : null,
                 row.lastCompletedAt ? `última em ${formatAppDateTime(row.lastCompletedAt)}` : null,
@@ -303,7 +302,7 @@ export default async function AdminDashboard({
                   <span className="gm-row-copy">
                     <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row-cover gm-row-title">{row.username}</Link>
                     <span className="gm-row-meta">{meta}</span>
-                    <span className="gm-meter gm-row-meter" role="progressbar" aria-label="Tarefas concluídas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+                    <span className="gm-meter gm-row-meter" role="progressbar" aria-label="Lições concluídas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
                       <span style={{ transform: `scaleX(${progress})` }} />
                     </span>
                   </span>
@@ -317,13 +316,13 @@ export default async function AdminDashboard({
           </WorkspaceList>
         ) : (
           <div className="gm-empty">
-            <h3 className="gm-h2">Nenhuma tarefa <em>no período.</em></h3>
-            <p className="gm-note">Atribua uma tarefa ou escolha outra data para ver o desempenho.</p>
+            <h3 className="gm-h2">Nenhuma lição <em>no período.</em></h3>
+            <p className="gm-note">O plano automático aparece aqui quando os alunos abrem o app. Escolha outra data para ver o desempenho.</p>
           </div>
         )}
         {withoutTasks.length > 0 ? (
           <details className="gm-fold">
-            <summary>Sem tarefas no período <span className="gm-head-meta">{withoutTasks.length}</span></summary>
+            <summary>Sem lições no período <span className="gm-head-meta">{withoutTasks.length}</span></summary>
             <ul className="gm-admin-names">
               {withoutTasks.map((row) => (
                 <li key={row.memberId}><Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-link">{row.username}</Link></li>

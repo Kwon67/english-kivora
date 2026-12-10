@@ -54,7 +54,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
         </WorkspaceLink>
         <nav className="workspace-desktop-navigation" aria-label={admin ? 'Administração' : 'Navegação principal'} {...stagger({ variant: 'pop', delay: 80, step: 40 })}>
           {primary.map(item => <div key={item.href}>{destination(item)}</div>)}
-          <DropdownMenu>
+          {overflow.length > 0 && <DropdownMenu>
             <DropdownMenuTrigger asChild><button className="workspace-navigation-link" data-current={moreActive || undefined}>Mais <ChevronDown size={16} aria-hidden="true" /></button></DropdownMenuTrigger>
             <DropdownMenuContent className="workspace-navigation-popup" align="end" sideOffset={10} {...stagger({ delay: 60, step: 40, duration: 420 })}>
               {overflow.map(group => <DropdownMenuGroup key={group.label}>
@@ -66,7 +66,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
                 </DropdownMenuItem>)}
               </DropdownMenuGroup>)}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
         </nav>
         <div className="workspace-navigation-account">
           <DropdownMenu modal={false}>
@@ -98,7 +98,7 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
     {!admin && <nav className="stitch-mobile-nav workspace-navigation-dock" aria-label="Navegação rápida">
       <div className="workspace-dock-items" {...stagger({ variant: 'pop', delay: 120, step: 45 })}>
         {primary.map(item => <div key={item.href}>{destination(item, true)}</div>)}
-        <SheetTrigger asChild><button onClick={event => { drawerTrigger.current = event.currentTarget }} className="workspace-dock-link" aria-label="Abrir mais opções" data-current={moreActive || undefined}><MoreHorizontal size={21} strokeWidth={1.5} /><span>Mais</span></button></SheetTrigger>
+        {overflow.length > 0 && <SheetTrigger asChild><button onClick={event => { drawerTrigger.current = event.currentTarget }} className="workspace-dock-link" aria-label="Abrir mais opções" data-current={moreActive || undefined}><MoreHorizontal size={21} strokeWidth={1.5} /><span>Mais</span></button></SheetTrigger>}
       </div>
     </nav>}
     <SheetContent side="right" data-workspace={workspace} className="workspace-navigation-sheet"

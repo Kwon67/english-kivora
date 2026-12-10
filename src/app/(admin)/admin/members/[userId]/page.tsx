@@ -138,7 +138,7 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
         {member.role !== 'admin' ? (
           <details className="gm-fold">
             <summary>Remover conta</summary>
-            <p>Os dados e as atribuições do membro serão apagados. Esta ação não pode ser desfeita.</p>
+            <p>Os dados e as lições do membro serão apagados. Esta ação não pode ser desfeita.</p>
             <div><DeleteMemberButton userId={userId} username={username} /></div>
           </details>
         ) : null}

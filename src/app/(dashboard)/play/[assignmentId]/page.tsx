@@ -63,9 +63,9 @@ export default async function PlayPage({
       <div className="flex min-h-[70vh] items-center justify-center px-4">
         <EmptyState
           imageSrc="/images/mindmarket/discovery.png"
-          imageAlt="Ilustração de pack sem cards"
-          title="Pack vazio"
-          description="Este pack ainda não possui cards. Peça para o administrador adicionar conteúdo antes de iniciar a sessão."
+          imageAlt="Ilustração de lição sem frases"
+          title="Lição sem frases"
+          description="Esta lição ainda está sem frases. Volte para o início que o seu plano de hoje já tem outra pronta."
           actionHref="/home"
           actionLabel="Voltar ao início"
           transitionTypes={navBackTransitionTypes}

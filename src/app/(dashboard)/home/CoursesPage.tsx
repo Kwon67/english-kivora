@@ -16,12 +16,12 @@ import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
 import { PersonalLearningSync } from '@/features/learning/components/PersonalLearningSync'
 import {
   isAssignmentCompleted,
-  parseAssignmentStatus,
 } from '@/features/game/lib/assignmentStatus'
 import { getProblemWordsCount } from '@/features/review/lib/problemWordsSummary'
 import { getReviewQueueSummaryForUser } from '@/features/review/lib/reviewQueue'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
+import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 import { withTimeout } from '@/lib/withTimeout'
@@ -33,10 +33,8 @@ import {
 } from '@/features/review/lib/reviewQueue'
 import {
   getBlitzHeroLabel,
-  getIncompleteQuestCounts,
   resolvePrimaryHomeAction,
   type HomeAssignment,
-  type HomeQuest,
   type HomeStreak,
 } from '@/features/home/lib/primaryAction'
 import DashboardOverview from './DashboardOverview'
@@ -44,7 +42,6 @@ import HomeRealtime from './HomeRealtime'
 import HomeAnalytics from './HomeAnalytics'
 import HomeNotice from './HomeNotice'
 import NavWayfindingHint from '@/components/navigation/NavWayfindingHint'
-import DailyQuestsWidget from './DailyQuestsWidget'
 import PacksHubCard from './PacksHubCard'
 import LearningPath from '@/features/study/components/LearningPath'
 import {
@@ -152,12 +149,6 @@ async function fetchHomeDashboardData(
       .eq('user_id', userId)
       .order('assigned_date', { ascending: true })
       .order('created_at', { ascending: true }),
-    supabase
-      .from('user_quests')
-      .select('id,quest_type,target,progress,status')
-      .eq('user_id', userId)
-      .order('status', { ascending: true })
-      .order('created_at', { ascending: false }),
     supabase
       .from('user_streaks')
       .select('current_streak,longest_streak,last_activity_date,streak_frozen_until')
@@ -275,7 +266,7 @@ export default async function HomePage({
     ]),
   ])
   const [curriculumState, curriculumPacks] = curriculumResults
-  const [profileResult, assignmentsResult, questsResult, streakResult] = dashboardData
+  const [profileResult, assignmentsResult, streakResult] = dashboardData
   const [reviewStats, problemWordsCount, blitzBest, cefrProfile, onboardingStatus] =
     reviewQueryResults
 
@@ -285,10 +276,7 @@ export default async function HomePage({
   const allPlayableAssignments = allAssignments.filter((assignment) =>
     isPlayableAssignmentGameMode(assignment.game_mode)
   )
-  const assignments = allPlayableAssignments.filter((assignment) => {
-    const status = parseAssignmentStatus(assignment.status)
-    return assignment.assigned_date >= today || status.baseStatus !== 'completed'
-  })
+  const assignments = allPlayableAssignments.filter((assignment) => isAssignmentInDailyPlan(assignment, today))
   const assignmentStreak = calculateStreak(allPlayableAssignments, today).streak
   const streakRow = streakResult.data as HomeStreak | null
   const yesterday = shiftAppDate(today, -1)
@@ -355,8 +343,8 @@ export default async function HomePage({
     totalDailyWork > 0 ? Math.round((completedDailyWork / totalDailyWork) * 100) : 0
   const hasPendingReviews = reviewStats.totalDue > 0
   const nextAssignment = pendingAssignments[0]
-  const quests = (questsResult.data as HomeQuest[] | null) || []
-  const { incompleteBlitzQuestCount } = getIncompleteQuestCounts(quests)
+  // Missions were created by hand in the admin, which no longer exists. Nothing is pending on them.
+  const incompleteBlitzQuestCount = 0
   const blitzBestScore = blitzBest?.bestScore ?? 0
   const showBlitzCta =
     completionRate === 100 || isDailyPlanEmpty || streakStatus === 'risk' || incompleteBlitzQuestCount > 0
@@ -500,8 +488,6 @@ export default async function HomePage({
             />
           ) : null}
 
-          <DailyQuestsWidget quests={questsResult.data || []} />
-
           {problemWordsCount > 0 ? (
             <nav className="gm-rows" aria-label="Dificuldades">
               <Link href="/problem-words" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row gm-row--plain">
@@ -510,7 +496,6 @@ export default async function HomePage({
               </Link>
             </nav>
           ) : null}
-          {(questsResult.data || []).length === 0 && problemWordsCount === 0 && !(showOnboardingWelcome && dailyGoalMinutes) ? <p className="gm-note">Nenhuma missão aberta agora. Elas aparecem conforme você estuda.</p> : null}
         </div>
 
         <div className="gm-stack">
