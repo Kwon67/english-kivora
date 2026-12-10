@@ -220,8 +220,7 @@ export default function GenerateClient() {
           {previewCards.length ? (
             <ol className="gm-rows gm-generate-list" {...stagger({ delay: 160, step: 55 })}>
               {previewCards.map((card, index) => (
-                <li key={`${card.en}-${index}`} className="gm-row gm-row--sample">
-                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <li key={`${card.en}-${index}`} className="gm-row gm-row--sample gm-row--plain">
                   <span className="gm-row-copy">
                     <span className="gm-row-title" lang="en">{card.en}</span>
                     <span className="gm-row-meta">{card.pt}</span>

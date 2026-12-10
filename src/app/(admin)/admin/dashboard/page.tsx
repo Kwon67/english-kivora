@@ -286,7 +286,7 @@ export default async function AdminDashboard({
         <DateFilter value={activeDate ?? ''} />
         {withTasks.length > 0 ? (
           <WorkspaceList as="ol" pageSize={6} className="gm-rows gm-admin-rows">
-            {withTasks.map((row, index) => {
+            {withTasks.map(row => {
               const total = row.totalCorrect + row.totalWrong
               const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : null
               const progress = getCompletionPct(row.completedAssignments, row.totalAssignments) / 100
@@ -297,8 +297,7 @@ export default async function AdminDashboard({
                 row.lastCompletedAt ? `última em ${formatAppDateTime(row.lastCompletedAt)}` : null,
               ].filter(Boolean).join(' · ')
               return (
-                <li key={row.memberId} className="gm-row" data-state={row.allCompleted ? 'done' : undefined}>
-                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <li key={row.memberId} className="gm-row gm-row--plain" data-state={row.allCompleted ? 'done' : undefined}>
                   <span className="gm-row-copy">
                     <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row-cover gm-row-title">{row.username}</Link>
                     <span className="gm-row-meta">{meta}</span>

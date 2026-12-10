@@ -189,16 +189,14 @@ export default function PackCardsOrganizer({
     )
   }
 
-  const renderCardRow = (card: Card, index: number) => {
+  const renderCardRow = (card: Card) => {
     const isEditing = editingCardId === card.id
     const english = card.english_phrase || card.en || ''
     const portuguese = card.portuguese_translation || card.pt || ''
-    const number = (index + 1).toString().padStart(2, '0')
 
     if (isEditing) {
       return (
         <div key={card.id} className="gc-card-row gc-card-edit">
-          <span className="gc-card-num" aria-hidden="true">{number}</span>
           <div className="gc-card-edit-fields">
             <label className="gc-card-edit-field">
               <span>Inglês</span>
@@ -242,7 +240,6 @@ export default function PackCardsOrganizer({
 
     return (
       <div key={card.id} className="gc-card-row">
-        <span className="gc-card-num" aria-hidden="true">{number}</span>
         <div className="gc-card-copy">
           <p className="gc-card-en">
             <span>{english}</span>
@@ -332,8 +329,7 @@ export default function PackCardsOrganizer({
           <div className="gc-folder-list">
             {filteredFolders.flatMap((folder) =>
               folder.cards.map((card) => {
-                const globalIndex = sortedCards.findIndex((item) => item.id === card.id)
-                return renderCardRow(card, globalIndex)
+                return renderCardRow(card)
               })
             )}
           </div>
@@ -367,8 +363,7 @@ export default function PackCardsOrganizer({
                 {isExpanded && (
                   <div className="gc-folder-list">
                     {folder.cards.map((card) => {
-                      const globalIndex = sortedCards.findIndex((item) => item.id === card.id)
-                      return renderCardRow(card, globalIndex)
+                      return renderCardRow(card)
                     })}
                   </div>
                 )}

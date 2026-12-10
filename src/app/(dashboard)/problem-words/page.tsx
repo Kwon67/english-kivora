@@ -162,9 +162,8 @@ export default async function ProblemWordsPage() {
               <h2 id="problem-consolidate-title" className="gm-h2">Consolidação <em>leve.</em></h2>
               <p className="gm-note">Termos com boa retenção. Uma revisão rápida pode fixá-los de vez.</p>
               <ol className="gm-rows gm-problem-rows">
-                {almostMastered.map((review, index) => (
-                  <li key={review.card_id} className="gm-row gm-row--static">
-                    <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                {almostMastered.map(review => (
+                  <li key={review.card_id} className="gm-row gm-row--static gm-row--plain">
                     <span className="gm-row-copy">
                       <span lang="en" className="gm-row-title">{review.cards?.english_phrase}</span>
                       <span className="gm-row-meta">{review.cards?.portuguese_translation}</span>

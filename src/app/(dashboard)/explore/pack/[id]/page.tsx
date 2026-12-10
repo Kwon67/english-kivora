@@ -71,8 +71,7 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
         ) : cards?.length ? (
           <ol role="list" className="gm-rows gm-sample">
             {cards.map((card, index) => (
-              <li key={index} className="gm-row gm-row--sample">
-                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <li key={index} className="gm-row gm-row--sample gm-row--plain">
                 <span className="gm-row-copy">
                   <span className="gm-row-title" lang="en">{card.english_phrase}</span>
                   <span className="gm-row-meta" lang="pt-BR">{card.portuguese_translation}</span>

@@ -12,6 +12,12 @@ import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import SessionErrorsViewer, { type SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
 import DeleteMemberButton from '../../dashboard/DeleteMemberButton'
 import LevelSelector from './LevelSelector'
+import { BookOpen, Ear, Layers, Mic, PenLine } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
+
+/** Cada habilidade mostra o ícone do que ela treina. */
+const SKILL_ICONS: Record<string, typeof BookOpen> = { vocabulary: Layers, reading: BookOpen, writing: PenLine, listening: Ear, speaking: Mic }
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -82,11 +88,11 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
         <p className="gm-note">As respostas dos últimos 14 dias orientam o foco. A última semana tem mais peso. Com pelo menos 6 respostas ponderadas e acerto abaixo de 80%, a habilidade recebe prioridade; as demais continuam na rotação. Autoavaliações não definem dificuldades.</p>
         {signals.length ? (
           <ol className="gm-rows">
-            {signals.map((signal, index) => {
+            {signals.map(signal => {
               const pct = Math.round(signal.correct * 100 / signal.total)
               const state = signal.total < 6 ? 'Amostra inicial' : signal.correct / signal.total < .8 ? 'Prioridade de reforço' : 'Manutenção'
               return <li key={signal.skill} className="gm-row gm-row--static" data-state={state === 'Prioridade de reforço' ? 'current' : undefined}>
-                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <TopicMark icon={SKILL_ICONS[signal.skill] ?? BookOpen} />
                 <span className="gm-row-copy">
                   <span className="gm-row-title">{SKILL_LABELS[signal.skill]}</span>
                   <span className="gm-row-meta">{signal.total.toLocaleString('pt-BR')} respostas ponderadas · {state}</span>
@@ -111,10 +117,10 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
         <p className="gm-note">O mapa de qualidade consulta todos os registros dos últimos 365 dias, incluindo revisões.</p>
         {sessions.length ? (
           <WorkspaceList as="ol" pageSize={6} className="gm-rows">
-            {sessions.map((session, index) => {
+            {sessions.map(session => {
               const total = session.correct_answers + session.wrong_answers
               return <li key={session.id} className="gm-row gm-row--static gm-admin-session">
-                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <TopicMark icon={topicIcon(session.assignments?.packs?.name)} />
                 <span className="gm-row-copy">
                   <span className="gm-row-title">{session.assignments?.packs?.name ?? 'Revisão'}</span>
                   <span className="gm-row-meta">{MODES[session.assignments?.game_mode ?? ''] ?? 'Prática'} · {formatAppDateTime(session.completed_at)} · {session.correct_answers} acertos, {session.wrong_answers} erros · sequência {session.max_streak}</span>

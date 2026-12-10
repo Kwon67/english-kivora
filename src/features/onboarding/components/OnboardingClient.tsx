@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
+  Gauge,
   Loader2,
+  SkipForward,
 } from 'lucide-react'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics'
 import {
@@ -260,7 +262,7 @@ export default function OnboardingClient({
             className={onboardingMethodOptionClass}
             data-testid="onboarding-method-placement"
           >
-            <span className="gm-ob-option-index" aria-hidden>01</span>
+            <span className="gm-ob-option-index" aria-hidden><Gauge size={18} strokeWidth={1.75} /></span>
             <span className="gm-ob-option-copy">
               <span className="gm-ob-option-title">
                 Fazer teste adaptativo
@@ -278,7 +280,7 @@ export default function OnboardingClient({
             className={onboardingMethodOptionClass}
             data-testid="onboarding-method-skip"
           >
-            <span className="gm-ob-option-index" aria-hidden>02</span>
+            <span className="gm-ob-option-index" aria-hidden><SkipForward size={18} strokeWidth={1.75} /></span>
             <span className="gm-ob-option-copy">
               <span className="gm-ob-option-title">
                 Pular por agora

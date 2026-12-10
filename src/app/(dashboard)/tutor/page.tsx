@@ -1,10 +1,25 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Briefcase, Coffee, Handshake, Heart, MessageSquareQuote, Plane, Presentation, Scale, Wrench, type LucideIcon } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { TUTOR_SCENARIOS } from '@/features/tutor/lib/scenarios'
+import { topicIcon } from '@/lib/topicIcon'
+import TopicMark from '@/components/ui/TopicMark'
 import { createClient } from '@/lib/supabase/server'
 import { getProAccess } from '@/features/billing/lib/proGate'
 import { PRO_PLAN } from '@/features/billing/lib/proPlan'
+
+/** Cada conversa mostra o ícone do seu assunto, solto, sem número nem fundo colorido. */
+const SCENARIO_ICONS: Record<string, LucideIcon> = {
+  'meet-and-greet': Handshake,
+  'coffee-shop': Coffee,
+  'job-interview': Briefcase,
+  'professional-pitch': Presentation,
+  negotiation: Scale,
+  'giving-opinion': MessageSquareQuote,
+  'workplace-problem': Wrench,
+  airport: Plane,
+  'first-date': Heart,
+}
 
 const groups = [
   { id: 'daily', label: 'Dia a dia' },
@@ -42,7 +57,8 @@ export default async function TutorPage() {
             <ul className="gm-rows" role="list">
               {scenarios.map(({ id, name, description, level, duration, focus }) => (
                 <li key={id}>
-                  <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row gm-row--plain">
+                  <Link href={`/tutor/${id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row">
+                    <TopicMark icon={SCENARIO_ICONS[id] ?? topicIcon(name)} />
                     <span className="gm-row-copy">
                       <span className="gm-row-title">{name}</span>
                       <span className="gm-row-meta">{description}</span>

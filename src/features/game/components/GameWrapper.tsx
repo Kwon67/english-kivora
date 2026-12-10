@@ -7,14 +7,24 @@ import Link from 'next/link'
 import TransitionSlot from '@/components/motion/TransitionSlot'
 import {
   ArrowRight,
+  BookOpen,
+  CircleCheck,
   Clock3,
+  Ear,
+  Eye,
   Flame,
   Layers,
+  ListChecks,
   Loader2,
+  Mic,
+  PenLine,
+  Puzzle,
   RotateCcw,
   Target,
   X,
+  type LucideIcon,
 } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
 import { startAssignmentTimer, submitGameResult } from '@/app/actions'
 import { markHomeNeedsResync } from '@/lib/homeNotices'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics'
@@ -84,36 +94,36 @@ function GameShell({ children, playing = false, wide = false }: { children: Reac
 }
 
 /** Three short steps for the intro, in the learner's words. */
-const gameModeSteps: Record<string, Array<{ title: string; meta: string }>> = {
+const gameModeSteps: Record<string, Array<{ title: string; meta: string; icon: LucideIcon }>> = {
   multiple_choice: [
-    { title: 'Leia a frase', meta: 'Uma frase da lição por vez.' },
-    { title: 'Escolha a tradução', meta: 'Toque na alternativa e confirme.' },
-    { title: 'Veja na hora', meta: 'Os erros voltam para o fim da fila.' },
+    { title: 'Leia a frase', meta: 'Uma frase da lição por vez.', icon: BookOpen },
+    { title: 'Escolha a tradução', meta: 'Toque na alternativa e confirme.', icon: ListChecks },
+    { title: 'Veja na hora', meta: 'Os erros voltam para o fim da fila.', icon: Eye },
   ],
   flashcard: [
-    { title: 'Veja a frase', meta: 'Tente lembrar o sentido antes de virar.' },
-    { title: 'Toque para revelar', meta: 'A tradução aparece no mesmo cartão.' },
-    { title: 'Diga como foi', meta: 'Arraste ou toque em Acertei ou Errei.' },
+    { title: 'Veja a frase', meta: 'Tente lembrar o sentido antes de virar.', icon: Eye },
+    { title: 'Toque para revelar', meta: 'A tradução aparece no mesmo cartão.', icon: Layers },
+    { title: 'Diga como foi', meta: 'Arraste ou toque em Acertei ou Errei.', icon: CircleCheck },
   ],
   typing: [
-    { title: 'Leia a frase', meta: 'O pedido aparece no topo de cada card.' },
-    { title: 'Escreva de memória', meta: 'Digite a resposta e confirme.' },
-    { title: 'Compare', meta: 'Você vê a referência logo depois.' },
+    { title: 'Leia a frase', meta: 'O pedido aparece no topo de cada card.', icon: BookOpen },
+    { title: 'Escreva de memória', meta: 'Digite a resposta e confirme.', icon: PenLine },
+    { title: 'Compare', meta: 'Você vê a referência logo depois.', icon: CircleCheck },
   ],
   matching: [
-    { title: 'Toque num termo', meta: 'Inglês de um lado, português do outro.' },
-    { title: 'Ache o par', meta: 'Cada par certo sai do quadro.' },
-    { title: 'Limpe o quadro', meta: 'A lição termina quando todos combinam.' },
+    { title: 'Toque num termo', meta: 'Inglês de um lado, português do outro.', icon: Puzzle },
+    { title: 'Ache o par', meta: 'Cada par certo sai do quadro.', icon: Target },
+    { title: 'Limpe o quadro', meta: 'A lição termina quando todos combinam.', icon: CircleCheck },
   ],
   listening: [
-    { title: 'Ouça', meta: 'Pode tocar de novo quantas vezes quiser.' },
-    { title: 'Escreva o que ouviu', meta: 'Em inglês, do jeito que entendeu.' },
-    { title: 'Confira', meta: 'A frase certa aparece logo depois.' },
+    { title: 'Ouça', meta: 'Pode tocar de novo quantas vezes quiser.', icon: Ear },
+    { title: 'Escreva o que ouviu', meta: 'Em inglês, do jeito que entendeu.', icon: PenLine },
+    { title: 'Confira', meta: 'A frase certa aparece logo depois.', icon: CircleCheck },
   ],
   speaking: [
-    { title: 'Ouça a frase', meta: 'O áudio toca sozinho no começo.' },
-    { title: 'Repita em voz alta', meta: 'Toque no microfone e fale.' },
-    { title: 'Veja como foi', meta: 'Você confere o que foi entendido.' },
+    { title: 'Ouça a frase', meta: 'O áudio toca sozinho no começo.', icon: Ear },
+    { title: 'Repita em voz alta', meta: 'Toque no microfone e fale.', icon: Mic },
+    { title: 'Veja como foi', meta: 'Você confere o que foi entendido.', icon: CircleCheck },
   ],
 }
 
@@ -456,9 +466,9 @@ export default function GameWrapper({
             <h2 id="practice-how">Como <em>funciona.</em></h2>
           </div>
           <ol className="gm-rows">
-            {steps.map((step, index) => (
+            {steps.map(step => (
               <li key={step.title} className="gm-row gm-row--static">
-                <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <TopicMark icon={step.icon} />
                 <span className="gm-row-copy">
                   <span className="gm-row-title">{step.title}</span>
                   <span className="gm-row-meta">{step.meta}</span>

@@ -1,9 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, BookOpen, Brain, Check, PenLine, type LucideIcon } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import type { FirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+
+/** Aprender, praticar e relembrar: cada passo mostra o ícone do que ele faz. */
+const STEP_ICONS: Record<string, LucideIcon> = { learn: BookOpen, practice: PenLine, recall: Brain }
 
 type FirstDayGuideProps = {
   plan: FirstDayPlan
@@ -39,10 +43,10 @@ export default function FirstDayGuide({ plan, firstName }: FirstDayGuideProps) {
     <section aria-label="Passos do primeiro dia">
       <div className="gm-meter" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
       <ol className="gm-rows gm-rows--flush">
-        {steps.map((step, index) => {
+        {steps.map(step => {
           const state = step.done ? 'done' : nextStep?.id === step.id ? 'current' : step.locked ? 'locked' : 'open'
           return <li key={step.id} className="gm-row" data-state={state}>
-            <span className="gm-row-index" aria-hidden="true">{step.done ? <Check size={14} /> : String(index + 1).padStart(2, '0')}</span>
+            <TopicMark icon={step.done ? Check : STEP_ICONS[step.id] ?? BookOpen} />
             <span><span className="gm-row-title">{step.title}</span><span className="gm-row-meta">{step.description}</span></span>
             <span className="gm-row-end">{step.minutes} min</span>
           </li>

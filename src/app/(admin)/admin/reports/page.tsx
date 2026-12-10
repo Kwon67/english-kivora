@@ -66,9 +66,8 @@ function ReportList({ title, emphasis, empty, items }: { title: string; emphasis
       <div className="gm-section-head"><h2 className="gm-h2">{title} <em>{emphasis}.</em></h2></div>
       {items.length ? (
         <ol className="gm-rows">
-          {items.map((item, index) => (
-            <li key={item.key} className="gm-row gm-row--static">
-              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          {items.map(item => (
+            <li key={item.key} className="gm-row gm-row--static gm-row--plain">
               <span className="gm-row-copy"><span className="gm-row-title" lang={item.lang}>{item.title}</span><span className="gm-row-meta">{item.meta}</span></span>
               <span className="gm-row-end">{item.end}</span>
             </li>
@@ -343,9 +342,8 @@ export default async function AdminReportsPage() {
             <div className="gm-section-head"><h2 id="resources-title" className="gm-h2">Recursos mais <em>abertos.</em></h2></div>
             {topLearningResources.length ? (
               <ol className="gm-rows">
-                {topLearningResources.map((resource, index) => (
-                  <li key={resource.resourceId} className="gm-row gm-row--static">
-                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                {topLearningResources.map(resource => (
+                  <li key={resource.resourceId} className="gm-row gm-row--static gm-row--plain">
                     <span className="gm-row-copy"><span className="gm-row-title">{resource.title}</span><span className="gm-row-meta">{[resource.level, resource.kind].filter(Boolean).join(' · ') || 'Recurso'}</span></span>
                     <span className="gm-row-end"><span className="gm-row-score">{resource.opens}</span></span>
                   </li>

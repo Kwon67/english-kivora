@@ -96,11 +96,10 @@ export default function MembersTable({
 
       {filteredMembers.length > 0 ? (
         <WorkspaceList key={`${query}-${roleFilter}`} pageSize={6} as="ol" className="gm-rows gm-admin-rows">
-          {filteredMembers.map((member, index) => {
+          {filteredMembers.map(member => {
             const recent = isRecentlyActive(member.last_seen_at)
             return (
-              <li key={member.id} className="gm-row">
-                <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <li key={member.id} className="gm-row gm-row--plain">
                 <span className="gm-row-copy">
                   <Link
                     href={`/admin/members/${member.id}`}

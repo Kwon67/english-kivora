@@ -373,7 +373,7 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
 }
 .premium-theme .pwa-notice-summary { align-items: flex-start; gap: 12px; flex: 1 1 14rem; }
 .premium-theme .pwa-notice-icon {
-  width: 40px; height: 40px; border-radius: 12px; corner-shape: round; background: var(--g-lime-soft); color: var(--g-olive);
+  width: 40px; height: 40px; border-radius: 0; background: none; color: var(--g-olive);
 }
 .premium-theme .pwa-notice-title { font: 600 15px/1.25 var(--g-sans); letter-spacing: -.01em; color: var(--g-ink); }
 .premium-theme .pwa-notice-description { margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--g-muted); }

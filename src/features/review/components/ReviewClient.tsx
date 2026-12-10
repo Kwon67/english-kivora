@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Check, Plus, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, PenLine, Plus, RotateCcw, X } from 'lucide-react'
 import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -229,12 +229,12 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
               <span className="gc-tray-count">{isWrite ? challenge.answers.length === 1 ? 'Sem opções' : `${challenge.answers.length} lacunas` : `Lacuna ${activeGap + 1} de ${challenge.answers.length}`}</span>
             </div>
             {isWrite ? <div className="gc-write">{challenge.answers.map((answer, index) => <label key={index} className="gc-write-field">
-              <span className="gc-key" aria-hidden="true">{index + 1}</span>
+              <span className="gc-key" aria-hidden="true"><PenLine size={16} strokeWidth={1.75} /></span>
               <input id={`gc-write-${index}`} type="text" lang="en" inputMode="text" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint={index === challenge.answers.length - 1 ? 'done' : 'next'}
                 aria-label={`Lacuna ${index + 1} de ${challenge.answers.length}`} placeholder={`${answer[0]}${' _'.repeat(Math.max(0, answer.length - 1))}`} value={selected[index] ?? ''} disabled={!ready}
                 onChange={event => typeWord(index, event.target.value)}
                 onKeyDown={event => { if (event.key !== 'Enter') return; event.preventDefault(); const next = document.getElementById(`gc-write-${index + 1}`); if (next) next.focus(); else confirmCloze() }} />
-            </label>)}</div> : <div className="gm-chips gc-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map((option, index) => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={!ready} onClick={() => chooseWord(option)}><span className="gc-key" aria-hidden="true">{selected.includes(option) ? <Check size={12} strokeWidth={2.6} /> : String.fromCharCode(65 + index)}</span><span>{option}</span></button>)}</div>}
+            </label>)}</div> : <div className="gm-chips gc-chips" role="group" aria-label={`Palavras para a lacuna ${activeGap + 1}`}>{challenge.options.map(option => <button key={option} type="button" lang="en" aria-pressed={selected.includes(option)} disabled={!ready} onClick={() => chooseWord(option)}>{selected.includes(option) ? <span className="gc-key" aria-hidden="true"><Check size={15} strokeWidth={2.2} /></span> : null}<span>{option}</span></button>)}</div>}
             <p className="gm-review-instruction" aria-live="polite">{isWrite ? 'A dica mostra a primeira letra e o tamanho. Maiúsculas não contam.' : allGapsFilled ? 'Toque numa lacuna para trocar a palavra ou confirme sua resposta.' : 'Cuidado: tem palavra parecida de propósito.'}</p>
           </div>}
         </> : <>

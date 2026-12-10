@@ -120,7 +120,6 @@ export default function DictionarySearch() {
                 <ol className="gm-senses" {...stagger({ delay: 260, step: 55, max: 6 })}>
                   {entry.senses?.map((sense, i) => (
                     <li key={i}>
-                      <span className="gm-row-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                       <div>
                         {sense.definition && <p className="gm-sense-def" lang="en">{sense.definition}</p>}
                         {Boolean(sense.translations?.length) && <p className="gm-sense-pt"><span>Em português</span> {sense.translations?.join(', ')}</p>}

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { ArrowRight, Check, Download, LockKeyhole, RotateCcw, Sprout } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import { CEFR_LEVELS, type CefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { PRACTICE_UNITS, canStartUnit, nextPracticeUnit, practiceStatus, type PracticeRecords } from '../lib/practicePath'
 
@@ -95,7 +97,7 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
       </div>
       {!ready && <p role="status" className="gm-note">Abrindo seu progresso…</p>}
       <ol className="gm-rows gm-rows--flush" role="list">
-        {units.map((item, index) => {
+        {units.map(item => {
           const id = item.lesson.id
           const available = canStartUnit(item, records)
           const status = practiceStatus(item, records[id])
@@ -103,7 +105,7 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
           const Icon = !available ? LockKeyhole : status === 'completed' ? Check : status === 'needs_recovery' ? RotateCcw : ArrowRight
           return (
             <li className="gm-row" data-state={!available ? 'locked' : status === 'completed' ? 'done' : current ? 'current' : undefined} aria-current={current ? 'step' : undefined} key={id}>
-              <span className="gm-row-index" aria-hidden="true">{status === 'completed' && available ? <Check size={14} /> : String(index + 1).padStart(2, '0')}</span>
+              <TopicMark icon={status === 'completed' && available ? Check : !available ? LockKeyhole : topicIcon(item.lesson.title)} />
               <div className="gm-row-copy">
                 <h3 className="gm-row-title">{item.lesson.title}</h3>
                 <p className="gm-row-meta">{ready ? (available ? statusLabels[status] : 'Bloqueada até concluir a prática anterior') : item.lesson.preparation}</p>

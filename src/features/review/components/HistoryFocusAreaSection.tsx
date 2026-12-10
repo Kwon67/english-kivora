@@ -4,6 +4,8 @@ import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Trash2 } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import { clearFocusAreaAction } from '@/app/actions'
 import { parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
 import SessionErrorsViewer, { type SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
@@ -84,7 +86,7 @@ export default function HistoryFocusAreaSection({ sessions, filterDate }: Histor
 
         {localSessions.length > 0 ? (
           <WorkspaceList as="ol" pageSize={5} className="gm-rows gm-sessions">
-            {localSessions.map((session, index) => {
+            {localSessions.map(session => {
               const total = session.correct_answers + session.wrong_answers
               const pct = total > 0 ? Math.round((session.correct_answers / total) * 100) : 0
               const statusMeta = parseAssignmentStatus(session.assignments?.status)
@@ -92,7 +94,7 @@ export default function HistoryFocusAreaSection({ sessions, filterDate }: Histor
               return (
                 <li key={session.id} className="gm-session-row">
                   <div className="gm-row gm-row--static">
-                    <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <TopicMark icon={topicIcon(session.assignments?.packs?.name)} />
                     <span className="gm-row-copy">
                       <span className="gm-row-title">
                         {session.assignments?.packs?.name || 'Sessão'}

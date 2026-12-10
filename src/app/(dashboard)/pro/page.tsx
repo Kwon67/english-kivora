@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Layers, MessagesSquare, Route, Trophy, Zap, type LucideIcon } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
 import { createClient } from '@/lib/supabase/server'
 import { getProAccess } from '@/features/billing/lib/proGate'
 import { getBillingSummary } from '@/features/billing/lib/billingSummary'
@@ -18,6 +19,14 @@ function formatDate(value: string | null) {
 }
 
 const FEATURE_LINKS = { 'Tutor de IA': '/tutor', 'Blitz com IA': '/blitz' } as const
+const FEATURE_ICONS: Record<string, LucideIcon> = {
+  'Tutor de IA': MessagesSquare,
+  'Blitz com IA': Zap,
+  'Flashcards e revisão espaçada': Layers,
+  'Trilhas do A1 ao C2': Route,
+  'Blitz padrão e ranking semanal': Trophy,
+  'Dicionário e progresso': BookOpen,
+}
 
 export default async function ProPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const supabase = await createClient()
@@ -60,10 +69,10 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
         <section aria-labelledby="pro-open">
           <div className="gm-section-head"><h2 id="pro-open">Comece por aqui</h2></div>
           <ul className="gm-rows" role="list">
-            {PRO_FEATURES.map((feature, index) => (
+            {PRO_FEATURES.map(feature => (
               <li key={feature.title}>
                 <Link href={FEATURE_LINKS[feature.title]} className="gm-row">
-                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <TopicMark icon={FEATURE_ICONS[feature.title] ?? BookOpen} />
                   <span className="gm-row-copy">
                     <span className="gm-row-title">{feature.title}</span>
                     <span className="gm-row-meta">{feature.text}</span>
@@ -119,9 +128,9 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
       <section aria-labelledby="pro-free">
         <div className="gm-section-head"><h2 id="pro-free">Continua grátis</h2></div>
         <ul className="gm-rows" role="list">
-          {FREE_FEATURES.map((feature, index) => (
+          {FREE_FEATURES.map(feature => (
             <li key={feature} className="gm-row">
-              <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <TopicMark icon={FEATURE_ICONS[feature] ?? BookOpen} />
               <span className="gm-row-copy"><span className="gm-row-title">{feature}</span></span>
               <span />
             </li>
