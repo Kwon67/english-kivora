@@ -9,7 +9,7 @@ import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
 import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
 import { PersonalLearningSync } from '@/features/learning/components/PersonalLearningSync'
-import { isAssignmentCompleted, parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
+import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
 import { getProblemWordsCount } from '@/features/review/lib/problemWordsSummary'
 import {
   DEFAULT_DAILY_NEW_CARDS_LIMIT,
@@ -18,6 +18,7 @@ import {
   type ReviewQueueSummary,
 } from '@/features/review/lib/reviewQueue'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
+import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { buildLearningPath, summarizePackProgress, type CurriculumPackRow } from '@/features/study/lib/learningPath'
 import { getCurriculumState, type CurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { loadStudyEvidence } from '@/features/study/lib/studyEvidence'
@@ -27,7 +28,6 @@ import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import { isRecentUser } from '@/features/onboarding/lib/onboardingStatus'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import {
-  getIncompleteQuestCounts,
   resolvePrimaryHomeAction,
   type HomeAssignment,
   type HomeStreak,
@@ -44,7 +44,6 @@ import { createClient } from '@/lib/supabase/server'
 import { APP_TIME_ZONE, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { withTimeout } from '@/lib/withTimeout'
 import { logger } from '@/lib/logger'
-import DailyQuestsWidget from './DailyQuestsWidget'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
@@ -83,7 +82,6 @@ const FALLBACK_CEFR: UserCefrProfile = {
 
 const FALLBACK_CURRICULUM: CurriculumState = { currentLevel: 'A1', passed: new Map(), lastFailedAt: null }
 
-type HomeQuestRow = { id: string; quest_type: string; target: number; progress: number; status: string }
 type HomeProfile = { username: string | null; role: string | null; created_at: string | null }
 type Rows<T> = { data: T | null; error: unknown }
 
@@ -143,15 +141,12 @@ export default async function HomePage({
   const today = getAppDateString()
   const evidenceSince = getAppDayStartUtcIso(shiftAppDate(today, -(HEATMAP_WEEKS_FULL * 7 + 6)))
 
-  const [profileResult, assignmentsResult, questsResult, streakResult, reviewStats, problemWordsCount, blitzBest, cefrProfile, curriculumState, curriculumPacks, studyDays] = await Promise.all([
+  const [profileResult, assignmentsResult, streakResult, reviewStats, problemWordsCount, blitzBest, cefrProfile, curriculumState, curriculumPacks, studyDays] = await Promise.all([
     rows<HomeProfile>(supabase.from('profiles').select('username,role,created_at').eq('id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeProfile>>, null as unknown as HomeProfile),
     // Lessons assigned by the teacher or the daily routine: today's plan, the next lesson and the level's progress.
     rows<HomeAssignment[]>(supabase.from('assignments')
       .select('id,pack_id,assigned_date,created_at,status,game_mode,assigned_by,packs(name,description,level),badges(name,icon_name)')
       .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }) as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
-    // Today's missions (user_quests).
-    rows<HomeQuestRow[]>(supabase.from('user_quests').select('id,quest_type,target,progress,status').eq('user_id', user.id)
-      .order('status', { ascending: true }).order('created_at', { ascending: false }) as unknown as PromiseLike<Rows<HomeQuestRow[]>>, []),
     // Streak: user_streaks, the same row the streak reminders use.
     rows<HomeStreak>(supabase.from('user_streaks').select('current_streak,longest_streak,last_activity_date,streak_frozen_until').eq('user_id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeStreak>>, null as unknown as HomeStreak),
     // Review queue: phrases due now and phrases reviewed today (card_reviews).
@@ -169,7 +164,7 @@ export default async function HomePage({
   const profile = profileResult.data
   const allAssignments = assignmentsResult.data || []
   const playable = allAssignments.filter(assignment => isPlayableAssignmentGameMode(assignment.game_mode))
-  const assignments = playable.filter(assignment => assignment.assigned_date >= today || parseAssignmentStatus(assignment.status).baseStatus !== 'completed')
+  const assignments = playable.filter(assignment => isAssignmentInDailyPlan(assignment, today))
   const pendingAssignments = assignments.filter(assignment => !isAssignmentCompleted(assignment.status))
   const completedCount = assignments.length - pendingAssignments.length
 
@@ -212,8 +207,8 @@ export default async function HomePage({
   const dailyDone = todaysDone + reviewedToday
   const dailyPercent = percent(dailyDone, dailyTotal)
 
-  const quests = questsResult.data || []
-  const { incompleteBlitzQuestCount } = getIncompleteQuestCounts(quests)
+  // Missions were created by hand in the admin, which no longer exists. Nothing is pending on them.
+  const incompleteBlitzQuestCount = 0
   const blitzBestScore = blitzBest?.bestScore ?? 0
   const { action, kicker } = resolvePrimaryHomeAction({
     streakStatus,
@@ -389,8 +384,6 @@ export default async function HomePage({
           </div>
         </div>
       </details>
-
-      <div data-kh-block><DailyQuestsWidget quests={quests} /></div>
 
       <section aria-labelledby="kh-modes-title" data-kh-block>
         <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Todas as lições</Link></div>

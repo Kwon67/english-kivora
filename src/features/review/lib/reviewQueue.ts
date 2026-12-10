@@ -68,15 +68,79 @@ type ReviewSummaryRow = Pick<ReviewRow, 'card_id' | 'review_date' | 'next_review
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
-/** Introduce fewer new items until there is enough history, or when recent recall is struggling. */
-function adaptiveNewLimit(reviews: ReviewSummaryRow[], requested?: number): number {
-  if (requested !== undefined) return Math.max(0, requested)
-  const reviewed = reviews.filter(review => review.total_reviews > 0)
-  if (reviewed.length < 10) return 5
-  const recent = [...reviewed].filter(review => typeof review.quality === 'number')
+export const MIN_DAILY_NEW_PHRASES = 3
+export const MAX_DAILY_NEW_PHRASES = 15
+
+/** Ponto de partida pela meta de minutos que o aluno escolheu no cadastro (5, 10 ou 15). */
+function baseNewPhrasesForGoal(dailyGoalMinutes?: number | null): number {
+  if (dailyGoalMinutes == null || !Number.isFinite(dailyGoalMinutes)) return 8
+  if (dailyGoalMinutes <= 5) return 5
+  if (dailyGoalMinutes <= 10) return 8
+  return 12
+}
+
+/**
+ * Quantas frases novas o aluno recebe hoje, de 3 a 15, sem ninguém do admin decidir.
+ *
+ * Parte da meta de minutos e ajusta pelo que o aluno mostrou: quem erra muito ou tem muita revisão
+ * vencida recebe pouco material novo (os erros voltam primeiro), quem acerta e aparece quase todo
+ * dia recebe mais. Os primeiros dias ficam curtos de propósito: o objetivo ali é a pessoa voltar.
+ */
+export function getDailyNewPhraseLimit(input: {
+  reviews: Pick<ReviewSummaryRow, 'review_date' | 'total_reviews' | 'quality' | 'next_review_date'>[]
+  dailyGoalMinutes?: number | null
+  now?: Date
+}): number {
+  const now = input.now ?? new Date()
+  const nowMs = now.getTime()
+  const today = getAppDateString(now)
+  let limit = baseNewPhrasesForGoal(input.dailyGoalMinutes)
+
+  const reviewed = input.reviews.filter(review => review.total_reviews > 0)
+  if (reviewed.length < 10) return Math.max(MIN_DAILY_NEW_PHRASES, Math.min(limit, 5))
+
+  const recent = reviewed.filter(review => typeof review.quality === 'number')
     .sort((a, b) => new Date(b.review_date).getTime() - new Date(a.review_date).getTime()).slice(0, 20)
-  if (recent.length >= 10 && recent.filter(review => (review.quality ?? 0) >= 3).length / recent.length < 0.6) return 5
-  return DEFAULT_DAILY_NEW_CARDS_LIMIT
+  if (recent.length >= 10) {
+    const accuracy = recent.filter(review => (review.quality ?? 0) >= 3).length / recent.length
+    if (accuracy < 0.6) return MIN_DAILY_NEW_PHRASES
+    if (accuracy < 0.75) limit -= 3
+    else if (accuracy >= 0.9 && recent.length >= 20) limit += 2
+  }
+
+  // Constância: dias distintos com resposta nos últimos 7 (pela data da última resposta de cada frase).
+  const weekStart = shiftAppDate(today, -6)
+  const activeDays = new Set(
+    reviewed.map(review => getAppDateString(review.review_date)).filter(day => day >= weekStart && day <= today)
+  ).size
+  if (activeDays >= 5) limit += 2
+  else if (activeDays <= 1) limit -= 2
+
+  // Revisão vencida acumulada: as frases que escapam vêm antes de material novo.
+  const dueBacklog = reviewed.filter(review => new Date(review.next_review_date).getTime() <= nowMs).length
+  if (dueBacklog >= 40) return MIN_DAILY_NEW_PHRASES
+  if (dueBacklog >= 20) limit -= 3
+
+  return Math.max(MIN_DAILY_NEW_PHRASES, Math.min(MAX_DAILY_NEW_PHRASES, limit))
+}
+
+function adaptiveNewLimit(reviews: ReviewSummaryRow[], requested?: number, dailyGoalMinutes?: number | null): number {
+  if (requested !== undefined) return Math.max(0, requested)
+  return getDailyNewPhraseLimit({ reviews, dailyGoalMinutes })
+}
+
+/** A meta de minutos do cadastro. Sem ela (ou se a consulta falhar), a dose usa o padrão de 10 minutos. */
+async function loadDailyGoalMinutes(supabase: SupabaseLike, userId: string): Promise<number | null> {
+  try {
+    const result = await (supabase.from('user_onboarding').select('daily_goal_minutes').eq('user_id', userId) as PromiseLike<{
+      data: { daily_goal_minutes?: number | null }[] | { daily_goal_minutes?: number | null } | null
+    }>)
+    const row = Array.isArray(result?.data) ? result.data[0] : result?.data
+    const value = row?.daily_goal_minutes
+    return typeof value === 'number' ? value : null
+  } catch {
+    return null
+  }
 }
 
 function isRepeatedLearningDue(review: ReviewSummaryRow, today: string): boolean {
@@ -175,6 +239,8 @@ export async function getReviewQueueForUser(
     dailyReviewLimit?: number
     /** Nível CEFR do aluno: usado para escolher material novo e desempatar vencidos. */
     userLevel?: LearnerCefrLevel | null
+    /** Meta de minutos do cadastro. Quando ausente, é lida de user_onboarding. */
+    dailyGoalMinutes?: number | null
   }
 ) {
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
@@ -221,7 +287,9 @@ export async function getReviewQueueForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit)
+  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
   ).length
@@ -326,7 +394,7 @@ export async function getReviewQueueForUser(
 export async function getReviewQueueSummaryForUser(
   supabase: SupabaseLike,
   userId: string,
-  options?: { newCardsLimit?: number; sessionLimit?: number; dailyReviewLimit?: number }
+  options?: { newCardsLimit?: number; sessionLimit?: number; dailyReviewLimit?: number; dailyGoalMinutes?: number | null }
 ): Promise<ReviewQueueSummary> {
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
   const dailyReviewLimit = Math.max(options?.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT, sessionLimit)
@@ -370,7 +438,9 @@ export async function getReviewQueueSummaryForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewSummaryRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit)
+  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
   ).length

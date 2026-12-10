@@ -62,33 +62,6 @@ export async function createPackWithCards(page: Page, pack: TrainingPack) {
   }
 }
 
-export async function assignPackToMember(
-  page: Page,
-  memberUsername: string,
-  pack: TrainingPack
-) {
-  await page.goto('/admin/assign')
-  await page.getByTestId('assign-user-select').selectOption({ label: memberUsername })
-  const packOptionValue = await page
-    .locator('[data-testid="assign-pack-select"] option')
-    .evaluateAll((options, expectedName) => {
-      const option = options.find(
-        (item) => item.textContent?.trim().startsWith(expectedName)
-      ) as HTMLOptionElement | undefined
-
-      return option?.value || null
-    }, pack.name)
-
-  if (!packOptionValue) {
-    throw new Error(`Pack option not found for "${pack.name}".`)
-  }
-
-  await page.getByTestId('assign-pack-select').selectOption(packOptionValue)
-  await page.getByTestId(`game-mode-${pack.gameMode}`).click()
-  await page.getByTestId('assign-submit').click()
-  await expect(page.getByText('Tarefa atribuída com sucesso')).toBeVisible()
-}
-
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

@@ -40,11 +40,19 @@ function compareRoutineRows<T extends RoutineAssignmentRow>(a: T, b: T): number 
   return a.id < b.id ? 1 : -1
 }
 
+/**
+ * O plano mostra só o dia de hoje.
+ *
+ * Lição automática de um dia passado que ficou aberta não se acumula numa fila de atrasadas: o
+ * planejador escolhe de novo a lição da trilha que falta, já com a data de hoje. Só o que o próprio
+ * aluno adicionou (assigned_by 'self') continua aberto de um dia para o outro.
+ */
 export function isAssignmentInDailyPlan(
-  row: Pick<RoutineAssignmentRow, 'assigned_date' | 'status'>,
+  row: Pick<RoutineAssignmentRow, 'assigned_date' | 'status'> & { assigned_by?: string | null },
   today: string
 ): boolean {
-  return row.assigned_date >= today || !isAssignmentCompleted(row.status)
+  if (row.assigned_date >= today) return true
+  return row.assigned_by === 'self' && !isAssignmentCompleted(row.status)
 }
 
 function dedupeLatestSelfAssignments<T extends RoutineAssignmentRow>(rows: T[]): T[] {

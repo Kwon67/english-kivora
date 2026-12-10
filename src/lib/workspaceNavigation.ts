@@ -1,7 +1,6 @@
 import {
-  Home, Sun, Compass, BookOpen, MessageSquare, Zap, ChartNoAxesCombined,
-  LibraryBig, Settings2, Brain, LayoutDashboard, Users, Package,
-  UserCheck, FileText, Wand2, Plus, BookText,
+  Home, BookOpen, MessageSquare, Settings2, Brain, LayoutDashboard, Users, Package,
+  FileText, Wand2,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -14,28 +13,19 @@ export type WorkspaceDestination = {
 }
 export type WorkspaceNavigationGroup = { label: string; items: WorkspaceDestination[] }
 
+/**
+ * Menu do aluno: cinco lugares, sem nada para escolher além do que o plano já escolheu.
+ *
+ * As outras telas continuam existindo e acendem o item que as contém (children): o aluno chega
+ * nelas por dentro do Início, da Trilha ou da Conta, não por um menu de catorze entradas.
+ */
 export const learningNavigation: WorkspaceNavigationGroup[] = [
   { label: 'Seu inglês', items: [
-    { href: '/home', label: 'Início', description: 'Como você está indo e o próximo passo', icon: Home },
-    { href: '/today', label: 'Hoje', description: 'Uma situação para usar seu inglês', icon: Sun },
-    { href: '/review', label: 'Revisão', description: 'Relembre suas palavras e frases', icon: Brain },
-    { href: '/courses', label: 'Trilhas', description: 'Seu caminho do A1 ao C2', icon: BookOpen, children: ['/study', '/exam'] },
-    { href: '/practice-path', label: 'Prática por competências', description: 'Leia, converse e aplique em novos contextos', icon: BookText },
+    { href: '/home', label: 'Início', description: 'O plano de hoje e o próximo passo', icon: Home, children: ['/today', '/blitz'] },
+    { href: '/review', label: 'Revisão', description: 'As frases que estão escapando voltam aqui', icon: Brain, children: ['/problem-words'] },
+    { href: '/courses', label: 'Trilha', description: 'Seu caminho do A1 ao C2', icon: BookOpen, children: ['/study', '/exam', '/practice-path', '/explore'] },
     { href: '/tutor', label: 'Conversar', description: 'Inglês em situações reais', icon: MessageSquare },
-  ] },
-  { label: 'Suas palavras', items: [
-    { href: '/dictionary', label: 'Dicionário', description: 'Pesquise palavras e expressões', icon: BookText },
-    { href: '/add', label: 'Adicionar palavra', description: 'Guarde uma nova descoberta', icon: Plus },
-    { href: '/library', label: 'Minha coleção', description: 'Vocabulário para levar com você', icon: LibraryBig },
-  ] },
-  { label: 'Mais para praticar', items: [
-    { href: '/explore', label: 'Explorar lições', description: '', icon: Compass },
-    { href: '/blitz', label: 'Blitz', description: '', icon: Zap },
-  ] },
-  { label: 'Seu espaço', items: [
-    { href: '/history', label: 'Progresso', description: '', icon: ChartNoAxesCombined },
-    { href: '/problem-words', label: 'Dificuldades', description: '', icon: Brain },
-    { href: '/settings', label: 'Minha conta', description: '', icon: Settings2 },
+    { href: '/settings', label: 'Conta', description: 'Progresso, palavras salvas e ajustes', icon: Settings2, children: ['/history', '/library', '/dictionary', '/add'] },
   ] },
 ]
 export const administrationNavigation: WorkspaceNavigationGroup[] = [
@@ -43,7 +33,6 @@ export const administrationNavigation: WorkspaceNavigationGroup[] = [
     { href: '/admin/dashboard', label: 'Visão geral', description: 'Atividade e desempenho', icon: LayoutDashboard, children: ['/admin'] },
     { href: '/admin/members', label: 'Membros', description: 'Alunos e permissões', icon: Users },
     { href: '/admin/packs', label: 'Conteúdo', description: 'Packs, frases e organização', icon: Package },
-    { href: '/admin/assign', label: 'Atribuições', description: 'Planejamento de atividades', icon: UserCheck },
     { href: '/admin/reports', label: 'Relatórios', description: 'Análise e exportação', icon: FileText },
   ] },
   { label: 'Ferramentas', items: [
@@ -55,10 +44,5 @@ export function destinationIsActive(pathname: string, destination: WorkspaceDest
   if (destination.href === '/admin/dashboard') return pathname === '/admin' || matches(destination.href)
   return matches(destination.href) || Boolean(destination.children?.some(matches))
 }
-export const learningPrimary = [
-  learningNavigation[0].items[0],
-  learningNavigation[0].items[1],
-  learningNavigation[0].items[2],
-  { ...learningNavigation[1].items[1], label: 'Adicionar' },
-]
+export const learningPrimary = learningNavigation[0].items
 export const adminPrimary = administrationNavigation[0].items.slice(0, 4)

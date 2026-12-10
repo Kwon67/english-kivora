@@ -4,16 +4,22 @@ import { learningNavigation, administrationNavigation, learningPrimary, destinat
 describe('workspace navigation', () => {
   const learner = learningNavigation.flatMap(group => group.items)
   const admin = administrationNavigation.flatMap(group => group.items)
-  it('keeps all existing learner areas reachable without exposing administration', () => {
-    expect(learner.map(item => item.href)).toEqual(expect.arrayContaining(['/home', '/review', '/add', '/courses', '/explore', '/tutor', '/blitz', '/history', '/problem-words', '/library', '/settings']))
+  it('keeps the learner menu to five places without exposing administration', () => {
+    expect(learner.map(item => item.href)).toEqual(['/home', '/review', '/courses', '/tutor', '/settings'])
     expect(learner.some(item => item.href.startsWith('/admin'))).toBe(false)
-    expect(new Set(learner.map(item => item.href)).size).toBe(learner.length)
-    expect(learningPrimary.map(item => item.href)).toEqual(['/home', '/today', '/review', '/add'])
+    expect(learningPrimary.map(item => item.href)).toEqual(['/home', '/review', '/courses', '/tutor', '/settings'])
+  })
+  it('lights the item that contains each screen left out of the menu', () => {
+    const owner = (pathname: string) => learner.filter(item => destinationIsActive(pathname, item)).map(item => item.href)
+    expect(owner('/explore/pack/123')).toEqual(['/courses'])
+    expect(owner('/problem-words')).toEqual(['/review'])
+    expect(owner('/history')).toEqual(['/settings'])
+    expect(owner('/today')).toEqual(['/home'])
   })
   it('matches nested destinations without matching similarly named siblings', () => {
-    const explore = learner.find(item => item.href === '/explore')!
-    expect(destinationIsActive('/explore/pack/123', explore)).toBe(true)
-    expect(destinationIsActive('/explorer', explore)).toBe(false)
+    const trail = learner.find(item => item.href === '/courses')!
+    expect(destinationIsActive('/explore/pack/123', trail)).toBe(true)
+    expect(destinationIsActive('/explorer', trail)).toBe(false)
     const review = learner.find(item => item.href === '/review')!
     expect(destinationIsActive('/review', review)).toBe(true)
     const home = learner.find(item => item.href === '/home')!

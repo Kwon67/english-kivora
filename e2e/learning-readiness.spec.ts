@@ -31,7 +31,7 @@ test('tutor opens without audio generation and exposes a recoverable response fa
  expect((await (await request.get('/api/product-fixture')).json()).tutorCalls).toBe(2)
  expect(audioRequests).toEqual([])
 })
-for(const route of ['/admin/packs','/admin/assign'])test(`read failure is not an empty list: ${route}`,async({page})=>{
+for(const route of ['/admin/packs'])test(`read failure is not an empty list: ${route}`,async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('fixture-fail-table','packs'))
  await page.goto(route)
  await expect(page.getByRole('alert').filter({hasText:/Não foi possível carregar/})).toBeVisible()
@@ -91,19 +91,6 @@ test('tutor audio failure leaves text usable',async({page})=>{
  await expect(page.getByRole('button',{name:'Enviar',exact:true})).toBeEnabled()
 })
 
-test('recurring assignments distinguish failed cards from an empty pack',async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('fixture-fail-table','cards'))
- await page.goto('/admin/assign')
- await page.getByRole('tab',{name:'Programar'}).click()
- await page.getByLabel('Origem do Pack').selectOption('pack-0')
- await expect(page.getByRole('alert').filter({hasText:'Não foi possível carregar os cards'})).toBeVisible()
- await expect(page.getByRole('button',{name:'Ativar Ciclo de Revisão'})).toBeDisabled()
- await page.evaluate(()=>localStorage.removeItem('fixture-fail-table'))
- await page.getByRole('button',{name:'Tentar carregar cards novamente'}).click()
- await expect(page.getByLabel('How are you today?')).toBeVisible()
- await expect(page.getByRole('button',{name:'Ativar Ciclo de Revisão'})).toBeEnabled()
-})
-
 test('dictionary recovers from failure and distinguishes an empty result',async({page})=>{
  let calls=0
  await page.route('**/api/dictionary?**',r=>{
@@ -139,14 +126,4 @@ test('dictionary recovers from failure and distinguishes an empty result',async(
   await expect(page.getByRole('alert').filter({hasText:'demorou mais que o esperado'})).toBeVisible()
   await expect(page.getByRole('button',{name:'Pesquisar',exact:true})).toBeEnabled()
  } finally { releaseRequest() }
-})
-
-test('administrative mutation failures remain visible and retain form contents',async({page})=>{
- await page.goto('/admin/assign')
- await page.getByRole('tab',{name:'Grupos',exact:true}).click()
- await page.getByPlaceholder('Nome do grupo').fill('Grupo sintético')
- await page.getByRole('button',{name:'Salvar',exact:true}).click()
- await expect(page.getByRole('alert').filter({hasText:'Visual audit: mutations are disabled'})).toBeVisible()
- await expect(page.getByPlaceholder('Nome do grupo')).toHaveValue('Grupo sintético')
- await expect(page.getByRole('button',{name:'Salvar',exact:true})).toBeEnabled()
 })

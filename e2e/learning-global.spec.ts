@@ -5,7 +5,7 @@ const routes = [
   '/explore', '/explore/pack/pack-0', '/generate', '/problem-words', '/history',
   '/tutor', '/tutor/fixture', '/blitz', '/blitz/play', '/blitz/ranking', '/settings',
   '/onboarding', '/exam/A1', '/play/local-lesson', '/admin/dashboard', '/admin/packs',
-  '/admin/assign', '/admin/members', '/admin/members/11111111-1111-4111-8111-111111111110', '/admin/reports',
+  '/admin/members', '/admin/members/11111111-1111-4111-8111-111111111110', '/admin/reports',
 ]
 
 for (const path of routes) test(`global route opens without layout overflow: ${path}`, async ({ page }, info) => {
