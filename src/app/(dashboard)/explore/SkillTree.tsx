@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { Lock, ChevronRight, ChevronDown, Search, X } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import { normalizePackLevel, type LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { getPackLockReason, type LevelGate } from '@/features/learning/lib/levelGate'
 import { useRef, useState } from 'react'
@@ -188,14 +190,14 @@ export default function SkillTree({
               <div id={idConteudo} className="gm-unit-body">
             {sortedPacks.length > 0 ? (
               <ul className="gm-rows" role="list">
-                {sortedPacks.map((pack, index) => {
+                {sortedPacks.map(pack => {
                   const isSubscribed = subscribedSet.has(pack.id)
                   const lockReason = getPackLockReason(pack.level, gate)
 
                   return (
                     <li key={pack.id}>
                       <Link href={`/explore/pack/${pack.id}`} className="gm-row" data-state={lockReason ? 'locked' : isSubscribed ? 'current' : undefined} prefetch={false}>
-                        <span className="gm-row-index" aria-hidden="true">{lockReason ? <Lock size={13} /> : String(index + 1).padStart(2, '0')}</span>
+                        <TopicMark icon={lockReason ? Lock : topicIcon(pack.name, pack.category)} />
                         <span className="gm-row-copy">
                           <span className="gm-row-title">{pack.name}</span>
                           {pack.description && <span className="gm-row-meta">{pack.description}</span>}

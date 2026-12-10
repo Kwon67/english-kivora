@@ -38,8 +38,8 @@
 
   & .tsp-row { display: flex; align-items: center; gap: 12px; }
   & .tsp-icon {
-    display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 14px;
-    background: var(--g-lime-soft); color: var(--g-olive);
+    display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 0;
+    background: none; color: var(--g-olive);
   }
   & .tsp-icon--small { width: 38px; height: 38px; border-radius: 12px; }
   & .tsp-sticker {

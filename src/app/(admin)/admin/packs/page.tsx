@@ -24,7 +24,7 @@ import { groupPacksByFolder } from '@/features/cards/lib/packFolders'
 import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
 import PacksHeader from './PacksHeader'
 import { fieldClass, fieldLabel } from '@/features/admin/lib/adminPacksUi'
-import { ArrowRight, Check, ListPlus, Lock, Package, PackagePlus, Plus, Sprout, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play, Users } from 'lucide-react'
+import { ArrowRight, AudioLines, Check, FolderOpen, ListPlus, Lock, Package, PackagePlus, Plus, Sprout, Tag, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play, Users } from 'lucide-react'
 import { stagger } from '@/lib/stagger'
 
 type PendingDeleteAction =
@@ -870,7 +870,7 @@ export default function PacksPage() {
           </div>
           <ol className="gc-assign-steps" role="list">
             <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <span className="gc-assign-num" aria-hidden="true"><Tag size={16} strokeWidth={1.75} /></span>
               <div className="gc-assign-body">
                 <h3 className="gc-assign-title">Nome e nível</h3>
                 <div className="gc-tool-pair">
@@ -889,7 +889,7 @@ export default function PacksPage() {
               </div>
             </li>
             <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <span className="gc-assign-num" aria-hidden="true"><Users size={16} strokeWidth={1.75} /></span>
               <fieldset className="gc-assign-body gc-assign-modes">
                 <legend className="gc-assign-title">Quem pode usar</legend>
                 <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
@@ -937,7 +937,7 @@ export default function PacksPage() {
 
           <ol className="gc-assign-steps" role="list">
             <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true">01</span>
+              <span className="gc-assign-num" aria-hidden="true"><FileText size={16} strokeWidth={1.75} /></span>
               <div className="gc-assign-body">
                 <h3 className="gc-assign-title">De onde vêm</h3>
                 <button
@@ -981,7 +981,7 @@ export default function PacksPage() {
             </li>
 
             <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true">02</span>
+              <span className="gc-assign-num" aria-hidden="true"><FolderOpen size={16} strokeWidth={1.75} /></span>
               <fieldset className="gc-assign-body gc-assign-modes">
                 <legend className="gc-assign-title">Para onde vão</legend>
                 <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
@@ -1042,7 +1042,7 @@ export default function PacksPage() {
             </li>
 
             <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true">03</span>
+              <span className="gc-assign-num" aria-hidden="true"><AudioLines size={16} strokeWidth={1.75} /></span>
               <div className="gc-assign-body">
                 <h3 className="gc-assign-title">Áudio</h3>
                 <div className="gc-assign-timer" data-on={autoGenerateTts || undefined}>
@@ -1080,8 +1080,7 @@ export default function PacksPage() {
                   <div className="gc-tool-list-head"><h3>Amostra</h3><span className="gm-head-meta">{Math.min(importAnalysis.validCards.length, 5)} primeiras</span></div>
                   <div className="gm-rows">
                     {importAnalysis.validCards.slice(0, 5).map((card, index) => (
-                      <div key={`${card.en}-${card.pt}-${index}`} className="gm-row gc-tool-row">
-                        <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      <div key={`${card.en}-${card.pt}-${index}`} className="gm-row gm-row--plain gc-tool-row">
                         <div className="gm-row-copy">
                           <span className="gm-row-title">{card.en}</span>
                           <span className="gm-row-meta">{card.pt}</span>
@@ -1140,7 +1139,7 @@ export default function PacksPage() {
 
         <ol className="gc-assign-steps" role="list">
           <li className="gc-assign-step">
-            <span className="gc-assign-num" aria-hidden="true">01</span>
+            <span className="gc-assign-num" aria-hidden="true"><Mic size={16} strokeWidth={1.75} /></span>
             <div className="gc-assign-body">
               <h3 className="gc-assign-title">Voz padrão</h3>
               <label htmlFor="admin-packs-voice" className={fieldLabel}>Voz dos áudios</label>

@@ -121,10 +121,9 @@ export default async function MembersPage() {
             <span className="gm-head-meta">Últimos cadastros</span>
           </div>
           <ol className="gm-rows">
-            {newestMembers.map((member, index) => (
+            {newestMembers.map(member => (
               <li key={member.id}>
-                <Link href={`/admin/members/${member.id}`} transitionTypes={navForwardTransitionTypes} className="gm-row">
-                  <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <Link href={`/admin/members/${member.id}`} transitionTypes={navForwardTransitionTypes} className="gm-row gm-row--plain">
                   <span className="gm-row-copy">
                     <span className="gm-row-title">{member.username}</span>
                     <span className="gm-row-meta">

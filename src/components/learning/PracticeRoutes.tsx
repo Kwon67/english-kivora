@@ -1,17 +1,18 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, MessagesSquare, Route, Shuffle } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
 
 const routes = [
-  { href: '/courses', title: 'Siga sua trilha', detail: 'Lições no seu nível' },
-  { href: '/review?mode=guided', title: 'Mude a prática', detail: 'Escute, escreva e relembre' },
-  { href: '/tutor', title: 'Puxe uma conversa', detail: 'Situações reais com IA · Pro' },
+  { href: '/courses', title: 'Siga sua trilha', detail: 'Lições no seu nível', icon: Route },
+  { href: '/review?mode=guided', title: 'Mude a prática', detail: 'Escute, escreva e relembre', icon: Shuffle },
+  { href: '/tutor', title: 'Puxe uma conversa', detail: 'Situações reais com IA · Pro', icon: MessagesSquare },
 ] as const
 
 export default function PracticeRoutes({ collapsible = false }: { collapsible?: boolean }) {
   const rows = <nav className="gm-rows" aria-label="Outras formas de praticar">
-    {routes.map(({ href, title, detail }, index) => (
+    {routes.map(({ href, title, detail, icon }) => (
       <Link key={href} href={href} prefetch={false} className="gm-row">
-        <span className="gm-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <TopicMark icon={icon} />
         <span><span className="gm-row-title">{title}</span><span className="gm-row-meta">{detail}</span></span>
         <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
       </Link>

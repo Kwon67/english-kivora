@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { ArrowLeft, ArrowRight, Check, Loader2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Ear, ListChecks, Loader2, PenLine, Trophy, X } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import {
   startLevelExamAction,
   submitLevelExamAction,
@@ -294,12 +296,13 @@ function ExamIntro({
   const passPercent = Math.round((passMark / questionCount) * 100)
 
   const steps = [
-    { title: `${questionCount} questões`, meta: `Uma amostra das lições do ${level}.` },
-    { title: 'Leitura, escuta e escolha', meta: 'Você lê, ouve e escolhe a frase certa. A correção aparece só no final.' },
-    { title: 'Algumas pedem escrita', meta: 'Nessas, você escreve a frase em inglês.' },
+    { title: `${questionCount} questões`, meta: `Uma amostra das lições do ${level}.`, icon: ListChecks },
+    { title: 'Leitura, escuta e escolha', meta: 'Você lê, ouve e escolhe a frase certa. A correção aparece só no final.', icon: Ear },
+    { title: 'Algumas pedem escrita', meta: 'Nessas, você escreve a frase em inglês.', icon: PenLine },
     {
       title: `${passMark} acertos para passar`,
       meta: `${passPercent}% no total e pelo menos 60% em cada formato${nextLevel ? `. Aprovando, o ${nextLevel} é liberado.` : '.'}`,
+      icon: Trophy,
     },
   ]
 
@@ -343,9 +346,9 @@ function ExamIntro({
           <h2 id="exam-how">Como <em>funciona.</em></h2>
         </div>
         <ol className="gm-rows">
-          {steps.map((step, index) => (
+          {steps.map(step => (
             <li key={step.title} className="gm-row gm-row--static">
-              <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+              <TopicMark icon={step.icon} />
               <span className="gm-row-copy">
                 <span className="gm-row-title">{step.title}</span>
                 <span className="gm-row-meta">{step.meta}</span>
@@ -417,9 +420,9 @@ function ExamResult({
             <h2 id="exam-weak">Revise <em>estes assuntos.</em></h2>
           </div>
           <ol className="gm-rows">
-            {result.weakPacks.map((pack, index) => (
+            {result.weakPacks.map(pack => (
               <li key={pack.id} className="gm-row gm-row--static">
-                <span className="gm-row-index">{String(index + 1).padStart(2, '0')}</span>
+                <TopicMark icon={topicIcon(pack.name)} />
                 <span className="gm-row-copy"><span className="gm-row-title">{pack.name}</span></span>
                 <span />
               </li>

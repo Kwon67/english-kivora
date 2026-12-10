@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { publicFonts } from '@/components/public/publicFonts';
 import theme from '@/components/public/PublicPalette.module.css';
-import { Bell, Download, RefreshCw, Wifi, WifiOff, X } from 'lucide-react';
+import { Bell, RefreshCw, Share, Wifi, WifiOff, X } from 'lucide-react';
+import Image from 'next/image';
 import { disablePushSubscriptionAction, syncPushSubscriptionAction } from '@/app/pwa-actions';
 import { ensurePushSubscription } from '@/features/notifications/lib/ensurePushSubscription';
 import { createClient } from '@/lib/supabase/client';
@@ -126,6 +127,7 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const pendingUpdateReloadRef = useRef(false);
 
   const canUsePush = useMemo(() => mounted && supportsPush(publicVapidKey), [mounted, publicVapidKey]);
@@ -315,15 +317,24 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
     void syncExistingPushSubscription(registration);
   }, [notificationPermission, registration, syncExistingPushSubscription]);
 
-  const dismissInstallPrompt = useCallback(() => {
-    rememberPromptDismissal(INSTALL_DISMISSED_KEY);
-    setInstallDismissed(true);
+  /** Plays the short exit before the notice leaves, so closing it feels light, not abrupt. */
+  const leaveThen = useCallback((done: () => void) => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { done(); return; }
+    setLeaving(true);
+    window.setTimeout(() => { setLeaving(false); done(); }, 180);
   }, []);
+
+  const dismissInstallPrompt = useCallback(() => {
+    // Closed once, it stays closed on this device.
+    rememberPromptDismissal(INSTALL_DISMISSED_KEY);
+    leaveThen(() => setInstallDismissed(true));
+  }, [leaveThen]);
 
   const dismissPushPrompt = useCallback(() => {
     rememberPromptDismissal(PUSH_DISMISSED_KEY);
-    setPushDismissed(true);
-  }, []);
+    leaveThen(() => setPushDismissed(true));
+  }, [leaveThen]);
 
   const handleInstall = useCallback(async () => {
     if (!installPrompt) {
@@ -443,39 +454,42 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
 
   if (!notice) return null;
 
-  const content = {
+  type NoticeContent = {
+    icon: typeof Bell | null;
+    title: string;
+    description: ReactNode;
+    action?: string;
+    onAction?: () => void;
+    onDismiss?: () => void;
+  };
+
+  const content: NoticeContent = {
     update: {
       icon: RefreshCw,
       title: 'Atualização pronta',
       description: 'A nova versão já pode entrar em uso.',
       action: 'Atualizar',
       onAction: handleApplyUpdate,
-      onDismiss: undefined
     },
     offline: {
       icon: WifiOff,
       title: 'Sem conexão',
       description: 'O app continua aberto e tenta recuperar a sessão quando a internet voltar.',
-      action: undefined,
-      onAction: undefined,
-      onDismiss: undefined
     },
     restored: {
       icon: Wifi,
       title: 'Conexão restaurada',
       description: 'Os dados em tempo real podem sincronizar novamente.',
-      action: undefined,
-      onAction: undefined,
       onDismiss: () => setWasRestored(false)
     },
     install: {
-      icon: Download,
-      title: 'Instalar Kivora',
-      description: isIOS ?
-      'No iPhone, use Compartilhar e Adicionar à Tela de Início.' :
-      'Abra em tela cheia, com atalho próprio e menos distrações do navegador.',
-      action: installPrompt ? 'Instalar' : undefined,
-      onAction: installPrompt ? handleInstall : undefined,
+      icon: null,
+      title: 'Kivora na tela de início',
+      description: isIOS && !installPrompt ?
+      <>Toque em <span className="pwa-notice-share"><Share size={14} strokeWidth={1.8} aria-hidden="true" /> Compartilhar</span> e depois em <strong>Adicionar à Tela de Início</strong>.</> :
+      'Abre em tela cheia, como um app, direto do seu celular.',
+      action: installPrompt ? 'Instalar' : 'Entendi',
+      onAction: installPrompt ? handleInstall : dismissInstallPrompt,
       onDismiss: dismissInstallPrompt
     },
     push: {
@@ -491,26 +505,26 @@ export default function PWAExperienceClient({ publicVapidKey, className }: PWAEx
   const Icon = content.icon;
 
   return (
-    <div className={`pwa-notice ${theme.palette} ${publicFonts}`}>
+    <div className={`pwa-notice ${theme.palette} ${publicFonts}`} data-notice={notice} data-leaving={leaving || undefined}>
       <div className={className ? `pwa-notice-card ${className}` : 'pwa-notice-card'}>
         <div className="pwa-notice-summary" role="status">
-          <span className="pwa-notice-icon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-          <div>
+          <span className="pwa-notice-icon" aria-hidden="true">
+            {Icon ? <Icon size={18} strokeWidth={1.6} /> : <Image src="/brand/kivora-mark.svg?v=7" alt="" width={18} height={22} unoptimized />}
+          </span>
+          <div className="pwa-notice-text">
             <p className="pwa-notice-title">{content.title}</p>
             <p className="pwa-notice-description">{error || content.description}</p>
           </div>
         </div>
-        {(content.onAction || content.onDismiss) && (
+        {content.action && content.onAction && (
           <div className="pwa-notice-actions">
-            {content.action && content.onAction && (
-              <button type="button" onClick={content.onAction} disabled={isBusy}>{content.action}</button>
-            )}
-            {content.onDismiss && (
-              <button type="button" className="pwa-notice-dismiss" onClick={content.onDismiss} aria-label="Dispensar">
-                <X size={18} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            )}
+            <button type="button" onClick={content.onAction} disabled={isBusy}>{content.action}</button>
           </div>
+        )}
+        {content.onDismiss && (
+          <button type="button" className="pwa-notice-dismiss" onClick={content.onDismiss} aria-label="Fechar aviso">
+            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          </button>
         )}
       </div>
     </div>

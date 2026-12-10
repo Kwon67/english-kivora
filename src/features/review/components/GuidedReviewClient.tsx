@@ -6,6 +6,7 @@ import { burstFollowThrough } from '@/lib/celebrate'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
+import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { ArrowRight, RotateCcw, X } from 'lucide-react'
 import ReviewLoadingSkeleton from '@/features/review/components/ReviewLoadingSkeleton'
 import { REVIEW_GRADE } from '@/features/review/lib/reviewGrades'
@@ -259,6 +260,22 @@ export default function ReviewClient({
     () => INITIAL_REVIEW_PHASE === 'rate'
   )
   const [isLoading, setIsLoading] = useState(false)
+  const saves = useRef(createReviewSaveQueue({
+    onError: (error) => {
+      console.error('Erro ao enviar revisão:', error)
+      notify.error('Uma resposta não foi salva. Recarregue para conferir o que ficou guardado.')
+    },
+  }))
+  useEffect(() => {
+    // Answers save in the background, so leaving the page asks first while one is still on its way.
+    const prevent = (event: BeforeUnloadEvent) => {
+      if (!saves.current.pending()) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', prevent)
+    return () => window.removeEventListener('beforeunload', prevent)
+  }, [])
   const [completedCount, setCompletedCount] = useState(0)
   const [sessionTotal, setSessionTotal] = useState(initialDueCards.length)
   const [comboCount, setComboCount] = useState(0)
@@ -536,10 +553,10 @@ export default function ReviewClient({
       try {
         const cardKey = getCardKey(activeCard)
 
-        // Advance only after the server confirms this answer.
+        // The next card shows at once; the answer is saved in the background, in order.
         const agendado = scheduleReview(quality, toSchedulingState(activeCard))
 
-        const gravacao = submitCardReview({
+        void saves.current.enqueue(() => submitCardReview({
           expectedTotalReviews: activeCard.total_reviews || 0,
           cardId: cardKey,
           packId: activeCard.pack_id,
@@ -553,9 +570,7 @@ export default function ReviewClient({
           streak: quality === 5 ? comboCount + 1 : 0,
           practiceMode: practiceOutcome && practiceOutcome !== 'unscored' ? practiceMode ?? undefined : undefined,
           practiceOutcome: practiceOutcome && practiceOutcome !== 'unscored' ? practiceOutcome : undefined,
-        })
-
-        await gravacao
+        }))
 
         const nextAnswers = {
           ...answers,
@@ -588,7 +603,7 @@ export default function ReviewClient({
           try {
             // Última resposta da sessão: aqui a página navega para fora, então esperar evita
             // que a gravação seja cortada no meio pelo unload.
-            await gravacao
+            await saves.current.flush()
             await fetch('/api/streak/update', { method: 'POST' })
           } catch (streakError) {
             console.error('Erro ao sincronizar streak diária:', streakError)

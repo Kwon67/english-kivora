@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { Popover } from 'radix-ui'
 import { Check, ChevronDown, ChevronRight, Info, Loader2, RotateCcw, Trophy, X } from 'lucide-react'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import gsap from 'gsap'
 import { startCurriculumPackAction } from '@/app/curriculum-actions'
 import { CURRICULUM_STAGE_LABELS } from '@/features/curriculum/lib/curriculumDifficulty'
@@ -93,7 +95,7 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
         <ChevronDown size={16} className={expanded ? 'rotate-180' : undefined} aria-hidden="true" />
       </button>}
       <ol id={listId} className="gm-rows">
-        {visible.map(node => <li key={node.key} ref={node.state === 'current' ? currentRef : undefined}><PathNodeButton node={node} number={unit.nodes.indexOf(node) + 1} /></li>)}
+        {visible.map(node => <li key={node.key} ref={node.state === 'current' ? currentRef : undefined}><PathNodeButton node={node} /></li>)}
       </ol>
       {selection.hiddenPending > 0 && <p className="gm-note">Mais {selection.hiddenPending} {selection.hiddenPending === 1 ? 'lição' : 'lições'} neste nível</p>}
       <LevelExamNode unit={unit} isCurrentLevel={isCurrentLevel} />
@@ -103,7 +105,7 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
 
 const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Sua próxima lição', open: 'Disponível' }
 
-function PathNodeButton({ node, number }: { node: PathNode; number: number }) {
+function PathNodeButton({ node }: { node: PathNode }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -128,7 +130,7 @@ function PathNodeButton({ node, number }: { node: PathNode; number: number }) {
   }
 
   return <div className="gm-row" data-state={node.state}>
-    <span className="gm-row-index" aria-hidden="true">{isDone ? <Check size={14} /> : String(number).padStart(2, '0')}</span>
+    <TopicMark icon={isDone ? Check : topicIcon(node.packName, node.category)} />
     <div className="gm-row-copy">
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild><button type="button" className="gm-row-details" aria-label={`Detalhes de ${node.packName}`}><span className="gm-row-title">{node.packName}<Info size={13} aria-hidden="true" /></span><span className="gm-row-meta">{isCurrent && node.playAssignmentId ? 'Em andamento' : STATE_LABEL[node.state]}</span></button></Popover.Trigger>
