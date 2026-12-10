@@ -345,3 +345,58 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .skeleton-block { background-color: #efede4; corner-shape: round; }
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .workspace-loading-surface .skeleton-block { background-color: #f1efe5; }
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .skeleton-block::after { background: var(--g-lime-soft); }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * App notices (install, reminders, connection), from Bruce's iPhone print: a light paper card that floats with
+ * room above the dock, an easy round close in the corner, no dark rings. Closed once, it stays closed.
+ * ------------------------------------------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* The dock is a 64px pill sitting max(10px, safe area) above the bottom edge: notices and toasts clear it. */
+  html:has(.premium-app-with-nav.stitch-mobile-nav-pad) {
+    --app-floating-offset: calc(64px + max(10px, env(safe-area-inset-bottom, 0px)) + 14px);
+    --app-pwa-notice-offset: var(--app-floating-offset);
+    --app-toast-offset-bottom: var(--app-floating-offset);
+  }
+  .premium-theme .pwa-notice { inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); width: auto; margin-inline: auto; max-width: 440px; }
+}
+.premium-theme .pwa-notice { animation: g-notice-in .42s var(--g-ease) both; }
+.premium-theme .pwa-notice[data-leaving] { animation: g-notice-out .18s ease-in both; }
+@keyframes g-notice-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes g-notice-out { to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .premium-theme .pwa-notice, .premium-theme .pwa-notice[data-leaving] { animation: none; } }
+
+.premium-theme .pwa-notice-card {
+  position: relative; gap: 12px 14px; padding: 14px 52px 14px 14px;
+  border: 1px solid rgb(29 32 25 / .08); border-radius: 22px; corner-shape: round;
+  background: rgb(255 255 255 / .97); color: var(--g-ink); font-family: var(--g-sans);
+  box-shadow: 0 18px 40px -24px rgb(29 32 25 / .45);
+}
+.premium-theme .pwa-notice-summary { align-items: flex-start; gap: 12px; flex: 1 1 14rem; }
+.premium-theme .pwa-notice-icon {
+  width: 40px; height: 40px; border-radius: 12px; corner-shape: round; background: var(--g-lime-soft); color: var(--g-olive);
+}
+.premium-theme .pwa-notice-title { font: 600 15px/1.25 var(--g-sans); letter-spacing: -.01em; color: var(--g-ink); }
+.premium-theme .pwa-notice-description { margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--g-muted); }
+.premium-theme .pwa-notice-description strong { font-weight: 600; color: var(--g-ink-2); }
+.premium-theme .pwa-notice-share {
+  display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; corner-shape: round;
+  background: var(--g-paper); color: var(--g-ink-2); font-weight: 600; white-space: nowrap; vertical-align: 1px;
+}
+.premium-theme .pwa-notice-actions { margin-inline-start: 52px; }
+.premium-theme .pwa-notice-actions button {
+  min-height: 40px; padding-inline: 18px; border: 0; border-radius: 999px; corner-shape: round;
+  background: var(--g-ink); color: var(--g-paper); font: 600 13.5px/1 var(--g-sans);
+  transition: transform .2s var(--g-spring);
+}
+.premium-theme .pwa-notice-actions button:active { transform: scale(.96); }
+.premium-theme .pwa-notice-actions button:enabled:hover { background: var(--g-ink-2); }
+.premium-theme .pwa-notice-dismiss {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 34px; height: 34px; border: 0; border-radius: 50%; corner-shape: round;
+  background: var(--g-paper); color: var(--g-ink-2); cursor: pointer;
+  transition: transform .2s var(--g-spring), background-color .2s ease;
+}
+/* A bigger invisible touch area than the circle shows. */
+.premium-theme .pwa-notice-dismiss::after { content: ''; position: absolute; inset: -6px; }
+.premium-theme .pwa-notice-dismiss:hover { background: var(--g-lime-soft); }
+.premium-theme .pwa-notice-dismiss:active { transform: scale(.9); }
