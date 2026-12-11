@@ -45,7 +45,7 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
     (db as unknown as SupabaseClient).from('personal_learning_jobs').select('plan_date,status,plan').eq('user_id',userId).order('plan_date',{ascending:false}).limit(1).maybeSingle(),
   ])
   if (sessionsResult.error || jobResult.error) throw new Error('Não foi possível carregar o acompanhamento do membro.')
-  const sessions = (sessionsResult.data ?? []) as unknown as Session[]
+  const sessions = ((sessionsResult.data ?? []) as unknown as Session[]).map((session) => ({ ...session, wrong_answers: Math.max(session.wrong_answers, session.session_errors?.length ?? 0) }))
   const signals = recentSkillSignals(evidence,today)
   const job = jobResult.data as {plan_date:string;status:string;plan:{reasons?:string[];assignmentModes?:string[]}|null}|null
   const username = member.username || 'Membro'

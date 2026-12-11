@@ -394,10 +394,13 @@ export async function submitGameResult(data: {
 
   const answerLimit = Math.max(1, Math.min(packCardCount ?? 500, 500))
   const correct = Math.min(result.correct, answerLimit)
-  const wrong = Math.min(result.wrong, answerLimit - correct)
   const streakMax = Math.min(result.streakMax, answerLimit)
   const packCardIds = new Set(packCards.map((card) => card.id))
   const errorLog = (result.errorLog ?? []).filter((entry) => packCardIds.has(entry.cardId))
+  // Os jogos repetem o card errado até acertar, então uma sessão perfeita em acertos
+  // ainda pode ter erros. Antes o limite era "cards do pack - acertos", o que zerava os
+  // erros e deixava a sessão em 100% com erros listados embaixo.
+  const wrong = Math.min(Math.max(result.wrong, errorLog.length), 500)
 
   const timingMeta = parseAssignmentStatus(assignment.status)
   const deadline = getAssignmentDeadline(timingMeta)

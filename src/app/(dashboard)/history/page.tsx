@@ -113,7 +113,11 @@ export default async function HistoryPage({
     throw new Error('Falha ao carregar o histórico do usuário.')
   }
 
-  const typedSessions = (sessions ?? []) as unknown as HistorySession[]
+  // Sessões antigas gravaram 0 erros mesmo com erros listados; o placar segue a lista.
+  const typedSessions = ((sessions ?? []) as unknown as HistorySession[]).map((session) => ({
+    ...session,
+    wrong_answers: Math.max(session.wrong_answers, session.session_errors?.length ?? 0),
+  }))
 
   const chartData = typedSessions
     .filter((session) => session.correct_answers + session.wrong_answers > 0)
