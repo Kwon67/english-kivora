@@ -148,8 +148,9 @@
 }
 @keyframes blitz-bump { 0% { transform: scale(1); } 35% { transform: scale(1.35) translateY(-2px); } 100% { transform: scale(1); } }
 @keyframes blitz-pop { from { opacity: 0; transform: scale(.5); } }
-@keyframes blitz-word { from { opacity: 0; transform: translateY(.35em) rotate(3deg); } }
-@keyframes blitz-tile { from { opacity: 0; transform: translateY(16px) scale(.95); } }
+/* The round enters from a readable state: the question is on the card from the first frame after the 3-2-1. */
+@keyframes blitz-word { from { opacity: .55; transform: translateY(.35em) rotate(3deg); } }
+@keyframes blitz-tile { from { opacity: .55; transform: translateY(16px) scale(.95); } }
 @keyframes blitz-right { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
 @keyframes blitz-shake { 0%, 100% { transform: translateX(0); } 18% { transform: translateX(-8px); } 36% { transform: translateX(7px); } 54% { transform: translateX(-5px); } 72% { transform: translateX(3px); } 88% { transform: translateX(-1px); } }
 @keyframes blitz-gain {

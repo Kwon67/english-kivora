@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { memo, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useLandingLite } from '../../useLandingLite'
 import { translateAlong } from './iso-kit'
 import { countdownPath, easeNeedle, ghostPath, handPath, nowPath, nowTip } from './frame'
@@ -54,6 +54,7 @@ const readoutFor = (word: string, card: ClockCard, due: boolean) => {
  */
 export default function ReviewClockLive({ svg }: { svg: string }) {
   const lite = useLandingLite()
+  const box = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
   const pills = useRef<(HTMLButtonElement | null)[]>([])
@@ -143,14 +144,23 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       pills.current.forEach((pill, i) => pill?.toggleAttribute('data-hover', i === index))
       showReadout()
     }
+    let pick = 0
     const press = (index: number, byUser: boolean) => {
-      if (byUser) { sim.idle = 0; sim.tour.dirty = true }
+      if (byUser) {
+        sim.idle = 0
+        sim.tour.dirty = true
+        // A hover that sits on another answer (kept by focus after a click, while a 1–4 key answers) would read as a
+        // second selected answer. Only the answer just given stays lit.
+        if (sim.hovered != null && sim.hovered !== index) hover(null, true)
+      }
       const grade = GRADES[index]!.grade
       sim.press[index] = 1
       sim.hold[index] = 0.14
       el.keys.forEach((key, i) => key.toggleAttribute('data-pick', i === index))
       pills.current.forEach((pill, i) => pill?.toggleAttribute('data-pick', i === index))
+      const mine = ++pick
       later(0.5, () => {
+        if (mine !== pick) return
         el.keys.forEach(key => key.removeAttribute('data-pick'))
         pills.current.forEach(pill => pill?.removeAttribute('data-pick'))
       })
@@ -280,22 +290,34 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       press,
       hover,
     }
+
+    // 1–4 answer from anywhere on the page while the clock is on screen, not only when focus is already inside it.
+    // Never while typing, inside a dialog or when another part of the page already used the key (the Blitz board).
+    const onKey = (event: KeyboardEvent) => {
+      const index = ['1', '2', '3', '4'].indexOf(event.key)
+      if (index < 0 || event.defaultPrevented || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], dialog')) return
+      const rect = box.current?.getBoundingClientRect()
+      if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight) return
+      event.preventDefault()
+      // Like a click, the answer takes the focus when it sits on another answer, so its ring doesn't stay lit there.
+      const focused = pills.current.findIndex(pill => pill != null && pill === document.activeElement)
+      if (focused >= 0 && focused !== index) pills.current[index]?.focus({ preventScroll: true })
+      press(index, true)
+    }
+    window.addEventListener('keydown', onKey)
+
     showReadout()
-    return () => { stop(); watch.disconnect(); api.current = null }
+    return () => { stop(); watch.disconnect(); window.removeEventListener('keydown', onKey); api.current = null }
   }, [])
 
   const keyOf = (event: PointerEvent<HTMLDivElement>) => {
     const key = (event.target as Element).closest?.('[data-part="key"]') as SVGGElement | null
     return key ? Number(key.dataset.index) : null
   }
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = ['1', '2', '3', '4'].indexOf(event.key)
-    if (index < 0 || event.altKey || event.metaKey || event.ctrlKey) return
-    event.preventDefault()
-    api.current?.press(index, true)
-  }
   return (
-    <div className={styles.window} data-rise=".15" onKeyDown={onKey}>
+    <div ref={box} className={styles.window} data-rise=".15">
       <div className={styles.bar}>
         <i /><i /><i />
         <span className={styles.barTitle}>Relógio da revisão</span>
