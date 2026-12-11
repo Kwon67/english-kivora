@@ -62,22 +62,23 @@ export default function HeroDemo() {
       tile.dataset.swap = 'in'
 
       said.forEach((sentence, index) => {
-        const start = 450 + index * 1750
+        // Quick typing, so the draft is never a bare "Você" for long: both lines are in by about 1.7s.
+        const start = 150 + index * 1100
         at(start, () => { lines[index].dataset.typing = 'true' })
-        for (let char = 1; char <= sentence.length; char++) at(start + char * 55, () => { typed[index].textContent = sentence.slice(0, char) })
-        at(start + sentence.length * 55 + 300, () => { lines[index].dataset.typing = 'false' })
+        for (let char = 1; char <= sentence.length; char++) at(start + char * 35, () => { typed[index].textContent = sentence.slice(0, char) })
+        at(start + sentence.length * 35 + 250, () => { lines[index].dataset.typing = 'false' })
       })
-      at(3500, () => setPill('fix'))
-      at(4500, () => setPill('work'))
+      at(2200, () => setPill('fix'))
+      at(2900, () => setPill('work'))
       // The rewrite sweeps down the window: the rough lines lift away, the fixed ones settle in behind the line.
-      at(4600, () => { rewrite.dataset.rw = 'fixed' })
-      at(5950, () => setPill('done'))
-      at(6100, () => { pill.dataset.dot = '' })
+      at(3000, () => { rewrite.dataset.rw = 'fixed' })
+      at(4350, () => setPill('done'))
+      at(4500, () => { pill.dataset.dot = '' })
       // The correction becomes tomorrow's review.
-      at(6250, () => { tile.dataset.swap = 'out' })
-      at(6450, () => { fillTile(reviewAfter); tile.dataset.bar = 'after'; tile.dataset.swap = 'in' })
-      at(6600, () => { tile.dataset.badge = '' })
-      // Hold the finished state, then clear the page for the next round.
+      at(4650, () => { tile.dataset.swap = 'out' })
+      at(4850, () => { fillTile(reviewAfter); tile.dataset.bar = 'after'; tile.dataset.swap = 'in' })
+      at(5000, () => { tile.dataset.badge = '' })
+      // Hold the finished conversation for over five seconds, then clear the page for the next round.
       at(10300, () => { rewrite.dataset.rw = 'clear'; delete tile.dataset.badge })
       at(10350, () => { tile.dataset.swap = 'gone' })
       at(10900, cycle)

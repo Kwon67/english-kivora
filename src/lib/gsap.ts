@@ -5,12 +5,11 @@ import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { Flip } from 'gsap/Flip'
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { CustomEase } from 'gsap/CustomEase'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip, ScrambleTextPlugin, CustomEase, DrawSVGPlugin)
+  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip, CustomEase, DrawSVGPlugin)
   // iOS Safari fires resize when the URL bar collapses; recalculating every trigger mid-scroll makes them jump.
   ScrollTrigger.config({ ignoreMobileResize: true })
 }

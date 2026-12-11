@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import styles from './KivoraLanding.module.css'
 
@@ -27,7 +27,8 @@ const rows: Phrase[][] = [
 ]
 
 /**
- * Two rows of phrase cards that slide in opposite directions: with the scroll on mouse screens (GSAP below),
+ * Two rows of phrase cards that slide in opposite directions: with the scroll on mouse screens (GSAP below, inside a
+ * window of whole cards),
  * and as an endless CSS loop on touch screens, which the compositor plays at the screen's rate.
  */
 export default function PhraseRows() {
@@ -40,18 +41,48 @@ export default function PhraseRows() {
     media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
       // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
-      const [first, second] = gsap.utils.toArray<HTMLElement>('[data-phrase-row]', root.current)
+      const box = root.current!
+      const [first, second] = gsap.utils.toArray<HTMLElement>('[data-phrase-row]', box)
+      // The rows play inside a window exactly as wide as a whole number of cards (at most four), centred in the page
+      // frame. The scrub moves them in pixels, and when the scroll stops each row settles on a card edge, so at rest
+      // the window always shows whole cards with clear margin on both sides, never a card cut by the screen edge.
+      let step = 0
+      const measure = () => {
+        const card = first.querySelector<HTMLElement>('li')!
+        const gap = parseFloat(getComputedStyle(first).columnGap) || 18
+        step = card.offsetWidth + gap
+        const frame = Math.min(1280, document.documentElement.clientWidth - 48)
+        const count = Math.max(1, Math.min(4, Math.floor((frame + gap) / step)))
+        box.style.setProperty('--phrase-window', `${count * step - gap}px`)
+      }
+      box.dataset.cardsWindow = ''
+      measure()
       // The rows lean into fast scrolls and settle back when the page stops.
       const lean = gsap.quickTo([first, second], 'skewX', { duration: .6, ease: 'power3.out' })
-      gsap.timeline({
+      const settle = (progress: number) => {
+        for (const [row, x] of [[first, -2 * step * progress], [second, -2 * step * (1 - progress)]] as const) {
+          row.style.translate = `${Math.round(x / step) * step - x}px 0`
+        }
+      }
+      const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: .8,
+          trigger: box, start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true,
+          onRefreshInit: measure,
           onUpdate: self => lean(gsap.utils.clamp(-7, 7, self.getVelocity() / -260)),
           onLeave: () => lean(0), onLeaveBack: () => lean(0),
         },
       })
-        .fromTo(first, { xPercent: 4 }, { xPercent: -22, ease: 'none', force3D: true }, 0)
-        .fromTo(second, { xPercent: -24 }, { xPercent: 2, ease: 'none', force3D: true }, 0)
+        .fromTo(first, { x: 0 }, { x: () => -2 * step, ease: 'none', force3D: true }, 0)
+        .fromTo(second, { x: () => -2 * step }, { x: 0, ease: 'none', force3D: true }, 0)
+      const stop = () => settle(timeline.scrollTrigger?.progress ?? 0)
+      ScrollTrigger.addEventListener('scrollEnd', stop)
+      stop()
+      return () => {
+        ScrollTrigger.removeEventListener('scrollEnd', stop)
+        delete box.dataset.cardsWindow
+        box.style.removeProperty('--phrase-window')
+        for (const row of [first, second]) row.style.removeProperty('translate')
+      }
     })
     return () => media.revert()
   }, { scope: root, dependencies: [lite], revertOnUpdate: true })

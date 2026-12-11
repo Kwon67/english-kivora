@@ -1,3 +1,4 @@
+import type React from 'react'
 import landing from '../KivoraLanding.module.css'
 import { clockSvg } from './compose'
 import { dialAngle, easeAngle, freshCard, WORDS } from './model'
@@ -10,7 +11,7 @@ const LABEL = 'Relógio da revisão: um mostrador de 1 minuto a 1 ano mostra qua
  * The review clock, right under the hero: a desk instrument that runs the app's own scheduler.
  * The figure is drawn here once, at rest, and the live part only moves its hands, card and keys.
  */
-export default function ReviewClock() {
+export default function ReviewClock({ children }: { children?: React.ReactNode }) {
   const card = freshCard()
   const svg = clockSvg({ word: WORDS[0], hand: dialAngle(0), now: dialAngle(0), ease: easeAngle(card.easeFactor), card: 1, pegs: 0, due: true }, LABEL)
 
@@ -22,6 +23,7 @@ export default function ReviewClock() {
         <p data-rise=".1">Este relógio roda o mesmo cálculo da revisão do app. Diga o quanto lembrou e veja quando a palavra volta.</p>
       </div>
       <ReviewClockLive svg={svg} />
+      {children}
     </section>
   )
 }

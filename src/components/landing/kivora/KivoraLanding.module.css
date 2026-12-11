@@ -17,6 +17,10 @@
   --k-dark: #1d2019;
   --k-serif: var(--landing-serif), Georgia, serif;
   --k-space: clamp(110px, 13vw, 180px);
+  /* One type scale for the page: the hero H1 stands alone above it, every section H2 shares one size and every H3
+     another, clearly under the H2 and clearly over the body copy (17 to 19px). */
+  --k-h2: clamp(38px, 5.2vw, 96px);
+  --k-h3: clamp(26px, 2.3vw, 38px);
   --k-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --landing-background: var(--k-paper);
   --landing-surface: #fffdf8;
@@ -90,7 +94,7 @@
 .chip:hover { color: var(--k-ink); border-color: var(--k-line-strong); }
 .chipTag { background: var(--k-lime); color: var(--k-ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 650; }
 .hero h1 {
-  margin: 0; font: 400 clamp(54px, 10.4vw, 164px)/.9 var(--k-serif); letter-spacing: -.048em; color: var(--k-ink);
+  margin: 0; font: 400 clamp(54px, 10.4vw, 164px)/.96 var(--k-serif); letter-spacing: -.048em; color: var(--k-ink);
 }
 .mark { position: relative; z-index: 0; font-style: italic; white-space: nowrap; }
 .riseWord { display: inline-block; overflow: clip; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; vertical-align: top; }
@@ -100,6 +104,7 @@
   background: var(--k-lime); border-radius: .08em; transform: skewX(-10deg); transform-origin: left center;
 }
 .heroLead { margin: 0; max-width: 32em; color: var(--k-ink-2); font-size: clamp(17px, 1.55vw, 21px); line-height: 1.5; }
+.root .heroLead { text-wrap: wrap; }
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; }
 .heroNote { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--k-muted); font-size: 14px; }
 .heroArt { width: 100%; margin: clamp(48px, 6vw, 84px) 0 0; }
@@ -249,8 +254,9 @@
 
 /* Tutor window on touch and narrow screens: TutorFix's clock flips data-on, CSS moves only transform and opacity. */
 @media (prefers-reduced-motion: no-preference) {
-  .fix[data-fix-play] [data-fix-point] { opacity: .32; transition: opacity .3s ease; }
-  .fix[data-fix-play] [data-fix-point][data-on] { opacity: 1; }
+  .fix[data-fix-play] [data-fix-point] { --on: 0; }
+  .fix[data-fix-play] [data-fix-point], .fix[data-fix-play] [data-fix-point] :is(svg, strong) { transition: color .3s ease, text-decoration-color .3s ease; }
+  .fix[data-fix-play] [data-fix-point][data-on] { --on: 1; }
   .fix[data-fix-play] :is([data-fix-press], [data-fix-result], [data-fix-tip], [data-fix-reply]) { transition: opacity .5s ease-out, transform .6s cubic-bezier(.22, 1, .36, 1); }
   .fix[data-fix-play] [data-fix-press]:not([data-on]) { opacity: 0; transform: translateY(10px) scale(.92); }
   .fix[data-fix-play] [data-fix-press][data-pulse] { animation: kivora-fix-press .24s ease-in-out; }
@@ -262,11 +268,11 @@
 }
 @keyframes kivora-fix-press { 50% { scale: .94; } }
 
-/* Giant statement under the dark band */
+/* Statement under the dark band, at the section-title size */
 .statement { position: relative; z-index: 0; margin-top: var(--k-space); overflow-x: clip; overflow-y: visible; text-align: center; }
 .statement p {
   margin: 0; padding-bottom: calc(.26em + clamp(12px, 2vw, 40px)); white-space: nowrap; color: var(--k-ink);
-  font: 400 clamp(48px, 9.6vw, 196px)/.9 var(--k-serif); letter-spacing: -.055em;
+  font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.045em;
 }
 .band {
   position: relative; z-index: 1; margin-top: calc(-1 * clamp(12px, 2vw, 40px));
@@ -279,7 +285,7 @@
   background: var(--k-grain), var(--k-dark); background-blend-mode: overlay, normal; transform: scaleY(-1);
   clip-path: polygon(0.0% 12px, 2.08% 6px, 4.17% 14px, 6.25% 2px, 8.33% 4px, 10.42% 4px, 12.5% 12px, 14.58% 2px, 16.67% 8px, 18.75% 2px, 20.83% 4px, 22.92% 14px, 25.0% 14px, 27.08% 4px, 29.17% 8px, 31.25% 4px, 33.33% 14px, 35.42% 2px, 37.5% 4px, 39.58% 8px, 41.67% 2px, 43.75% 14px, 45.83% 2px, 47.92% 8px, 50.0% 2px, 52.08% 6px, 54.17% 10px, 56.25% 14px, 58.33% 6px, 60.42% 4px, 62.5% 10px, 64.58% 6px, 66.67% 4px, 68.75% 8px, 70.83% 12px, 72.92% 4px, 75.0% 4px, 77.08% 2px, 79.17% 8px, 81.25% 16px, 83.33% 14px, 85.42% 12px, 87.5% 16px, 89.58% 16px, 91.67% 12px, 93.75% 10px, 95.83% 8px, 97.92% 6px, 100.0% 8px, 100% 100%, 0 100%);
 }
-.band h2 { max-width: 26em; margin: 0 auto clamp(40px, 5vw, 64px); text-align: center; color: #e4e3d6; font: 400 clamp(22px, 2.2vw, 30px)/1.3 var(--k-serif); }
+.band h2 { max-width: 26em; margin: 0 auto clamp(40px, 5vw, 64px); text-align: center; color: #e4e3d6; font: 400 var(--k-h3)/1.15 var(--k-serif); }
 .facts { width: min(1120px, 100%); margin: 0 auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); }
 .facts li { position: relative; display: grid; gap: 8px; align-content: center; padding: clamp(28px, 3.4vw, 44px) 24px; text-align: center; }
 .facts li:nth-child(-n + 3) { border-bottom: 1px dashed rgb(255 255 255 / .14); }
@@ -287,27 +293,29 @@
 .facts li:nth-child(1)::after, .facts li:nth-child(2)::after {
   content: '+'; position: absolute; right: -6px; bottom: -13px; color: rgb(255 255 255 / .55); font: 300 20px/1 var(--landing-sans), sans-serif;
 }
-.facts strong { color: #f7f6ec; font: 400 clamp(30px, 3.2vw, 48px)/1.05 var(--k-serif); letter-spacing: -.025em; }
-.facts span { color: #a9ae9b; font-size: 15px; }
+.facts strong { color: #f7f6ec; font: 400 clamp(22px, 1.8vw, 28px)/1.15 var(--k-serif); letter-spacing: -.025em; }
+.facts li > span { color: #c3c7b5; font-size: 16px; }
 
 /* How it works: sticky steps and scene cards */
 .how { width: var(--frame); margin: var(--k-space) auto 0; }
-.how > h2 { max-width: 15em; margin: 0 auto clamp(56px, 7vw, 100px); text-align: center; font: 400 clamp(40px, 5.6vw, 86px)/1 var(--k-serif); letter-spacing: -.038em; }
+.how > h2 { max-width: 15em; margin: 0 auto clamp(56px, 7vw, 100px); text-align: center; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.038em; }
 .story { display: grid; grid-template-columns: minmax(170px, 260px) minmax(0, 1fr); gap: clamp(32px, 6vw, 110px); align-items: start; }
 .storyNav { position: sticky; top: 120px; }
 .storyNav ol { margin: 0; padding: 0; list-style: none; }
 .storyNav a {
-  position: relative; display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 14px 0;
-  border-bottom: 1px solid var(--k-line); color: var(--k-muted); font-size: 17px;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 14px 0;
+  border-bottom: 1px solid var(--k-line); color: var(--k-ink-2); font-size: 17px;
 }
 .storyNav a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--k-ink);
   transform: scaleX(0); transform-origin: left center;
 }
-.storyNav a[aria-current] { color: var(--k-ink); }
+.storyNav a[aria-current] { color: var(--k-ink); font-weight: 600; }
 .storyNav a[aria-current]::after { transform: scaleX(1); }
 .storyNav a:hover { color: var(--k-ink); }
-.storyIndex { color: var(--k-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Each step carries a plain icon for its area (no number, no coloured tile); the active step's icon turns green. */
+.storyIcon { flex: none; color: var(--k-muted); }
+.storyNav a[aria-current] .storyIcon { color: var(--k-olive); }
 /* The highlight that glides to the step being read, and each step's own progress line (mouse screens only). */
 .storyMarker {
   position: absolute; top: 0; left: -14px; right: -14px; z-index: 0; border-radius: 14px; pointer-events: none;
@@ -323,7 +331,7 @@
 .storySteps { display: grid; gap: clamp(96px, 12vw, 170px); min-width: 0; }
 .storyStep { min-width: 0; }
 .storyLabel { margin: 0; color: var(--k-olive); font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
-.storyStep > h3 { margin: 8px 0 12px; font: 400 clamp(32px, 3.4vw, 50px)/1.02 var(--k-serif); letter-spacing: -.03em; }
+.storyStep > h3 { margin: 8px 0 12px; font: 400 var(--k-h3)/1.08 var(--k-serif); letter-spacing: -.03em; }
 .storyStep > p:not(.storyLabel) { max-width: 32em; margin: 0 0 clamp(26px, 3vw, 36px); color: var(--k-ink-2); font-size: 17px; }
 .sceneCard {
   position: relative; isolation: isolate; display: grid; align-items: end; justify-items: center; overflow: hidden;
@@ -345,19 +353,24 @@
 /* Phrase rows */
 .phraseSection { margin-top: var(--k-space); overflow: hidden; padding-bottom: 12px; }
 .phraseHead { width: var(--frame); margin: 0 auto clamp(40px, 5vw, 68px); display: grid; justify-items: center; gap: 14px; text-align: center; }
-.phraseHead h2 { margin: 0; font: 400 clamp(42px, 6.4vw, 100px)/.96 var(--k-serif); letter-spacing: -.045em; }
+.phraseHead h2 { margin: 0; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.045em; }
 .phraseHead h2 em { color: var(--k-olive); }
 .phrases { display: grid; gap: 18px; }
 .phraseRow { width: max-content; margin: 0; padding: 0 4vw; list-style: none; display: flex; gap: 18px; }
 .phraseRow + .phraseRow { margin-left: -12vw; }
 .phraseCard[data-copy] { display: none; }
+/* Mouse screens: the rows run inside a window a whole number of cards wide (set by PhraseRows), with room above for
+   the card lift. Each row's settle onto a card edge is a short CSS ease on translate. */
+.phrases[data-cards-window] { width: var(--phrase-window); margin-inline: auto; padding-block: 10px; overflow: hidden; }
+.phrases[data-cards-window] .phraseRow { padding: 0; transition: translate .55s cubic-bezier(.22, 1, .36, 1); }
+.phrases[data-cards-window] .phraseRow + .phraseRow { margin-left: 0; }
 .phraseCard {
   flex: none; display: flex; flex-direction: column; gap: 10px; width: clamp(260px, 25vw, 360px); min-height: 210px; padding: 22px 24px 24px;
   border: 1px solid var(--k-line); border-radius: 26px; background: #fff;
 }
 .phraseCard strong { margin-top: auto; font: 400 clamp(24px, 2.2vw, 33px)/1.08 var(--k-serif); letter-spacing: -.022em; }
 .phraseCard > span:last-child { color: var(--k-ink-2); font-size: 15px; }
-.phraseTag { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: rgb(29 32 25 / .06); font-size: 12px; font-weight: 650; }
+.phraseTag { align-self: flex-start; padding: 5px 11px; border-radius: 999px; background: rgb(29 32 25 / .07); font-size: 13.5px; font-weight: 650; }
 .phraseCard[data-tone="lime"] { background: var(--k-grain), var(--k-lime); background-blend-mode: soft-light, normal; border-color: transparent; }
 .phraseCard[data-tone="sand"] { background: var(--k-sand); border-color: transparent; }
 .phraseCard[data-tone="sky"] { background: var(--k-sky); border-color: transparent; }
@@ -371,28 +384,31 @@
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 100px);
 }
 .splitCopy { position: sticky; top: 120px; }
-.splitCopy h2 { margin: 14px 0 18px; font: 400 clamp(40px, 5vw, 78px)/.98 var(--k-serif); letter-spacing: -.04em; }
+.splitCopy h2 { margin: 14px 0 18px; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.04em; }
 .splitCopy > p:not(.kicker) { margin: 0; max-width: 26em; color: var(--k-ink-2); font-size: 17px; }
 .paperCard { min-width: 0; padding: clamp(16px, 3vw, 32px); background: #fff; border: 1px solid var(--k-line); border-radius: 30px; box-shadow: 0 30px 70px -50px rgb(29 32 25 / .5); }
 
-/* Blitz */
+/* Blitz: the copy and the CTA stack on the left, the game card stands on the right with its top level with the copy.
+   The panel is as tall as its content, and the scene keeps only its night sky and stars: no sun or hills run behind
+   the card. Radii step down from panel (32) to card (24) to answer tiles (14). */
 .blitz {
   position: relative; isolation: isolate; overflow: hidden; width: var(--frame); margin: var(--k-space) auto 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-areas: 'copy card' 'cta card';
-  align-items: center; gap: 0 clamp(32px, 5vw, 72px);
-  padding: clamp(32px, 6vw, 84px); border-radius: 34px; background: var(--k-dark); color: #f3f2e8;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto 1fr; grid-template-areas: 'copy card' 'cta card';
+  align-items: start; gap: 0 clamp(32px, 5vw, 72px);
+  padding: clamp(28px, 4.4vw, 64px); border-radius: 32px; background: var(--k-dark); color: #f3f2e8;
 }
-.blitzCopy { grid-area: copy; align-self: end; }
+.blitzCopy { grid-area: copy; }
 .blitzCta { grid-area: cta; align-self: start; }
 .blitz::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(20 23 17 / .6); }
 .blitzScene { position: absolute; inset: 0; z-index: -1; }
+.blitzScene :is([data-depth="sun"], [data-depth="mid"], [data-depth="near"], [data-depth="far"]:not([data-twinkle])) { display: none; }
 .blitz .kicker { color: var(--k-lime); }
 .blitz :focus-visible { outline-color: var(--k-lime); }
-.blitz .blitzWord { font-synthesis: style; margin: .12em 0 .08em; color: var(--k-lime); font: italic 400 clamp(96px, 15vw, 232px)/.86 var(--k-serif); letter-spacing: -.055em; }
+.blitz .blitzWord { font-synthesis: style; margin: 14px 0 18px; color: var(--k-lime); font: italic 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.04em; }
 .blitzCopy > p:not(.kicker) { max-width: 25em; margin: 0; color: #d9dccd; font-size: 17px; }
 .inlineLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 30px; }
 .textLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #f3f2e8; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; }
-.blitzCard { grid-area: card; min-width: 0; overflow: hidden; border-radius: 26px; background: var(--k-paper); color: var(--k-ink); box-shadow: 0 50px 90px -40px rgb(0 0 0 / .75); }
+.blitzCard { grid-area: card; min-width: 0; overflow: hidden; border-radius: 24px; background: var(--k-paper); color: var(--k-ink); box-shadow: 0 50px 90px -40px rgb(0 0 0 / .75); }
 .blitzCopy, .blitzCard { position: relative; z-index: 1; }
 .inlineNote { color: #c9ccb8; font-size: 14px; }
 
@@ -403,18 +419,19 @@
 .how .nextStep { width: auto; }
 .memory .nextStep p { color: #3d4a2a; }
 
-.demoNote { margin: 0; padding: 0 18px 14px; color: var(--k-muted); font-size: 13px; text-align: center; }
+/* The preview note sits on its own strip under the game, with fixed room above and below. */
+.demoNote { margin: 0; padding: 14px clamp(22px, 2.4vw, 30px) 18px; border-top: 1px solid var(--k-line); color: var(--k-ink-2); font-size: 14px; text-align: center; }
 
 /* Features */
 .features { width: var(--frame); margin: var(--k-space) auto 0; }
 .featuresHead { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(40px, 5vw, 76px); text-align: center; }
-.featuresHead h2 { margin: 0; font: 400 clamp(44px, 6.6vw, 104px)/.94 var(--k-serif); letter-spacing: -.047em; }
+.featuresHead h2 { margin: 0; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.047em; }
 .featureGrid { display: grid; gap: clamp(56px, 7vw, 110px); }
 .featureGrid article {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "title text" "visual visual";
   align-items: start; gap: 0 clamp(24px, 5vw, 80px); padding-top: 26px; border-top: 1px solid var(--k-line-strong);
 }
-.featureGrid h3 { grid-area: title; margin: 0; font: 400 clamp(30px, 3.2vw, 48px)/1.02 var(--k-serif); letter-spacing: -.03em; }
+.featureGrid h3 { grid-area: title; margin: 0; font: 400 var(--k-h3)/1.08 var(--k-serif); letter-spacing: -.03em; }
 .featureGrid article > p { grid-area: text; max-width: 30em; margin: 0; padding-top: .4em; color: var(--k-ink-2); font-size: 17px; }
 .featureGrid article > div { grid-area: visual; }
 .visualWave, .visualReview, .visualModes {
@@ -522,7 +539,7 @@
 }
 .finalScene { position: absolute; inset: 0; z-index: -1; }
 .finalInner { display: grid; justify-items: center; gap: 22px; max-width: 920px; }
-.finalInner h2 { margin: 0; color: var(--k-ink); font: 400 clamp(44px, 6.6vw, 104px)/.92 var(--k-serif); letter-spacing: -.048em; }
+.finalInner h2 { margin: 0; color: var(--k-ink); font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.048em; }
 .finalInner > p { max-width: 30em; margin: 0; color: var(--k-ink-2); font-size: 18px; }
 .finalActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .finalInner > .kicker { margin: 0 0 -6px; }
@@ -537,7 +554,7 @@
 
 /* Footer: a goodbye in English, the links, and the name rising out of the floor */
 .footer {
-  position: relative; isolation: isolate; margin-top: var(--k-space); padding: clamp(64px, 8vw, 120px) var(--gutter) 0; overflow: hidden;
+  position: relative; isolation: isolate; margin-top: clamp(32px, 4vw, 64px); padding: clamp(64px, 8vw, 120px) var(--gutter) 0; overflow: hidden;
   background: var(--k-grain), var(--k-dark); background-blend-mode: overlay, normal; color: #e9e8dc; border-radius: 36px 36px 0 0;
 }
 .footer :focus-visible { outline-color: var(--k-lime); }
@@ -545,21 +562,21 @@
 .footer .kicker { color: var(--k-lime); }
 .footerPhrase {
   position: relative; display: grid; margin: 0; padding: 0 .1em; border: 0; background: none; color: #f7f6ec; cursor: pointer;
-  font: 400 clamp(52px, 9vw, 148px)/.95 var(--k-serif); letter-spacing: -.05em; text-wrap: balance; -webkit-tap-highlight-color: transparent;
+  font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.045em; text-wrap: balance; -webkit-tap-highlight-color: transparent;
 }
 .footerPhraseEn, .footerPhrasePt { grid-area: 1 / 1; display: block; }
 .footerPhraseEn > span, .footerPhrasePt > span { display: inline-block; }
 .footerPhrasePt { color: var(--k-lime); font-style: italic; }
 .footerPhrase[data-lang="en"] .footerPhrasePt > span, .footerPhrase[data-lang="pt"] .footerPhraseEn > span { opacity: 0; }
-.footerHint { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: #a9ae9b; font-size: 14px; }
+.footerHint { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: #c3c7b5; font-size: 15px; }
 .footerHintDot { width: 8px; height: 8px; border-radius: 50%; background: var(--k-lime); }
 .footerRule { display: block; max-width: 1280px; height: 1px; margin: clamp(64px, 8vw, 110px) auto clamp(40px, 5vw, 64px); background: rgb(255 255 255 / .14); }
 .footerTop { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px; }
-.footerBrand p { max-width: 22em; margin: 14px 0 0; color: #a9ae9b; }
+.footerBrand p { max-width: 22em; margin: 14px 0 0; color: #c3c7b5; }
 .footerCols { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 32px; }
 .footerCols div { display: grid; align-content: start; justify-items: start; gap: 4px; }
-.footerCols p { margin: 0 0 8px; color: #8d927f; font-size: 12px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
-.footerCols a { position: relative; display: inline-flex; align-items: center; min-height: 36px; color: #e9e8dc; font-size: 15px; }
+.footerCols p { margin: 0 0 8px; color: #c3c7b5; font-size: 13.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.footerCols a { position: relative; display: inline-flex; align-items: center; min-height: 36px; color: #f1f0e6; font-size: 16px; }
 /* The underline is a finished line that grows from the left: a transform, never a repainted text decoration. */
 .footerCols a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: var(--k-lime);
@@ -568,7 +585,7 @@
 .footerCols a:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: 0 50%; }
 .footerBottom {
   max-width: 1280px; margin: 56px auto 0; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
-  border-top: 1px solid rgb(255 255 255 / .1); color: #8d927f; font-size: 14px;
+  border-top: 1px solid rgb(255 255 255 / .1); color: #c3c7b5; font-size: 15px;
 }
 .footerBottom > span:nth-child(2) { margin-right: auto; }
 .footerTopButton {
@@ -623,14 +640,22 @@
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 96px);
   padding-block: clamp(24px, 4vw, 48px);
 }
-.fixCopy h2 { margin: 0 0 clamp(28px, 3vw, 44px); font: 400 clamp(40px, 5vw, 76px)/.98 var(--k-serif); letter-spacing: -.04em; }
+.fixCopy h2 { margin: 0 0 clamp(28px, 3vw, 44px); font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.04em; }
 .fixPoints { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--k-line-strong); }
 .fixPoints li {
+  --on: 1;
   display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 18px 0;
-  border-bottom: 1px solid var(--k-line-strong); color: var(--k-ink-2); font-size: clamp(16px, 1.35vw, 19px);
+  border-bottom: 1px solid var(--k-line-strong); font-size: clamp(16px, 1.35vw, 19px);
+  color: color-mix(in srgb, var(--k-ink) calc(var(--on) * 100%), var(--k-ink-2));
 }
-.fixPoints li svg { flex: none; color: var(--k-olive); }
-.fixPoints strong { color: var(--k-ink); font-weight: 600; }
+/* The point in focus is marked by colour alone: a green icon and a lime mark under its key words. Points out of focus
+   keep dark, readable text, so no line is ever left pale where the reader stops. */
+.fixPoints li svg { flex: none; color: color-mix(in srgb, var(--k-olive) calc(var(--on) * 100%), var(--k-muted)); }
+.fixPoints strong {
+  color: var(--k-ink); font-weight: 600;
+  text-decoration: underline; text-decoration-thickness: .34em; text-underline-offset: -.2em; text-decoration-skip-ink: none;
+  text-decoration-color: color-mix(in srgb, var(--k-lime) calc(var(--on) * 100%), transparent);
+}
 .fixWindow {
   position: relative; padding: 18px clamp(20px, 2.6vw, 34px) clamp(24px, 2.8vw, 36px);
   background: #fffdf8; border: 1px solid rgb(29 32 25 / .08); border-radius: 24px;
@@ -659,12 +684,12 @@
 
 /* Memory: a full-width lime room for spaced review */
 .memory {
-  margin-top: var(--k-space); padding: clamp(80px, 10vw, 150px) var(--gutter);
+  margin-top: var(--k-space); padding: clamp(72px, 8vw, 120px) var(--gutter);
   background: var(--k-grain), var(--k-lime); background-blend-mode: soft-light, normal; color: var(--k-ink);
 }
 .memoryInner { width: min(1280px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; gap: clamp(40px, 6vw, 100px); }
 .memory .kicker { color: var(--k-olive-dark); }
-.memory h2 { margin: 16px 0 20px; font: 400 clamp(48px, 7.4vw, 124px)/.9 var(--k-serif); letter-spacing: -.05em; }
+.memory h2 { margin: 16px 0 20px; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.05em; }
 .memory h2 em { font-style: italic; }
 .memoryInner > div > p:not(.kicker) { max-width: 27em; margin: 0; color: #2f3a20; font-size: clamp(17px, 1.4vw, 19px); }
 .memoryCard {
@@ -677,15 +702,16 @@
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   box-shadow: 0 50px 90px -46px rgb(29 32 25 / .65); transform: translateZ(0);
 }
-/* Entrance, armed by MemoryCard only when motion is on: transform and opacity only, staggered by --i. */
+/* Entrance, armed by MemoryCard only when motion is on: transform only, staggered by --i. Words and chips are fully
+   drawn from the first frame, so none is ever caught pale on the lime room while the reader stops on it. */
 .memoryCard[data-armed] [data-word-row] {
-  opacity: 0; transform: translate3d(0, 22px, 0);
-  transition: opacity .55s ease-out, transform .7s cubic-bezier(.16, 1, .3, 1);
+  transform: translate3d(0, 14px, 0);
+  transition: transform .7s cubic-bezier(.16, 1, .3, 1);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
 .memoryCard[data-armed] [data-due] {
-  opacity: 0; transform: scale(.6);
-  transition: opacity .3s ease-out, transform .5s cubic-bezier(.34, 1.56, .64, 1);
+  transform: scale(.8);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
   transition-delay: calc(var(--i, 0) * 80ms + 220ms);
 }
 .memoryCard[data-armed] [data-meter] {
@@ -694,7 +720,7 @@
 }
 .memoryCard[data-armed][data-in] [data-word-row],
 .memoryCard[data-armed][data-in] [data-due],
-.memoryCard[data-armed][data-in] [data-meter] { opacity: 1; transform: none; }
+.memoryCard[data-armed][data-in] [data-meter] { transform: none; }
 .memoryAsk {
   display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 14px 18px; border-radius: 999px;
   border: 1px solid var(--k-line); background: #fff; font-size: clamp(15px, 1.3vw, 17px); font-weight: 550;
@@ -706,14 +732,14 @@
   padding: 14px 4px; border-bottom: 1px solid var(--k-line);
 }
 .memoryList strong { grid-area: en; font: 400 clamp(22px, 2vw, 28px)/1.1 var(--k-serif); letter-spacing: -.02em; }
-.memoryList span { grid-area: pt; color: var(--k-muted); font-size: 14px; }
+.memoryList span { grid-area: pt; color: var(--k-ink-2); font-size: 15px; }
 .memoryList em {
   grid-area: due; padding: 6px 12px; border-radius: 999px; font-style: normal; font-size: 13px; font-weight: 600; white-space: nowrap;
   background: rgb(29 32 25 / .06); color: var(--k-ink-2);
 }
 .memoryList em[data-tone="now"] { background: var(--k-dark); color: var(--k-lime); }
 .memoryList em[data-tone="soon"] { background: var(--k-lime); color: var(--k-ink); }
-.memoryFoot { display: grid; gap: 10px; margin-top: 18px; color: var(--k-muted); font-size: 13px; }
+.memoryFoot { display: grid; gap: 10px; margin-top: 18px; color: var(--k-ink-2); font-size: 14px; }
 .memoryMeter { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: rgb(29 32 25 / .08); }
 .memoryMeter i { display: block; width: 33%; height: 100%; border-radius: inherit; background: var(--k-olive); }
 
@@ -724,7 +750,7 @@
 }
 .dayHead { width: min(1280px, 100%); margin: 0 auto clamp(48px, 6vw, 88px); display: grid; justify-items: center; gap: 16px; text-align: center; }
 .day .kicker { color: var(--k-lime); }
-.dayHead h2 { max-width: 13em; margin: 0; color: #f7f6ec; font: 400 clamp(44px, 6.6vw, 108px)/.94 var(--k-serif); letter-spacing: -.047em; }
+.dayHead h2 { max-width: 13em; margin: 0; color: #f7f6ec; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.047em; }
 .dayHead h2 em { color: var(--k-lime); }
 .dayRow { width: min(1280px, 100%); margin: 0 auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
 .dayCard {
@@ -745,7 +771,7 @@
 .dayLine { display: block; height: 1px; margin: 6px 0 auto; background: currentColor; opacity: .25; }
 .dayMark { margin-top: clamp(40px, 6vw, 90px); color: var(--k-lime); }
 .dayCard:nth-child(2) .dayMark { color: var(--k-olive-dark); }
-.dayCard h3 { margin: 0; color: inherit; font: 400 clamp(28px, 2.6vw, 38px)/1.02 var(--k-serif); letter-spacing: -.025em; }
+.dayCard h3 { margin: 0; color: inherit; font: 400 var(--k-h3)/1.08 var(--k-serif); letter-spacing: -.025em; }
 .dayCard > p:last-child { margin: 0; color: #b9bdac; font-size: 15px; }
 .dayCard:nth-child(2) > p:last-child { color: #33461f; }
 
@@ -802,13 +828,15 @@
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :global(html:not(.kivora-landing-lite)) .fixTrack { height: 280vh; }
   :global(html:not(.kivora-landing-lite)) .fixSticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 90px; }
+  /* The pinned window already ends on a full screen of its own, so the statement after it needs no extra fold of air. */
+  :global(html:not(.kivora-landing-lite)) .fix + .statement { margin-top: clamp(16px, 2vw, 40px); }
 }
 /* Layers that the scroll moves (mouse screens) get their own surface up front, so each frame only slides finished
    pictures. Touch screens play their entrances once and let the browser promote a layer only while it moves: a dozen
    card-sized layers held for good is more than an iPhone keeps in memory, and dropped layers repaint as a flash. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
-  :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: opacity; }
+  :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: transform; }
   :global(html:not(.kivora-landing-lite)) .footerGiant span { will-change: transform; }
 }
 /*
@@ -919,7 +947,7 @@
    Blitz band. Flat colours only. On hover-capable screens a card lifts a little; only transform moves. */
 .pricing { width: var(--frame); margin: var(--k-space) auto 0; }
 .pricingHead { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(40px, 5vw, 72px); text-align: center; }
-.pricingHead h2 { margin: 0; font: 400 clamp(44px, 6.6vw, 104px)/.94 var(--k-serif); letter-spacing: -.047em; }
+.pricingHead h2 { margin: 0; font: 400 var(--k-h2)/1.02 var(--k-serif); letter-spacing: -.047em; }
 .pricingHead h2 em { color: var(--k-olive); font-style: italic; }
 .pricingHead > p:not(.kicker) { max-width: 30em; margin: 0; color: var(--k-ink-2); font-size: 18px; }
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); max-width: 1040px; margin: 0 auto; }
@@ -932,8 +960,10 @@
 .plan .windowBar { margin-bottom: clamp(26px, 3vw, 40px); }
 .plan[data-plan="pro"] .windowBar i { background: rgb(243 242 232 / .18); }
 .plan[data-plan="pro"] .windowBar span { color: rgb(243 242 232 / .62); }
-.plan h3 { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 clamp(30px, 3vw, 44px)/1 var(--k-serif); letter-spacing: -.03em; }
+.plan h3 { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 var(--k-h3)/1.08 var(--k-serif); letter-spacing: -.03em; }
 .plan h3 .chipTag { font: 650 12px/1 var(--landing-sans), sans-serif; letter-spacing: 0; }
+/* The page-wide light heading colour is ink; on the dark Pro card the plan name has to be light to be read at all. */
+.plan[data-plan="pro"] h3 { color: #f3f2e8; }
 .planPrice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0 0; color: var(--k-muted); font-size: 15px; font-weight: 500; }
 .planPrice span {
   color: var(--k-ink); font: 400 clamp(56px, 6.4vw, 92px)/.9 var(--k-serif); letter-spacing: -.05em; font-variant-numeric: tabular-nums;
@@ -965,7 +995,7 @@
   .story { grid-template-columns: 1fr; }
   .storyNav { display: none; }
   .split, .blitz { grid-template-columns: 1fr; }
-  .blitz { grid-template-areas: 'copy' 'card' 'cta'; row-gap: 28px; }
+  .blitz { grid-template-rows: none; grid-template-areas: 'copy' 'card' 'cta'; row-gap: 28px; }
   .blitzCta { margin-top: 0; }
   .splitCopy { position: static; }
   .blitz::after { background: rgb(20 23 17 / .66); }
@@ -989,7 +1019,7 @@
   .speaker { width: 42px; }
   .tile { position: relative; right: auto; bottom: auto; width: 74%; margin: -28px 0 0 auto; }
   .hero h1 { font-size: clamp(48px, 13vw, 96px); }
-  .statement p { white-space: normal; font-size: 15vw; line-height: .96; }
+  .statement p { white-space: normal; }
   .reviewGrades { gap: 5px; }
   .reviewGrades button { padding: 8px 12px; font-size: 13px; }
   .facts { grid-template-columns: repeat(2, 1fr); }
@@ -1005,7 +1035,7 @@
   .final { border-radius: 28px; }
   .blitz { row-gap: 22px; padding: 40px 12px 28px; border-radius: 28px; }
   .blitzCopy, .blitzCta { padding-inline: 16px; }
-  .demoNote { padding: 0 14px 12px; font-size: 12px; }
+  .demoNote { padding: 12px 16px 16px; font-size: 13px; }
   .fixPoints li { min-height: 64px; padding: 14px 0; gap: 14px; }
   .dayRow {
     display: flex; width: auto; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 8px; overflow-x: auto;

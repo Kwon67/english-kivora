@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Check, MonitorSmartphone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, MessagesSquare, MonitorSmartphone, PenLine, RotateCcw } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
@@ -82,7 +82,7 @@ function Hero() {
       <div className={styles.heroCopy} data-hero-copy>
         <a href="#blitz" className={styles.chip}><span className={styles.chipTag}>Novo</span>Blitz: o desafio semanal <ArrowRight size={14} aria-hidden="true" /></a>
         <h1 id="hero-title" data-split><RiseWords text="Aprenda inglês" /> <span className={styles.mark}><RiseWords text="conversando." from={2} /></span></h1>
-        <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. Do A1 ao C2, de graça.</p>
+        <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. {'Do\u00a0A1\u00a0ao\u00a0C2,\u00a0de\u00a0graça.'}</p>
         <div className={styles.heroActions} data-hero-actions>
           <Cta id="hero-signup" at="hero" />
           <p className={styles.heroNote}><MonitorSmartphone size={16} strokeWidth={1.6} aria-hidden="true" /> No navegador e no celular</p>
@@ -102,8 +102,7 @@ function Proof() {
         <ul className={styles.facts} data-facts>
           {facts.map(fact => (
             <li key={fact.value}>
-              {/* Screen readers get the value once; the visible copy is the one that scrambles into place. */}
-              <strong><span className="sr-only">{fact.value}</span><span aria-hidden="true" data-scramble={fact.value}>{fact.value}</span></strong>
+              <strong>{fact.value}</strong>
               <span>{fact.label}</span>
             </li>
           ))}
@@ -118,9 +117,9 @@ function HowItWorks() {
     <section id="como-funciona" className={styles.how} aria-labelledby="how-title">
       <h2 data-reveal-lines id="how-title">A Kivora te acompanha antes, durante e depois de cada prática.</h2>
       <FeatureStory steps={[
-        { id: 'praticar', label: 'Praticar', scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
-        { id: 'revisar', label: 'Revisar', scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
-        { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
+        { id: 'praticar', label: 'Praticar', icon: <PenLine className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
+        { id: 'revisar', label: 'Revisar', icon: <RotateCcw className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
+        { id: 'conversar', label: 'Conversar', icon: <MessagesSquare className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
       ]} />
       <NextStep note="Pratique, revise e converse no mesmo lugar." />
     </section>
@@ -317,7 +316,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         <LandingNavigation links={links} headerClassName={styles.header} navClassName={styles.nav} />
         <main id="main-content" className={styles.main}>
           <Hero />
-          <ReviewClock />
+          <ReviewClock><NextStep note="Flashcards e revisões no plano gratuito." /></ReviewClock>
           <TutorFix />
           <Proof />
           <HowItWorks />

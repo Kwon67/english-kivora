@@ -7,7 +7,7 @@ import { cssEnter, easeOutExpo } from './cssEnter'
 import Scenery, { type SceneName } from './Scenery'
 import styles from './KivoraLanding.module.css'
 
-export type StoryStep = { id: string; label: string; title: string; text: string; scene: SceneName; window: string; demo: ReactNode }
+export type StoryStep = { id: string; label: string; icon: ReactNode; title: string; text: string; scene: SceneName; window: string; demo: ReactNode }
 
 /**
  * Sticky step list on the left, scene cards on the right. Each card rises and
@@ -108,10 +108,10 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
             style={{ '--y': `${marker.y}px`, height: marker.height } as CSSProperties} />
         )}
         <ol>
-          {steps.map((step, index) => (
+          {steps.map(step => (
             <li key={step.id}>
               <a href={`#etapa-${step.id}`} aria-current={active === step.id ? 'step' : undefined}>
-                <span className={styles.storyIndex}>0{index + 1}</span>{step.label}
+                {step.icon}{step.label}
                 <span className={styles.storyFill} data-story-fill aria-hidden="true" />
               </a>
             </li>

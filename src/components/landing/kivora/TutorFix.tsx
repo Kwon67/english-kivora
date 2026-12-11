@@ -36,27 +36,32 @@ export default function TutorFix() {
         typed.textContent = draft.slice(0, next)
       }
 
-      gsap.set(points, { opacity: .32 })
+      // The point being shown lights up by colour (darker text, green icon, a lime mark under its key words). The others
+      // stay fully readable: --on only mixes colours, it never fades the text.
+      gsap.set(points, { '--on': 0 })
       gsap.timeline({
         defaults: { ease: 'power2.out', duration: .5 },
         scrollTrigger: { trigger: select('[data-fix-track]')[0], start: 'top top', end: 'bottom bottom', scrub: .5 },
       })
-        .to(points[0], { opacity: 1, duration: .3 }, 0)
+        .to(points[0], { '--on': 1, duration: .3 }, 0)
         .fromTo(proxy, { chars: 0 }, { chars: draft.length, duration: 1.4, ease: 'none', onUpdate: write }, .1)
         .from(select('[data-fix-press]'), { opacity: 0, y: 10, scale: .92, duration: .4 }, 1.5)
         .to(select('[data-fix-press]'), { scale: .94, duration: .12, yoyo: true, repeat: 1 }, 2)
-        .to(points[0], { opacity: .32, duration: .3 }, 2.2)
-        .to(points[1], { opacity: 1, duration: .3 }, 2.2)
+        .to(points[0], { '--on': 0, duration: .3 }, 2.2)
+        .to(points[1], { '--on': 1, duration: .3 }, 2.2)
         .from(select('[data-fix-strike]'), { scaleX: 0, transformOrigin: '0 50%', duration: .5 }, 2.3)
         .from(select('[data-fix-result]'), { opacity: 0, y: 18, duration: .6 }, 2.55)
         .from(select('[data-fix-highlight]'), { scaleX: 0, transformOrigin: '0 50%', duration: .5 }, 3)
         .from(select('[data-fix-tip]'), { opacity: 0, y: 12, duration: .5 }, 3.3)
-        .to(points[1], { opacity: .32, duration: .3 }, 3.9)
-        .to(points[2], { opacity: 1, duration: .3 }, 3.9)
+        .to(points[1], { '--on': 0, duration: .3 }, 3.9)
+        .to(points[2], { '--on': 1, duration: .3 }, 3.9)
         .from(select('[data-fix-reply]'), { opacity: 0, y: 14, duration: .5 }, 4)
         .to({}, { duration: .4 })
 
-      return () => { typed.textContent = draft }
+      return () => {
+        typed.textContent = draft
+        gsap.set(points, { clearProps: '--on' })
+      }
     })
     // Everywhere else the exchange plays once on arrival, on a clock: JS only flips attributes and CSS transitions
     // on transform and opacity do the moving, so it runs at the screen's own rate (120 Hz on iPhone).

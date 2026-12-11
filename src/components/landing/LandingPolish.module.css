@@ -6,14 +6,6 @@
     background:var(--landing-primary); color:var(--landing-primary); pointer-events:none;
     translate:calc(var(--cursor-x) - 7px) calc(var(--cursor-y) - 7px);
   }
-  .pointer[data-label]::after {
-    content:attr(data-label); position:absolute; left:5px; top:15px; white-space:nowrap;
-    padding:5px 9px; border-radius:8px; corner-shape:squircle; background:var(--landing-primary); color:var(--landing-on-primary);
-    font:500 11px/1.2 var(--landing-sans),sans-serif;
-    animation:cursor-label 160ms ease-out both;
-  }
-  .pointer[data-label] { scale:1.22; }
-  .pointer[data-edge-x]::after { left:auto; right:5px; }
-  .pointer[data-edge-y]::after { top:auto; bottom:15px; }
-  @keyframes cursor-label { from { opacity:0; transform:scale(.9); } }
+  .pointer[data-over] { scale:1.6; background:transparent; }
+  .pointer { transition:scale .18s ease-out, background-color .18s ease-out; }
 }
