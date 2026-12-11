@@ -82,7 +82,7 @@ function Hero() {
       <div className={styles.heroCopy} data-hero-copy>
         <a href="#blitz" className={styles.chip}><span className={styles.chipTag}>Novo</span>Blitz: o desafio semanal <ArrowRight size={14} aria-hidden="true" /></a>
         <h1 id="hero-title" data-split><RiseWords text="Aprenda inglês" /> <span className={styles.mark}><RiseWords text="conversando." from={2} /></span></h1>
-        <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. Do A1 ao C2, de graça.</p>
+        <p className={styles.heroLead}>Flashcards, revisão inteligente e um tutor de IA. {'Do\u00a0A1\u00a0ao\u00a0C2,\u00a0de\u00a0graça.'}</p>
         <div className={styles.heroActions} data-hero-actions>
           <Cta id="hero-signup" at="hero" />
           <p className={styles.heroNote}><MonitorSmartphone size={16} strokeWidth={1.6} aria-hidden="true" /> No navegador e no celular</p>
