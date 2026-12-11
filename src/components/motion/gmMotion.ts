@@ -6,7 +6,8 @@
  * `(prefers-reduced-motion: no-preference)` branch of `gsap.matchMedia()`.
  *
  * - Rows, folds and blocks rise in a short cascade as they scroll into view.
- * - Numbers count up from zero the first time they are seen.
+ * - Numbers count up from zero the first time they are seen. Scores inside lists stay put: a row scrolled
+ *   into view by opening another row must not restart at 0% while it is being read.
  * - Meters and skill bars draw from the left.
  * - Children of a `data-stagger="view"` container (see `@/lib/stagger`) cascade the same way, anywhere in the
  *   workspace, with the container's own variant, step and delay.
@@ -16,7 +17,7 @@ import { staggerDelay, type StaggerVariant } from '@/lib/stagger'
 
 const EASE = 'cubic-bezier(.16, 1, .3, 1)'
 const RISE = '.gm :is(.gm-row, .gm-word, .gm-session-row, .gm-mypack, .gm-fold, .gm-empty, .gm-figures > div, .gm-stats > div, .gm-blocks > *, .gm-portfolio-levels > li, .gm-error, .gm-sense, .gm-preview > li, .gm-choice, .gm-level-value, .gm-setting, .gm-ob-option, .gm-ob-answer, .gm-ob-pick, .gm-ob-list > li, .gc-grid > *, .gc-mode, .gm-unit-head, .gm-exam, .gm-plan, .gc-assign-step)'
-const COUNT = '.gm :is(.gm-stats dd, .gm-figures dd, .gm-level-value, .gm-row-score, .gm-tally strong)'
+const COUNT = '.gm :is(.gm-stats dd, .gm-figures dd, .gm-level-value, .gm-tally strong)'
 const DRAW = '.gm :is(.gm-meter > span, .gm-skill-fill, .gm-split > span)'
 const VIEW = '[data-stagger="view"] > *'
 const ALL = `${RISE}, ${COUNT}, ${DRAW}, ${VIEW}`
