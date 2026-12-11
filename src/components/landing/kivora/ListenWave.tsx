@@ -6,6 +6,7 @@ import styles from './KivoraLanding.module.css'
 import { landingTrack } from './landingTrack'
 
 const phrase = 'Is this seat taken?'
+const recording = '/brand/is-this-seat-taken-siren.mp3'
 const bars = Array.from({ length: 28 }, (_, index) => {
   // Louder in the middle, like a voice; each bar on its own clock so the pattern never visibly repeats.
   const center = 1 - Math.abs(index - 13.5) / 14
@@ -23,35 +24,34 @@ const bars = Array.from({ length: 28 }, (_, index) => {
 
 export default function ListenWave() {
   const [speaking, setSpeaking] = useState(false)
-  const timer = useRef<number>(undefined)
+  const audio = useRef<HTMLAudioElement>(null)
 
-  useEffect(() => () => {
-    window.clearTimeout(timer.current)
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+  // The phrase plays from its recording (the same file the flashcard above uses), not from the browser's speech
+  // engine: that engine keeps one queue for the whole page and can play another utterance or go silent after a cancel.
+  useEffect(() => {
+    const player = audio.current
+    return () => player?.pause()
   }, [])
 
   function stop() {
-    window.clearTimeout(timer.current)
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    const player = audio.current
+    if (player) { player.pause(); player.currentTime = 0 }
     setSpeaking(false)
   }
 
-  function listen() {
+  async function listen() {
     if (speaking) return stop()
-    setSpeaking(true)
+    const player = audio.current
+    if (!player) return
     landingTrack('audio_play', { where: 'recursos' })
-    // A safety net in case the browser never reports the end of speech.
-    timer.current = window.setTimeout(() => setSpeaking(false), 'speechSynthesis' in window ? 6000 : 2600)
-    if (!('speechSynthesis' in window)) return
-    const utterance = new SpeechSynthesisUtterance(phrase)
-    utterance.lang = 'en-US'
-    utterance.rate = .92
-    utterance.onend = utterance.onerror = () => {
-      window.clearTimeout(timer.current)
+    setSpeaking(true)
+    try {
+      if (player.error) player.load()
+      player.currentTime = 0
+      await player.play()
+    } catch {
       setSpeaking(false)
     }
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(utterance)
   }
 
   return (
@@ -63,6 +63,7 @@ export default function ListenWave() {
         <span className={styles.waveIcon} aria-hidden="true">{speaking ? <Pause /> : <Play />}</span>
         <span lang="en">{phrase}</span>
       </button>
+      <audio ref={audio} src={recording} preload="none" onEnded={() => setSpeaking(false)} onError={() => setSpeaking(false)} />
     </div>
   )
 }

@@ -95,7 +95,8 @@ export default function PracticePreview() {
       <button id="practice-recall" onFocus={() => { if (location.hash === '#practice-recall') setMode('recall') }} aria-pressed={mode === 'recall'} onClick={() => setMode('recall')}>Relembrar</button>
     </div>
     <div ref={panel} className={styles.labPanel}>
-      {mode !== 'choose' && <span className={styles.exampleLabel}>{mode === 'build' ? 'CONSTRUÇÃO DE FRASES' : 'RECORDAÇÃO ATIVA'}</span>}
+      {mode === 'build' && <span className={styles.exampleLabel}>CONSTRUÇÃO DE FRASES</span>}
+      {mode === 'recall' && <div className={styles.sessionTop}><span>RECORDAÇÃO ATIVA</span><span>Expressão {recallIndex + 1} de {recallCards.length}</span></div>}
       {mode === 'choose' ? <GrammarPreview /> : mode === 'build' ? <>
         <h3>Um café, por favor.</h3>
         <p>Monte seu pedido em inglês.</p>
