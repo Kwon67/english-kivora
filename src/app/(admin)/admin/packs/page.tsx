@@ -1,6 +1,7 @@
 'use client'
 import { VOICES, TTS_DEFAULT_VOICE } from '@/lib/voices'
 import { WELCOME_TEXT } from '@/lib/audioRoles'
+import { hasCardAudio } from '@/lib/staticAudio'
 
 import styles from '@/features/admin/components/AdminWorkspace.module.css'
 import DataLoadState from '@/components/ui/DataLoadState'
@@ -198,11 +199,13 @@ export default function PacksPage() {
 
   async function generateTtsForPack(packId: string) {
     const supabase = createClient()
-    const { data: cards } = await supabase
+    const { data: withoutLink } = await supabase
       .from('cards')
       .select('id, english_phrase')
       .eq('pack_id', packId)
       .is('audio_url', null)
+    // Frases com gravação publicada já têm voz; só as realmente mudas entram na fila.
+    const cards = withoutLink?.filter((card) => !hasCardAudio(card))
 
     if (!cards || cards.length === 0) return
 
@@ -232,7 +235,7 @@ export default function PacksPage() {
   }
 
   async function generateAllMissingTts() {
-    const missingCards = packs.flatMap(p => p.cards).filter(c => !c.audio_url)
+    const missingCards = packs.flatMap(p => p.cards).filter(c => !hasCardAudio(c))
     if (missingCards.length === 0) return
 
     setTtsState({ active: true, currentCount: 0, totalCount: missingCards.length, failedCount: 0 })
@@ -663,7 +666,7 @@ export default function PacksPage() {
   }
 
   const totalCards = packs.reduce((sum, pack) => sum + (pack.cards?.length || 0), 0)
-  const missingAudioCount = packs.reduce((sum, pack) => sum + (pack.cards || []).filter((card) => !card.audio_url).length, 0)
+  const missingAudioCount = packs.reduce((sum, pack) => sum + (pack.cards || []).filter((card) => !hasCardAudio(card)).length, 0)
 
   const publicPackCount = packs.filter((pack) => pack.is_public).length
   const folderCount = groupPacksByFolder(packs).length

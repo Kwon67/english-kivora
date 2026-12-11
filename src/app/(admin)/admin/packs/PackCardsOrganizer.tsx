@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import AudioButton from '@/components/ui/AudioButton'
 import { usePublishedAudio } from '@/lib/usePublishedAudio'
+import { hasCardAudio } from '@/lib/staticAudio'
 import { formatAcceptedTranslations } from '@/features/cards/lib/cardTranslations'
 import { fieldClass } from '@/features/admin/lib/adminPacksUi'
 import type { Card } from '@/types/database.types'
@@ -124,7 +125,7 @@ export default function PackCardsOrganizer({
 
   const isSearching = searchQuery.trim().length > 0
   const visibleCardCount = filteredFolders.reduce((sum, folder) => sum + folder.cards.length, 0)
-  const missingAudioCount = sortedCards.filter((card) => !card.audio_url).length
+  const missingAudioCount = sortedCards.filter((card) => !hasCardAudio(card)).length
 
   useEffect(() => {
     if (folders.length === 0) {
@@ -338,7 +339,7 @@ export default function PackCardsOrganizer({
         <div className="gc-folders">
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
-            const folderMissingAudio = folder.cards.filter((card) => !card.audio_url).length
+            const folderMissingAudio = folder.cards.filter((card) => !hasCardAudio(card)).length
             const FolderIcon = isExpanded ? FolderOpen : Folder
 
             return (
