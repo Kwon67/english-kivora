@@ -1,14 +1,13 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import Scenery, { type SceneName } from './Scenery'
 import styles from './KivoraLanding.module.css'
 
-export type StoryStep = { id: string; label: string; icon: LucideIcon; title: string; text: string; scene: SceneName; window: string; demo: ReactNode }
+export type StoryStep = { id: string; label: string; icon: ReactNode; title: string; text: string; scene: SceneName; window: string; demo: ReactNode }
 
 /**
  * Sticky step list on the left, scene cards on the right. Each card rises and
@@ -112,7 +111,7 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
           {steps.map(step => (
             <li key={step.id}>
               <a href={`#etapa-${step.id}`} aria-current={active === step.id ? 'step' : undefined}>
-                <step.icon className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />{step.label}
+                {step.icon}{step.label}
                 <span className={styles.storyFill} data-story-fill aria-hidden="true" />
               </a>
             </li>

@@ -117,9 +117,9 @@ function HowItWorks() {
     <section id="como-funciona" className={styles.how} aria-labelledby="how-title">
       <h2 data-reveal-lines id="how-title">A Kivora te acompanha antes, durante e depois de cada prática.</h2>
       <FeatureStory steps={[
-        { id: 'praticar', label: 'Praticar', icon: PenLine, scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
-        { id: 'revisar', label: 'Revisar', icon: RotateCcw, scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
-        { id: 'conversar', label: 'Conversar', icon: MessagesSquare, scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
+        { id: 'praticar', label: 'Praticar', icon: <PenLine className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
+        { id: 'revisar', label: 'Revisar', icon: <RotateCcw className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
+        { id: 'conversar', label: 'Conversar', icon: <MessagesSquare className={styles.storyIcon} size={18} strokeWidth={1.7} aria-hidden="true" />, scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
       ]} />
       <NextStep note="Pratique, revise e converse no mesmo lugar." />
     </section>
