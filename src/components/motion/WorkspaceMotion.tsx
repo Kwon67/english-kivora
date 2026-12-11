@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setupGmMotion } from './gmMotion'
 import { setupElastic } from '@/lib/elastic'
+import { isKeyboardFocus } from './finishFocusedMotion'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -78,6 +79,7 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
     return () => media.revert()
   }, { scope: root, dependencies: [pathname], revertOnUpdate: true })
   return <div ref={root} onFocusCapture={event => {
+    if (!isKeyboardFocus(event.target)) return
     for (const animation of event.currentTarget.getAnimations({ subtree: true })) {
       if (animation.id === 'workspace-entry' || animation.id === 'gm-motion') animation.finish()
     }
