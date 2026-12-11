@@ -82,32 +82,19 @@ export default function LandingMotion() {
       // data-rise is a delay, so neighbours that arrive together still land one after another.
       for (const element of document.querySelectorAll<HTMLElement>('[data-rise]')) {
         cleanups.push(cssEnter([element], {
-          from: 'translate3d(0, 26px, 0)', opacity: 0, duration: 1, ease: easeOutExpo, delay: Number(element.dataset.rise) || 0,
+          from: 'translate3d(0, 26px, 0)', duration: 1, ease: easeOutExpo, delay: Number(element.dataset.rise) || 0,
           trigger: element, start: 'top 92%',
         }))
       }
 
       const facts = document.querySelector<HTMLElement>('[data-facts]')
       if (facts && facts.getBoundingClientRect().top > fold) {
+        // The values are plain text from the first frame: only the cells rise, so nothing on the dark band is ever
+        // half drawn or scrambled while it is read.
         cleanups.push(cssEnter(Array.from(facts.children) as HTMLElement[], {
-          from: 'translate3d(0, 34px, 0)', opacity: 0, duration: .8, ease: easeOutCubic, stagger: .07,
+          from: 'translate3d(0, 34px, 0)', duration: .8, ease: easeOutCubic, stagger: .07,
           trigger: facts, start: 'top 84%',
         }))
-        // Each value scrambles and settles into its real text as its cell lands, like a departures board. Lowercase
-        // letters only, so a scrambled word is never wider than the real one and the cells never reflow mid-play.
-        const values = Array.from(facts.querySelectorAll<HTMLElement>('[data-scramble]'))
-        const watch = ScrollTrigger.create({
-          trigger: facts, start: 'top 84%', once: true,
-          onEnter: () => values.forEach((value, index) => gsap.to(value, {
-            duration: 1.2, delay: .16 + index * .07, ease: 'none',
-            scrambleText: { text: value.dataset.scramble ?? '', chars: 'abcdefghijklmnopqrstuvwxyz', revealDelay: .3, speed: .5 },
-          })),
-        })
-        cleanups.push(() => {
-          watch.kill()
-          gsap.killTweensOf(values)
-          for (const value of values) value.textContent = value.dataset.scramble ?? ''
-        })
       }
 
       // Recursos: the feature rows arrive as a batch. Rows that reach the line together play one after another, and
@@ -116,7 +103,7 @@ export default function LandingMotion() {
         .filter(feature => feature.getBoundingClientRect().top > fold)
       if (features.length) {
         const held = new Map(features.map(feature => [feature, holdEnter(Array.from(feature.children) as HTMLElement[], {
-          from: 'translate3d(0, 34px, 0)', opacity: 0, duration: 1, ease: easeOutExpo, stagger: .08,
+          from: 'translate3d(0, 34px, 0)', duration: .7, ease: easeOutExpo, stagger: .06,
         })]))
         const batch = ScrollTrigger.batch(features, {
           start: 'top 86%', once: true, interval: .12,
@@ -132,7 +119,7 @@ export default function LandingMotion() {
       const closing = document.querySelector<HTMLElement>('[data-final-window]')
       if (closing && closing.getBoundingClientRect().top > fold) {
         cleanups.push(cssEnter([closing], {
-          from: 'translate3d(0, 90px, 0) scale(.9)', opacity: 0, duration: 1.3, ease: easeOutExpo,
+          from: 'translate3d(0, 90px, 0) scale(.9)', duration: 1.3, ease: easeOutExpo,
           trigger: closing, start: 'top 88%',
         }))
       }
@@ -146,13 +133,13 @@ export default function LandingMotion() {
           const split = SplitText.create(blitzWord, { type: 'chars' })
           splits.push(split)
           cleanups.push(cssEnter(split.chars as HTMLElement[], {
-            from: 'translate3d(0, .42em, 0) rotate(9deg) scale(.86)', opacity: 0, origin: '0% 100%',
+            from: 'translate3d(0, .42em, 0) rotate(9deg) scale(.86)', origin: '0% 100%',
             duration: 1.2, ease: easeOutExpo, stagger: .075, trigger: blitzWord, start: 'top 82%', onDone: () => split.revert(),
           }))
         }
         document.fonts.ready.then(run)
         cleanups.push(cssEnter(Array.from(document.querySelectorAll<HTMLElement>('[data-blitz-line]')), {
-          from: 'translate3d(0, 28px, 0)', opacity: 0, duration: 1, ease: easeOutCubic, stagger: .09, delay: .2,
+          from: 'translate3d(0, 28px, 0)', duration: 1, ease: easeOutCubic, stagger: .09, delay: .2,
           trigger: blitzWord, start: 'top 82%',
         }))
       }
@@ -161,7 +148,7 @@ export default function LandingMotion() {
         cleanups.push(cssEnter([blitzCard], {
           from: 'perspective(1400px) translate3d(0, 110px, 0) rotateX(22deg) scale(.92)',
           to: 'perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
-          opacity: 0, origin: '50% 0%', duration: 1.5, ease: easeOutExpo, delay: .15, trigger: blitzCard, start: 'top 90%',
+          origin: '50% 0%', duration: 1.5, ease: easeOutExpo, delay: .15, trigger: blitzCard, start: 'top 90%',
         }))
       }
 
@@ -185,29 +172,8 @@ export default function LandingMotion() {
       }
     })
 
-    // Touch screens: the footer name climbs out of the floor once, letter by letter, on a clock.
-    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
-      const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
-      if (!giant) return
-      return cssEnter(Array.from(giant.children) as HTMLElement[], {
-        from: 'translate3d(0, 75%, 0) rotate(4deg)', origin: '0% 100%', duration: 1.4, ease: easeOutExpo, stagger: .08,
-        trigger: giant, start: 'top 95%',
-      })
-    })
-
-    // The footer name climbs with the scroll on mouse screens.
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
-      const giant = document.querySelector<HTMLElement>('[data-footer-giant]')
-      if (giant) {
-        // force3D keeps each letter on its own layer for the whole scrub. With the default ('auto') GSAP drops the
-        // layer whenever the scrub settles and promotes it again on the next scroll, and each swap repaints a glyph
-        // hundreds of pixels tall: the hitch at the very end of the page.
-        gsap.fromTo(giant.children, { yPercent: 70 }, {
-          yPercent: 0, ease: 'none', stagger: .08, force3D: true,
-          scrollTrigger: { trigger: giant.closest('footer'), start: 'top 75%', end: 'bottom bottom', scrub: .6 },
-        })
-      }
-    })
+    // The footer name rises once, on a clock, from Footer itself: a scroll-scrubbed climb left it cut at the base
+    // whenever the scroll stopped short of the very end of the page.
 
     // Buttons lean toward a mouse pointer; touch screens keep the plain press.
     media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {

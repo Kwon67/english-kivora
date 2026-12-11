@@ -45,13 +45,11 @@ export default function SitePointer() {
         const offsetY = Math.max(-3, Math.min(3, (y - bounds.top - bounds.height / 2) * .15))
         magnetic.style.translate = `${offsetX}px ${offsetY}px`
       }
-      const label = control?.matches('a[href="/register"]') ? 'começar' : control ? 'ver' : ''
-      if (label) dot.dataset.label = label
-      else delete dot.dataset.label
+      // Over a control the dot opens into a thin ring: the word under the mouse stays readable, and no label pill
+      // is drawn next to the pointer where it would sit on top of the button's own text.
+      dot.toggleAttribute('data-over', Boolean(control))
       dot.style.setProperty('--cursor-x', x + 'px')
       dot.style.setProperty('--cursor-y', y + 'px')
-      dot.toggleAttribute('data-edge-x', x > innerWidth - 100)
-      dot.toggleAttribute('data-edge-y', y > innerHeight - 48)
       dot.toggleAttribute('data-visible', true)
       surface.toggleAttribute('data-kivora-pointer', true)
     }

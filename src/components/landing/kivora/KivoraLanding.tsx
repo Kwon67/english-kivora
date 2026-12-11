@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Check, MonitorSmartphone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, MessagesSquare, MonitorSmartphone, PenLine, RotateCcw } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
 import LandingNavigation from '../LandingNavigation'
 import LandingFAQ from '../LandingFAQ'
@@ -102,8 +102,7 @@ function Proof() {
         <ul className={styles.facts} data-facts>
           {facts.map(fact => (
             <li key={fact.value}>
-              {/* Screen readers get the value once; the visible copy is the one that scrambles into place. */}
-              <strong><span className="sr-only">{fact.value}</span><span aria-hidden="true" data-scramble={fact.value}>{fact.value}</span></strong>
+              <strong>{fact.value}</strong>
               <span>{fact.label}</span>
             </li>
           ))}
@@ -118,9 +117,9 @@ function HowItWorks() {
     <section id="como-funciona" className={styles.how} aria-labelledby="how-title">
       <h2 data-reveal-lines id="how-title">A Kivora te acompanha antes, durante e depois de cada prática.</h2>
       <FeatureStory steps={[
-        { id: 'praticar', label: 'Praticar', scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
-        { id: 'revisar', label: 'Revisar', scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
-        { id: 'conversar', label: 'Conversar', scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
+        { id: 'praticar', label: 'Praticar', icon: PenLine, scene: 'dawn', window: 'Exercício rápido', title: 'Pratique fazendo, não decorando', text: 'Escolha, monte e relembre frases em exercícios curtos, com correção na hora.', demo: <PracticePreview /> },
+        { id: 'revisar', label: 'Revisar', icon: RotateCcw, scene: 'field', window: 'Revisão de hoje', title: 'As palavras difíceis voltam primeiro', text: 'Você diz o quanto lembrou e a revisão espaçada decide quando cada palavra volta.', demo: <HeroFlashcard /> },
+        { id: 'conversar', label: 'Conversar', icon: MessagesSquare, scene: 'lake', window: 'Tutor de IA', title: 'Converse sem medo de errar', text: 'Escolha uma situação e fale por voz ou texto. O tutor dá dicas durante a conversa.', demo: <TutorQuiz /> },
       ]} />
       <NextStep note="Pratique, revise e converse no mesmo lugar." />
     </section>
@@ -317,7 +316,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         <LandingNavigation links={links} headerClassName={styles.header} navClassName={styles.nav} />
         <main id="main-content" className={styles.main}>
           <Hero />
-          <ReviewClock />
+          <ReviewClock><NextStep note="Flashcards e revisões no plano gratuito." /></ReviewClock>
           <TutorFix />
           <Proof />
           <HowItWorks />

@@ -4,8 +4,10 @@
   width: var(--frame); margin: clamp(96px, 11vw, 160px) auto 0;
   display: grid; justify-items: center; gap: clamp(28px, 3.4vw, 44px);
 }
+/* The section's own call to action sits right under the figure; the grid gap already spaces it. */
+.section > [data-align] { margin-top: 0; }
 .head { display: grid; justify-items: center; gap: 16px; max-width: 46em; text-align: center; }
-.head h2 { margin: 0; font: 400 clamp(40px, 5.6vw, 86px)/.98 var(--k-serif); letter-spacing: -.042em; color: var(--k-ink); }
+.head h2 { margin: 0; font: 400 var(--k-h2, clamp(38px, 5.2vw, 96px))/1.02 var(--k-serif); letter-spacing: -.042em; color: var(--k-ink); }
 .head h2 em { color: var(--k-olive); }
 .head p { margin: 0; max-width: 34em; color: var(--k-ink-2); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
 
@@ -17,17 +19,17 @@
 }
 .bar { display: flex; align-items: center; gap: 7px; min-height: 30px; }
 .bar > i { width: 11px; height: 11px; border-radius: 50%; background: #e3dfd2; }
-.barTitle { margin-left: 10px; color: var(--k-muted); font-size: 12.5px; font-weight: 500; }
+.barTitle { margin-left: 10px; color: var(--k-ink-2); font-size: 13.5px; font-weight: 500; }
 .live {
   margin-left: 10px; padding: 3px 8px; border-radius: 999px; background: var(--k-lime); color: var(--k-ink);
-  font: 600 10.5px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase;
+  font: 600 12px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase;
 }
 .grade:focus-visible { outline: 2px solid var(--k-olive); outline-offset: 2px; }
 
 .stage { position: relative; margin: 6px auto 0; max-width: 860px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; }
-.hint, .readout { font: 500 11px/1.3 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; }
-.hint { color: var(--k-muted); }
+.hint, .readout { font: 500 13px/1.35 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; }
+.hint { color: var(--k-ink-2); }
 .readout { color: var(--k-ink); font-variant-numeric: tabular-nums; text-align: right; }
 
 /* The four answers, as pills with the wait each one would set: the same numbers the review screen shows. */
@@ -38,7 +40,7 @@
   box-shadow: 0 10px 22px -18px rgb(29 32 25 / .5);
   transition: border-color .2s ease, background-color .2s ease, transform .18s cubic-bezier(.16, 1, .3, 1);
 }
-.grade span { color: var(--k-muted); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.grade span { color: var(--k-ink-2); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .grade:hover, .grade[data-hover] { border-color: var(--k-line-strong); background: var(--k-lime-soft); }
 .grade:active { transform: scale(.97); }
 .grade[data-pick] { background: var(--k-lime); border-color: var(--k-lime); }

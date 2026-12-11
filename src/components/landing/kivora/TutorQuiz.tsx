@@ -134,7 +134,7 @@ export default function TutorQuiz() {
       <div className={styles.meta}>
         <span className={styles.live}><i /> INGLÊS NA VIDA REAL</span>
         <span className={styles.count} aria-label={`Expressão ${index + 1} de ${examples.length}`}>
-          <span className={styles.roll}><span key={run}>0{index + 1}</span></span> / 0{examples.length}
+          <span className={styles.roll}><span key={run}>{index + 1}</span></span> de {examples.length}
         </span>
       </div>
       <div ref={stage} className={styles.stage}>

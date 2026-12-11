@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { Check, Play, X, Zap } from 'lucide-react'
+import { ArrowRight, Check, Play, X, Zap } from 'lucide-react'
 import BlitzCelebration from '../BlitzCelebration'
 import { landingTrack } from './landingTrack'
 import styles from './BlitzGame.module.css'
@@ -124,16 +124,19 @@ export default function BlitzGame() {
     <div ref={root} className={styles.game} data-stage={stage} onKeyDown={onKey}>
       <div className={styles.board}>
         <span className={styles.mode}><Zap size={15} strokeWidth={2.2} aria-hidden="true" />Blitz</span>
-        <ol className={styles.pips} aria-label={`Rodada ${Math.min(round + 1, rounds.length)} de ${rounds.length}`}>
-          {rounds.map((_, index) => (
-            <li key={index} data-state={history[index] === undefined
-              ? index === round && stage === 'play' ? 'now' : 'todo'
-              : history[index] ? 'right' : 'wrong'} />
-          ))}
-        </ol>
+        <div className={styles.progress}>
+          <span className={styles.roundLabel}>Rodada {Math.min(round + 1, rounds.length)} de {rounds.length}</span>
+          <ol className={styles.pips} aria-hidden="true">
+            {rounds.map((_, index) => (
+              <li key={index} data-state={history[index] === undefined
+                ? index === round && stage === 'play' ? 'now' : 'todo'
+                : history[index] ? 'right' : 'wrong'} />
+            ))}
+          </ol>
+        </div>
         <span className={styles.score} aria-label={`${points} pontos`}>
           <span key={points} className={points ? styles.bump : undefined}>{points}</span>
-          <small>pts</small>
+          <small aria-hidden="true">pts</small>
         </span>
       </div>
 
@@ -150,6 +153,13 @@ export default function BlitzGame() {
             <p className={styles.readyTitle}>Pronto pra rodada?</p>
             <p className={styles.readyText}>
               3 frases{calm ? '' : ', 10 segundos cada'}. Resposta rápida e acertos seguidos valem mais.
+            </p>
+            {/* A sample of what a round asks, so the card shows the game before it starts. */}
+            <p className={styles.readySample}>
+              <span className={styles.readySampleTag}>Exemplo</span>
+              <span lang="en" className={styles.readySampleEn}>See you soon</span>
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Até logo</span>
             </p>
             <button type="button" className={styles.play} onClick={start}>
               <span className={styles.playHalo} aria-hidden="true" />
@@ -188,7 +198,6 @@ export default function BlitzGame() {
                 )
               })}
             </div>
-            {outcome?.right && <span key={round} className={styles.gain} aria-hidden="true">+{outcome.gain}</span>}
             {outcome && outcome.pick === null && <span className={styles.timeUp} aria-hidden="true">Tempo!</span>}
           </div>
         )}
