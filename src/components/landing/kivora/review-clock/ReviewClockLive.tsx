@@ -301,6 +301,9 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
       const rect = box.current?.getBoundingClientRect()
       if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight) return
       event.preventDefault()
+      // Like a click, the answer takes the focus when it sits on another answer, so its ring doesn't stay lit there.
+      const focused = pills.current.findIndex(pill => pill != null && pill === document.activeElement)
+      if (focused >= 0 && focused !== index) pills.current[index]?.focus({ preventScroll: true })
       press(index, true)
     }
     window.addEventListener('keydown', onKey)
