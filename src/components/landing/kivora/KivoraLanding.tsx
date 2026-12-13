@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, MessagesSquare, MonitorSmartphone, PenLine, RotateCcw } from 'lucide-react'
 import JourneyMotion from '../JourneyMotion'
@@ -27,6 +28,9 @@ import DayCards from './DayCards'
 import Footer from './Footer'
 import RiseWords from './RiseWords'
 import LandingTracking from './LandingTracking'
+import FactIcon, { type FactIconKind } from './FactIcon'
+import LandingFlourishes from './LandingFlourishes'
+import DrawCheck from './DrawCheck'
 import styles from './KivoraLanding.module.css'
 import { FREE_FEATURES, PRO_FEATURES, PRO_PLAN } from '@/features/billing/lib/proPlan'
 
@@ -46,13 +50,13 @@ const faqs = [
   ['Funciona no celular?', 'Sim. Abra no navegador ou adicione a Kivora à tela inicial.'],
 ]
 
-const facts = [
-  { value: 'A1 → C2', label: 'seis níveis, do zero à fluência' },
-  { value: 'Voz e texto', label: 'conversas com o tutor de IA no Pro' },
-  { value: 'Revisão espaçada', label: 'cada palavra volta na hora certa' },
-  { value: 'Blitz', label: 'rodadas rápidas e ranking semanal' },
-  { value: 'Áudio', label: 'ouça cada frase antes de falar' },
-  { value: 'R$ 0', label: 'plano gratuito para começar' },
+const facts: { value: string; label: string; icon: FactIconKind }[] = [
+  { value: 'A1 → C2', label: 'seis níveis, do zero à fluência', icon: 'levels' },
+  { value: 'Voz e texto', label: 'conversas com o tutor de IA no Pro', icon: 'voice' },
+  { value: 'Revisão espaçada', label: 'cada palavra volta na hora certa', icon: 'review' },
+  { value: 'Blitz', label: 'rodadas rápidas e ranking semanal', icon: 'blitz' },
+  { value: 'Áudio', label: 'ouça cada frase antes de falar', icon: 'audio' },
+  { value: 'R$ 0', label: 'plano gratuito para começar', icon: 'free' },
 ]
 
 /** The one way in. Every signup button on the page reads the same and goes to the same place. */
@@ -100,8 +104,9 @@ function Proof() {
       <section className={styles.band} aria-labelledby="band-title">
         <h2 id="band-title">Tudo que você precisa pra destravar o inglês</h2>
         <ul className={styles.facts} data-facts>
-          {facts.map(fact => (
-            <li key={fact.value}>
+          {facts.map((fact, index) => (
+            <li key={fact.value} style={{ '--i': index } as CSSProperties}>
+              <FactIcon kind={fact.icon} />
               <strong>{fact.value}</strong>
               <span>{fact.label}</span>
             </li>
@@ -243,25 +248,25 @@ function Pricing() {
         <h2 data-reveal-lines id="pricing-title">Comece grátis. <em>Converse</em> no Pro.</h2>
         <p data-rise=".1">Estude todo dia sem pagar nada. Quando quiser praticar conversação, o Pro libera a IA.</p>
       </div>
-      <div className={styles.plans}>
-        <article className={styles.plan} data-plan="free" aria-labelledby="plan-free" data-rise=".05">
+      <div className={styles.plans} data-plans>
+        <article className={styles.plan} data-plan="free" aria-labelledby="plan-free">
           <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>kivora · grátis</span></div>
           <h3 id="plan-free">Grátis</h3>
           <p className={styles.planPrice}><span>R$ 0</span> para sempre</p>
           <p className={styles.planLead}>Tudo para estudar um pouco todo dia.</p>
           <ul className={styles.planList}>
-            {FREE_FEATURES.map(feature => <li key={feature}><Check size={16} strokeWidth={2.2} aria-hidden="true" />{feature}</li>)}
+            {FREE_FEATURES.map((feature, index) => <li key={feature} style={{ '--i': index } as CSSProperties}><DrawCheck />{feature}</li>)}
           </ul>
           <Cta at="pricing-free" />
         </article>
-        <article className={styles.plan} data-plan="pro" aria-labelledby="plan-pro" data-rise=".16">
+        <article className={styles.plan} data-plan="pro" aria-labelledby="plan-pro">
           <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>kivora · pro</span></div>
           <h3 id="plan-pro">Pro <span className={styles.chipTag}>Com IA</span></h3>
           <p className={styles.planPrice}><span>{PRO_PLAN.priceLabel}</span> {PRO_PLAN.periodLabel}</p>
           <p className={styles.planLead}>Tudo do grátis, mais:</p>
           <ul className={styles.planList}>
-            {PRO_FEATURES.map(feature => (
-              <li key={feature.title}><Check size={16} strokeWidth={2.2} aria-hidden="true" /><span><strong>{feature.title}.</strong> {feature.text}</span></li>
+            {PRO_FEATURES.map((feature, index) => (
+              <li key={feature.title} style={{ '--i': index } as CSSProperties}><DrawCheck /><span><strong>{feature.title}.</strong> {feature.text}</span></li>
             ))}
           </ul>
           <Link href="/pro" className={styles.cta} data-tone="light" data-magnetic data-cta="pricing-pro">
@@ -293,9 +298,9 @@ function FinalCall() {
       <div className={`${styles.finalInner} ${styles.finalWindow}`} data-final-window>
         <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /></div>
         <p className={styles.kicker}>Comece hoje</p>
-        <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en">hello</em> começa aqui.</h2>
+        <h2 data-reveal-lines id="final-title">Seu próximo <em lang="en" data-hello>{'hello'.split('').map((letter, index) => <span key={index} style={{ '--i': index } as CSSProperties}>{letter}</span>)}</em><i className={styles.helloCaret} aria-hidden="true" /> começa aqui.</h2>
         <p>Comece grátis com flashcards, trilhas, Blitz e acompanhamento do seu progresso.</p>
-        <div className={styles.finalActions}>
+        <div className={styles.finalActions} data-final-actions>
           <Cta at="final" />
           <Link href="/login" transitionTypes={['kivora-auth']} className={styles.ghost}>Já tenho conta</Link>
         </div>
@@ -332,6 +337,7 @@ export default function KivoraLanding({ fontClasses }: { fontClasses: string }) 
         </main>
         <Footer />
         <LandingMotion />
+        <LandingFlourishes />
         <HeaderMotion />
         <LandingTracking />
       </div>

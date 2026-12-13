@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import type React from 'react'
 import { Search } from 'lucide-react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, useGSAP, Flip } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import styles from './KivoraLanding.module.css'
 
@@ -15,7 +15,8 @@ const words = [
   { en: 'nearest', pt: 'mais próximo', due: 'Em 1 semana', tone: 'later' },
 ]
 
-/** A review queue that answers a typed question: the question types itself, then the words line up by when they come back. */
+/** A review queue that answers a typed question: the question types itself, the words line up, and then the word
+ *  you are about to forget jumps the queue to the top, where today's reviews start. */
 export default function MemoryCard() {
   const root = useRef<HTMLDivElement>(null)
   const lite = useLandingLite()
@@ -34,6 +35,27 @@ export default function MemoryCard() {
       // JS only types the question and flips one attribute.
       card.dataset.armed = 'true'
       typed.textContent = ''
+      // The urgent word starts third in line, so the queue can be seen sorting it to the top.
+      const list = card.querySelector<HTMLElement>('ul')!
+      const rows = () => Array.from(list.children) as HTMLElement[]
+      const urgent = list.firstElementChild as HTMLElement
+      list.insertBefore(urgent, list.children[3] ?? null)
+      rows().forEach((row, index) => row.style.setProperty('--i', String(index)))
+      let timer = 0
+      let jump: gsap.core.Timeline | null = null
+      const sort = () => {
+        const state = Flip.getState(rows())
+        rows().forEach(row => { row.style.transition = 'none' })
+        list.insertBefore(urgent, list.firstElementChild)
+        urgent.dataset.jump = ''
+        jump = gsap.timeline({ onComplete: () => {
+          rows().forEach(row => { row.style.transition = '' })
+          timer = window.setTimeout(() => { delete urgent.dataset.jump }, 900)
+        } })
+          .add(Flip.from(state, { duration: .95, ease: 'expo.inOut' }), 0)
+          .to(urgent, { scale: 1.05, rotation: -1.5, duration: .42, ease: 'power2.out' }, 0)
+          .to(urgent, { scale: 1, rotation: 0, duration: .8, ease: 'elastic.out(1, .55)' }, .5)
+      }
       const proxy = { chars: 0 }
       let shown = 0
       gsap.to(proxy, {
@@ -43,10 +65,24 @@ export default function MemoryCard() {
           const next = Math.round(proxy.chars)
           if (next !== shown) { shown = next; typed.textContent = ask.slice(0, next) }
         },
-        onComplete: () => { card.dataset.in = 'true' },
+        onComplete: () => {
+          card.dataset.in = 'true'
+          // The rows have settled (their entrance is a CSS transition of about a second), then the queue sorts itself.
+          timer = window.setTimeout(sort, 1250)
+        },
       })
       return () => {
+        window.clearTimeout(timer)
+        jump?.kill()
         typed.textContent = ask
+        list.insertBefore(urgent, list.firstElementChild)
+        delete urgent.dataset.jump
+        words.forEach((_, index) => {
+          const row = rows()[index]
+          row.style.removeProperty('transition')
+          row.style.setProperty('--i', String(index))
+          gsap.set(row, { clearProps: 'transform' })
+        })
         delete card.dataset.armed
         delete card.dataset.in
       }
