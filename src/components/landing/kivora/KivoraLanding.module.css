@@ -1022,7 +1022,8 @@
   .speaker { width: 42px; }
   .tile { position: relative; right: auto; bottom: auto; width: 74%; margin: -28px 0 0 auto; }
   .hero h1 { font-size: clamp(48px, 13vw, 96px); }
-  .statement p { white-space: normal; }
+  /* One line in the bubble on a phone: the line is about 9.1em wide with the bubble's padding. */
+  .statement p { white-space: normal; font-size: min(var(--k-h2), 8.4vw); }
   .reviewGrades { gap: 5px; }
   .reviewGrades button { padding: 8px 12px; font-size: 13px; }
   .facts { grid-template-columns: repeat(2, 1fr); }
@@ -1071,7 +1072,8 @@
 }
 .sayGhost { visibility: hidden; }
 .sayTyped { position: absolute; inset: .1em .42em .2em; white-space: inherit; text-align: left; }
-.sayCaret { display: inline-block; width: .055em; height: .82em; margin-left: .05em; vertical-align: -.05em; border-radius: 99px; background: var(--k-olive); opacity: 0; }
+/* The caret takes no room on the line (its margins cancel its width), so the typed copy wraps exactly like the invisible one. */
+.sayCaret { display: inline-block; width: .055em; height: .82em; margin-left: .05em; margin-right: -.105em; vertical-align: -.05em; border-radius: 99px; background: var(--k-olive); opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .statement[data-typing] .sayCaret { opacity: 1; animation: kivora-blink 1s steps(1) infinite; }
 }

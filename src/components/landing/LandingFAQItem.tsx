@@ -23,15 +23,18 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
         let expanded = details.open
         let moving = false
         // An opening answer rises into view line by line from behind a mask, while the + spins into an x (CSS).
+        // The lines rise on browser-run animations, so they keep the screen's full refresh rate on iPhone.
         let split: SplitText | null = null
-        let rise: gsap.core.Tween | null = null
-        const dropLines = () => { rise?.kill(); rise = null; split?.revert(); split = null }
+        let rise: Animation[] = []
+        const dropLines = () => { rise.forEach(line => line.cancel()); rise = []; split?.revert(); split = null }
         const riseLines = () => {
           dropLines()
           split = SplitText.create(text, { type: 'lines', mask: 'lines' })
-          rise = gsap.from(split.lines, {
-            yPercent: 105, duration: .75, ease: 'expo.out', stagger: .07, delay: .08, onComplete: dropLines,
-          })
+          rise = (split.lines as HTMLElement[]).map((line, index) => line.animate(
+            [{ transform: 'translate3d(0, 105%, 0)' }, { transform: 'none' }],
+            { duration: 750, delay: 80 + index * 70, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' },
+          ))
+          rise[rise.length - 1]?.finished.then(dropLines, () => {})
         }
 
         const settle = () => {

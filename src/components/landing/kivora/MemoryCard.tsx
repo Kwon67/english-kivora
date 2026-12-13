@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import type React from 'react'
 import { Search } from 'lucide-react'
-import { gsap, useGSAP, Flip } from '@/lib/gsap'
+import { gsap, useGSAP } from '@/lib/gsap'
 import { useLandingLite } from '../useLandingLite'
 import styles from './KivoraLanding.module.css'
 
@@ -42,19 +42,33 @@ export default function MemoryCard() {
       list.insertBefore(urgent, list.children[3] ?? null)
       rows().forEach((row, index) => row.style.setProperty('--i', String(index)))
       let timer = 0
-      let jump: gsap.core.Timeline | null = null
+      let jump: Animation[] = []
+      // The queue sorts on browser-run animations (a hand-made flip), so it keeps 120 Hz on iPhone while the page scrolls.
       const sort = () => {
-        const state = Flip.getState(rows())
+        const before = new Map(rows().map(row => [row, row.getBoundingClientRect().top]))
         rows().forEach(row => { row.style.transition = 'none' })
         list.insertBefore(urgent, list.firstElementChild)
         urgent.dataset.jump = ''
-        jump = gsap.timeline({ onComplete: () => {
+        jump = rows().flatMap(row => {
+          const dy = (before.get(row) ?? 0) - row.getBoundingClientRect().top
+          if (Math.abs(dy) < .5) return []
+          return [row.animate(
+            [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+            { duration: 950, easing: 'cubic-bezier(.87, 0, .13, 1)' },
+          )]
+        })
+        // The jumping word swells and tilts, then settles with a small spring (scale and rotate compose with the move).
+        jump.push(urgent.animate([
+          { scale: '1', rotate: '0deg' },
+          { scale: '1.05', rotate: '-1.5deg', offset: .32, easing: 'cubic-bezier(.3, 0, .2, 1)' },
+          { scale: '.99', rotate: '.6deg', offset: .62, easing: 'cubic-bezier(.4, 0, .3, 1)' },
+          { scale: '1.004', rotate: '-.2deg', offset: .82 },
+          { scale: '1', rotate: '0deg' },
+        ], { duration: 1300, easing: 'ease-out' }))
+        Promise.all(jump.map(move => move.finished)).then(() => {
           rows().forEach(row => { row.style.transition = '' })
-          timer = window.setTimeout(() => { delete urgent.dataset.jump }, 900)
-        } })
-          .add(Flip.from(state, { duration: .95, ease: 'expo.inOut' }), 0)
-          .to(urgent, { scale: 1.05, rotation: -1.5, duration: .42, ease: 'power2.out' }, 0)
-          .to(urgent, { scale: 1, rotation: 0, duration: .8, ease: 'elastic.out(1, .55)' }, .5)
+          timer = window.setTimeout(() => { delete urgent.dataset.jump }, 600)
+        }, () => {})
       }
       const proxy = { chars: 0 }
       let shown = 0
@@ -73,7 +87,7 @@ export default function MemoryCard() {
       })
       return () => {
         window.clearTimeout(timer)
-        jump?.kill()
+        jump.forEach(move => move.cancel())
         typed.textContent = ask
         list.insertBefore(urgent, list.firstElementChild)
         delete urgent.dataset.jump
@@ -81,7 +95,6 @@ export default function MemoryCard() {
           const row = rows()[index]
           row.style.removeProperty('transition')
           row.style.setProperty('--i', String(index))
-          gsap.set(row, { clearProps: 'transform' })
         })
         delete card.dataset.armed
         delete card.dataset.in
