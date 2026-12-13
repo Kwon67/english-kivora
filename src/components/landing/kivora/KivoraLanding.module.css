@@ -1083,7 +1083,7 @@
 }
 
 /* Fact icons on the dark band: dry line icons in lime, drawn in once the band arrives. */
-.facts li { justify-items: center; }
+.facts li { justify-items: center; align-content: start; }
 .factIcon { width: 30px; height: 30px; margin-bottom: 4px; overflow: visible; color: var(--k-lime); }
 .factIcon :is(path, circle) { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .factIcon [data-pop] { fill: currentColor; stroke: none; }
