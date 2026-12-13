@@ -65,7 +65,8 @@ html:has(.mobileMenu[open]) { overflow: hidden; }
 .faqItem summary::-webkit-details-marker { display: none; }
 .faqItem summary:hover { color: var(--landing-primary); }
 .faqItem svg { flex: none; color: var(--landing-primary); }
-.faqItem[open] svg { transform: rotate(45deg); }
+.faqItem[open] svg, .faqItem summary[aria-expanded="true"] svg { transform: rotate(225deg); }
+.faqItem summary[aria-expanded="false"] svg { transform: none; }
 .faqItem p { padding: 0 32px 20px 0; }
 .phraseCard {
   width: 100%; margin: 24px 0 16px; padding: clamp(16px, 2vw, 24px); background: var(--landing-surface);
@@ -98,7 +99,7 @@ html:has(.mobileMenu[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .page :is(.action, .navCta, .menuTrigger) { transition: background-color .18s ease; }
-  .faqItem svg { transition: transform .18s ease; }
+  .faqItem svg { transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
 }
 :global(html.kivora-landing-scroll::view-transition) { pointer-events: none; }
 body:has(.page) :global(.pwa-notice) { position: sticky; margin: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto; }

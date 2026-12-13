@@ -3,7 +3,7 @@
 import { useLandingLite } from './useLandingLite'
 import { playLandingSound } from './landingSound'
 import { useRef, useState } from 'react'
-import { ArrowRight, Check, Lightbulb, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, Check, Lightbulb, RotateCcw, SpellCheck, X } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
 import styles from './LandingPractice.module.css'
@@ -31,7 +31,7 @@ export default function GrammarPreview() {
   }, { scope: root, dependencies: [index, confirmed, lite], revertOnUpdate: true })
 
   return <div ref={root} className={styles.exercise}>
-    <div className={styles.sessionTop}><span>PRÁTICA DE GRAMÁTICA</span><span>{index + 1} / {questions.length}</span></div>
+    <div className={styles.sessionTop}><span className={styles.sessionTitle}><SpellCheck size={16} strokeWidth={1.7} aria-hidden="true" />PRÁTICA DE GRAMÁTICA</span></div>
     <div className={styles.progress} role="progressbar" aria-label="Exemplos de gramática" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index + (confirmed && correct ? 1 : 0)}><span style={{ transform: `scaleX(${(index + (confirmed && correct ? 1 : 0)) / questions.length})` }} /></div>
     <div data-exercise-question><p className={styles.instruction}>Escolha a opção correta.</p><p className={styles.question} lang="en">{question.before} <span className={styles.questionBlank}>{selected || '\u00a0'}</span> {question.after}</p><p className={styles.translation}>{question.translation}</p></div>
     <div className={styles.options} aria-label="Alternativas" lang="en">{question.choices.map((option, i) => <button ref={i === 0 ? firstOption : undefined} key={option} className={styles.option} aria-pressed={selected === option} disabled={confirmed} data-result={confirmed ? option === question.answer ? 'correct' : option === selected ? 'wrong' : 'muted' : undefined} onClick={() => setSelected(option)}><span>{option}</span>{confirmed

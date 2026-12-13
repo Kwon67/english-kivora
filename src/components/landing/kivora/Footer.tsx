@@ -61,11 +61,11 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
       const pick = (query: string) => Array.from(footer.querySelectorAll<HTMLElement>(query))
       const cleanups = [
         cssEnter(pick('[data-footer-rise]'), {
-          from: 'translate3d(0, 46px, 0)', opacity: 0, duration: 1.1, ease: easeOutExpo, stagger: .08,
+          from: 'translate3d(0, 46px, 0)', duration: 1.1, ease: easeOutExpo, stagger: .08,
           trigger: footer, start: 'top 85%',
         }),
         cssEnter(pick('[data-footer-col]'), {
-          from: 'translate3d(0, 28px, 0)', opacity: 0, duration: .9, ease: easeOutCubic, stagger: .07, delay: .25,
+          from: 'translate3d(0, 28px, 0)', duration: .9, ease: easeOutCubic, stagger: .07, delay: .25,
           trigger: footer, start: 'top 85%',
         }),
         cssEnter(pick('[data-giant-letter]'), {

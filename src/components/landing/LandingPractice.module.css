@@ -10,6 +10,8 @@
 .labPanel p { font-size: 15px; }
 .exercise { display: grid; gap: 16px; }
 .sessionTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sessionTitle { display: inline-flex; align-items: center; gap: 8px; }
+.sessionTitle svg { flex: none; color: var(--landing-primary, currentColor); }
 .sessionTop, .exampleLabel, .demoNote, .gradeLabel { font-size: 13px; color: var(--landing-text-muted); }
 .sessionTop, .exampleLabel { font-weight: 550; }
 .progress { width: 100%; height: 3px; background: var(--landing-divider); }
