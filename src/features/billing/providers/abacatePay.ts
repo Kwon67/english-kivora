@@ -4,6 +4,8 @@ import { createHash, randomUUID } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getNextBillingPeriod } from '@/features/billing/lib/billingCycle'
 import { PRO_PLAN } from '@/features/billing/lib/proPlan'
+import { entitlementIsActive } from '@/features/billing/lib/proAccess'
+import { recordSecurityEvent } from '@/features/security/lib/security'
 import { verifyAbacateHmac } from './abacateSignature'
 
 const ABACATE_API_URL = 'https://api.abacatepay.com/v2'
@@ -301,6 +303,37 @@ async function grantPro(input: {
 }) {
   const admin = createAdminClient()
   if (!admin) throw new Error('SUPABASE_SERVICE_ROLE_KEY ausente')
+
+  // A second subscription for someone who is already Pro (two tabs, two payments) would charge
+  // twice a month and replace the link to the first one, which then could never be cancelled
+  // from the site. Keep the first, stop the second at Abacate Pay, and flag it for a refund.
+  const [{ data: existingLink }, { data: existingEntitlement }] = await Promise.all([
+    admin.from('billing_provider_links').select('provider_subscription_id')
+      .eq('provider', 'abacatepay').eq('user_id', input.userId).maybeSingle(),
+    admin.from('pro_entitlements').select('status,current_period_end,grace_period_ends_at,revoked_at,metadata')
+      .eq('user_id', input.userId).maybeSingle(),
+  ])
+  const linkedId = existingLink?.provider_subscription_id
+  if (linkedId && linkedId !== input.subscription.id && existingEntitlement && entitlementIsActive(existingEntitlement)) {
+    try {
+      await cancelAbacateSubscription(input.subscription.id)
+    } catch (error) {
+      console.error('AbacatePay duplicate subscription cancel failed', error)
+    }
+    await recordSecurityEvent({
+      eventType: 'billing_duplicate_subscription',
+      severity: 'high',
+      actorUserId: input.userId,
+      route: '/api/webhooks/abacatepay',
+      metadata: { provider: 'abacatepay', kept: linkedId, cancelled: input.subscription.id, checkoutId: input.checkoutId },
+    })
+    if (input.checkoutId) {
+      await admin.from('billing_checkout_sessions').update({ status: 'cancelled', updated_at: new Date().toISOString() })
+        .eq('provider', 'abacatepay').eq('provider_checkout_id', input.checkoutId)
+    }
+    return { applied: false, reason: 'duplicate_subscription' }
+  }
+
   const currentPeriodEnd = getNextBillingPeriod(input.paidAt, PRO_PLAN.cycle)
   if (!currentPeriodEnd) throw new Error('Período de cobrança inválido')
 
@@ -316,7 +349,7 @@ async function grantPro(input: {
     p_current_period_end: currentPeriodEnd,
     p_grace_period_ends_at: null,
     p_source_reference_hash: sha256(`abacatepay:${input.subscription.id}`),
-    p_metadata: { devMode: input.subscription.devMode, plan: PRO_PLAN.productExternalId, cancelAtPeriodEnd: false },
+    p_metadata: { devMode: input.subscription.devMode, plan: PRO_PLAN.productExternalId, cancelAtPeriodEnd: false, moneyReturned: false },
   })
   if (error) throw new Error(error.message || 'Billing event transaction failed')
   return data
@@ -469,22 +502,47 @@ export async function applyAbacateWebhook(rawBody: string) {
   if (!link) return { applied: false, reason: 'subscription_not_linked' }
 
   const { data: entitlement, error: entitlementError } = await admin.from('pro_entitlements')
-    .select('status,revoked_at,current_period_end,metadata')
+    .select('status,revoked_at,current_period_end,grace_period_ends_at,metadata')
     .eq('user_id', link.user_id)
     .eq('source', 'abacatepay')
     .maybeSingle()
   if (entitlementError) throw new Error('Billing entitlement lookup failed')
-  if (!entitlement || entitlement.revoked_at || !['active', 'trialing', 'past_due'].includes(entitlement.status)) {
-    return { applied: false, reason: 'subscription_not_active' }
+  if (!entitlement) return { applied: false, reason: 'subscription_not_active' }
+  const lapsed = Boolean(entitlement.revoked_at) || !['active', 'trialing', 'past_due'].includes(entitlement.status)
+  if (lapsed) {
+    // A renewal that Abacate Pay charged after the grace period ran out still paid for a month:
+    // give that month back, unless this subscription's money was refunded or disputed before.
+    if (eventType !== 'subscription.renewed' || !subscriptionId) {
+      return { applied: false, reason: 'subscription_not_active' }
+    }
+    const { data: moneyBack, error: moneyBackError } = await admin.from('billing_events')
+      .select('event_id')
+      .eq('provider', 'abacatepay')
+      .eq('provider_subscription_id', subscriptionId)
+      .in('event_type', ['checkout.refunded', 'checkout.disputed', 'checkout.lost'])
+      .limit(1)
+    if (moneyBackError) throw new Error('Billing history lookup failed')
+    const lapsedMetadata = isRecord(entitlement.metadata) ? entitlement.metadata : {}
+    if ((moneyBack && moneyBack.length > 0) || lapsedMetadata.moneyReturned === true) {
+      return { applied: false, reason: 'subscription_refunded' }
+    }
   }
 
   // A cancellation the customer asked for keeps the month already paid. One for a failed
   // payment, a refund or a dispute ends access now.
   const previousMetadata = isRecord(entitlement.metadata) ? entitlement.metadata : {}
+  const paidMonthLeft = Boolean(
+    entitlement.current_period_end && new Date(entitlement.current_period_end).getTime() > Date.now(),
+  )
   const cancelAtPeriodEnd = eventType === 'subscription.cancelled' &&
     entitlement.status !== 'past_due' &&
-    (cancelPolicyNextCycle || previousMetadata.cancelAtPeriodEnd === true)
+    (cancelPolicyNextCycle || previousMetadata.cancelAtPeriodEnd === true || paidMonthLeft)
   if (cancelAtPeriodEnd) entitlementStatus = null
+
+  // Repeated payment retries must not push the grace period forward each time.
+  if (eventType === 'subscription.payment_failed' && entitlement.status === 'past_due' && entitlement.grace_period_ends_at) {
+    gracePeriodEnd = entitlement.grace_period_ends_at
+  }
 
   const sourceReference = subscriptionId || checkoutId
   const sourceReferenceHash = sourceReference ? sha256(`abacatepay:${sourceReference}`) : null
@@ -505,6 +563,7 @@ export async function applyAbacateWebhook(rawBody: string) {
     retryNumber: typeof data.retryNumber === 'number' ? data.retryNumber : null,
     cancelledDueTo: stringField(subscription, 'cancelledDueTo'),
     ...(cancelAtPeriodEnd ? { cancelAtPeriodEnd: true } : {}),
+    ...(['checkout.refunded', 'checkout.disputed', 'checkout.lost'].includes(eventType) ? { moneyReturned: true } : {}),
   }
 
   const { data: result, error } = await (admin as unknown as BillingEventRpc).rpc(
@@ -525,6 +584,16 @@ export async function applyAbacateWebhook(rawBody: string) {
     },
   )
   if (error) throw new Error(error.message || 'Billing event transaction failed')
+
+  // Money given back (refund, chargeback): access ends, and the subscription must not charge again.
+  const moneyReturned = ['checkout.refunded', 'checkout.disputed', 'checkout.lost'].includes(eventType)
+  if (moneyReturned && subscriptionId && isRecord(result) && result.duplicate !== true) {
+    try {
+      await cancelAbacateSubscription(subscriptionId)
+    } catch (error) {
+      if (!isAbacateNotFound(error)) console.error('AbacatePay cancel after refund failed', error)
+    }
+  }
 
   // Cancelled by the customer for the next cycle: keep the month they paid for, then stop.
   if (cancelAtPeriodEnd && isRecord(result) && result.duplicate !== true) {

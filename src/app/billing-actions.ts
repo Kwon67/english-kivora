@@ -44,19 +44,22 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
       const metadata = entitlement.metadata && typeof entitlement.metadata === 'object' && !Array.isArray(entitlement.metadata)
         ? entitlement.metadata as Record<string, unknown>
         : {}
-      await admin.from('pro_entitlements').update({
+      const { error: keepError } = await admin.from('pro_entitlements').update({
         grace_period_ends_at: periodEnd,
         metadata: { ...metadata, cancelAtPeriodEnd: true },
         updated_at: now,
       }).eq('user_id', user.id)
+      // Abacate Pay already stopped the charges; its cancellation webhook keeps the paid month too.
+      if (keepError) console.error('Pro cancellation saved at Abacate Pay but not locally', keepError)
     } else {
-      await admin.from('pro_entitlements').update({
+      const { error: endError } = await admin.from('pro_entitlements').update({
         status: 'canceled',
         revoked_at: now,
         downgraded_at: now,
         grace_period_ends_at: null,
         updated_at: now,
       }).eq('user_id', user.id)
+      if (endError) console.error('Pro cancellation saved at Abacate Pay but not locally', endError)
     }
     await recordSecurityEvent({
       eventType: 'billing_subscription_cancelled',
@@ -70,7 +73,7 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
     return { ok: true }
   } catch (error) {
     console.error('AbacatePay cancellation failed', error)
-    return { ok: false, error: 'Não foi possível cancelar a assinatura agora.' }
+    return { ok: false, error: 'Não foi possível cancelar agora, e sua assinatura segue como estava. Tente de novo em instantes.' }
   }
 }
 
@@ -100,7 +103,7 @@ export async function startProCheckoutAction(): Promise<StartCheckoutState> {
   }
 
   const limit = await consumeRateLimit('billing_checkout_user', user.id, 6, 60 * 60)
-  if (!limit.allowed) return { error: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.' }
+  if (!limit.allowed) return { error: 'Muitas tentativas seguidas. Nada foi cobrado. Aguarde um pouco e tente de novo.' }
 
   let checkoutUrl: string
   try {
@@ -108,7 +111,7 @@ export async function startProCheckoutAction(): Promise<StartCheckoutState> {
     checkoutUrl = checkout.url
   } catch (error) {
     console.error('AbacatePay checkout failed', error)
-    return { error: 'Não foi possível abrir o pagamento agora. Tente de novo em instantes.' }
+    return { error: 'Não foi possível abrir o pagamento agora. Nada foi cobrado. Tente de novo em instantes.' }
   }
   redirect(checkoutUrl)
 }
