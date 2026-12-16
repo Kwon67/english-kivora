@@ -40,6 +40,13 @@ export class AbacateApiError extends Error {
   }
 }
 
+/** Abacate Pay answers a missing record with 404, or with 400 and a "not found" message. */
+export function isAbacateNotFound(error: unknown) {
+  if (!(error instanceof AbacateApiError)) return false
+  if (error.status === 404) return true
+  return error.status === 400 && /not found|não encontrad/i.test(error.message)
+}
+
 function isRecord(value: unknown): value is JsonRecord {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }
@@ -148,7 +155,7 @@ async function resolveProProduct(): Promise<string> {
   try {
     product = await abacateRequest('/products/get', { query: { externalId: PRO_PLAN.productExternalId } })
   } catch (error) {
-    if (!(error instanceof AbacateApiError) || error.status !== 404) throw error
+    if (!isAbacateNotFound(error)) throw error
   }
   if (!product) {
     product = await abacateRequest('/products/create', {
@@ -357,7 +364,7 @@ export async function reconcileProCheckouts(userId: string): Promise<{ granted: 
         query: { checkoutId: session.provider_checkout_id },
       }))
     } catch (error) {
-      if (!(error instanceof AbacateApiError) || error.status !== 404) console.error('AbacatePay reconcile failed', error)
+      if (!isAbacateNotFound(error)) console.error('AbacatePay reconcile failed', error)
       continue
     }
     for (const candidate of candidates) {

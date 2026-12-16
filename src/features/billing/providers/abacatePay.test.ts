@@ -230,3 +230,14 @@ describe('verifyAbacateWebhook', () => {
     expect(verifyAbacateWebhook(body, null, signature)).toBe(false)
   })
 })
+
+describe('isAbacateNotFound', () => {
+  it('treats a 404 and a 400 "Product not found" as missing, and nothing else', async () => {
+    const { AbacateApiError, isAbacateNotFound } = await import('./abacatePay')
+    expect(isAbacateNotFound(new AbacateApiError('whatever', 404))).toBe(true)
+    expect(isAbacateNotFound(new AbacateApiError('Product not found', 400))).toBe(true)
+    expect(isAbacateNotFound(new AbacateApiError('Invalid price', 400))).toBe(false)
+    expect(isAbacateNotFound(new AbacateApiError('Product not found', 401))).toBe(false)
+    expect(isAbacateNotFound(new Error('Product not found'))).toBe(false)
+  })
+})
