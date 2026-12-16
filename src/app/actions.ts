@@ -4,7 +4,6 @@ import { randomUUID } from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
-import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/config'
 import {
   buildAssignmentStatus,
   getAssignmentDeadline,
@@ -38,7 +37,6 @@ import { resolveLoginEmail } from '@/features/auth/lib/resolveLoginEmail'
 import { SIGNUP_MIN_PASSWORD_LENGTH } from '@/features/auth/lib/signupValidation'
 import { isPasswordPwned, PWNED_PASSWORD_MESSAGE } from '@/features/auth/lib/pwnedPassword'
 import {
-  getAdminSecret,
   getStandardAuthError,
   getClientIp,
   getSecurityBlock,
@@ -91,12 +89,6 @@ export type GamificationResult = {
   questsCompleted: string[]
 }
 
-// Shared secret used to authenticate server-to-edge-function calls.
-// The Edge Function checks x-admin-secret and uses its own service role for DB ops.
-function getInternalAdminSecret() {
-  return getAdminSecret()
-}
-
 function isAssignmentsStatusCheckError(error: unknown) {
   return Boolean(
     error &&
@@ -107,28 +99,55 @@ function isAssignmentsStatusCheckError(error: unknown) {
   )
 }
 
+/**
+ * Creates or removes a member account here on the server, with the service role key that only
+ * the server holds. This used to go through a Supabase Edge Function protected by a shared secret
+ * in a request header; doing it here removes that secret and that public endpoint altogether.
+ * Callers have already checked that the person asking is an admin.
+ */
 async function callAdminManageUser(
   payload: { action: 'create'; username: string; password: string } | { action: 'delete'; userId: string }
 ): Promise<ActionResult> {
-  const res = await fetch(
-    `${supabaseUrl}/functions/v1/admin-manage-user`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-admin-secret': getInternalAdminSecret(),
-        apikey: supabaseAnonKey,
-      },
-      body: JSON.stringify(payload),
+  const admin = createAdminClient()
+  if (!admin) return { success: false, error: 'Serviço administrativo indisponível.' }
+
+  if (payload.action === 'create') {
+    const username = payload.username.toLowerCase()
+    const email = `${username}@kivora.com`
+    const { data: existing, error: lookupError } = await admin
+      .from('profiles').select('id').eq('username', username).maybeSingle()
+    if (lookupError) return { success: false, error: 'Não foi possível conferir o nome de usuário.' }
+    if (existing) return { success: false, error: 'Nome de usuário já existe' }
+
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email,
+      password: payload.password,
+      email_confirm: true,
+      user_metadata: { username },
+    })
+    if (createError || !created?.user) {
+      return { success: false, error: createError?.message || 'Não foi possível criar a conta.' }
     }
-  )
-
-  const json = await res.json().catch(() => ({ error: 'Resposta inválida da função administrativa' }))
-
-  if (!res.ok || json.error) {
-    return { success: false, error: json.error || 'Falha na função administrativa' }
+    // New accounts are always members; the role never comes from anything the browser sends.
+    const { error: profileError } = await admin.from('profiles').upsert(
+      { id: created.user.id, email, username, role: 'member' },
+      { onConflict: 'id' },
+    )
+    if (profileError) {
+      await admin.auth.admin.deleteUser(created.user.id)
+      return { success: false, error: 'Não foi possível criar o perfil do membro.' }
+    }
+    return { success: true }
   }
 
+  // Checked again here, with the service role, right before the account is removed.
+  const { data: target, error: targetError } = await admin
+    .from('profiles').select('role').eq('id', payload.userId).maybeSingle()
+  if (targetError || !target) return { success: false, error: 'Não foi possível confirmar o membro.' }
+  if (target.role === 'admin') return { success: false, error: 'Não é possível remover um administrador' }
+
+  const { error: deleteError } = await admin.auth.admin.deleteUser(payload.userId)
+  if (deleteError) return { success: false, error: deleteError.message || 'Não foi possível remover o membro.' }
   return { success: true }
 }
 
