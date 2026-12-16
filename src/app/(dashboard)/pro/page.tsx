@@ -37,14 +37,15 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
   let access = await getProAccess(user.id)
   let paymentPending = false
 
-  // Back from the payment page: ask Abacate Pay, from here, whether this person's checkout was paid.
-  if (returning && !access.pro) {
+  // Ask Abacate Pay whether a recent checkout of this person was paid: on the way back from the
+  // payment page, and also on any later visit, for someone who closed the tab before coming back.
+  if (!access.pro) {
     const result = await reconcileProCheckouts(user.id).catch(error => {
       console.error('Pro checkout reconcile failed', error)
       return { granted: false, pending: true }
     })
     if (result.granted) access = { pro: true, via: 'subscription' }
-    paymentPending = !result.granted && result.pending
+    paymentPending = returning && !result.granted && result.pending
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
@@ -65,6 +66,9 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
                 ? `Você cancelou a renovação. O Pro continua liberado${renewal ? ` até ${renewal}` : ' até o fim do mês pago'}.`
                 : `O tutor de IA e o Blitz com IA estão liberados.${renewal ? ` A próxima cobrança de ${PRO_PLAN.priceLabel} é em ${renewal}.` : ''}`}
           </p>
+          {access.via === 'subscription' ? (
+            <Link href="/settings#subscription" className="gm-link gm-pro-manage">Gerenciar assinatura</Link>
+          ) : null}
         </header>
         <section aria-labelledby="pro-open">
           <div className="gm-section-head"><h2 id="pro-open">Comece por aqui</h2></div>
@@ -83,11 +87,6 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
             ))}
           </ul>
         </section>
-        {access.via === 'subscription' ? (
-          <nav className="gm-foot" aria-label="Assinatura">
-            <Link href="/settings#subscription" className="gm-link">Gerenciar assinatura</Link>
-          </nav>
-        ) : null}
       </div>
     )
   }
