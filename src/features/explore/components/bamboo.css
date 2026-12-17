@@ -1,16 +1,10 @@
 /*
- * Explorar do membro: o bambu de níveis (BambooLevels.tsx).
+ * O bambu de níveis no fim da página inicial (BambooLevels.tsx).
  *
  * Cores chapadas, sem degradê. O bambu apagado usa os tons de papel e linha do app; o verde usa o oliva e o lima da
  * marca. Só transform e opacidade se movem, e tudo parte do estado final do servidor (as animações usam `both`, então
  * o primeiro quadro já é o de partida e nada pisca).
  */
-.kb-page {
-  display: grid;
-  place-items: center;
-  min-height: calc(100svh - 180px);
-}
-
 .kb {
   margin: 0;
   width: 100%;
@@ -20,16 +14,15 @@
 
 .kb-svg {
   display: block;
-  height: clamp(460px, calc(100svh - 210px), 860px);
+  height: clamp(420px, 66svh, 620px);
   width: auto;
   max-width: 100%;
   overflow: visible;
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 1023px) {
-  .kb-page { min-height: calc(100svh - 210px); }
-  .kb-svg { height: clamp(440px, calc(100svh - 230px), 760px); }
+@media (max-width: 47.99rem) {
+  .kb-svg { height: clamp(380px, 58svh, 520px); }
 }
 
 /* Apagado ------------------------------------------------------------------------------------------------------ */
@@ -68,18 +61,21 @@
 .kb-sprig { transform-box: view-box; }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Armado e ainda fora da tela: o verde espera escondido para crescer quando aparecer. */
+  [data-armed]:not([data-play]) :is(.kb-green, .kb-labels) { opacity: 0; }
+
   /* Cada gomo cresce de baixo para cima, devagar no começo e no fim, como quem empurra. */
-  .kb-grow {
+  [data-play] .kb-grow {
     animation: kb-grow var(--kb-dur, .46s) cubic-bezier(.45, .05, .3, 1) var(--kb-delay, 0s) both;
     will-change: transform;
   }
   /* O nó fecha com uma mola curta. */
-  .kb-pop { animation: kb-pop .55s cubic-bezier(.34, 1.56, .64, 1) var(--kb-delay, 0s) both; }
+  [data-play] .kb-pop { animation: kb-pop .55s cubic-bezier(.34, 1.56, .64, 1) var(--kb-delay, 0s) both; }
   /* O ramo e as folhas abrem girando do caule para fora. */
-  .kb-unfurl { animation: kb-unfurl .9s cubic-bezier(.34, 1.4, .64, 1) var(--kb-delay, 0s) both; }
-  .kb-label { animation: kb-label .6s cubic-bezier(.16, 1, .3, 1) var(--kb-delay, 0s) both; }
-  .kb-label--current { animation-name: kb-label-current; animation-duration: .8s; }
-  .kb-ground { animation: kb-fade .6s ease-out both; }
+  [data-play] .kb-unfurl { animation: kb-unfurl .9s cubic-bezier(.34, 1.4, .64, 1) var(--kb-delay, 0s) both; }
+  [data-play] .kb-label { animation: kb-label .6s cubic-bezier(.16, 1, .3, 1) var(--kb-delay, 0s) both; }
+  [data-play] .kb-label--current { animation-name: kb-label-current; animation-duration: .8s; }
+  [data-play] .kb-ground { animation: kb-fade .6s ease-out both; }
 
   /* Ao passar o dedo ou o mouse, as folhas balançam como ao vento. */
   .kb-sprig { transition: transform .9s cubic-bezier(.34, 1.56, .64, 1); }
@@ -90,7 +86,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kb-green, .kb-labels { animation: kb-fade .3s ease-out both; }
+  [data-play] :is(.kb-green, .kb-labels) { animation: kb-fade .3s ease-out both; }
 }
 
 @keyframes kb-grow { from { transform: scaleY(0); } }

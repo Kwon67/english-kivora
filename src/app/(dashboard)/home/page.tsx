@@ -47,6 +47,9 @@ import { logger } from '@/lib/logger'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
+import BambooLevels from '@/features/explore/components/BambooLevels'
+import BambooReveal from '@/features/explore/components/BambooReveal'
+import { getBambooProgress } from '@/features/explore/lib/bambooProgress'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -228,6 +231,14 @@ export default async function HomePage({
     currentLevel: curriculumState.currentLevel,
   })
   const pathPercent = percent(path.doneCount, path.totalCount)
+  // O bambu usa exatamente o mesmo nível e as mesmas lições do topo da página. Se a leitura das provas
+  // não respondeu a tempo, ele não aparece, para nunca mostrar um nível que não é o do membro.
+  const bamboo = curriculumState === FALLBACK_CURRICULUM ? null : getBambooProgress({
+    currentLevel: path.currentLevel,
+    passedLevels: curriculumState.passed,
+    doneCount: path.doneCount,
+    totalCount: path.totalCount,
+  })
   const cefrPercent = cefrProfile.assessing ? 0 : Math.max(0, Math.min(100, Math.round(cefrProfile.progressToNext ?? 0)))
 
   const activity = toActivityMap(studyDays)
@@ -398,6 +409,19 @@ export default async function HomePage({
           ))}
         </nav>
       </section>
+
+      {bamboo ? (
+        <section className="gc-card kh-bamboo" data-kh-block aria-labelledby="kh-bamboo-title">
+          <div className="kh-bamboo-text">
+            <div className="gm-section-head">
+              <h2 id="kh-bamboo-title">Seu bambu</h2>
+              <span className="gm-head-meta">{bamboo.complete ? 'Topo' : `Nível ${bamboo.currentLevel}`}</span>
+            </div>
+            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. No topo, você já usa o inglês no dia a dia.</p>
+          </div>
+          <BambooReveal><BambooLevels progress={bamboo} /></BambooReveal>
+        </section>
+      ) : null}
     </HomeMotion>
   )
 }
