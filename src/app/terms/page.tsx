@@ -28,6 +28,11 @@ const terms = [
       'Recursos gratuitos e pagos podem variar conforme o plano. Assinaturas podem ser canceladas conforme as opções disponíveis na conta.',
   },
   {
+    title: 'Arrependimento e reembolso',
+    description:
+      'Na primeira assinatura do Kivora Pro, você pode desistir em até 7 dias da compra e recebe de volta o valor pago, sem precisar explicar o motivo. Basta cancelar em Configurações e pedir o reembolso pelo nosso contato. Depois desses 7 dias, e nas renovações mensais, o cancelamento interrompe as próximas cobranças e o Pro segue liberado até o fim do mês já pago, sem devolução proporcional. O reembolso é feito pelo Abacate Pay, no mesmo cartão usado na compra.',
+  },
+  {
     title: 'Conteúdo e IA',
     description:
       'As respostas geradas por IA ajudam na prática e correção, mas devem ser usadas como apoio ao estudo, não como avaliação oficial de proficiência.',
