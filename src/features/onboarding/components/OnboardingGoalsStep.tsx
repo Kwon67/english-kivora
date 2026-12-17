@@ -1,6 +1,20 @@
 'use client'
 
-import { Loader2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Clapperboard,
+  GraduationCap,
+  Loader2,
+  MessagesSquare,
+  Plane,
+  Sprout,
+  Gauge,
+  type LucideIcon,
+} from 'lucide-react'
+import { CEFR_LEVEL_LABELS } from '@/features/cefr/lib/cefrLevels'
 import {
   STUDY_EXPERIENCE_OPTIONS,
   type StudyExperience,
@@ -12,20 +26,34 @@ import {
   type OnboardingInterestId,
 } from '@/features/onboarding/lib/onboardingInterests'
 import {
-  onboardingActionRow,
   onboardingGoalLabelClass,
   onboardingGoalOptionClass,
   onboardingInterestChip,
   onboardingPrimaryButton,
-  onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
 import OnboardingShell from './OnboardingShell'
+import type { PlacementOutcome } from './OnboardingPlacementStep'
+
+const INTEREST_ICONS: Record<OnboardingInterestId, LucideIcon> = {
+  travel: Plane,
+  work: Briefcase,
+  grammar: BookOpen,
+  conversation: MessagesSquare,
+  exam: GraduationCap,
+  culture: Clapperboard,
+}
+
+const GOAL_PACE: Record<OnboardingDailyGoalMinutes, string> = {
+  5: 'Leve',
+  10: 'Equilibrado',
+  15: 'Intenso',
+}
 
 type OnboardingGoalsStepProps = {
   selectedInterests: OnboardingInterestId[]
   dailyGoalMinutes: OnboardingDailyGoalMinutes
   studyExperience: StudyExperience | null
-  placementLabel?: string | null
+  placement?: PlacementOutcome | null
   skippedLevelTest?: boolean
   loading: boolean
   error?: string
@@ -40,7 +68,7 @@ export default function OnboardingGoalsStep({
   selectedInterests,
   dailyGoalMinutes,
   studyExperience,
-  placementLabel,
+  placement,
   skippedLevelTest = false,
   loading,
   error,
@@ -52,42 +80,34 @@ export default function OnboardingGoalsStep({
 }: OnboardingGoalsStepProps) {
   const canContinue = selectedInterests.length > 0
 
+  const levelNote = placement ? (
+    <p className="gm-ob-meta">
+      <Gauge size={15} strokeWidth={1.75} aria-hidden />
+      Seu nível: <strong>{placement.displayLabel}</strong> · {CEFR_LEVEL_LABELS[placement.level]}
+    </p>
+  ) : skippedLevelTest ? (
+    <p className="gm-ob-meta" data-testid="onboarding-level-suggestion-banner">
+      <Sprout size={15} strokeWidth={1.75} aria-hidden />
+      Você começa no <strong>A1</strong> · Iniciante
+    </p>
+  ) : null
+
   return (
     <OnboardingShell
       step={4}
       totalSteps={5}
-      title="Personalize sua rotina"
-      subtitle="Escolha temas que você quer praticar e uma meta diária realista."
+      title="Monte sua rotina"
+      subtitle="Escolha o que quer praticar e quanto tempo tem por dia. Dá pra mudar tudo depois, no seu perfil."
+      aside={levelNote}
     >
       <div className="gm-ob-step" data-testid="onboarding-goals-step">
-        {placementLabel ? (
-          <div className="gm-ob-note">
-            <p className="gm-prompt-label">
-              Nível estimado pelo teste
-            </p>
-            <p className="gm-ob-level">{placementLabel}</p>
-          </div>
-        ) : skippedLevelTest ? (
-          <div
-            className="gm-ob-note"
-            data-testid="onboarding-level-suggestion-banner"
-          >
-            <p className="gm-prompt-label">
-              Nível ainda não avaliado
-            </p>
-            <p className="gm-ob-text">
-              Sugerimos começar pelo <strong>Básico (A2)</strong>{' '}
-              até você fazer o teste adaptativo.
-            </p>
-          </div>
-        ) : null}
-
-        <fieldset className="gm-ob-fieldset">
-          <legend>Interesses</legend>
-          <p className="gm-ob-hint">Selecione um ou mais temas.</p>
+        <fieldset className="gm-ob-fieldset" data-ob-item>
+          <legend>O que você quer praticar?</legend>
+          <p className="gm-ob-hint">Escolha um ou mais temas.</p>
           <div className="gm-ob-chips">
             {ONBOARDING_INTEREST_OPTIONS.map((option) => {
               const selected = selectedInterests.includes(option.id)
+              const Icon = INTEREST_ICONS[option.id]
               return (
                 <button
                   key={option.id}
@@ -98,6 +118,7 @@ export default function OnboardingGoalsStep({
                   className={onboardingInterestChip(selected)}
                   data-testid={`onboarding-interest-${option.id}`}
                 >
+                  <Icon size={16} strokeWidth={1.75} aria-hidden />
                   {option.label}
                 </button>
               )
@@ -105,12 +126,10 @@ export default function OnboardingGoalsStep({
           </div>
         </fieldset>
 
-        <fieldset className="gm-ob-fieldset">
-          <legend>Meta diária</legend>
-          <p className="gm-ob-hint">
-            Tempo médio que você quer dedicar por dia.
-          </p>
-          <div className="gm-ob-goals">
+        <fieldset className="gm-ob-fieldset" data-ob-item>
+          <legend>Quanto tempo por dia?</legend>
+          <p className="gm-ob-hint">Pouco todo dia rende mais que muito de vez em quando.</p>
+          <div className="gm-ob-goals" data-elastic-pill>
             {ONBOARDING_DAILY_GOALS.map((minutes) => {
               const selected = dailyGoalMinutes === minutes
               return (
@@ -121,20 +140,23 @@ export default function OnboardingGoalsStep({
                   aria-pressed={selected}
                   onClick={() => onSelectGoal(minutes)}
                   className={onboardingGoalOptionClass(selected)}
+                  data-testid={`onboarding-goal-${minutes}`}
                 >
-                  <span className={onboardingGoalLabelClass}>{minutes} min</span>
+                  <span className={onboardingGoalLabelClass}>
+                    {minutes}
+                    <small>min</small>
+                  </span>
+                  <span className="gm-ob-goal-pace">{GOAL_PACE[minutes]}</span>
                 </button>
               )
             })}
           </div>
         </fieldset>
 
-        <fieldset className="gm-ob-fieldset">
-          <legend>Experiência de estudo (opcional)</legend>
-          <p className="gm-ob-hint">
-            Informe há quanto tempo estuda inglês.
-          </p>
-          <div className="gm-ob-chips">
+        <fieldset className="gm-ob-fieldset" data-ob-item>
+          <legend>Há quanto tempo você estuda inglês?</legend>
+          <p className="gm-ob-hint">Opcional. Ajuda a gente a sugerir o ritmo, não muda o seu nível.</p>
+          <div className="gm-ob-segmented" data-elastic-pill>
             {STUDY_EXPERIENCE_OPTIONS.map((option) => {
               const selected = studyExperience === option.id
               return (
@@ -146,7 +168,6 @@ export default function OnboardingGoalsStep({
                   onClick={() =>
                     onSelectStudyExperience(selected ? null : option.id)
                   }
-                  className={onboardingInterestChip(selected)}
                   data-testid={`onboarding-goals-study-${option.id}`}
                 >
                   {option.label}
@@ -157,7 +178,14 @@ export default function OnboardingGoalsStep({
         </fieldset>
 
         {error && <p role="alert" className="gm-alert">{error}</p>}
-        <div className={onboardingActionRow}>
+        {loading ? (
+          <p className="gm-ob-status" aria-live="polite">
+            <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
+            Escolhendo seu primeiro pack...
+          </p>
+        ) : null}
+
+        <div className="gm-ob-actions gm-ob-actions--dock" data-ob-item>
           <button
             type="button"
             disabled={loading || !canContinue}
@@ -166,23 +194,18 @@ export default function OnboardingGoalsStep({
             data-testid="onboarding-goals-continue"
           >
             Continuar
+            <ArrowRight size={17} aria-hidden />
           </button>
           <button
             type="button"
             disabled={loading}
             onClick={onBack}
-            className={onboardingSecondaryButton}
+            className="gm-back"
           >
+            <ArrowLeft size={16} aria-hidden />
             Voltar
           </button>
         </div>
-
-        {loading ? (
-          <p className="gm-ob-status" aria-live="polite">
-            <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
-            Salvando...
-          </p>
-        ) : null}
       </div>
     </OnboardingShell>
   )

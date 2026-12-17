@@ -41,7 +41,7 @@ export default function OnboardingWelcomeBanner({
       <h2 className={`mt-4 ${homeSectionTitleClass}`}>Sua rotina está pronta</h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-secondary sm:text-base">
         {levelSource === 'skipped'
-          ? `Meta diária de ${dailyGoalMinutes} minutos. Você pulou o teste — sugerimos começar pelo Básico (A2) até avaliar seu nível.`
+          ? `Meta diária de ${dailyGoalMinutes} minutos. Você começa no Iniciante (A1), do zero. Quando quiser, o teste rápido mostra se dá pra subir.`
           : `Meta diária de ${dailyGoalMinutes} minutos e nível ajustado. Comece pela primeira sessão para ganhar ritmo.`}
       </p>
 
@@ -56,7 +56,7 @@ export default function OnboardingWelcomeBanner({
             data-testid="onboarding-skipped-level-pill"
           >
             <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">Nível não avaliado · sugestão A2</span>
+            <span className="truncate">Começando no A1</span>
           </span>
         ) : null}
         {showPlacementConfidence ? (
