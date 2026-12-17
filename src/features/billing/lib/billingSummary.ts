@@ -10,15 +10,17 @@ export type BillingSummary = {
   gracePeriodEndsAt: string | null
   canCancel: boolean
   cancelAtPeriodEnd: boolean
+  /** A Stripe customer exists: the portal can change the card, show invoices, cancel or resume. */
+  canManage: boolean
 }
 
 export async function getBillingSummary(userId: string, role: string | null): Promise<BillingSummary> {
   if (role === 'admin') {
-    return { access: 'admin', status: 'active', currentPeriodEnd: null, gracePeriodEndsAt: null, canCancel: false, cancelAtPeriodEnd: false }
+    return { access: 'admin', status: 'active', currentPeriodEnd: null, gracePeriodEndsAt: null, canCancel: false, cancelAtPeriodEnd: false, canManage: false }
   }
 
   const admin = createAdminClient()
-  if (!admin) return { access: 'free', status: null, currentPeriodEnd: null, gracePeriodEndsAt: null, canCancel: false, cancelAtPeriodEnd: false }
+  if (!admin) return { access: 'free', status: null, currentPeriodEnd: null, gracePeriodEndsAt: null, canCancel: false, cancelAtPeriodEnd: false, canManage: false }
 
   const [{ data: entitlement }, { data: link }] = await Promise.all([
     admin.from('pro_entitlements')
@@ -26,7 +28,7 @@ export async function getBillingSummary(userId: string, role: string | null): Pr
       .eq('user_id', userId)
       .maybeSingle(),
     admin.from('billing_provider_links')
-      .select('provider_subscription_id')
+      .select('provider_subscription_id,provider_customer_id')
       .eq('provider', 'stripe')
       .eq('user_id', userId)
       .maybeSingle(),
@@ -45,5 +47,6 @@ export async function getBillingSummary(userId: string, role: string | null): Pr
     gracePeriodEndsAt: entitlement?.grace_period_ends_at || null,
     canCancel: pro && !cancelAtPeriodEnd && Boolean(link?.provider_subscription_id),
     cancelAtPeriodEnd: pro && cancelAtPeriodEnd,
+    canManage: Boolean(link?.provider_customer_id),
   }
 }

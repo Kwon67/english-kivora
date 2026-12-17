@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, CreditCard, Loader2 } from 'lucide-react'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { cancelProSubscriptionAction } from '@/app/billing-actions'
+import { cancelProSubscriptionAction, openBillingPortalAction } from '@/app/billing-actions'
 import type { BillingSummary } from '@/features/billing/lib/billingSummary'
 import { notify } from '@/lib/toast'
 
@@ -17,6 +17,8 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
   const [cancelPending, setCancelPending] = useState(false)
   const [cancelError, setCancelError] = useState('')
   const [confirmingCancel, setConfirmingCancel] = useState(false)
+  const [portalPending, setPortalPending] = useState(false)
+  const [portalError, setPortalError] = useState('')
   const isAdmin = summary.access === 'admin'
   const isPro = summary.access === 'pro'
 
@@ -36,6 +38,15 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
     }
     notify.success('Assinatura cancelada. Nada mais será cobrado.')
     window.location.reload()
+  }
+
+  // Stripe's own page: change the card, see invoices, cancel or resume. A redirect means it opened.
+  async function openPortal() {
+    setPortalPending(true)
+    setPortalError('')
+    const result = await openBillingPortalAction()
+    setPortalPending(false)
+    if (result?.error) setPortalError(result.error)
   }
 
   const planName = isAdmin ? 'Acesso administrativo integral' : isPro ? 'Plano Pro' : 'Plano Free'
@@ -60,6 +71,21 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
         {!isAdmin && !isPro ? (
           <Link href="/pro" className="gm-link">Conhecer o Pro <ArrowRight size={15} aria-hidden="true" /></Link>
         ) : null}
+
+        {!isAdmin && summary.canManage ? (
+          <button
+            type="button"
+            disabled={portalPending}
+            onClick={openPortal}
+            className="gm-link"
+          >
+            {portalPending
+              ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              : <CreditCard size={15} aria-hidden="true" />}
+            Trocar cartão e ver faturas
+          </button>
+        ) : null}
+        {portalError && <p className="gm-feedback" data-state="error" role="alert">{portalError}</p>}
 
         {!isAdmin && isPro && summary.canCancel ? (
           <button

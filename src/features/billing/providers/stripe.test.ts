@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type Stripe from 'stripe'
 
-const { createAdminClient, maybeSingle, rpc, update, insert, subscriptions, charges, sessions } = vi.hoisted(() => ({
+const { createAdminClient, maybeSingle, rpc, update, insert, subscriptions, charges, sessions, portal } = vi.hoisted(() => ({
   createAdminClient: vi.fn(),
   maybeSingle: vi.fn(),
   rpc: vi.fn(),
@@ -10,6 +10,10 @@ const { createAdminClient, maybeSingle, rpc, update, insert, subscriptions, char
   subscriptions: { retrieve: vi.fn(), cancel: vi.fn(), update: vi.fn() },
   charges: { retrieve: vi.fn() },
   sessions: { create: vi.fn(), retrieve: vi.fn() },
+  portal: {
+    configurations: { list: vi.fn(), create: vi.fn() },
+    sessions: { create: vi.fn() },
+  },
 }))
 
 vi.mock('server-only', () => ({}))
@@ -21,14 +25,14 @@ vi.mock('stripe', async importOriginal => {
   class FakeStripe extends Real {
     constructor(key: string, config?: Stripe.StripeConfig) {
       super(key, config)
-      Object.assign(this, { subscriptions, charges, checkout: { sessions } })
+      Object.assign(this, { subscriptions, charges, checkout: { sessions }, billingPortal: portal })
     }
   }
   return { default: FakeStripe }
 })
 
 import RealStripe from 'stripe'
-import { applyStripeWebhook, verifyStripeWebhook, verifySubscription } from './stripe'
+import { applyStripeWebhook, createBillingPortalSession, isStripePortalUrl, verifyStripeWebhook, verifySubscription } from './stripe'
 
 const PERIOD_END = 1_799_000_000 // a date in 2027
 
@@ -72,7 +76,7 @@ let historyRows: unknown[] = []
 beforeEach(() => {
   vi.stubEnv('STRIPE_SECRET_KEY', 'sk_live_unit_test_key')
   vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_unit_test_secret')
-  for (const fn of [subscriptions.retrieve, subscriptions.cancel, subscriptions.update, charges.retrieve, sessions.create, sessions.retrieve]) fn.mockReset()
+  for (const fn of [subscriptions.retrieve, subscriptions.cancel, subscriptions.update, charges.retrieve, sessions.create, sessions.retrieve, portal.configurations.list, portal.configurations.create, portal.sessions.create]) fn.mockReset()
   maybeSingle.mockReset().mockResolvedValue({ data: null, error: null })
   rpc.mockReset().mockResolvedValue({ data: { applied: true }, error: null })
   insert.mockReset().mockResolvedValue({ error: null })
@@ -295,5 +299,39 @@ describe('verifyStripeWebhook', () => {
   it('fails closed without a configured secret', () => {
     vi.stubEnv('STRIPE_WEBHOOK_SECRET', '')
     expect(verifyStripeWebhook(body, sign(body))).toBeNull()
+  })
+})
+
+describe('customer portal (change card, invoices, cancel)', () => {
+  it('opens nothing for an account with no Stripe customer', async () => {
+    maybeSingle.mockResolvedValueOnce({ data: null, error: null })
+    await expect(createBillingPortalSession({ userId: 'member-1', returnUrl: 'https://kivoraenglish.com.br/settings' })).resolves.toBeNull()
+    expect(portal.sessions.create).not.toHaveBeenCalled()
+  })
+
+  it('creates the portal once with only card, invoices and end-of-month cancel, then opens it', async () => {
+    maybeSingle.mockResolvedValue({ data: { provider_customer_id: 'cus_001' }, error: null })
+    portal.configurations.list.mockResolvedValue({ data: [] })
+    portal.configurations.create.mockResolvedValueOnce({ id: 'bpc_1' })
+    portal.sessions.create.mockResolvedValue({ url: 'https://billing.stripe.com/p/session/test_1', livemode: true })
+
+    const url = await createBillingPortalSession({ userId: 'member-1', returnUrl: 'https://kivoraenglish.com.br/settings' })
+    expect(url).toBe('https://billing.stripe.com/p/session/test_1')
+    const features = portal.configurations.create.mock.calls[0][0].features
+    expect(features.subscription_update.enabled).toBe(false)
+    expect(features.subscription_cancel).toMatchObject({ enabled: true, mode: 'at_period_end' })
+    expect(features.payment_method_update.enabled).toBe(true)
+    expect(portal.sessions.create).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_001', configuration: 'bpc_1' }))
+
+    // Second open reuses the same portal settings.
+    await createBillingPortalSession({ userId: 'member-1', returnUrl: 'https://kivoraenglish.com.br/settings' })
+    expect(portal.configurations.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a portal link that is not Stripe\'s own page', async () => {
+    expect(isStripePortalUrl('https://billing.stripe.com/p/session/x')).toBe(true)
+    expect(isStripePortalUrl('https://billing.stripe.com.evil.example/p')).toBe(false)
+    expect(isStripePortalUrl('http://billing.stripe.com/p')).toBe(false)
+    expect(isStripePortalUrl(null)).toBe(false)
   })
 })

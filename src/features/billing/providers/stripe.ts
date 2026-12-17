@@ -235,6 +235,79 @@ export async function createProCheckout({ userId, email, siteUrl }: { userId: st
 }
 
 // ---------------------------------------------------------------------------
+// Customer portal (change card, see invoices, cancel or resume)
+// ---------------------------------------------------------------------------
+
+export function isStripePortalUrl(value: string | null) {
+  if (!value) return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === 'billing.stripe.com'
+  } catch {
+    return false
+  }
+}
+
+let portalConfigPromise: { mode: Mode; promise: Promise<string> } | null = null
+
+/**
+ * The portal shows only what the plan allows: change the card, see invoices, and cancel at the
+ * end of the paid month. No plan switch, no quantity change. Created once by the site, so Bruce
+ * has nothing to set up in the dashboard.
+ */
+async function resolvePortalConfiguration(mode: Mode): Promise<string> {
+  const existing = await stripe().billingPortal.configurations.list({ active: true, limit: 100 })
+  const ours = existing.data.find(config => config.metadata?.kivora === 'pro-portal-v1')
+  if (ours) return ours.id
+  const created = await stripe().billingPortal.configurations.create({
+    business_profile: { headline: 'Kivora English: sua assinatura Pro' },
+    features: {
+      payment_method_update: { enabled: true },
+      invoice_history: { enabled: true },
+      customer_update: { enabled: false },
+      subscription_cancel: { enabled: true, mode: 'at_period_end', proration_behavior: 'none' },
+      subscription_update: { enabled: false },
+    },
+    metadata: { kivora: 'pro-portal-v1' },
+  }, { idempotencyKey: `kivora-portal:pro-portal-v1:${mode}` })
+  return created.id
+}
+
+function ensurePortalConfiguration(mode: Mode) {
+  if (!portalConfigPromise || portalConfigPromise.mode !== mode) {
+    const promise = resolvePortalConfiguration(mode).catch(error => {
+      portalConfigPromise = null
+      throw error
+    })
+    portalConfigPromise = { mode, promise }
+  }
+  return portalConfigPromise.promise
+}
+
+/** Opens Stripe's own page where this user manages the subscription. Only for a customer this server linked. */
+export async function createBillingPortalSession({ userId, returnUrl }: { userId: string; returnUrl: string }) {
+  const mode = requireMode()
+  const admin = createAdminClient()
+  if (!admin) throw new Error('SUPABASE_SERVICE_ROLE_KEY ausente')
+  const { data: link } = await admin.from('billing_provider_links').select('provider_customer_id')
+    .eq('provider', 'stripe').eq('user_id', userId).maybeSingle()
+  const customerId = link?.provider_customer_id
+  if (!customerId) return null
+
+  const configuration = await ensurePortalConfiguration(mode)
+  const session = await stripe().billingPortal.sessions.create({
+    customer: customerId,
+    configuration,
+    return_url: returnUrl,
+    locale: 'pt-BR',
+  })
+  if (!isStripePortalUrl(session.url) || session.livemode !== (mode === 'live')) {
+    throw new Error('O portal criado não confere.')
+  }
+  return session.url
+}
+
+// ---------------------------------------------------------------------------
 // Payment proof
 // ---------------------------------------------------------------------------
 

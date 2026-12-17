@@ -22,7 +22,7 @@ function buildContentSecurityPolicy(landingScenes = false) {
     landingScenes ? "worker-src 'self' blob:" : "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://checkout.stripe.com",
+    "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
     "manifest-src 'self'",
     "frame-ancestors 'none'",
     ...(isProd ? ['upgrade-insecure-requests'] : []),

@@ -6,6 +6,7 @@ import {
   billingIsConfigured,
   cancelStripeSubscription,
   cancelStripeSubscriptionAtPeriodEnd,
+  createBillingPortalSession,
   createProCheckout,
 } from '@/features/billing/providers/stripe'
 import { getProAccess } from '@/features/billing/lib/proGate'
@@ -118,4 +119,27 @@ export async function startProCheckoutAction(): Promise<StartCheckoutState> {
     return { error: 'Não foi possível abrir o pagamento agora. Nada foi cobrado. Tente de novo em instantes.' }
   }
   redirect(checkoutUrl)
+}
+
+export type OpenPortalState = { error: string | null }
+
+/** Opens Stripe's page to change the card, see invoices, or cancel or resume the subscription. */
+export async function openBillingPortalAction(): Promise<OpenPortalState> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/settings')
+  if (!billingIsConfigured()) return { error: 'O gerenciamento da assinatura não está disponível agora.' }
+
+  const limit = await consumeRateLimit('billing_portal_user', user.id, 10, 60 * 60)
+  if (!limit.allowed) return { error: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.' }
+
+  let portalUrl: string | null
+  try {
+    portalUrl = await createBillingPortalSession({ userId: user.id, returnUrl: `${billingSiteUrl()}/settings#subscription` })
+  } catch (error) {
+    console.error('Stripe billing portal failed', error)
+    return { error: 'Não foi possível abrir a página da assinatura agora. Tente de novo em instantes.' }
+  }
+  if (!portalUrl) return { error: 'Não encontramos uma assinatura paga nesta conta.' }
+  redirect(portalUrl)
 }
