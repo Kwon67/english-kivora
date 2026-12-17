@@ -64,7 +64,7 @@ export default function DashboardOverview({ username, level, estimatedLevel, com
     </div>
 
     <section aria-labelledby="practice-title">
-      <div className="gm-section-head"><h2 id="practice-title">Mude o ritmo</h2><Link href="/explore" className="gm-link">Todas as lições</Link></div>
+      <div className="gm-section-head"><h2 id="practice-title">Mude o ritmo</h2><Link href="/explore" className="gm-link">Explorar</Link></div>
       <nav className="gc-modes" aria-label="Outros jeitos de praticar">
         {modes.map(mode => <Link key={mode.href} href={mode.href} className="gc-mode" data-badge={mode.badge}>
           <span className="gc-mode-icon" aria-hidden="true"><mode.icon size={19} strokeWidth={1.7} /></span>

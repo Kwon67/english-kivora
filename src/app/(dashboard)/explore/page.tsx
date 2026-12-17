@@ -9,7 +9,11 @@ import { getNextLearnerLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate } from '@/features/learning/lib/levelGate'
 import { getRoutinePackIds } from '@/features/study/lib/routineAssignments'
 import { getAppDateString } from '@/lib/timezone'
+import { buildLearningPath, summarizePackProgress } from '@/features/study/lib/learningPath'
+import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { getBambooProgress } from '@/features/explore/lib/bambooProgress'
 import SkillTree from './SkillTree'
+import BambooLevels from './BambooLevels'
 
 type PackRow = {
   id: string
@@ -21,10 +25,47 @@ type PackRow = {
   curriculum_position: number | null
 }
 
-export default async function ExplorePage() {
+export default async function ExplorePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  // `?como=membro`: o admin confere o bambu exatamente como o membro vê (com o progresso do próprio admin).
+  const { como } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  const isAdmin = profile?.role === 'admin'
+
+  // O membro vê só o bambu: quanto de verde ele já tem, do A1 ao C2. O catálogo é coisa do admin.
+  if (!isAdmin || como === 'membro') {
+    const [curriculum, { data: memberPacks }, { data: memberAssignments }] = await Promise.all([
+      getCurriculumState(user.id),
+      supabase.from('packs').select('id,name,description,level,category,curriculum_position,created_at').eq('is_public', true),
+      supabase.from('assignments').select('id,pack_id,status,assigned_date,created_at').eq('user_id', user.id),
+    ])
+    const path = buildLearningPath({
+      packs: memberPacks || [],
+      progress: summarizePackProgress(memberAssignments || [], isAssignmentCompleted),
+      passedLevels: curriculum.passed,
+      currentLevel: curriculum.currentLevel,
+    })
+    const progress = getBambooProgress({
+      currentLevel: curriculum.currentLevel,
+      passedLevels: curriculum.passed,
+      doneCount: path.doneCount,
+      totalCount: path.totalCount,
+    })
+
+    return (
+      <div className="gm kb-page" data-granola="explore" data-own-motion>
+        <h1 className="sr-only">Explorar</h1>
+        <BambooLevels progress={progress} />
+      </div>
+    )
+  }
 
   const { data: packs, error: packsError } = await supabase
     .from('packs')

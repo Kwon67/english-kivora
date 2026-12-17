@@ -174,6 +174,27 @@ function toCardSignal(review: ReviewRow, nowMs: number): CardSignal {
   }
 }
 
+function positionOf(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : Number.POSITIVE_INFINITY
+}
+
+/** Ordem do curso para frases novas: lição (pack) primeiro, depois a frase dentro dela. */
+export function compareCurriculumOrder(a: CardRow | undefined, b: CardRow | undefined): number {
+  if (!a || !b) return 0
+  const packA = a.packs as { curriculum_position?: unknown; created_at?: unknown } | null | undefined
+  const packB = b.packs as { curriculum_position?: unknown; created_at?: unknown } | null | undefined
+  const byPack = positionOf(packA?.curriculum_position) - positionOf(packB?.curriculum_position)
+  if (byPack !== 0 && !Number.isNaN(byPack)) return byPack
+  if (a.pack_id !== b.pack_id) {
+    const byPackDate = String(packA?.created_at ?? '').localeCompare(String(packB?.created_at ?? ''))
+    if (byPackDate !== 0) return byPackDate
+    return a.pack_id.localeCompare(b.pack_id)
+  }
+  const byCard = positionOf(a.curriculum_position) - positionOf(b.curriculum_position)
+  if (byCard !== 0 && !Number.isNaN(byCard)) return byCard
+  return String(a.created_at).localeCompare(String(b.created_at))
+}
+
 function toNewCardSignal(card: CardRow, nowMs: number): CardSignal {
   const packLevel = (card.packs as { level?: string | null } | null)?.level ?? null
   void nowMs
@@ -259,11 +280,11 @@ export async function getReviewQueueForUser(
       ? ((await Promise.all([
           supabase
             .from('card_reviews')
-            .select('id,card_id,pack_id,review_date,next_review_date,interval_days,ease_factor,repetitions,learning_step,lapses,quality,total_reviews,first_reviewed_at,cards(id,created_at,english_phrase,portuguese_translation,pack_id,audio_url),packs(*)')
+            .select('id,card_id,pack_id,review_date,next_review_date,interval_days,ease_factor,repetitions,learning_step,lapses,quality,total_reviews,first_reviewed_at,cards(id,created_at,english_phrase,portuguese_translation,pack_id,audio_url,curriculum_position),packs(*)')
             .eq('user_id', userId),
           supabase
             .from('cards')
-            .select('id,created_at,english_phrase,portuguese_translation,pack_id,audio_url,packs(*)')
+            .select('id,created_at,english_phrase,portuguese_translation,pack_id,audio_url,curriculum_position,packs(*)')
             .in('pack_id', eligiblePackIds)
             .order('created_at', { ascending: true }),
         ])) as [
@@ -273,7 +294,7 @@ export async function getReviewQueueForUser(
       : [
           (await supabase
             .from('card_reviews')
-            .select('id,card_id,pack_id,review_date,next_review_date,interval_days,ease_factor,repetitions,learning_step,lapses,quality,total_reviews,first_reviewed_at,cards(id,created_at,english_phrase,portuguese_translation,pack_id,audio_url),packs(*)')
+            .select('id,card_id,pack_id,review_date,next_review_date,interval_days,ease_factor,repetitions,learning_step,lapses,quality,total_reviews,first_reviewed_at,cards(id,created_at,english_phrase,portuguese_translation,pack_id,audio_url,curriculum_position),packs(*)')
             .eq('user_id', userId)) as {
             data: Record<string, unknown>[] | null
             error: { message: string } | null
@@ -340,9 +361,16 @@ export async function getReviewQueueForUser(
     newCardsPool.map((card) => toNewCardSignal(card, nowMs)),
     { userLevel: options?.userLevel ?? null, mode: 'review' }
   )
-  // Before placement or at A1, exhaust easier material first; keep the scored ordering within a band.
-  if (!options?.userLevel || options.userLevel === 'A1') rankedNew.sort((a, b) => getCefrLevelWeight(normalizePackLevel(a.signal.packLevel)) - getCefrLevelWeight(normalizePackLevel(b.signal.packLevel)))
   const newByCard = new Map(newCardsPool.map((card) => [card.id, card]))
+  // Antes do teste de nível ou no A1, quem está começando segue o curso na ordem: primeiro o nível
+  // mais fácil, depois a lição (pack) na ordem do currículo e, dentro dela, frase por frase.
+  if (!options?.userLevel || options.userLevel === 'A1') {
+    rankedNew.sort((a, b) => {
+      const byLevel = getCefrLevelWeight(normalizePackLevel(a.signal.packLevel)) - getCefrLevelWeight(normalizePackLevel(b.signal.packLevel))
+      if (byLevel !== 0) return byLevel
+      return compareCurriculumOrder(newByCard.get(a.signal.cardId), newByCard.get(b.signal.cardId))
+    })
+  }
   const newCards = rankedNew
     .slice(0, Math.min(availableNewCardsToday, availableNewCardSlots))
     .map((item) => newByCard.get(item.signal.cardId))

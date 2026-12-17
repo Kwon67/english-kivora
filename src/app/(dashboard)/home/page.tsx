@@ -386,7 +386,7 @@ export default async function HomePage({
       </details>
 
       <section aria-labelledby="kh-modes-title" data-kh-block>
-        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Todas as lições</Link></div>
+        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
         <nav className="gc-modes" aria-label="Outros jeitos de praticar">
           {modes.map(mode => (
             <Link key={mode.href} href={mode.href} prefetch={false} className="gc-mode" data-badge={mode.badge}>

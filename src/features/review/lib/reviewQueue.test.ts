@@ -384,3 +384,17 @@ describe('início e reaprendizagem', () => {
     expect((await getReviewQueueSummaryForUser(db, 'user-1')).dueToday).toBe(1)
   })
 })
+
+describe('compareCurriculumOrder', () => {
+  it('segue a lição na ordem do curso e, dentro dela, frase por frase', async () => {
+    const { compareCurriculumOrder } = await import('./reviewQueue')
+    const greet = { curriculum_position: 1, created_at: '2026-01-02' }
+    const intro = { curriculum_position: 2, created_at: '2026-01-01' }
+    const cards = [
+      { id: 'c', pack_id: 'intro', created_at: '2026-01-01', curriculum_position: 1, packs: intro },
+      { id: 'b', pack_id: 'greet', created_at: '2026-01-03', curriculum_position: 2, packs: greet },
+      { id: 'a', pack_id: 'greet', created_at: '2026-01-05', curriculum_position: 1, packs: greet },
+    ]
+    expect([...cards].sort(compareCurriculumOrder).map((card) => card.id)).toEqual(['a', 'b', 'c'])
+  })
+})
