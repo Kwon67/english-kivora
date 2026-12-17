@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   Zap,
 } from 'lucide-react'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
 import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
@@ -223,7 +223,7 @@ export default async function HomePage({
       ),
       withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
       withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-      withTimeout(getUserCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
+      withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
         level: null,
         levelName: 'Em avaliação',
         confidence: 0,

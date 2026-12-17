@@ -13,7 +13,7 @@ import RadarSkillsChart from '@/features/review/components/RadarSkillsChart'
 import { SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
 import HistoryFocusAreaSection from '@/features/review/components/HistoryFocusAreaSection'
 import { getB2LearningPath } from '@/features/cefr/lib/b2Progress'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import ProgressReportPanel from './ProgressReportPanel'
 import { buildProgressReport } from '@/features/review/lib/progressReport'
 import Link from 'next/link'
@@ -67,7 +67,7 @@ export default async function HistoryPage({
         console.error('History study evidence query failed', error)
         return null
       }),
-      getUserCefrProfile(supabase, user.id, user.user_metadata),
+      getLearnerCefrProfile(supabase, user.id, user.user_metadata),
       getB2LearningPath(supabase, user.id),
       // Queries próprias do relatório, de propósito: a consulta acima não traz card_id (necessário
       // para colapsar frases repetidas) e o log de partidas dela é limitado a 50 e filtrável por

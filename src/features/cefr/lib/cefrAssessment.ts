@@ -313,3 +313,24 @@ export async function setManualCefrLevel(
 
   await syncUserMetadataLevel(userId, level, 'manual')
 }
+
+/**
+ * O nível que o membro vê e recebe é o nível do curso: todo mundo começa no A1 e só sobe passando
+ * na prova do nível. O estimador continua medindo, mas não pode mostrar nem entregar um nível acima
+ * do curso (ele chegou a mostrar B1 para quem estava no A1). Abaixo do curso também não: quem já
+ * passou na prova está naquele nível.
+ */
+export function alignProfileToCurriculum(profile: UserCefrProfile, curriculumLevel: LearnerCefrLevel): UserCefrProfile {
+  if (profile.level === curriculumLevel) return { ...profile, assessing: false }
+  const nextLevel = getNextLearnerLevel(curriculumLevel)
+  return {
+    ...profile,
+    level: curriculumLevel,
+    levelName: getCefrLevelLabel(curriculumLevel),
+    assessing: false,
+    nextLevel,
+    progressToNext: nextLevel ? 0 : null,
+    didLevelDrop: false,
+    previousLevel: null,
+  }
+}

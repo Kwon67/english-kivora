@@ -3,7 +3,7 @@ import { after } from 'next/server'
 import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
 import { redirect } from 'next/navigation'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { buildReviewSessionPayload, buildTargetedReviewSessionPayload } from '@/features/review/lib/reviewSession'
 import { createClient } from '@/lib/supabase/server'
 import { withTimeout } from '@/lib/withTimeout'
@@ -111,7 +111,7 @@ export default async function ReviewPage({
         user.id,
         targetedCardIds
       )
-    : getUserCefrProfile(supabase, user.id, user.user_metadata).then((perfil) =>
+    : getLearnerCefrProfile(supabase, user.id, user.user_metadata).then((perfil) =>
         buildReviewSessionPayload(
           supabase as unknown as Parameters<typeof buildReviewSessionPayload>[0],
           user.id,

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { Suspense, type CSSProperties } from 'react'
 import { redirect } from 'next/navigation'
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, MessageCircle, RotateCcw, Sprout, Zap } from 'lucide-react'
-import { getUserCefrProfile, type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
 import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
@@ -156,7 +157,7 @@ export default async function HomePage({
     withTimeout(getReviewQueueSummaryForUser(supabase as unknown as Parameters<typeof getReviewQueueSummaryForUser>[0], user.id), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(() => EMPTY_REVIEW_STATS),
     withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
     withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-    withTimeout(getUserCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
+    withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
     withTimeout(getCurriculumState(user.id), QUERY_TIMEOUT_MS, FALLBACK_CURRICULUM).catch(() => FALLBACK_CURRICULUM),
     withTimeout(Promise.resolve(supabase.from('packs').select('id,name,description,level,category,curriculum_position,created_at').eq('is_public', true))
       .then(({ data }) => (data || []) as CurriculumPackRow[]), QUERY_TIMEOUT_MS, [] as CurriculumPackRow[]).catch(() => [] as CurriculumPackRow[]),

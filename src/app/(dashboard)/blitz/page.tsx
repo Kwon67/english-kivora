@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import BlitzLanding from '@/features/blitz/components/BlitzLanding'
 import BlitzShell from '@/features/blitz/components/BlitzShell'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { isBlitzTableReady } from '@/features/blitz/lib/blitzTable'
 import { getUserBlitzBest, getWeeklyBlitzLeaderboard } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { createClient } from '@/lib/supabase/server'
@@ -29,7 +29,7 @@ export default async function BlitzPage() {
     getUserBlitzBest(supabase, user.id),
     getWeeklyBlitzLeaderboard(supabase, windowStartIso, 5),
     isBlitzTableReady(supabase),
-    getUserCefrProfile(supabase, user.id, user.user_metadata),
+    getLearnerCefrProfile(supabase, user.id, user.user_metadata),
     getBlitzAiRateStatus(),
     getProAccess(user.id),
   ])
