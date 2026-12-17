@@ -272,7 +272,7 @@ function Pricing() {
           <Link href="/pro" className={styles.cta} data-tone="light" data-magnetic data-cta="pricing-pro">
             Assinar o Pro<ArrowUpRight size={18} strokeWidth={1.9} aria-hidden="true" />
           </Link>
-          <p className={styles.planNote}>Pagamento pelo Abacate Pay. O Kivora não vê nem guarda seu cartão. Cancele quando quiser.</p>
+          <p className={styles.planNote}>Pagamento pela Stripe. O Kivora não vê nem guarda seu cartão. Cancele quando quiser.</p>
         </article>
       </div>
     </section>

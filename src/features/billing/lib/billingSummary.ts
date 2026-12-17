@@ -27,7 +27,7 @@ export async function getBillingSummary(userId: string, role: string | null): Pr
       .maybeSingle(),
     admin.from('billing_provider_links')
       .select('provider_subscription_id')
-      .eq('provider', 'abacatepay')
+      .eq('provider', 'stripe')
       .eq('user_id', userId)
       .maybeSingle(),
   ])
