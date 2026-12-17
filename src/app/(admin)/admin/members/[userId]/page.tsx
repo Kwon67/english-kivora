@@ -8,7 +8,7 @@ import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import StudyQualityHeatmap from '@/features/study/components/StudyQualityHeatmap'
 import { loadStudyEvidence } from '@/features/study/lib/studyEvidence'
 import { aggregateStudyDays, recentSkillSignals, SKILL_LABELS } from '@/features/study/lib/studyQuality'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import SessionErrorsViewer, { type SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
 import DeleteMemberButton from '../../dashboard/DeleteMemberButton'
 import LevelSelector from './LevelSelector'
@@ -39,7 +39,7 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
   const today = getAppDateString(), since = shiftAppDate(today,-364)
   const [auth,profile,evidence,sessionsResult,jobResult] = await Promise.all([
     db.auth.admin.getUserById(userId),
-    getUserCefrProfile(db as unknown as SupabaseClient,userId),
+    getLearnerCefrProfile(db as unknown as SupabaseClient,userId),
     loadStudyEvidence(db as unknown as SupabaseClient,userId,getAppDayStartUtcIso(since)),
     db.from('game_sessions').select('id,completed_at,correct_answers,wrong_answers,max_streak,assignments(game_mode,packs(name)),session_errors(*,cards(english_phrase,portuguese_translation,audio_url))').eq('user_id',userId).order('completed_at',{ascending:false}).limit(100),
     (db as unknown as SupabaseClient).from('personal_learning_jobs').select('plan_date,status,plan').eq('user_id',userId).order('plan_date',{ascending:false}).limit(1).maybeSingle(),

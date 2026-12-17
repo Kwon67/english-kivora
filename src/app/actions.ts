@@ -49,11 +49,8 @@ import { isBlitzTableMissingError } from '@/features/blitz/lib/blitzTable'
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
 import { getProAccess, PRO_REQUIRED_ERROR } from '@/features/billing/lib/proGate'
 import { parseTutorReply } from '@/features/tutor/lib/tutorReply'
-import {
-  getUserCefrProfile,
-  recordCefrInteraction,
-  setManualCefrLevel,
-} from '@/features/cefr/lib/cefrAssessment'
+import { recordCefrInteraction, setManualCefrLevel } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { buildBlitzAiPrompt } from '@/features/blitz/lib/blitzAiPrompt'
 import {
   isLearnerCefrLevel,
@@ -1202,7 +1199,7 @@ export async function getDueCards() {
   try {
     await materializeScheduledReviewReleasesForUser(user.id)
     const { buildReviewSessionPayload } = await import('@/features/review/lib/reviewSession')
-    const cefrProfile = await getUserCefrProfile(supabase, user.id, user.user_metadata)
+    const cefrProfile = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
     const queue = await buildReviewSessionPayload(
       supabase as unknown as Parameters<typeof buildReviewSessionPayload>[0],
       user.id,
@@ -1237,7 +1234,7 @@ export async function getReviewStats() {
   if (!user) return null
 
   await materializeScheduledReviewReleasesForUser(user.id)
-  const cefrProfile = await getUserCefrProfile(supabase, user.id, user.user_metadata)
+  const cefrProfile = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
   return getReviewQueueForUser(
     supabase as unknown as Parameters<typeof getReviewQueueForUser>[0],
     user.id,
@@ -1511,7 +1508,7 @@ export async function generateTutorResponse(
       return { error: 'Acesso temporariamente bloqueado por segurança.' }
     }
 
-    const cefrProfile = await getUserCefrProfile(supabase, user.id, user.user_metadata)
+    const cefrProfile = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
     const studentLevel = cefrProfile.level || scenario.level
     const rateLimitKey = `ai_tutor:${user.id}`
     const limited = await isRateLimited('ai_tutor', rateLimitKey, 40, 3600)
@@ -1565,7 +1562,7 @@ export async function getBlitzCards(limit = 40): Promise<{ cards: Card[]; newCar
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { cards: [], newCardIds: [], error: 'Não autenticado' }
 
-  const cefrProfile = await getUserCefrProfile(supabase, user.id, user.user_metadata)
+  const cefrProfile = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
   const targetLevel = cefrProfile.level
 
   // Junta bem mais candidatos do que a partida usa: ranquear 40 para escolher 40 é só reordenar.
@@ -1758,7 +1755,7 @@ export async function generateBlitzAiPack(limit = 32): Promise<{
 
   // O nível vem do perfil, não da URL. Antes a dificuldade chegava como parâmetro e nada a
   // comparava com o nível real: dava para pedir conteúdo muito acima do próprio inglês.
-  const cefrProfile = await getUserCefrProfile(supabase, user.id, user.user_metadata)
+  const cefrProfile = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
   const userLevel = cefrProfile.level
   const teto = blitzLevelCeiling(userLevel)
 

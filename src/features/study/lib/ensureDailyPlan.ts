@@ -6,7 +6,7 @@ import { getCurriculumGate, type LevelGate } from '@/features/learning/lib/level
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { loadCurriculumProgressState } from '@/features/curriculum/lib/curriculumProgressState'
 import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { resolveAdaptiveStudyLevel } from '@/features/learning/lib/adaptivePlan'
 import { getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { enqueuePersonalLearning, isPersonalLearningEnabled, processPersonalLearningJob } from '@/features/learning/lib/personalLearning'
@@ -95,7 +95,7 @@ export async function ensureDailyPlan(
   // Keep the curriculum ceiling, but lower the practice level when performance calls for it.
   const [curriculum, profile] = await Promise.all([
     getCurriculumState(userId),
-    getUserCefrProfile(supabase, userId, options?.metadata),
+    getLearnerCefrProfile(supabase, userId, options?.metadata),
   ])
   const gate = getCurriculumGate(resolveAdaptiveStudyLevel(curriculum.currentLevel, profile.level))
   async function finish(result: EnsureDailyPlanResult): Promise<EnsureDailyPlanResult> {

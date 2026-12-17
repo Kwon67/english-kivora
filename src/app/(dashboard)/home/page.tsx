@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { Suspense, type CSSProperties } from 'react'
 import { redirect } from 'next/navigation'
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, MessageCircle, RotateCcw, Sprout, Zap } from 'lucide-react'
-import { getUserCefrProfile, type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
 import { ensureDailyPlanForUser } from '@/features/study/lib/ensureDailyPlan'
@@ -47,6 +48,11 @@ import { logger } from '@/lib/logger'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
+import BambooLevels from '@/features/explore/components/BambooLevels'
+import BambooReveal from '@/features/explore/components/BambooReveal'
+import { getBambooProgress } from '@/features/explore/lib/bambooProgress'
+import { EMPTY_LEVEL_PHRASE_PROGRESS, loadLevelPhraseProgress } from '@/features/explore/lib/levelPhraseProgress'
+import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -153,7 +159,7 @@ export default async function HomePage({
     withTimeout(getReviewQueueSummaryForUser(supabase as unknown as Parameters<typeof getReviewQueueSummaryForUser>[0], user.id), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(() => EMPTY_REVIEW_STATS),
     withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
     withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-    withTimeout(getUserCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
+    withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
     withTimeout(getCurriculumState(user.id), QUERY_TIMEOUT_MS, FALLBACK_CURRICULUM).catch(() => FALLBACK_CURRICULUM),
     withTimeout(Promise.resolve(supabase.from('packs').select('id,name,description,level,category,curriculum_position,created_at').eq('is_public', true))
       .then(({ data }) => (data || []) as CurriculumPackRow[]), QUERY_TIMEOUT_MS, [] as CurriculumPackRow[]).catch(() => [] as CurriculumPackRow[]),
@@ -228,6 +234,26 @@ export default async function HomePage({
     currentLevel: curriculumState.currentLevel,
   })
   const pathPercent = percent(path.doneCount, path.totalCount)
+  // O bambu usa exatamente o mesmo nível e as mesmas lições do topo da página. Se a leitura das provas
+  // não respondeu a tempo, ele não aparece, para nunca mostrar um nível que não é o do membro.
+  // O verde também sobe a cada frase estudada do nível, não só quando uma lição inteira fecha.
+  const levelPhrases = curriculumState === FALLBACK_CURRICULUM ? EMPTY_LEVEL_PHRASE_PROGRESS : await withTimeout(
+    loadLevelPhraseProgress(
+      supabase as unknown as Parameters<typeof loadLevelPhraseProgress>[0],
+      user.id,
+      curriculumPacks.filter(pack => normalizePackLevel(pack.level) === path.currentLevel).map(pack => pack.id),
+    ),
+    QUERY_TIMEOUT_MS,
+    EMPTY_LEVEL_PHRASE_PROGRESS,
+  ).catch(() => EMPTY_LEVEL_PHRASE_PROGRESS)
+  const bamboo = curriculumState === FALLBACK_CURRICULUM ? null : getBambooProgress({
+    currentLevel: path.currentLevel,
+    passedLevels: curriculumState.passed,
+    doneCount: path.doneCount,
+    totalCount: path.totalCount,
+    phrasesStudied: levelPhrases.studied,
+    phrasesTotal: levelPhrases.total,
+  })
   const cefrPercent = cefrProfile.assessing ? 0 : Math.max(0, Math.min(100, Math.round(cefrProfile.progressToNext ?? 0)))
 
   const activity = toActivityMap(studyDays)
@@ -386,7 +412,7 @@ export default async function HomePage({
       </details>
 
       <section aria-labelledby="kh-modes-title" data-kh-block>
-        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Todas as lições</Link></div>
+        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
         <nav className="gc-modes" aria-label="Outros jeitos de praticar">
           {modes.map(mode => (
             <Link key={mode.href} href={mode.href} prefetch={false} className="gc-mode" data-badge={mode.badge}>
@@ -398,6 +424,19 @@ export default async function HomePage({
           ))}
         </nav>
       </section>
+
+      {bamboo ? (
+        <section className="gc-card kh-bamboo" data-kh-block aria-labelledby="kh-bamboo-title">
+          <div className="kh-bamboo-text">
+            <div className="gm-section-head">
+              <h2 id="kh-bamboo-title">Seu bambu</h2>
+              <span className="gm-head-meta">{bamboo.complete ? 'Topo' : `Nível ${bamboo.currentLevel}`}</span>
+            </div>
+            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. No topo, você já usa o inglês no dia a dia.</p>
+          </div>
+          <BambooReveal><BambooLevels progress={bamboo} /></BambooReveal>
+        </section>
+      ) : null}
     </HomeMotion>
   )
 }

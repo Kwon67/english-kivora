@@ -1,4 +1,4 @@
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserOnboardingStatus } from '@/features/onboarding/lib/onboardingStatus'
 import { createClient } from '@/lib/supabase/server'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
@@ -23,7 +23,7 @@ export default async function AccountProgress() {
       .select('current_streak,longest_streak,last_activity_date,streak_frozen_until')
       .eq('user_id', user.id)
       .maybeSingle(),
-    getUserCefrProfile(supabase, user.id),
+    getLearnerCefrProfile(supabase, user.id),
     getUserOnboardingStatus(supabase, user.id),
   ])
 
@@ -69,7 +69,7 @@ export default async function AccountProgress() {
           <p>{dailyGoalMinutes ? 'Definida no onboarding.' : 'Ainda não definida.'}</p>
         </div>
         <div>
-          <dt>{skippedLevelWithoutAssessment ? 'Nível sugerido' : 'Nível detectado'}</dt>
+          <dt>{skippedLevelWithoutAssessment ? 'Nível sugerido' : 'Seu nível'}</dt>
           <dd>{cefrProfile.level ?? '—'}<small> {cefrProfile.levelName}</small></dd>
           <p>{skippedLevelWithoutAssessment
             ? 'Faça o teste quando quiser.'

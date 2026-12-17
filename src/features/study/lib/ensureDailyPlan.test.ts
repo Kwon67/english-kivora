@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({ events: [] as string[], planned: false, provid
 vi.mock('next/server', () => ({ after: vi.fn() }))
 vi.mock('@/features/curriculum/lib/curriculumState', () => ({ getCurriculumState: async () => ({ currentLevel: 'A1' }) }))
 vi.mock('@/features/cefr/lib/cefrAssessment', () => ({ getUserCefrProfile: async () => ({ level: 'A1' }) }))
+vi.mock('@/features/cefr/lib/learnerLevel', () => ({ getLearnerCefrProfile: async () => ({ level: 'A1' }) }))
 vi.mock('@/features/curriculum/lib/curriculumProgressState', () => ({ loadCurriculumProgressState: async () => ({ completedIds: new Set(), progress: { total: 2, completedPrefix: 0 } }) }))
 vi.mock('./studyEvidence', () => ({ loadStudyEvidence: async () => [] }))
 vi.mock('@/features/learning/lib/personalLearning', () => ({

@@ -112,8 +112,26 @@
   & .kh-legend i[data-level='4'] { background: var(--kh-heat-4); }
 }
 
+/* Seu bambu: o último bloco da página. Texto curto de um lado, o bambu do outro; no celular, um embaixo do outro. */
+.premium-theme [data-kivora-workspace='learning'] .gm.kh {
+  & .kh-bamboo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(16px, 4vw, 48px);
+    padding-block: clamp(20px, 3vw, 32px);
+    overflow: hidden;
+  }
+  & .kh-bamboo-text { align-self: start; max-width: 34ch; }
+  & .kh-bamboo-text .gm-note { margin-top: 6px; }
+  & .kh-bamboo .kb-reveal { justify-self: center; padding-inline-end: clamp(0px, 3vw, 32px); }
+}
+
 @media (max-width: 760px) {
   .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-bamboo { grid-template-columns: minmax(0, 1fr); }
+    & .kh-bamboo-text { max-width: none; }
+    & .kh-bamboo .kb-reveal { padding-inline-end: 0; }
     & .kh-tiles { --gm-cols: 2; gap: 10px; }
     & .kh-grid { grid-template-columns: minmax(0, 1fr); }
   }

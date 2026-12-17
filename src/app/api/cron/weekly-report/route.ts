@@ -4,7 +4,7 @@ import WeeklyReport from '@/emails/WeeklyReport'
 import { sendResendEmail } from '@/lib/resendMail'
 import { createAdminClient } from '@/lib/supabase/server'
 import { formatAppDate, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import type { Tables } from '@/types/database.types'
 
 export const runtime = 'nodejs'
@@ -98,7 +98,7 @@ async function sendReportForProfile(
   const estimatedMinutes = cardsStudied * MINUTES_PER_CARD
   const unsubscribeUrl = `${appUrl}/settings`
 
-  const cefrProfile = await getUserCefrProfile(supabase, profile.id)
+  const cefrProfile = await getLearnerCefrProfile(supabase, profile.id)
   const detectedLevel = cefrProfile.level || 'Em avaliação'
   const levelProgress =
     cefrProfile.progressToNext ??

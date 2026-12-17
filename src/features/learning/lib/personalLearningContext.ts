@@ -1,7 +1,7 @@
 import { loadStudyEvidence } from '@/features/study/lib/studyEvidence'
 import { recentSkillSignals } from '@/features/study/lib/studyQuality'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getCurriculumGate } from './levelGate'
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { loadCurriculumProgressState } from '@/features/curriculum/lib/curriculumProgressState'
@@ -13,7 +13,7 @@ export async function collectPersonalLearningContext(supabase: SupabaseClient, u
   const today = getAppDateString()
   const since = getAppDayStartUtcIso(shiftAppDate(today, -13))
   const [profile, onboarding, due, evidence, mistakes, previous, owned, assignedToday] = await Promise.all([
-    getUserCefrProfile(supabase, userId),
+    getLearnerCefrProfile(supabase, userId),
     supabase.from('user_onboarding').select('daily_goal_minutes,interests').eq('user_id', userId).maybeSingle(),
     supabase.from('card_reviews').select('id', { count: 'exact', head: true }).eq('user_id', userId).lte('next_review_date', new Date().toISOString()),
     loadStudyEvidence(supabase, userId, since),

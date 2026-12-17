@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getUserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
+import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { isCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { TODAY_LESSONS, draftFromSavedAttempt, type TodayDraft } from '@/features/study/lib/todayLesson'
 import { TRAVEL_LESSONS } from '@/features/study/lib/travelUnit'
@@ -12,7 +12,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const { data: { user } } = await db.auth.getUser()
   if (!user) redirect('/login')
   const params = await searchParams
-  const profile = await getUserCefrProfile(db, user.id, user.user_metadata)
+  const profile = await getLearnerCefrProfile(db, user.id, user.user_metadata)
   const level = isCefrLevel(params.level) ? params.level : isCefrLevel(profile.level) ? profile.level : 'A1'
   const persistenceEnabled = process.env.CONTEXT_PRACTICE_PERSISTENCE_ENABLED === 'true'
   const travel = params.unit === 'travel' || (!params.level && (level === 'A1' || level === 'A2'))
