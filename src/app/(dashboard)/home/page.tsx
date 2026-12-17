@@ -51,6 +51,8 @@ import HomeRealtime from './HomeRealtime'
 import BambooLevels from '@/features/explore/components/BambooLevels'
 import BambooReveal from '@/features/explore/components/BambooReveal'
 import { getBambooProgress } from '@/features/explore/lib/bambooProgress'
+import { EMPTY_LEVEL_PHRASE_PROGRESS, loadLevelPhraseProgress } from '@/features/explore/lib/levelPhraseProgress'
+import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -234,11 +236,23 @@ export default async function HomePage({
   const pathPercent = percent(path.doneCount, path.totalCount)
   // O bambu usa exatamente o mesmo nível e as mesmas lições do topo da página. Se a leitura das provas
   // não respondeu a tempo, ele não aparece, para nunca mostrar um nível que não é o do membro.
+  // O verde também sobe a cada frase estudada do nível, não só quando uma lição inteira fecha.
+  const levelPhrases = curriculumState === FALLBACK_CURRICULUM ? EMPTY_LEVEL_PHRASE_PROGRESS : await withTimeout(
+    loadLevelPhraseProgress(
+      supabase as unknown as Parameters<typeof loadLevelPhraseProgress>[0],
+      user.id,
+      curriculumPacks.filter(pack => normalizePackLevel(pack.level) === path.currentLevel).map(pack => pack.id),
+    ),
+    QUERY_TIMEOUT_MS,
+    EMPTY_LEVEL_PHRASE_PROGRESS,
+  ).catch(() => EMPTY_LEVEL_PHRASE_PROGRESS)
   const bamboo = curriculumState === FALLBACK_CURRICULUM ? null : getBambooProgress({
     currentLevel: path.currentLevel,
     passedLevels: curriculumState.passed,
     doneCount: path.doneCount,
     totalCount: path.totalCount,
+    phrasesStudied: levelPhrases.studied,
+    phrasesTotal: levelPhrases.total,
   })
   const cefrPercent = cefrProfile.assessing ? 0 : Math.max(0, Math.min(100, Math.round(cefrProfile.progressToNext ?? 0)))
 
