@@ -76,22 +76,40 @@ function buildSprigs(): Sprig[] {
   left(3, 52, 26, [100, 82, 72])
   right(4, [52, 42]); lone(4, 'l', 68, 220)
   left(5, 44, 22, [86, 70, 62])
-  lone(6, 'r', 48, -44); lone(6, 'l', 60, 212)
+  lone(6, 'r', 46, 28); lone(6, 'l', 54, 150)
   return sprigs
 }
 
 const SPRIGS = buildSprigs()
 const LABEL_X = 248
 
-/** A copa: a ponta do bambu e o leque de folhas de quem chegou ao topo. */
-const CROWN_TIP = { x: CX, y: TOP_Y - 42 }
-const CROWN: Leaf[] = [
-  { x: CX, y: TOP_Y - 36, rot: 206, len: 66, w: 11, tone: 3 },
-  { x: CX, y: TOP_Y - 40, rot: 236, len: 82, w: 13, tone: 1 },
-  { x: CX, y: TOP_Y - 42, rot: 268, len: 90, w: 13, tone: 2 },
-  { x: CX, y: TOP_Y - 40, rot: 300, len: 78, w: 12, tone: 1 },
-  { x: CX, y: TOP_Y - 36, rot: 330, len: 62, w: 10, tone: 3 },
+/**
+ * A ponta do bambu: o caule afina numa haste fina, com dois raminhos de folhas caídas para os lados
+ * e uma folha estreita no alto. Nada de leque saindo de um ponto só.
+ */
+const SHOOT_TOP = TOP_Y - 78
+const SHOOT_PATH = `M${CX - 3.2} ${TOP_Y + 4}L${CX - 1.4} ${SHOOT_TOP + 4}Q${CX} ${SHOOT_TOP - 2} ${CX + 1.4} ${SHOOT_TOP + 4}L${CX + 3.2} ${TOP_Y + 4}Z`
+type Twig = { from: [number, number]; to: [number, number]; leaves: Leaf[] }
+const CROWN_TWIGS: Twig[] = [
+  {
+    from: [CX + 2, TOP_Y - 30], to: [CX + 30, TOP_Y - 44],
+    leaves: [
+      { x: CX + 30, y: TOP_Y - 44, rot: 18, len: 66, w: 10, tone: 1 },
+      { x: CX + 30, y: TOP_Y - 44, rot: 52, len: 50, w: 8.5, tone: 3 },
+    ],
+  },
+  {
+    from: [CX - 2, TOP_Y - 52], to: [CX - 26, TOP_Y - 66],
+    leaves: [
+      { x: CX - 26, y: TOP_Y - 66, rot: 160, len: 60, w: 9.5, tone: 2 },
+      { x: CX - 26, y: TOP_Y - 66, rot: 128, len: 46, w: 8, tone: 1 },
+    ],
+  },
+  { from: [CX, SHOOT_TOP + 2], to: [CX, SHOOT_TOP + 2], leaves: [{ x: CX, y: SHOOT_TOP + 2, rot: -72, len: 40, w: 6, tone: 2 }] },
 ]
+const twigPath = (twig: Twig) => twig.from[0] === twig.to[0] && twig.from[1] === twig.to[1]
+  ? null
+  : `M${twig.from[0]} ${twig.from[1]}Q${(twig.from[0] + twig.to[0]) / 2} ${twig.to[1] + 2} ${twig.to[0]} ${twig.to[1]}`
 
 function LeafShape({ leaf, layer }: { leaf: Leaf; layer: 'base' | 'green' }) {
   return (
@@ -167,8 +185,13 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
 
         {/* O bambu inteiro, apagado: é o mesmo para todo membro. */}
         <g className="kb-base">
-          <rect x={CX - 3} y={CROWN_TIP.y} width={6} height={TOP_Y - CROWN_TIP.y + 4} rx={3} className="kb-culm-base" />
-          {CROWN.map((leaf, i) => <LeafShape key={`cb-${i}`} leaf={leaf} layer="base" />)}
+          <path d={SHOOT_PATH} className="kb-culm-base" />
+          {CROWN_TWIGS.map((twig, i) => (
+            <g key={`cb-${i}`}>
+              {twigPath(twig) ? <path d={twigPath(twig)!} className="kb-branch-base kb-branch--thin" /> : null}
+              {twig.leaves.map((leaf, j) => <LeafShape key={j} leaf={leaf} layer="base" />)}
+            </g>
+          ))}
           {SPRIGS.map((sprig, i) => (
             <g key={`sb-${i}`}>
               {sprigPath(sprig) ? <path d={sprigPath(sprig)!} className="kb-branch-base" /> : null}
@@ -220,17 +243,26 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
           {complete ? (
             <g className="kb-sprig" style={{ transformOrigin: `${CX}px ${TOP_Y}px` }}>
               <g className="kb-grow" style={{ transformOrigin: `${CX}px ${TOP_Y + 4}px`, '--kb-delay': `${growEnd}s`, '--kb-dur': '.4s' } as CSSProperties}>
-                <rect x={CX - 3} y={CROWN_TIP.y} width={6} height={TOP_Y - CROWN_TIP.y + 4} rx={3} className="kb-culm" />
+                <path d={SHOOT_PATH} className="kb-culm" />
               </g>
-              {CROWN.map((leaf, j) => (
-                <g
-                  key={`cg-${j}`}
-                  className="kb-unfurl"
-                  style={{ transformOrigin: `${leaf.x}px ${leaf.y}px`, '--kb-delay': `${growEnd + 0.25 + j * LEAF_STEP}s`, '--kb-tilt': `${(j - 2) * -14}deg` } as CSSProperties}
-                >
-                  <LeafShape leaf={leaf} layer="green" />
-                </g>
-              ))}
+              {CROWN_TWIGS.map((twig, j) => {
+                const t = growEnd + 0.22 + j * 0.16
+                const side = twig.to[0] < CX ? 1 : -1
+                return (
+                  <g key={`cg-${j}`}>
+                    {twigPath(twig) ? <path d={twigPath(twig)!} className="kb-branch kb-branch--thin kb-unfurl" style={{ transformOrigin: `${twig.from[0]}px ${twig.from[1]}px`, '--kb-delay': `${t}s`, '--kb-tilt': `${side * 16}deg` } as CSSProperties} /> : null}
+                    {twig.leaves.map((leaf, k) => (
+                      <g
+                        key={k}
+                        className="kb-unfurl"
+                        style={{ transformOrigin: `${leaf.x}px ${leaf.y}px`, '--kb-delay': `${t + 0.1 + k * LEAF_STEP}s`, '--kb-tilt': `${side * 22}deg` } as CSSProperties}
+                      >
+                        <LeafShape leaf={leaf} layer="green" />
+                      </g>
+                    ))}
+                  </g>
+                )
+              })}
             </g>
           ) : null}
         </g>

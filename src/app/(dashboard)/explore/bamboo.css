@@ -105,3 +105,4 @@
   60% { transform: translateX(2px) scale(1.04); opacity: 1; }
 }
 @keyframes kb-fade { from { opacity: 0; } }
+.kb-branch--thin { stroke-width: 2.6; }
