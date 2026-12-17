@@ -167,6 +167,10 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
           <p>Em Configurações, na parte de assinatura. Nada mais é cobrado e o Pro fica liberado até o fim do mês que você já pagou.</p>
         </details>
         <details className="gm-fold">
+          <summary>E se eu me arrepender?</summary>
+          <p>Na primeira assinatura, você tem 7 dias pra desistir e recebe o valor de volta, sem explicar o motivo. É só cancelar em Configurações e pedir o reembolso pelo <Link href="/contato" className="gm-link">contato</Link>. Os detalhes estão nos <Link href="/terms" className="gm-link">Termos de uso</Link>.</p>
+        </details>
+        <details className="gm-fold">
           <summary>O que acontece com meu progresso?</summary>
           <p>Fica tudo na sua conta, com ou sem Pro. Seus cards, trilhas e packs salvos não somem.</p>
         </details>
