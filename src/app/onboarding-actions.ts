@@ -218,7 +218,8 @@ async function resolveLearnerLevel(
     }
   }
 
-  return 'A2'
+  // No test yet: everyone starts at A1, from zero.
+  return 'A1'
 }
 
 function toClientQuestion(question: CatQuestion): CatQuestionClient {

@@ -156,7 +156,7 @@ export function buildCatQuestion(
   const reverseDirection = direction === 'portuguese-to-english'
   const options = reverseDirection
     ? buildEnglishOptions(card, pool)
-    : buildMultipleChoiceOptions(targetCard, asCards)
+    : buildMultipleChoiceOptions(targetCard, sameLevelDeck(asCards, pool, card.packLevel))
   const correctOption = reverseDirection ? card.englishPhrase : card.portugueseTranslation
 
   return {
@@ -172,6 +172,16 @@ export function buildCatQuestion(
       ? 'Escolha a frase equivalente em inglês.'
       : 'Escolha o significado mais natural em português.',
   }
+}
+
+/**
+ * Wrong options come from the same level when there are enough of them, so a B1 phrase is not answered by
+ * spotting the only long sentence among A1 ones.
+ */
+function sameLevelDeck(cards: Card[], pool: CatPoolCard[], level: CatLevel): Card[] {
+  const ids = new Set(pool.filter((item) => item.packLevel === level).map((item) => item.id))
+  const sameLevel = cards.filter((item) => ids.has(item.id))
+  return sameLevel.length >= 8 ? sameLevel : cards
 }
 
 export function getCatQuestionDirection(questionIndex: number): CatQuestionDirection {

@@ -1,8 +1,18 @@
 export const CAT_LEVELS = ['A1', 'A2', 'B1', 'B2'] as const
 export type CatLevel = (typeof CAT_LEVELS)[number]
 
-export const CAT_MIN_QUESTIONS = 12
-export const CAT_MAX_QUESTIONS = 15
+/**
+ * The placement test is a ladder that always starts at A1 (Bruce, Dec 17: "ninguém começa o domingo já no topo").
+ * Each level is a block of up to CAT_LEVEL_BLOCK questions. Getting CAT_LEVEL_PASS of them right passes the level
+ * and opens the next one; a second miss ends the test on the level below. Four options per question make a lucky
+ * pass of one block about 1.6% likely, and reaching B2 means passing all four blocks (at least 16 right answers).
+ */
+export const CAT_LEVEL_BLOCK = 5
+export const CAT_LEVEL_PASS = 4
+export const CAT_MAX_QUESTIONS = CAT_LEVELS.length * CAT_LEVEL_BLOCK
+/** The quickest possible end: two misses in the first block. */
+export const CAT_MIN_QUESTIONS = CAT_LEVEL_BLOCK - CAT_LEVEL_PASS + 1
+/** Kept for the session shape; the ladder no longer converges on streaks. */
 export const CAT_CONVERGENCE_STREAK = 3
 
 export const STUDY_EXPERIENCE_OPTIONS = [

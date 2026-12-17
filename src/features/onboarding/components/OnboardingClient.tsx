@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  ArrowLeft,
   ArrowRight,
+  Clock,
   Gauge,
+  Layers,
   Loader2,
-  SkipForward,
+  Sprout,
+  Target,
 } from 'lucide-react'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics'
 import {
@@ -17,6 +21,8 @@ import {
   saveOnboardingSkipLevel,
 } from '@/app/onboarding-actions'
 import {
+  CAT_LEVEL_BLOCK,
+  CAT_LEVEL_PASS,
   CAT_MAX_QUESTIONS,
   type StudyExperience,
 } from '@/features/onboarding/lib/catLevels'
@@ -30,16 +36,52 @@ import type { RankedStarterPack } from '@/features/onboarding/lib/suggestStarter
 import {
   onboardingMethodOptionClass,
   onboardingPrimaryButton,
-  onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
 import { notify } from '@/lib/toast'
 import OnboardingGoalsStep from './OnboardingGoalsStep'
-import OnboardingPlacementStep from './OnboardingPlacementStep'
+import OnboardingPlacementStep, { type PlacementOutcome } from './OnboardingPlacementStep'
 import OnboardingShell from './OnboardingShell'
 import OnboardingStarterPackStep from './OnboardingStarterPackStep'
 import { onboardingConnectionError } from '../lib/onboardingConnectionError'
 
 const TOTAL_STEPS = 5
+
+const JOURNEY = [
+  {
+    icon: Sprout,
+    title: 'Você começa no A1',
+    copy: 'Todo aluno começa do zero. Se quiser, um teste rápido mostra se dá pra pular etapas.',
+  },
+  {
+    icon: Target,
+    title: 'Seus temas e sua meta',
+    copy: 'Viagem, trabalho, conversa e quanto tempo por dia: 5, 10 ou 15 minutos.',
+  },
+  {
+    icon: Layers,
+    title: 'Seu primeiro pack',
+    copy: 'Frases prontas pra revisar hoje, no ritmo certo pra você não esquecer.',
+  },
+] as const
+
+/** Confetti for the last tap: a short burst, then the home screen. Nothing at all under reduced motion. */
+function celebrateFinish(target: Element | null) {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  void Promise.all([import('canvas-confetti'), import('@/lib/celebrate')]).then(([{ default: confetti }, { burstFollowThrough }]) => {
+    const fire = confetti.create(undefined, { resize: true, useWorker: false })
+    void fire({
+      disableForReducedMotion: true,
+      particleCount: 46,
+      spread: 70,
+      startVelocity: 32,
+      ticks: 170,
+      scalar: 0.9,
+      origin: { y: 0.72 },
+      colors: ['#d6ee7c', '#40552f', '#1d2019', '#eef6cf'],
+    })
+    burstFollowThrough({ origin: { y: 0.72 }, target })
+  }).catch(() => undefined)
+}
 
 type OnboardingClientProps = {
   initialStep: OnboardingWizardStep
@@ -64,7 +106,7 @@ export default function OnboardingClient({
   const [studyExperience, setStudyExperience] = useState<StudyExperience | null>(
     initialStudyExperience
   )
-  const [placementLabel, setPlacementLabel] = useState<string | null>(null)
+  const [placement, setPlacement] = useState<PlacementOutcome | null>(null)
   const [skippedLevelTest, setSkippedLevelTest] = useState(false)
   const [starterPackPreAssigned, setStarterPackPreAssigned] = useState(false)
   const [packOptions, setPackOptions] = useState<RankedStarterPack[]>([])
@@ -72,7 +114,8 @@ export default function OnboardingClient({
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null)
 
   const finishAndRedirect = useCallback(() => {
-    notify.success('Configuração concluída', {
+    celebrateFinish(document.querySelector('[data-testid="onboarding-starter-pack-assign"]'))
+    notify.success('Tudo pronto', {
       description: 'Sua jornada no Kivora começa agora.',
     })
     router.replace('/home')
@@ -105,7 +148,8 @@ export default function OnboardingClient({
     void loadStarterPacks(selectedInterests)
   }, [initialStep, loadStarterPacks, selectedInterests])
 
-  async function handleSkipLevel() {
+  /** The recommended path: no test, everyone starts at A1. */
+  async function handleStartAtA1() {
     setError('')
     setLoading(true)
     const result = await saveOnboardingSkipLevel().catch(onboardingConnectionError)
@@ -116,21 +160,19 @@ export default function OnboardingClient({
       return
     }
 
-    setPlacementLabel(null)
+    setPlacement(null)
     setSkippedLevelTest(true)
     setStarterPackPreAssigned(false)
     setStep('goals')
   }
 
-  function handlePlacementComplete(result: { displayLabel: string; atCeiling: boolean }) {
+  function handlePlacementComplete(result: PlacementOutcome) {
     // displayLabel is a CEFR band ("A2"), not free text the learner wrote.
     trackEvent(ANALYTICS_EVENT.PLACEMENT_DONE, {
       level: result.displayLabel,
       atCeiling: result.atCeiling,
     })
-    setPlacementLabel(
-      result.atCeiling ? `${result.displayLabel} (teto do teste)` : result.displayLabel
-    )
+    setPlacement(result)
     setSkippedLevelTest(false)
     setStarterPackPreAssigned(false)
     setStep('goals')
@@ -147,7 +189,7 @@ export default function OnboardingClient({
 
   async function handleGoalsContinue() {
     if (selectedInterests.length === 0) {
-      setError('Escolha pelo menos um interesse.')
+      setError('Escolha pelo menos um tema.')
       return
     }
 
@@ -173,7 +215,7 @@ export default function OnboardingClient({
     const options = await loadStarterPacks(selectedInterests)
     if (!options) return
 
-    if (placementLabel && options.recommendedId) {
+    if (placement && options.recommendedId) {
       setLoading(true)
       const assignResult = await assignOnboardingStarterPack({ packId: options.recommendedId }).catch(onboardingConnectionError)
       setLoading(false)
@@ -184,9 +226,6 @@ export default function OnboardingClient({
       }
 
       setStarterPackPreAssigned(true)
-      notify.success('Pack inicial na sua rotina', {
-        description: 'Suas revisões espaçadas já podem começar.',
-      })
     }
 
     setStep('starter-pack')
@@ -224,23 +263,41 @@ export default function OnboardingClient({
       <OnboardingShell
         step={1}
         totalSteps={TOTAL_STEPS}
-        title="Bem-vindo ao Kivora English"
-        subtitle="Encontre seu ponto de partida e configure uma rotina de estudo em cerca de quatro minutos."
+        eyebrow="Boas-vindas ao Kivora English"
+        title="Seu inglês começa aqui"
+        subtitle="Em uns três minutos você define por onde começar, o que quer praticar e quanto tempo tem por dia."
+        aside={
+          <p className="gm-ob-meta">
+            <Clock size={15} strokeWidth={1.75} aria-hidden />
+            Leva uns 3 minutos
+          </p>
+        }
       >
         <div className="gm-ob-step" data-testid="onboarding-welcome-step">
-          <ul className="gm-ob-list">
-            <li>Estime seu nível entre A1 e B2 com frases reais, ou faça o teste depois.</li>
-            <li>Escolha seus temas e uma meta diária para receber um pack inicial.</li>
+          <ul className="gm-ob-journey">
+            {JOURNEY.map(({ icon: Icon, title, copy }) => (
+              <li key={title} data-ob-item>
+                <span className="gm-ob-icon" data-ob-draw aria-hidden>
+                  <Icon size={22} strokeWidth={1.5} />
+                </span>
+                <span className="gm-ob-journey-copy">
+                  <span className="gm-ob-journey-title">{title}</span>
+                  <span className="gm-ob-journey-desc">{copy}</span>
+                </span>
+              </li>
+            ))}
           </ul>
-          <button
-            type="button"
-            onClick={() => setStep('method')}
-            className={onboardingPrimaryButton}
-            data-testid="onboarding-welcome-start"
-          >
-            Começar
-            <ArrowRight size={17} aria-hidden />
-          </button>
+          <div className="gm-ob-actions gm-ob-actions--dock" data-ob-item>
+            <button
+              type="button"
+              onClick={() => setStep('method')}
+              className={onboardingPrimaryButton}
+              data-testid="onboarding-welcome-start"
+            >
+              Começar
+              <ArrowRight size={17} aria-hidden />
+            </button>
+          </div>
         </div>
       </OnboardingShell>
     )
@@ -251,62 +308,66 @@ export default function OnboardingClient({
       <OnboardingShell
         step={2}
         totalSteps={TOTAL_STEPS}
-        title="Como quer começar?"
-        subtitle="Escolha se quer estimar seu nível agora."
+        title="Por onde você quer começar?"
+        subtitle="Todo aluno começa no A1, do zero. Se você já estuda há um tempo, o teste rápido confirma se dá pra subir."
       >
         <div className="gm-ob-step" data-testid="onboarding-method-step">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => setStep('placement-test')}
-            className={onboardingMethodOptionClass}
-            data-testid="onboarding-method-placement"
-          >
-            <span className="gm-ob-option-index" aria-hidden><Gauge size={18} strokeWidth={1.75} /></span>
-            <span className="gm-ob-option-copy">
-              <span className="gm-ob-option-title">
-                Fazer teste adaptativo
+          <div className="gm-ob-options">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleStartAtA1}
+              className={`${onboardingMethodOptionClass} gm-ob-option--lead`}
+              data-testid="onboarding-method-skip"
+              data-ob-item
+            >
+              <span className="gm-ob-icon" data-ob-draw aria-hidden><Sprout size={22} strokeWidth={1.5} /></span>
+              <span className="gm-ob-option-copy">
+                <span className="gm-ob-option-kicker">Recomendado</span>
+                <span className="gm-ob-option-title">Começar do zero, no A1</span>
+                <span className="gm-ob-option-desc">
+                  Frases curtas do dia a dia. O Kivora sobe de nível com você conforme você acerta.
+                </span>
               </span>
-              <span className="gm-ob-option-desc">
-                Até {CAT_MAX_QUESTIONS} frases reais dos packs (A1–B2).
-              </span>
-            </span>
-          </button>
+            </button>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleSkipLevel}
-            className={onboardingMethodOptionClass}
-            data-testid="onboarding-method-skip"
-          >
-            <span className="gm-ob-option-index" aria-hidden><SkipForward size={18} strokeWidth={1.75} /></span>
-            <span className="gm-ob-option-copy">
-              <span className="gm-ob-option-title">
-                Pular por agora
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => setStep('placement-test')}
+              className={onboardingMethodOptionClass}
+              data-testid="onboarding-method-placement"
+              data-ob-item
+            >
+              <span className="gm-ob-icon" data-ob-draw aria-hidden><Gauge size={22} strokeWidth={1.5} /></span>
+              <span className="gm-ob-option-copy">
+                <span className="gm-ob-option-title">Fazer o teste rápido</span>
+                <span className="gm-ob-option-desc">
+                  Começa no A1 e só sobe quando você acerta {CAT_LEVEL_PASS} de {CAT_LEVEL_BLOCK} frases. Até {CAT_MAX_QUESTIONS} frases, uns 3 minutos.
+                </span>
               </span>
-              <span className="gm-ob-option-desc">
-                Você pode fazer o teste depois. Sugerimos packs do Básico (A2) enquanto isso.
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => setStep('welcome')}
-            className={onboardingSecondaryButton}
-          >
-            Voltar
-          </button>
+            </button>
+          </div>
 
           {error && <p role="alert" className="gm-alert">{error}</p>}
           {loading ? (
             <p className="gm-ob-status" aria-live="polite">
               <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden />
-              Salvando...
+              Preparando o seu A1...
             </p>
           ) : null}
+
+          <div className="gm-ob-actions" data-ob-item>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => setStep('welcome')}
+              className="gm-back"
+            >
+              <ArrowLeft size={16} aria-hidden />
+              Voltar
+            </button>
+          </div>
         </div>
       </OnboardingShell>
     )
@@ -329,7 +390,7 @@ export default function OnboardingClient({
         dailyGoalMinutes={dailyGoalMinutes}
         studyExperience={studyExperience}
         error={error}
-        placementLabel={placementLabel}
+        placement={placement}
         skippedLevelTest={skippedLevelTest}
         loading={loading}
         onToggleInterest={toggleInterest}
