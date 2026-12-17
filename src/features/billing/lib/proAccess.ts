@@ -9,8 +9,8 @@ type EntitlementRow = {
 }
 
 /**
- * Production only honours purchases made with the live Abacate Pay key. A purchase made in
- * Abacate Pay's test mode (on a preview) is written to the same database, so without this a
+ * Production only honours purchases made with the live Stripe key. A purchase made in
+ * Stripe's test mode (on a preview) is written to the same database, so without this a
  * test card could unlock the real site.
  */
 export function billingAcceptsTestPurchases() {

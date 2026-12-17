@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { applyAbacateWebhook, verifyAbacateWebhook } from '@/features/billing/providers/abacatePay'
+import { applyStripeWebhook, verifyStripeWebhook } from '@/features/billing/providers/stripe'
 import { getRequestIp, recordSecurityEvent } from '@/features/security/lib/security'
 import { rateLimitRequest } from '@/lib/rateLimit'
 
@@ -10,7 +10,7 @@ const MAX_WEBHOOK_BYTES = 256 * 1024
 
 export async function POST(request: Request) {
   const limited = rateLimitRequest(request, {
-    keyPrefix: 'webhook:abacatepay',
+    keyPrefix: 'webhook:stripe',
     limit: 120,
     windowMs: 60_000,
   })
@@ -21,35 +21,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Payload too large' }, { status: 413 })
   }
 
+  // The signature covers the exact bytes Stripe sent, so the body is read as raw text.
   const rawBody = await request.text()
   if (Buffer.byteLength(rawBody, 'utf8') > MAX_WEBHOOK_BYTES) {
     return NextResponse.json({ error: 'Payload too large' }, { status: 413 })
   }
 
-  // Abacate Pay sends the secret in X-Webhook-Secret; older setups put it in the URL.
-  const secret =
-    request.headers.get('x-webhook-secret') ||
-    new URL(request.url).searchParams.get('webhookSecret')
-  const signature =
-    request.headers.get('x-webhook-signature') ||
-    request.headers.get('x-abacate-signature')
-
-  if (!verifyAbacateWebhook(rawBody, secret, signature)) {
+  const event = verifyStripeWebhook(rawBody, request.headers.get('stripe-signature'))
+  if (!event) {
     await recordSecurityEvent({
-      eventType: 'abacatepay_webhook_signature_invalid',
+      eventType: 'stripe_webhook_signature_invalid',
       severity: 'critical',
       ipAddress: getRequestIp(request),
-      route: '/api/webhooks/abacatepay',
+      route: '/api/webhooks/stripe',
     })
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
-    const result = await applyAbacateWebhook(rawBody)
+    const result = await applyStripeWebhook(event, rawBody)
     return NextResponse.json({ received: true, result })
   } catch (error) {
-    console.error('AbacatePay webhook processing failed', error)
+    console.error('Stripe webhook processing failed', error)
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }
 }
-

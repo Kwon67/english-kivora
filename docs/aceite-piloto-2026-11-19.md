@@ -110,7 +110,7 @@ Valores em bytes, soma de cada chunk do manifesto comprimido com gzip nível 6. 
 
 ### Preparação para monetização
 
-O repositório já contém `proAccess`, regras de ciclo e carência, interface de assinatura, provedor AbacatePay, webhook, cancelamento e lembretes. Antes de comercializar, definir quais recursos cada plano autoriza no servidor e como as cotas se comportam com requisições simultâneas, inadimplência e mudança de plano. Os limites de proteção de Auth e do Tutor têm finalidade operacional distinta das cotas comerciais.
+O repositório já contém `proAccess`, regras de ciclo e carência, interface de assinatura, provedor de pagamento (Stripe), webhook, cancelamento e lembretes. Antes de comercializar, definir quais recursos cada plano autoriza no servidor e como as cotas se comportam com requisições simultâneas, inadimplência e mudança de plano. Os limites de proteção de Auth e do Tutor têm finalidade operacional distinta das cotas comerciais.
 
 O cancelamento existente chama o provedor e depois atualiza `pro_entitlements`. A ação precisa conferir a confirmação dessa escrita e reconciliá-la com o provedor se uma etapa falhar. A homologação financeira deve cobrir assinatura, renovação, carência, cancelamento, eventos repetidos ou fora de ordem, estornos, histórico de cobrança por aluno e retenção dos registros. Nenhum fluxo financeiro foi acionado ou alterado nesta auditoria.
 

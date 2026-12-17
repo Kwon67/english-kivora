@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getProAccess } from '@/features/billing/lib/proGate'
 import { getBillingSummary } from '@/features/billing/lib/billingSummary'
 import { FREE_FEATURES, PRO_FEATURES, PRO_PLAN } from '@/features/billing/lib/proPlan'
-import { billingIsConfigured, reconcileProCheckouts } from '@/features/billing/providers/abacatePay'
+import { billingIsConfigured, reconcileProCheckouts } from '@/features/billing/providers/stripe'
 import SubscribeProButton from '@/features/billing/components/SubscribeProButton'
 
 export const metadata: Metadata = { title: 'Kivora Pro' }
@@ -37,7 +37,7 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
   let access = await getProAccess(user.id)
   let paymentPending = false
 
-  // Ask Abacate Pay whether a recent checkout of this person was paid: on the way back from the
+  // Ask Stripe whether a recent checkout of this person was paid: on the way back from the
   // payment page, and also on any later visit, for someone who closed the tab before coming back.
   if (!access.pro) {
     const result = await reconcileProCheckouts(user.id).catch(error => {
@@ -121,7 +121,7 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
         {available ? (
           <>
             <p className="gm-note">
-              Você vai para a página do Abacate Pay, empresa brasileira de pagamentos, para pôr o cartão.
+              Você vai para a página segura da Stripe, empresa de pagamentos, para pagar.
               O Kivora não vê nem guarda os dados do seu cartão. Depois de pagar, você volta para cá com o Pro liberado.
             </p>
             <p className="gm-note">
@@ -156,11 +156,11 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
         </details>
         <details className="gm-fold">
           <summary>Quem faz a cobrança?</summary>
-          <p>O Abacate Pay, uma empresa brasileira de pagamentos, cobra em nome do Kivora English. Você digita o cartão na página deles, num endereço abacatepay.com, e o número nunca passa pelo Kivora.</p>
+          <p>A Stripe, uma empresa de pagamentos usada por milhões de lojas no mundo, cobra em nome do Kivora English. Você paga na página deles, num endereço checkout.stripe.com, e o número do cartão nunca passa pelo Kivora.</p>
         </details>
         <details className="gm-fold">
           <summary>E se eu pagar e o Pro não aparecer?</summary>
-          <p>Abra esta página de novo: ela confere o pagamento direto com o Abacate Pay e libera o Pro na hora. Se mesmo assim não liberar, <Link href="/contato" className="gm-link">fale com a gente</Link> e a gente resolve.</p>
+          <p>Abra esta página de novo: ela confere o pagamento direto com a Stripe e libera o Pro na hora. Se mesmo assim não liberar, <Link href="/contato" className="gm-link">fale com a gente</Link> e a gente resolve.</p>
         </details>
         <details className="gm-fold">
           <summary>Como cancelo?</summary>

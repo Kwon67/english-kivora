@@ -6,8 +6,8 @@ export const PRO_PLAN = {
   priceLabel: 'R$ 29,90',
   periodLabel: 'por mês',
   cycle: 'MONTHLY',
-  /** Our identifier for the product in Abacate Pay. A new price needs a new id. */
-  productExternalId: 'kivora-pro-mensal-2990',
+  /** Stripe lookup key of the monthly price. A new price needs a new key. */
+  priceLookupKey: 'kivora-pro-mensal-2990',
 } as const
 
 export const PRO_FEATURES = [

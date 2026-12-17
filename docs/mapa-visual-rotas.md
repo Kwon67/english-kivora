@@ -87,7 +87,7 @@ Estes endereços atendem requisições, retornam dados ou encaminham o navegador
 - `/api/tts`
 - `/api/tts/preview`
 - `/api/tts/tutor`
-- `/api/webhooks/abacatepay`
+- `/api/webhooks/stripe`
 - `/auth/confirm`
 - `/auth/recovery`
 

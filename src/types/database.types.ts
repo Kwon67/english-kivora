@@ -1341,7 +1341,7 @@ export type Database = {
         Returns: string
       }
 
-      apply_abacatepay_subscription_event: {
+      apply_stripe_subscription_event: {
         Args: {
           p_current_period_end: string | null
           p_entitlement_status: string | null

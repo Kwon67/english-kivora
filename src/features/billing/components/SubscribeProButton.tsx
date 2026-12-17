@@ -5,7 +5,7 @@ import { ArrowRight, Loader2 } from 'lucide-react'
 import { startProCheckoutAction, type StartCheckoutState } from '@/app/billing-actions'
 
 /**
- * Asks the server to open the Abacate Pay checkout. Nothing here decides the price or the
+ * Asks the server to open the Stripe checkout. Nothing here decides the price or the
  * plan: the button only posts, and the server redirects to the payment page.
  */
 export default function SubscribeProButton({ disabled = false, label = 'Assinar o Pro' }: { disabled?: boolean; label?: string }) {
