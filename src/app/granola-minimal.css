@@ -1498,6 +1498,8 @@
 }
 .premium-theme .gm-pro-checks strong { color: var(--g-ink); font-weight: 600; }
 .premium-theme .gm-pro-subscribe { margin-top: 30px; }
+/* Next to the renewal date, high on the page, so the floating dock on phones never covers it. */
+.premium-theme .gm-pro-manage { display: inline-flex; margin-top: 14px; }
 .premium-theme .gm-pro-subscribe .g-pill { min-width: min(100%, 260px); justify-content: space-between; }
 .premium-theme .gm-pro-pending { padding: 16px 0; border-block: 1px solid var(--g-line); color: var(--g-ink-2); line-height: 1.6; }
 .premium-theme .gm-pro-pending .gm-link { min-height: 0; }

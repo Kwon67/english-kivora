@@ -54,7 +54,7 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
               : isPro && summary.cancelAtPeriodEnd
                 ? `Cancelada. O Pro continua liberado${formatDate(summary.currentPeriodEnd) ? ` até ${formatDate(summary.currentPeriodEnd)}` : ' até o fim do mês pago'}, sem novas cobranças.`
                 : isPro
-                  ? `Renova em ${formatDate(summary.currentPeriodEnd) || 'cada mês'} por R$ 29,90.`
+                  ? `Renova em ${formatDate(summary.currentPeriodEnd) || 'cada mês'} por R$ 29,90, cobrado pelo Abacate Pay. Você pode cancelar quando quiser.`
                   : 'Flashcards, trilhas e Blitz padrão estão liberados. O tutor de IA e o Blitz com IA fazem parte do Pro.'}
         </p>
         {!isAdmin && !isPro ? (

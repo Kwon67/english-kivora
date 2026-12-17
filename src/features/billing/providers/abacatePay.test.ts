@@ -10,6 +10,7 @@ const { createAdminClient, maybeSingle, rpc, update, insert } = vi.hoisted(() =>
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/supabase/server', () => ({ createAdminClient }))
+vi.mock('@/features/security/lib/security', () => ({ recordSecurityEvent: vi.fn().mockResolvedValue(undefined) }))
 
 import { createHmac } from 'crypto'
 import { ABACATE_WEBHOOK_HMAC_KEY, applyAbacateWebhook, verifyAbacateWebhook, verifySubscription } from './abacatePay'
@@ -49,13 +50,17 @@ beforeEach(() => {
   vi.stubEnv('ABACATEPAY_API_KEY', 'abc_prod_test_key_for_unit_tests')
   vi.stubGlobal('fetch', fetchMock)
   fetchMock.mockReset()
-  maybeSingle.mockReset()
+  maybeSingle.mockReset().mockResolvedValue({ data: null, error: null })
   rpc.mockReset()
   insert.mockReset().mockResolvedValue({ error: null })
-  update.mockReset().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
+  const updateChain: { eq: () => unknown; then: (resolve: (value: { error: null }) => unknown) => unknown } = {
+    eq: () => updateChain,
+    then: resolve => resolve({ error: null }),
+  }
+  update.mockReset().mockReturnValue(updateChain)
   createAdminClient.mockReset().mockReturnValue({
     from: vi.fn(() => {
-      const query = { select: () => query, eq: () => query, gte: () => query, order: () => query, limit: () => query, maybeSingle, update, insert }
+      const query = { select: () => query, eq: () => query, in: () => query, gte: () => query, order: () => query, limit: () => query, maybeSingle, update, insert }
       return query
     }),
     rpc,
@@ -170,26 +175,112 @@ describe('renewals and cancellations', () => {
   it('keeps the paid month when the member cancels for the next cycle', async () => {
     maybeSingle
       .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
-      .mockResolvedValueOnce({ data: { status: 'active', revoked_at: null, current_period_end: '2026-12-30T00:00:00Z', metadata: {} }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'active', revoked_at: null, current_period_end: '2099-12-30T00:00:00Z', metadata: {} }, error: null })
     rpc.mockResolvedValueOnce({ data: { applied: true }, error: null })
 
     expect(await applyAbacateWebhook(event('subscription.cancelled', { subscription: { cancelPolicy: 'NEXT_CYCLE' } })))
       .toEqual({ applied: true, cancelAtPeriodEnd: true })
     expect(rpc).toHaveBeenCalledWith('apply_abacatepay_subscription_event', expect.objectContaining({ p_entitlement_status: null }))
     expect(update).toHaveBeenCalledWith(expect.objectContaining({
-      grace_period_ends_at: '2026-12-30T00:00:00Z',
+      grace_period_ends_at: '2099-12-30T00:00:00Z',
       metadata: { cancelAtPeriodEnd: true },
     }))
   })
 
-  it('ends access at once when cancelled now', async () => {
+  it('keeps the paid month on any cancellation while that month is still running', async () => {
     maybeSingle
       .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
-      .mockResolvedValueOnce({ data: { status: 'active', revoked_at: null, current_period_end: '2026-12-30T00:00:00Z', metadata: {} }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'active', revoked_at: null, current_period_end: '2099-12-30T00:00:00Z', metadata: {} }, error: null })
+    rpc.mockResolvedValueOnce({ data: { applied: true }, error: null })
+    expect(await applyAbacateWebhook(event('subscription.cancelled', { subscription: { cancelPolicy: 'NOW' } })))
+      .toEqual({ applied: true, cancelAtPeriodEnd: true })
+  })
+
+  it('ends access at once when cancelled with no paid month left', async () => {
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'active', revoked_at: null, current_period_end: '2020-12-30T00:00:00Z', metadata: {} }, error: null })
     rpc.mockResolvedValueOnce({ data: { applied: true }, error: null })
     await applyAbacateWebhook(event('subscription.cancelled', { subscription: { cancelPolicy: 'NOW' } }))
     expect(rpc).toHaveBeenCalledWith('apply_abacatepay_subscription_event', expect.objectContaining({ p_entitlement_status: 'revoked' }))
     expect(update).not.toHaveBeenCalled()
+  })
+})
+
+describe('attempts to get Pro or charge twice', () => {
+  const activeEntitlement = { status: 'active', revoked_at: null, current_period_end: '2099-01-01T00:00:00Z', grace_period_ends_at: null, metadata: {} }
+
+  it('stops a second subscription for someone already Pro instead of charging twice', async () => {
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { provider_subscription_id: 'subs_first' }, error: null })
+      .mockResolvedValueOnce({ data: activeEntitlement, error: null })
+    answer(apiSubscription())
+    answer({ id: 'subs_001', status: 'CANCELLED' })
+
+    expect(await applyAbacateWebhook(event('subscription.completed'))).toEqual({ applied: false, reason: 'duplicate_subscription' })
+    expect(rpc).not.toHaveBeenCalled()
+    const [cancelUrl, cancelInit] = fetchMock.mock.calls[1]
+    expect(String(cancelUrl)).toBe('https://api.abacatepay.com/v2/subscriptions/cancel')
+    expect(JSON.parse(String(cancelInit.body))).toEqual({ id: 'subs_001' })
+  })
+
+  it('ends access and stops future charges after a refund or chargeback', async () => {
+    for (const type of ['checkout.refunded', 'checkout.disputed', 'checkout.lost']) {
+      fetchMock.mockReset()
+      rpc.mockReset().mockResolvedValueOnce({ data: { applied: true }, error: null })
+      maybeSingle
+        .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+        .mockResolvedValueOnce({ data: activeEntitlement, error: null })
+      answer({ id: 'subs_001', status: 'CANCELLED' })
+      await applyAbacateWebhook(event(type))
+      expect(rpc).toHaveBeenCalledWith('apply_abacatepay_subscription_event', expect.objectContaining({
+        p_entitlement_status: 'revoked', p_metadata: expect.objectContaining({ moneyReturned: true }),
+      }))
+      expect(String(fetchMock.mock.calls[0][0])).toBe('https://api.abacatepay.com/v2/subscriptions/cancel')
+    }
+  })
+
+  it('does not stretch the grace period on every failed retry', async () => {
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { ...activeEntitlement, status: 'past_due', grace_period_ends_at: '2099-01-04T00:00:00Z' }, error: null })
+    rpc.mockResolvedValueOnce({ data: { applied: true }, error: null })
+    await applyAbacateWebhook(event('subscription.payment_failed'))
+    expect(rpc).toHaveBeenCalledWith('apply_abacatepay_subscription_event', expect.objectContaining({
+      p_entitlement_status: 'past_due', p_grace_period_ends_at: '2099-01-04T00:00:00Z',
+    }))
+  })
+
+  it('gives the month back when a late renewal is charged after access lapsed', async () => {
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { ...activeEntitlement, status: 'revoked', revoked_at: '2026-12-10T00:00:00Z' }, error: null })
+    answer(apiSubscription())
+    rpc.mockResolvedValueOnce({ data: { applied: true }, error: null })
+    expect(await applyAbacateWebhook(event('subscription.renewed'))).toEqual({ applied: true })
+    expect(rpc).toHaveBeenCalledWith('apply_abacatepay_subscription_event', expect.objectContaining({ p_entitlement_status: 'active' }))
+  })
+
+  it('never brings Pro back after the money was returned', async () => {
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { ...activeEntitlement, status: 'revoked', revoked_at: '2026-12-10T00:00:00Z', metadata: { moneyReturned: true } }, error: null })
+    expect(await applyAbacateWebhook(event('subscription.renewed'))).toEqual({ applied: false, reason: 'subscription_refunded' })
+    expect(rpc).not.toHaveBeenCalled()
+
+    maybeSingle
+      .mockResolvedValueOnce({ data: { user_id: 'member-1' }, error: null })
+      .mockResolvedValueOnce({ data: { ...activeEntitlement, status: 'revoked', revoked_at: '2026-12-10T00:00:00Z' }, error: null })
+    expect(await applyAbacateWebhook(event('subscription.cancelled'))).toEqual({ applied: false, reason: 'subscription_not_active' })
+  })
+
+  it('rejects a forged event whose body was changed after signing', () => {
+    vi.stubEnv('ABACATEPAY_WEBHOOK_SECRET', 'a'.repeat(40))
+    const body = event('subscription.completed')
+    const signature = createHmac('sha256', ABACATE_WEBHOOK_HMAC_KEY).update(body).digest('base64')
+    expect(verifyAbacateWebhook(body, 'a'.repeat(40), signature)).toBe(true)
+    expect(verifyAbacateWebhook(body.replace('subs_001', 'subs_999'), 'a'.repeat(40), signature)).toBe(false)
   })
 })
 
@@ -228,5 +319,16 @@ describe('verifyAbacateWebhook', () => {
     expect(verifyAbacateWebhook(body, secret, null)).toBe(false)
     expect(verifyAbacateWebhook(body + ' ', secret, signature)).toBe(false)
     expect(verifyAbacateWebhook(body, null, signature)).toBe(false)
+  })
+})
+
+describe('isAbacateNotFound', () => {
+  it('treats a 404 and a 400 "Product not found" as missing, and nothing else', async () => {
+    const { AbacateApiError, isAbacateNotFound } = await import('./abacatePay')
+    expect(isAbacateNotFound(new AbacateApiError('whatever', 404))).toBe(true)
+    expect(isAbacateNotFound(new AbacateApiError('Product not found', 400))).toBe(true)
+    expect(isAbacateNotFound(new AbacateApiError('Invalid price', 400))).toBe(false)
+    expect(isAbacateNotFound(new AbacateApiError('Product not found', 401))).toBe(false)
+    expect(isAbacateNotFound(new Error('Product not found'))).toBe(false)
   })
 })

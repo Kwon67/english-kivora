@@ -37,14 +37,15 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
   let access = await getProAccess(user.id)
   let paymentPending = false
 
-  // Back from the payment page: ask Abacate Pay, from here, whether this person's checkout was paid.
-  if (returning && !access.pro) {
+  // Ask Abacate Pay whether a recent checkout of this person was paid: on the way back from the
+  // payment page, and also on any later visit, for someone who closed the tab before coming back.
+  if (!access.pro) {
     const result = await reconcileProCheckouts(user.id).catch(error => {
       console.error('Pro checkout reconcile failed', error)
       return { granted: false, pending: true }
     })
     if (result.granted) access = { pro: true, via: 'subscription' }
-    paymentPending = !result.granted && result.pending
+    paymentPending = returning && !result.granted && result.pending
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
@@ -65,6 +66,9 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
                 ? `Você cancelou a renovação. O Pro continua liberado${renewal ? ` até ${renewal}` : ' até o fim do mês pago'}.`
                 : `O tutor de IA e o Blitz com IA estão liberados.${renewal ? ` A próxima cobrança de ${PRO_PLAN.priceLabel} é em ${renewal}.` : ''}`}
           </p>
+          {access.via === 'subscription' ? (
+            <Link href="/settings#subscription" className="gm-link gm-pro-manage">Gerenciar assinatura</Link>
+          ) : null}
         </header>
         <section aria-labelledby="pro-open">
           <div className="gm-section-head"><h2 id="pro-open">Comece por aqui</h2></div>
@@ -83,11 +87,6 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
             ))}
           </ul>
         </section>
-        {access.via === 'subscription' ? (
-          <nav className="gm-foot" aria-label="Assinatura">
-            <Link href="/settings#subscription" className="gm-link">Gerenciar assinatura</Link>
-          </nav>
-        ) : null}
       </div>
     )
   }
@@ -103,7 +102,8 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
 
       {paymentPending ? (
         <p className="gm-pro-pending" role="status">
-          Ainda não recebemos a confirmação do pagamento. Se você concluiu agora, ela costuma chegar em alguns instantes.{' '}
+          Ainda não recebemos a confirmação do pagamento. Se você concluiu agora, ela costuma chegar em alguns instantes.
+          Se o valor saiu do seu cartão e o Pro não aparecer, <Link href="/contato" className="gm-link">fale com a gente</Link>.{' '}
           <Link href="/pro?checkout=retorno" className="gm-link">Verificar de novo</Link>
         </p>
       ) : null}
@@ -118,11 +118,22 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
           {PRO_FEATURES.map(feature => <li key={feature.title}><strong>{feature.title}.</strong> {feature.text}</li>)}
         </ul>
         <SubscribeProButton disabled={!available} />
-        <p className="gm-note">
-          {available
-            ? 'O pagamento é feito no Abacate Pay, com cartão. A cobrança se repete a cada mês e você cancela quando quiser, nas configurações.'
-            : 'A assinatura abre em breve. Enquanto isso, todo o plano grátis segue liberado.'}
-        </p>
+        {available ? (
+          <>
+            <p className="gm-note">
+              Você vai para a página do Abacate Pay, empresa brasileira de pagamentos, para pôr o cartão.
+              O Kivora não vê nem guarda os dados do seu cartão. Depois de pagar, você volta para cá com o Pro liberado.
+            </p>
+            <p className="gm-note">
+              {PRO_PLAN.priceLabel} hoje e no mesmo dia de cada mês. Cancele quando quiser em Configurações,
+              e o Pro segue até o fim do mês pago.{' '}
+              <Link href="/terms" className="gm-link">Termos de uso</Link>{' · '}
+              <Link href="/contato" className="gm-link">Fale com a gente</Link>
+            </p>
+          </>
+        ) : (
+          <p className="gm-note">A assinatura abre em breve. Enquanto isso, todo o plano grátis segue liberado.</p>
+        )}
       </section>
 
       <section aria-labelledby="pro-free">
@@ -142,6 +153,14 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
         <details className="gm-fold">
           <summary>Quando sou cobrado?</summary>
           <p>Na assinatura e depois a cada mês, no mesmo dia. O valor é {PRO_PLAN.priceLabel}.</p>
+        </details>
+        <details className="gm-fold">
+          <summary>Quem faz a cobrança?</summary>
+          <p>O Abacate Pay, uma empresa brasileira de pagamentos, cobra em nome do Kivora English. Você digita o cartão na página deles, num endereço abacatepay.com, e o número nunca passa pelo Kivora.</p>
+        </details>
+        <details className="gm-fold">
+          <summary>E se eu pagar e o Pro não aparecer?</summary>
+          <p>Abra esta página de novo: ela confere o pagamento direto com o Abacate Pay e libera o Pro na hora. Se mesmo assim não liberar, <Link href="/contato" className="gm-link">fale com a gente</Link> e a gente resolve.</p>
         </details>
         <details className="gm-fold">
           <summary>Como cancelo?</summary>
