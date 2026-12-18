@@ -6,7 +6,7 @@ import { getCurriculumGate } from './levelGate'
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { loadCurriculumProgressState } from '@/features/curriculum/lib/curriculumProgressState'
 import { getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
-import { buildAdaptiveLearningPlan, resolveAdaptiveStudyLevel } from './adaptivePlan'
+import { buildAdaptiveLearningPlan, problemTargetWords, resolveAdaptiveStudyLevel, type ProblemPhraseRow } from './adaptivePlan'
 
 /** All evidence is scoped to the authenticated member; no other learner's text is sent to Groq. */
 export async function collectPersonalLearningContext(supabase: SupabaseClient, userId: string) {
@@ -17,7 +17,7 @@ export async function collectPersonalLearningContext(supabase: SupabaseClient, u
     supabase.from('user_onboarding').select('daily_goal_minutes,interests').eq('user_id', userId).maybeSingle(),
     supabase.from('card_reviews').select('id', { count: 'exact', head: true }).eq('user_id', userId).lte('next_review_date', new Date().toISOString()),
     loadStudyEvidence(supabase, userId, since),
-    supabase.from('session_errors').select('cards!inner(english_phrase)').eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(40),
+    supabase.from('session_errors').select('cards!inner(english_phrase, packs(level))').eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(40),
     supabase.from('personal_learning_jobs').select('pack_id,plan,cards').eq('user_id', userId).eq('status', 'ready').order('plan_date', { ascending: false }).limit(30),
     supabase.from('assignments').select('pack_id,status').eq('user_id', userId).eq('assigned_by', 'auto').gte('assigned_date', shiftAppDate(today, -7)).not('status', 'like', 'completed%').limit(80),
     supabase.from('assignments').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('assigned_date', today),
@@ -41,7 +41,7 @@ export async function collectPersonalLearningContext(supabase: SupabaseClient, u
   }
   const skillSignals = recentSkillSignals(evidence, today)
   const recentPlans = (previous.data || []) as Array<{ plan: { topic?: string }; cards: Array<{ en: string }> }>
-  const problemPhrases = (mistakes.data || []) as unknown as Array<{ cards: { english_phrase: string } }>
+  const problemPhrases = (mistakes.data || []) as unknown as ProblemPhraseRow[]
   // Include recently practiced catalog phrases so novelty isn't only measured against AI packs.
   const reviews = await supabase.from('card_reviews').select('cards!inner(english_phrase)').eq('user_id', userId).order('review_date', { ascending: false }).limit(300)
   if (reviews.error) throw new Error('Phrase history unavailable')
@@ -56,11 +56,7 @@ export async function collectPersonalLearningContext(supabase: SupabaseClient, u
   const gate = getCurriculumGate((await getCurriculumState(userId)).currentLevel)
   const practiceLevel = resolveAdaptiveStudyLevel(gate.current, profile.level)
   const learning = await loadCurriculumProgressState(supabase, userId, practiceLevel)
-  // Extract lexical targets from actual errors; complete sentences would be
-  // discarded by the provider's strict, privacy-conscious target-word filter.
-  const commonWords = new Set('a an the i you he she it we they my your our is am are was were be been to of in on at and or but do does did have has had can could would will should not no yes this that with for from'.split(' '))
-  const targets = problemPhrases.flatMap((row) => (row.cards.english_phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [])
-    .filter((word) => word.length > 2 && !commonWords.has(word)))
+  const targets = problemTargetWords(problemPhrases, practiceLevel)
   const plan = buildAdaptiveLearningPlan({
       level: practiceLevel,
       curriculumProgress: learning.progress,

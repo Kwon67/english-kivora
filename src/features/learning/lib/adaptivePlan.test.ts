@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAdaptiveLearningPlan, sanitizeAdaptiveTargetWords } from './adaptivePlan'
+import { buildAdaptiveLearningPlan, sanitizeAdaptiveTargetWords, problemTargetWords } from './adaptivePlan'
 
 describe('buildAdaptiveLearningPlan', () => {
   it.each(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const)('uses curriculum progress within %s, not calendar sequence', level => {
@@ -93,5 +93,35 @@ describe('nível adaptativo de prática', () => {
     expect(resolveAdaptiveStudyLevel('B2', 'A2')).toBe('A2')
     expect(resolveAdaptiveStudyLevel('A2', 'C1')).toBe('A2')
     expect(resolveAdaptiveStudyLevel('C2', 'C1')).toBe('C1')
+  })
+})
+
+describe('problemTargetWords', () => {
+  // Dec 17–18: a new A1 student tried an A2 present-continuous pack and the A1
+  // foundation plan was asked to teach "waiting, feeling, getting" in present simple.
+  const a2Errors = [
+    { cards: { english_phrase: 'We are waiting for you.', packs: { level: 'A2' } } },
+    { cards: { english_phrase: 'I am not feeling well today.', packs: { level: 'A2' } } },
+    { cards: { english_phrase: 'We are getting ready.', packs: { level: 'A2' } } },
+  ]
+  const a1Error = { cards: { english_phrase: 'Where is the station?', packs: { level: 'A1' } } }
+  const ownDeck = { cards: { english_phrase: 'My brother cooks dinner.', packs: null } }
+
+  it('leaves out errors from packs above the practice level', () => {
+    expect(problemTargetWords([...a2Errors, a1Error, ownDeck], 'A1')).toEqual(['where', 'station', 'brother', 'cooks', 'dinner'])
+  })
+
+  it('keeps them once the student practices at that level', () => {
+    expect(problemTargetWords(a2Errors, 'A2')).toEqual(['waiting', 'feeling', 'well', 'today', 'getting', 'ready'])
+  })
+
+  it('gives the new A1 student a plain foundation plan instead of an impossible repair', () => {
+    const plan = buildAdaptiveLearningPlan({
+      level: 'A1', curriculumTopic: 'Cumprimentos e cortesia', recentTopics: ['Cumprimentos e cortesia'],
+      problemWords: problemTargetWords(a2Errors, 'A1'), dailyGoalMinutes: 15,
+    })
+    expect(plan.targetWords).toEqual([])
+    expect(plan.focus).not.toBe('repair')
+    expect(plan.shouldGenerate).toBe(true)
   })
 })

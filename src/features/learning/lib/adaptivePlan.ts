@@ -9,6 +9,31 @@ export function resolveAdaptiveStudyLevel(curriculumLevel: CefrLevel, estimatedL
   return getCefrLevelWeight(estimate) < getCefrLevelWeight(curriculumLevel) ? estimate : curriculumLevel
 }
 
+export type ProblemPhraseRow = { cards: { english_phrase: string; packs?: { level?: string | null } | null } }
+
+const COMMON_WORDS = new Set('a an the i you he she it we they my your our is am are was were be been to of in on at and or but do does did have has had can could would will should not no yes this that with for from'.split(' '))
+
+/**
+ * Lexical targets from the learner's recent errors; complete sentences would be
+ * discarded by the provider's strict, privacy-conscious target-word filter.
+ *
+ * Errors made in a pack above the practice level are left out. A new A1 student who
+ * tried an A2 present-continuous pack got "waiting, feeling, getting" as targets for
+ * an A1 foundation plan whose guidance asks for present simple in six words; review
+ * kept rejecting the cards and the plan failed on Dec 17 and 18. Those errors still
+ * count as phrases to avoid repeating, just not as words to teach at this level.
+ */
+export function problemTargetWords(rows: ProblemPhraseRow[], practiceLevel: CefrLevel): string[] {
+  const ceiling = getCefrLevelWeight(practiceLevel)
+  return rows
+    .filter((row) => {
+      const level = row.cards.packs?.level
+      return !level || !isCefrLevel(level) || getCefrLevelWeight(level) <= ceiling
+    })
+    .flatMap((row) => (row.cards.english_phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [])
+      .filter((word) => word.length > 2 && !COMMON_WORDS.has(word)))
+}
+
 export type AdaptiveSkill = 'vocabulary' | 'listening' | 'speaking' | 'reading' | 'writing'
 export type AdaptiveExerciseMode = 'srs' | 'listening' | 'speaking' | 'reading' | 'writing'
 export type AdaptiveLearningInput = {
