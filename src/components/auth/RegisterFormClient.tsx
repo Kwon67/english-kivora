@@ -48,6 +48,7 @@ const statusBaseClass = 'flex w-full items-start gap-3 rounded-container border 
 export default function RegisterFormClient() {
   const submitLock = useRef(false)
   const [emailSelected, setEmailSelected] = useState(false)
+  const [details, setDetails] = useState({ email: '', username: '' })
   useEffect(() => {
     const draft = takeRegistrationEmail()
     if (draft) {
@@ -61,7 +62,6 @@ export default function RegisterFormClient() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [details, setDetails] = useState({ email: '', username: '' })
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

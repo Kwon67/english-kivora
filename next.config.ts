@@ -30,6 +30,10 @@ function buildContentSecurityPolicy(landingScenes = false) {
 }
 
 const nextConfig: NextConfig = {
+  // The `typescript` package is the TS 6 alias that typescript-eslint still needs, so the
+  // build's own check would run TS 6. `pnpm build` checks types with TS 7 (`tsc`) before
+  // `next build` instead; see the build script in package.json.
+  typescript: { ignoreBuildErrors: true },
   reactCompiler: { compilationMode: "annotation" },
   // Playback ordering hint only. Every synthesis still checks the resource and reserves quota on the server.
   env: { NEXT_PUBLIC_KIVORA_F0_CONFIGURED: String(process.env.AZURE_SPEECH_F0_ENABLED === 'true' &&
