@@ -95,7 +95,7 @@ Construído com **Next.js**, **React**, **TypeScript**, **Tailwind CSS**, **Supa
 
 ## Desenvolvimento local
 
-Use **Node.js 22.12+** (validado em 26.8.2) e **pnpm 12.21.0**, fixado em `packageManager`.
+Use **Node.js 22.12+** (validado em 26.8.2) e **pnpm 12.30.1**, fixado em `packageManager`.
 Ative essa versão pelo Corepack, quando disponível (`corepack enable`), ou pelo instalador oficial do pnpm.
 
 ```sh
@@ -103,7 +103,6 @@ pnpm --version
 pnpm install --frozen-lockfile
 pnpm dev
 pnpm typecheck
-pnpm typecheck:ts6
 pnpm lint
 pnpm test
 pnpm build
@@ -111,6 +110,11 @@ pnpm start
 pnpm peers check
 pnpm audit
 ```
+
+O TypeScript do projeto é o 7 (`tsc`, `pnpm typecheck` e o `next build` usam o 7.1). O pacote
+`typescript` aponta para `@typescript/typescript6` só porque o `typescript-eslint`, usado pelo
+`eslint-config-next`, ainda exige a API JavaScript do TypeScript 6 e recusa o 7. Ninguém compila
+nem checa tipos com ele; quando o `typescript-eslint` aceitar o 7, remova o alias.
 
 Mantenha apenas `pnpm-lock.yaml`. As configurações e permissões de scripts de instalação ficam em
 `pnpm-workspace.yaml`. Comandos do projeto usam as ferramentas locais, incluindo `pnpm seed:catalog`
