@@ -33,7 +33,7 @@ Até o Google verificar a marca, a tela dele mostra `odnsaeyrvhbpjtqkvzff.supaba
 
 ## 3. Banco
 
-`supabase/migrations/20261221210000_google_sign_in_usernames.sql` precisa estar aplicada antes de abrir para o público. Sem ela, duas pessoas com o mesmo começo de e-mail (ana@gmail.com e ana@outlook.com) não conseguem as duas criar conta pelo Google.
+`supabase/migrations/20261221203757_google_sign_in_usernames.sql` já está aplicada (21/12/2026). Quem chega pelo Google recebe o primeiro nome como usuário, com um sufixo curto se já existir. Antes, duas pessoas com o mesmo começo de e-mail (ana@gmail.com e ana@outlook.com) não conseguiam as duas criar conta.
 
 ## O que acontece com cada pessoa
 
