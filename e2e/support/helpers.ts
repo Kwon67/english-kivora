@@ -3,6 +3,9 @@ import type { TrainingPack } from './training-data'
 
 export async function login(page: Page, loginValue: string, password: string) {
   await page.goto('/login')
+  // The e-mail form stays tucked away behind its own button whenever the Google one is on screen.
+  const emailDoor = page.getByTestId('email-door')
+  if (await emailDoor.isVisible()) await emailDoor.click()
   await page.getByTestId('login-username').fill(loginValue)
   await page.getByTestId('login-password').fill(password)
   await page.getByTestId('login-submit').click()
