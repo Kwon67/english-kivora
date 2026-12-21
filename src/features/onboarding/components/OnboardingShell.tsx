@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { gsap, SplitText, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
+import { takeGuideRect } from '@/features/onboarding/lib/stepMotion'
 
 export const ONBOARDING_STAGES = ['Boas-vindas', 'Seu perfil', 'Como começar', 'Seu nível', 'Sua rotina', 'Seu pack'] as const
 
@@ -16,6 +17,10 @@ type OnboardingShellProps = {
   subtitle?: string
   /** Extra lines under the subtitle, in the header column (a level chip, a time estimate). */
   aside?: ReactNode
+  /** The character's note above the title. */
+  guide?: ReactNode
+  /** A scene above the title on phones, and above the body on wide screens. */
+  hero?: ReactNode
   /** split: header beside the body on wide screens. focus: one centred column (the test and its result). */
   layout?: 'split' | 'focus'
   /** Changes when the screen changes without a new title, so the entrance plays again. */
@@ -48,6 +53,8 @@ export default function OnboardingShell({
   eyebrow,
   subtitle,
   aside,
+  guide,
+  hero,
   layout = 'split',
   motionKey,
   children,
@@ -71,22 +78,37 @@ export default function OnboardingShell({
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const titleNode = scope.querySelector<HTMLElement>('.gm-ob-title')
-      const lead = scope.querySelectorAll('.gm-ob-head > :not(.gm-ob-title)')
+      const lead = scope.querySelectorAll('.gm-ob-head > :not(.gm-ob-title, .kv-guide)')
       const items = scope.querySelectorAll('[data-ob-item]')
       const icons = scope.querySelectorAll('[data-ob-draw] :is(path, circle, rect, line, polyline)')
       const tl = gsap.timeline({ defaults: { ease: ease.reveal } })
 
       if (titleNode) {
-        const split = SplitText.create(titleNode, { type: 'words', mask: 'words', aria: 'auto' })
+        // The masks cut whatever leans past a word's box (the dot of an italic i), so they go once the title lands.
+        const split = SplitText.create(titleNode, { type: 'words', mask: 'words', wordsClass: 'gm-ob-word', aria: 'auto' })
         tl.from(split.words, first
-          ? { opacity: 0.55, yPercent: 24, duration: duration.title, ease: ease.title, stagger: 0.045 }
-          : { yPercent: 110, duration: 0.95, ease: ease.title, stagger: 0.05 }, 0)
+          ? { opacity: 0.55, yPercent: 24, duration: duration.title, ease: ease.title, stagger: 0.045, onComplete: () => { split.revert() } }
+          : { yPercent: 110, duration: 0.95, ease: ease.title, stagger: 0.05, onComplete: () => { split.revert() } }, 0)
       }
       if (lead.length) {
         tl.from(lead, { opacity: first ? 0.55 : 0, y: 12, duration: duration.panel, stagger: 0.07 }, first ? 0.1 : 0.24)
       }
       if (items.length) {
         tl.from(items, { opacity: 0, y: 18, duration: 0.72, stagger: 0.065, clearProps: 'opacity,transform' }, first ? 0.2 : 0.32)
+      }
+      // The character flies from where it stood on the last screen; its note opens once it lands.
+      const guideNode = scope.querySelector<HTMLElement>('.gm-ob-section [data-ob-guide]')
+      if (guideNode) {
+        const from = takeGuideRect()
+        const to = guideNode.getBoundingClientRect()
+        if (from && to.width) {
+          tl.from(guideNode, {
+            x: from.left - to.left, y: from.top - to.top, scale: from.width / to.width,
+            transformOrigin: '0 0', duration: 0.72, ease: 'expo.out', clearProps: 'transform',
+          }, 0)
+        } else if (guideNode.closest('.kv-guide')) tl.from(guideNode, { scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out(1.8)', clearProps: 'opacity,transform' }, 0.05)
+        const says = scope.querySelector('.kv-guide-says')
+        if (says) tl.from(says, { opacity: 0, x: -10, scale: 0.94, transformOrigin: '0 50%', duration: 0.5, ease: 'back.out(1.7)', clearProps: 'opacity,transform' }, 0.34)
       }
       if (icons.length) tl.from(icons, { drawSVG: '0%', duration: 0.9, ease: ease.out, stagger: 0.02 }, first ? 0.34 : 0.44)
     })
@@ -122,7 +144,9 @@ export default function OnboardingShell({
         </div>
       </div>
       <section aria-labelledby="onboarding-heading" className="gm-ob-section" key={key}>
+        {hero ? <div className="gm-ob-hero">{hero}</div> : null}
         <header className="gm-ob-head">
+          {guide}
           {eyebrow ? <p className="gm-eyebrow">{eyebrow}</p> : null}
           <h1 id="onboarding-heading" ref={heading} tabIndex={-1} className="gm-display gm-display--md gm-ob-title">
             {accentTitle(title, accentWords)}
