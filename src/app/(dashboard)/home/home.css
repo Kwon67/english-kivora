@@ -143,10 +143,10 @@
 }
 
 /* The learner's character beside the greeting, on the home and on the first day. The bubble sits over its head. */
-.premium-theme .gm .kh-hero--mate { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+.premium-theme .gm .kh-hero--mate { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 12px; align-items: start; }
 .premium-theme .gm .kh-hero--mate > * { grid-column: 1 / -1; min-width: 0; }
 .premium-theme .gm .kh-hero--mate > :is(.gm-eyebrow, .gm-display) { grid-column: 1; }
-.premium-theme .gm .kh-hero--mate > .gm-eyebrow { justify-self: start; }
+.premium-theme .gm .kh-hero--mate > .gm-eyebrow { align-self: end; justify-self: start; }
 .premium-theme .gm .kh-hero--mate > .gm-display { align-self: end; overflow-wrap: anywhere; }
 .premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 2; }
 .premium-theme .gm .kh-mate { display: grid; justify-items: end; align-content: end; gap: 10px; align-self: end; }
@@ -165,7 +165,7 @@
 .premium-theme .gm .kh-mate-says strong { position: relative; z-index: 1; color: var(--g-ink); font: italic 400 1.0625rem/1.15 var(--g-serif); text-wrap: balance; }
 .premium-theme .gm .kh-mate-says small { position: relative; z-index: 1; color: var(--g-muted); font: 400 .75rem/1.25 var(--g-sans); }
 @media (min-width: 48rem) {
-  .premium-theme .gm .kh-hero--mate { column-gap: 32px; }
+  .premium-theme .gm .kh-hero--mate { grid-template-rows: none; column-gap: 32px; }
   .premium-theme .gm .kh-hero--mate > * { grid-column: 1; }
   .premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 5; justify-items: center; }
   .premium-theme .gm .kh-mate-button { width: clamp(150px, 17vw, 184px); }

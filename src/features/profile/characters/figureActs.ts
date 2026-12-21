@@ -66,7 +66,7 @@ function hop(tl: Timeline, get: Parts, at: number, height = 9) {
 const SIGNATURE: Record<KivoraCharacterId, (tl: Timeline, get: Parts) => void> = {
   // Brings the bamboo to its mouth and munches.
   panda(tl, get) {
-    tl.to(get('prop'), { x: -15, y: -7, rotation: -20, duration: 0.42, ease: 'back.out(1.3)' }, 0)
+    tl.to(get('prop'), { x: -5, y: 13, rotation: -40, duration: 0.42, ease: 'back.out(1.3)' }, 0)
       .to(get('head'), { rotation: 5, y: 1.5, duration: 0.42, ease: 'power2.out' }, 0.05)
     sway(tl, get('mouth'), { scaleY: 1.5, scaleX: 0.8 }, 0.45, 0.09, 6)
     sway(tl, get('ear'), { rotation: 7 }, 0.45, 0.18, 3)

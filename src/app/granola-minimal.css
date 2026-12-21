@@ -1532,6 +1532,9 @@
  */
 .kv-avatar { display: block; flex: none; aspect-ratio: 1; overflow: hidden; border-radius: 50%; corner-shape: round; line-height: 0; }
 .kv-avatar > svg { display: block; width: 100%; height: 100%; }
+/* Where a character hops, its frame is open at the top: the lower half stays round, the head may come out. */
+.premium-theme :is(.kh-mate, .kv-life) .kv-avatar { overflow: visible; clip-path: inset(-30% 0 0 round 0 0 50% 50% / 0 0 38.46% 38.46%); }
+.premium-theme :is(.kh-mate, .kv-life) .kv-avatar > svg { overflow: visible; }
 body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .workspace-account-heading) .kv-avatar.workspace-account-initial { padding: 0; border: 0; border-radius: 50%; corner-shape: round; }
 .premium-theme .kv-avatar--stage { width: clamp(112px, 30vw, 148px); }
 .premium-theme .kv-profile-card { display: flex; align-items: center; gap: clamp(18px, 5vw, 28px); min-width: 0; }
