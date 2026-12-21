@@ -37,14 +37,16 @@ import {
   onboardingMethodOptionClass,
   onboardingPrimaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
+import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import { notify } from '@/lib/toast'
 import OnboardingGoalsStep from './OnboardingGoalsStep'
 import OnboardingPlacementStep, { type PlacementOutcome } from './OnboardingPlacementStep'
+import OnboardingProfileStep from './OnboardingProfileStep'
 import OnboardingShell from './OnboardingShell'
 import OnboardingStarterPackStep from './OnboardingStarterPackStep'
 import { onboardingConnectionError } from '../lib/onboardingConnectionError'
 
-const TOTAL_STEPS = 5
+const TOTAL_STEPS = 6
 
 const JOURNEY = [
   {
@@ -88,6 +90,8 @@ type OnboardingClientProps = {
   initialInterests?: OnboardingInterestId[]
   initialDailyGoalMinutes?: OnboardingDailyGoalMinutes
   initialStudyExperience?: StudyExperience | null
+  initialName?: string
+  initialCharacter?: KivoraCharacterId
 }
 
 export default function OnboardingClient({
@@ -95,6 +99,8 @@ export default function OnboardingClient({
   initialInterests = [],
   initialDailyGoalMinutes = 10,
   initialStudyExperience = null,
+  initialName = '',
+  initialCharacter = 'panda',
 }: OnboardingClientProps) {
   const router = useRouter()
   const [step, setStep] = useState<OnboardingWizardStep>(initialStep)
@@ -106,6 +112,8 @@ export default function OnboardingClient({
   const [studyExperience, setStudyExperience] = useState<StudyExperience | null>(
     initialStudyExperience
   )
+  const [profileName, setProfileName] = useState(initialName)
+  const [character, setCharacter] = useState(initialCharacter)
   const [placement, setPlacement] = useState<PlacementOutcome | null>(null)
   const [skippedLevelTest, setSkippedLevelTest] = useState(false)
   const [starterPackPreAssigned, setStarterPackPreAssigned] = useState(false)
@@ -290,7 +298,7 @@ export default function OnboardingClient({
           <div className="gm-ob-actions gm-ob-actions--dock" data-ob-item>
             <button
               type="button"
-              onClick={() => setStep('method')}
+              onClick={() => setStep('profile')}
               className={onboardingPrimaryButton}
               data-testid="onboarding-welcome-start"
             >
@@ -303,10 +311,24 @@ export default function OnboardingClient({
     )
   }
 
+  if (step === 'profile') {
+    return (
+      <OnboardingProfileStep
+        name={profileName}
+        character={character}
+        totalSteps={TOTAL_STEPS}
+        onName={setProfileName}
+        onCharacter={setCharacter}
+        onBack={() => setStep('welcome')}
+        onDone={() => setStep('method')}
+      />
+    )
+  }
+
   if (step === 'method') {
     return (
       <OnboardingShell
-        step={2}
+        step={3}
         totalSteps={TOTAL_STEPS}
         title="Por onde você quer começar?"
         subtitle="Todo aluno começa no A1, do zero. Se você já estuda há um tempo, o teste rápido confirma se dá pra subir."
@@ -361,7 +383,7 @@ export default function OnboardingClient({
             <button
               type="button"
               disabled={loading}
-              onClick={() => setStep('welcome')}
+              onClick={() => setStep('profile')}
               className="gm-back"
             >
               <ArrowLeft size={16} aria-hidden />

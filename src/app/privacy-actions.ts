@@ -1,5 +1,6 @@
 'use server'
 
+import { readLearnerProfile } from '@/features/profile/lib/learnerProfile'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 
 /**
@@ -61,7 +62,7 @@ export async function exportUserDataAction(): Promise<ExportResult> {
 
   if (!user) return { success: false, error: 'Não autenticado.' }
 
-  const data: Record<string, unknown[]> = {}
+  const data: Record<string, unknown[]> = { perfil: [readLearnerProfile(user.user_metadata)] }
   const incomplete: string[] = []
 
   for (const [table, column, columns] of EXPORTABLE_TABLES) {

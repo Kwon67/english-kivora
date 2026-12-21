@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { gsap, SplitText, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
 
-export const ONBOARDING_STAGES = ['Boas-vindas', 'Como começar', 'Seu nível', 'Sua rotina', 'Seu pack'] as const
+export const ONBOARDING_STAGES = ['Boas-vindas', 'Seu perfil', 'Como começar', 'Seu nível', 'Sua rotina', 'Seu pack'] as const
 
 type OnboardingShellProps = {
   step: number

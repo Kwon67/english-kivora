@@ -20,6 +20,7 @@ test.describe('Onboarding wizard', () => {
     await expect(page.getByTestId('onboarding-welcome-step')).toBeVisible()
 
     await page.getByTestId('onboarding-welcome-start').click()
+    await page.getByTestId('onboarding-profile-skip').click()
     await expect(page.getByTestId('onboarding-method-step')).toBeVisible()
 
     await page.getByTestId('onboarding-method-skip').click()

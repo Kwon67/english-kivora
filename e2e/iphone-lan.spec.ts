@@ -94,7 +94,8 @@ for (const path of ['/login', '/register', '/forgot-password']) {
     const form = page.locator('form.LoginForm')
     await expect(form).toHaveAttribute('method', 'post')
     await expect(form.locator('fieldset')).toHaveAttribute('disabled', '')
-    await expect(form.getByRole('status')).toContainText('Carregando formulário')
+    // The e-mail form can sit closed behind its own button.
+    await expect(form.getByRole('status', { includeHidden: true })).toContainText('Carregando formulário')
     await expect(form.locator('input').first()).toBeDisabled()
     // Browser evaluation invokes native submission to test the safety net; no secrets are inserted.
     await form.evaluate((el: HTMLFormElement) => el.submit())
@@ -116,6 +117,8 @@ test('hydrated login submits POST to an intercepted endpoint without query field
   await page.goto('/login')
   const form = page.locator('form.LoginForm')
   await expect(form).toHaveAttribute('aria-busy', 'false')
+  const emailDoor = page.getByTestId('email-door')
+  if (await emailDoor.isVisible()) await emailDoor.tap()
   await expect(page.getByTestId('login-username')).toHaveAttribute('placeholder', 'Seu email ou usuário')
   await expect(page.getByTestId('login-password')).toHaveAttribute('placeholder', 'Digite sua senha')
   await expect(page.getByRole('contentinfo')).toContainText('Kivora English')

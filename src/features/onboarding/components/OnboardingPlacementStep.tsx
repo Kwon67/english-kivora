@@ -312,8 +312,8 @@ export default function OnboardingPlacementStep({
   if (phase === 'intro') {
     return (
       <OnboardingShell
-        step={3}
-        totalSteps={5}
+        step={4}
+        totalSteps={6}
         eyebrow="Opcional"
         title="Teste rápido de nível"
         accentWords={2}
@@ -359,8 +359,8 @@ export default function OnboardingPlacementStep({
     const label = CEFR_LEVEL_LABELS[outcome.level]
     return (
       <OnboardingShell
-        step={3}
-        totalSteps={5}
+        step={4}
+        totalSteps={6}
         layout="focus"
         eyebrow={outcome.partial ? 'Resultado parcial' : 'Resultado do teste'}
         title={`Você começa no ${outcome.displayLabel}`}
@@ -406,8 +406,8 @@ export default function OnboardingPlacementStep({
 
   return (
     <OnboardingShell
-      step={3}
-      totalSteps={5}
+      step={4}
+      totalSteps={6}
       layout="focus"
       eyebrow={`Teste rápido · ${answeredQuestions} de até ${CAT_MAX_QUESTIONS}`}
       title={`Frases do ${focusLevel}`}

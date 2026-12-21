@@ -357,6 +357,7 @@ test('signup: isolated errors, retry, confirmation, onboarding and first activit
   await page.goto('/auth/confirm?code=fixture-confirmed')
   await expect(page).toHaveURL(/onboarding/)
   await page.getByTestId('onboarding-welcome-start').click()
+  await page.getByTestId('onboarding-profile-skip').click()
   await page.getByTestId('onboarding-method-skip').click()
   await page.getByTestId('onboarding-interest-travel').click()
   await page.getByTestId('onboarding-goals-continue').click()
@@ -435,6 +436,7 @@ test('onboarding recovers a disconnected submit and reaches today without an eli
   await request.post('/api/product-fixture', { data: { empty: true } })
   await page.goto('/onboarding')
   await page.getByTestId('onboarding-welcome-start').click()
+  await page.getByTestId('onboarding-profile-skip').click()
   let dropped = false
   await page.route('**/onboarding', route => {
     if (!dropped && route.request().method() === 'POST') {

@@ -2,6 +2,7 @@ import WorkspaceNavigationSkeleton from '@/components/navigation/WorkspaceNaviga
 import Navbar from '@/components/layout/Navbar'
 import type { NavbarProfile } from '@/components/layout/Navbar'
 import { createClient } from '@/lib/supabase/server'
+import { readLearnerProfile } from '@/features/profile/lib/learnerProfile'
 import { withTimeout } from '@/lib/withTimeout'
 
 const AUTH_TIMEOUT_MS = 5_000
@@ -39,7 +40,7 @@ export async function DashboardChrome() {
 
   return (
     <>
-      <Navbar profile={profile as NavbarProfile} />
+      <Navbar profile={profile as NavbarProfile} learner={readLearnerProfile(user.user_metadata)} />
     </>
   )
 }

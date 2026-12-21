@@ -2,8 +2,9 @@
 
 import HydratedAuthForm from '@/components/auth/HydratedAuthForm'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
-import { createClient } from '@/lib/supabase/client'
-import { authSubmitBtn, softBtn } from '@/lib/brandUi'
+import AuthDoors from './AuthDoors'
+import AuthSheet from './AuthSheet'
+import AuthTerms from './AuthTerms'
 import SignupCodeForm from './SignupCodeForm'
 import styles from './AuthShell.module.css'
 
@@ -45,7 +46,7 @@ const inputClass =
   'w-full border-none bg-transparent p-0 font-body text-base font-normal text-brand-dark outline-none placeholder:text-brand-secondary focus:outline-none focus:ring-0'
 const statusBaseClass = 'flex w-full items-start gap-3 rounded-container border px-4 py-3 text-sm font-medium'
 
-export default function RegisterFormClient() {
+export default function RegisterFormClient({ showGoogle = false }: { showGoogle?: boolean }) {
   const submitLock = useRef(false)
   const [emailSelected, setEmailSelected] = useState(false)
   const [details, setDetails] = useState({ email: '', username: '' })
@@ -88,6 +89,7 @@ export default function RegisterFormClient() {
         return
       }
       setDetails({ username, email })
+      setEmailSelected(true)
       setShowPassword(false)
       setShowConfirmPassword(false)
       setPassword('')
@@ -106,67 +108,35 @@ export default function RegisterFormClient() {
 
   if (awaitingConfirmation) {
     return (
-      <div className="flex w-full flex-col gap-4" data-testid="register-success">
-        <div role="status" className={`flex w-full items-start gap-3 ${landingRadiusLg} border border-brand-dark bg-brand-accent px-4 py-3 text-sm text-brand-dark`}>
-          <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-semibold">Confirme seu e-mail</p>
-            <p className="mt-1 leading-relaxed">
-              Se você acabou de criar uma conta, digite o código enviado para
-              {' '}<strong className="break-all">{details.email}</strong>.
-            </p>
-            <p className="mt-1 leading-relaxed">Já tinha conta? Entre com seu e-mail e senha.</p>
+      <AuthSheet title="Criar conta">
+        <div className="flex w-full flex-col gap-4" data-testid="register-success">
+          <div role="status" className={`flex w-full items-start gap-3 ${landingRadiusLg} border border-brand-dark bg-brand-accent px-4 py-3 text-sm text-brand-dark`}>
+            <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Confirme seu e-mail</p>
+              <p className="mt-1 leading-relaxed">
+                Se você acabou de criar uma conta, digite o código enviado para
+                {' '}<strong className="break-all">{details.email}</strong>.
+              </p>
+              <p className="mt-1 leading-relaxed">Já tinha conta? Entre com seu e-mail e senha.</p>
+            </div>
           </div>
+          <SignupCodeForm email={details.email} />
+          <Link href="/login" className={landing.cta} data-cta="form">Ir para o login</Link>
+          <button
+            type="button"
+            onClick={() => setAwaitingConfirmation(false)}
+            className="inline-flex items-center gap-2 self-start text-sm font-semibold text-brand-secondary hover:text-brand-dark"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Corrigir e-mail ou tentar novamente
+          </button>
         </div>
-        <SignupCodeForm email={details.email} />
-        <Link href="/login" className={landing.cta} data-cta="form">Ir para o login</Link>
-        <button
-          type="button"
-          onClick={() => setAwaitingConfirmation(false)}
-          className="inline-flex items-center gap-2 self-start text-sm font-semibold text-brand-secondary hover:text-brand-dark"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Corrigir e-mail ou tentar novamente
-        </button>
-      </div>
+      </AuthSheet>
     )
   }
 
-  async function continueWithGoogle() {
-    if (submitLock.current) return
-    submitLock.current = true
-    setLoading(true)
-    setError(null)
-    try {
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: new URL('/auth/confirm', window.location.origin).href },
-      })
-      if (!error) return
-    } catch {
-      // Allow a retry after a network failure.
-    }
-    setError('Não foi possível acessar o Google. Tente novamente.')
-    setLoading(false)
-    submitLock.current = false
-  }
-
-  if (!emailSelected) return (
-    <div className="grid w-full gap-3">
-      {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true' && (
-        <button type="button" className={authSubmitBtn} onClick={continueWithGoogle} disabled={loading}>
-          {loading ? 'Abrindo Google…' : 'Continuar com Google'}
-        </button>
-      )}
-      <button type="button" className={softBtn} disabled={loading} onClick={() => { setError(null); setEmailSelected(true) }}>
-        <Mail size={18} aria-hidden="true" /> Criar conta com e-mail
-      </button>
-      <Link href="/register/confirmacao" className="product-text-link text-center">Já tenho um código de confirmação</Link>
-      {error && <p role="alert">{error}</p>}
-    </div>
-  )
-
-  return (
+  const form = (
     <HydratedAuthForm onSubmit={handleSubmit} className="LoginForm flex w-full flex-col items-start justify-start gap-4">
       <input
         type="text"
@@ -312,18 +282,29 @@ export default function RegisterFormClient() {
         <span>{loading ? 'Enviando código…' : 'Criar conta'}</span>
         <span data-submit-icon aria-hidden="true">{loading ? <LoaderCircle size={20} /> : <ArrowRight size={22} />}</span>
       </button>
-
-      <p className="w-full text-center text-xs leading-5 text-brand-secondary">
-        Ao continuar, você concorda com os{' '}
-        <Link href="/terms" prefetch={false} className="font-semibold text-brand-dark underline underline-offset-4">
-          Termos de uso
-        </Link>{' '}
-        e a{' '}
-        <Link href="/privacy" prefetch={false} className="font-semibold text-brand-dark underline underline-offset-4">
-          Privacidade
-        </Link>
-        .
-      </p>
     </HydratedAuthForm>
+  )
+
+  const footnote = (
+    <>
+      <Link href="/register/confirmacao">Já tenho um código de confirmação</Link>
+      <AuthTerms lead="Ao continuar" />
+    </>
+  )
+
+  // The address typed on the landing arrives after the first render, so the fields are mounted again with it.
+  if (!showGoogle) return <AuthSheet key={details.email} title="Criar conta">{form}<div className={styles.footnote}>{footnote}</div></AuthSheet>
+
+  return (
+    <AuthDoors
+      key={details.email}
+      title="Criar conta"
+      googleLabel="Continuar com Google"
+      emailLabel="Criar conta com e-mail"
+      startOpen={emailSelected}
+      footnote={footnote}
+    >
+      {form}
+    </AuthDoors>
   )
 }

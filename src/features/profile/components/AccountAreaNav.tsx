@@ -3,6 +3,7 @@
 import Link from '@/components/navigation/WorkspaceLink'
 
 const areas = [
+  { href: '/profile', label: 'Perfil', key: 'profile' as const },
   { href: '/settings', label: 'Preferências e segurança', key: 'settings' as const },
   { href: '/history', label: 'Progresso', key: 'history' as const },
   { href: '/library', label: 'Biblioteca', key: 'library' as const },

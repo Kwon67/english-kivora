@@ -8,6 +8,7 @@ import page from '@/components/landing/MindmarketLanding.module.css'
 import { publicFonts } from '@/components/public/publicFonts'
 import GranolaLite from '@/components/public/granola/GranolaLite'
 import AuthMotion from './AuthMotion'
+import AuthSheet from './AuthSheet'
 import AuthSwitchLink from './AuthSwitchLink'
 import styles from './AuthShell.module.css'
 
@@ -23,12 +24,14 @@ const switches = {
  * line, and the form on a single sheet. No scenery, no stickers, no menu: the page is only about getting in.
  * Every move is transform or opacity, so the compositor plays it at the screen's own rate (120 Hz on iPhone).
  */
-export default function AuthShell({ title, eyebrow, description, children, current }: {
+export default function AuthShell({ title, eyebrow, description, children, current, ownSheets = false }: {
   title: string
   eyebrow: string
   description: ReactNode
   children: ReactNode
   current?: '/login' | '/register'
+  /** The page lays out its own sheets (login and sign-up open a second one). */
+  ownSheets?: boolean
 }) {
   const other = current ? switches[current] : null
   return (
@@ -58,16 +61,13 @@ export default function AuthShell({ title, eyebrow, description, children, curre
           <div className={styles.description}>{description}</div>
           <ViewTransition name="auth-card" default="none" share={morph}>
             <div className={styles.tilt} data-auth-tilt>
-              <div className={styles.card} data-auth-card>
-                <div className={styles.windowBar} aria-hidden="true"><i /><i /><i /><span>Kivora / {title}</span></div>
-                <div className={styles.fields}>{children}</div>
-              </div>
+              {ownSheets ? children : <AuthSheet title={title}>{children}</AuthSheet>}
             </div>
           </ViewTransition>
         </section>
       </main>
 
-      <footer className={styles.foot}>
+      <footer className={styles.foot} data-auth-foot>
         <span>© {new Date().getFullYear()} Kivora English</span>
         <nav aria-label="Rodapé">
           <Link href="/terms">Termos</Link>

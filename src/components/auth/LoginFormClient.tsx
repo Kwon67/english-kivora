@@ -3,16 +3,27 @@
 import HydratedAuthForm from '@/components/auth/HydratedAuthForm'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
+import AuthDoors from '@/components/auth/AuthDoors'
+import AuthSheet from '@/components/auth/AuthSheet'
+import AuthTerms from '@/components/auth/AuthTerms'
 import EmailInput from '@/components/auth/EmailInput'
 import LoginSubmitButton from '@/components/auth/LoginSubmitButton'
 import PasswordInput from '@/components/auth/PasswordInput'
+import type { GoogleNotice } from '@/features/auth/lib/googleNotice'
 import { loginSchema } from '@/lib/schemas'
 
 const loginDestinations = ['/home', '/login/mfa', '/admin/dashboard', '/onboarding']
 
-export default function LoginFormClient({ returnTo = null }: { returnTo?: string | null }) {
+const terms = <AuthTerms lead="Ao entrar" />
+
+export default function LoginFormClient({ returnTo = null, showGoogle = false, googleNotice = null, startOpen = false }: {
+  returnTo?: string | null
+  showGoogle?: boolean
+  googleNotice?: GoogleNotice | null
+  /** Open the e-mail form right away, for someone who arrives already told to use the password. */
+  startOpen?: boolean
+}) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const startedAtRef = useRef(0)
@@ -85,68 +96,62 @@ export default function LoginFormClient({ returnTo = null }: { returnTo?: string
     }
   }
 
+  const form = (
+    <HydratedAuthForm
+      onSubmit={handleSubmit}
+      className="LoginForm w-full flex flex-col justify-start items-start gap-4"
+    >
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
+
+      <div className="w-full">
+        <EmailInput />
+      </div>
+
+      <div className="w-full">
+        <PasswordInput />
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          data-testid="login-error"
+          className="flex w-full items-start gap-3 rounded-container border border-error/20 bg-error-soft px-4 py-3 text-sm font-medium text-error"
+        >
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="w-full mt-2">
+        <LoginSubmitButton loading={loading} />
+      </div>
+    </HydratedAuthForm>
+  )
+
+  if (!showGoogle) return <AuthSheet title="Entrar">{form}<div className="mt-6">{terms}</div></AuthSheet>
+
   return (
-    <>
-      <HydratedAuthForm
-        onSubmit={handleSubmit}
-        className="LoginForm w-full flex flex-col justify-start items-start gap-4"
-      >
-        <input
-          type="text"
-          name="website"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="hidden"
-        />
-
-        <div className="w-full">
-          <EmailInput />
-        </div>
-
-        <div className="w-full">
-          <PasswordInput />
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            data-testid="login-error"
-            className="flex w-full items-start gap-3 rounded-container border border-error/20 bg-error-soft px-4 py-3 text-sm font-medium text-error"
-          >
-            <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="w-full mt-2">
-          <LoginSubmitButton loading={loading} />
-        </div>
-
-        <div className="w-full mt-4">
-          <p className="text-center text-xs leading-5 text-brand-secondary w-full">
-            Ao entrar, você concorda com os{' '}
-            <Link
-              href="/terms" prefetch={false}
-              className="font-semibold text-brand-dark underline underline-offset-4"
-            >
-              Termos de uso
-            </Link>{' '}
-            e a{' '}
-            <Link
-              href="/privacy" prefetch={false}
-              className="font-semibold text-brand-dark underline underline-offset-4"
-            >
-              Privacidade
-            </Link>
-            .
-          </p>
-        </div>
-      </HydratedAuthForm>
-    </>
+    <AuthDoors
+      title="Entrar"
+      googleLabel="Entrar com Google"
+      emailLabel="Entrar com e-mail"
+      next={returnTo}
+      notice={googleNotice}
+      startOpen={startOpen}
+      footnote={terms}
+    >
+      {form}
+    </AuthDoors>
   )
 }

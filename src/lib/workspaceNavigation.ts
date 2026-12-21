@@ -25,7 +25,7 @@ export const learningNavigation: WorkspaceNavigationGroup[] = [
     { href: '/review', label: 'Revisão', description: 'As frases que estão escapando voltam aqui', icon: Brain, children: ['/problem-words'] },
     { href: '/courses', label: 'Trilha', description: 'Seu caminho do A1 ao C2', icon: BookOpen, children: ['/study', '/exam', '/practice-path', '/explore'] },
     { href: '/tutor', label: 'Conversar', description: 'Inglês em situações reais', icon: MessageSquare },
-    { href: '/settings', label: 'Conta', description: 'Progresso, palavras salvas e ajustes', icon: Settings2, children: ['/history', '/library', '/dictionary', '/add'] },
+    { href: '/settings', label: 'Conta', description: 'Perfil, progresso e ajustes', icon: Settings2, children: ['/profile', '/history', '/library', '/dictionary', '/add'] },
   ] },
 ]
 export const administrationNavigation: WorkspaceNavigationGroup[] = [

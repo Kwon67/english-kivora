@@ -1524,3 +1524,50 @@
 }
 @keyframes gm-pro-tick { from { opacity: 0; transform: rotate(-45deg) scale(.4); } }
 .premium-theme .gm-actions > .gm-pro-lock-price { margin-top: 0; }
+
+/* Profile (/profile and the first-run step) --------------------------------------------------------------------- */
+/*
+ * One name and one of Kivora's characters, private to the learner. The portraits are flat drawings in a round
+ * frame; the chosen one gets a soft olive ring. Picking replays a short jump on the big portrait.
+ */
+.kv-avatar { display: block; flex: none; aspect-ratio: 1; overflow: hidden; border-radius: 50%; corner-shape: round; line-height: 0; }
+.kv-avatar > svg { display: block; width: 100%; height: 100%; }
+body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .workspace-account-heading) .kv-avatar.workspace-account-initial { padding: 0; border: 0; border-radius: 50%; corner-shape: round; }
+.premium-theme .kv-avatar--stage { width: clamp(112px, 30vw, 148px); }
+.premium-theme .kv-profile-card { display: flex; align-items: center; gap: clamp(18px, 5vw, 28px); min-width: 0; }
+.premium-theme .kv-profile-id { min-width: 0; }
+.premium-theme [data-kivora-workspace] .kv-profile-name, .premium-theme .kv-profile-name {
+  color: var(--g-ink); font: 400 clamp(1.875rem, 7.4vw, 2.625rem)/1.08 var(--g-serif); letter-spacing: -.03em; overflow-wrap: anywhere;
+}
+.premium-theme .kv-profile-with { margin-top: 8px; color: var(--g-muted); font: 400 .9375rem/1.4 var(--g-sans); }
+.premium-theme .kv-profile-private { margin-top: 20px; }
+.premium-theme .kv-profile .kv-profile-form { margin-top: 34px; gap: 32px; }
+.premium-theme .kv-profile-field { margin-top: 10px; }
+.premium-theme .kv-profile-feedback { margin-top: 0; }
+.premium-theme .kv-profile-feedback:empty { display: none; }
+.premium-theme .kv-cast-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; padding-top: 20px; }
+.premium-theme .kv-cast-option { position: relative; display: grid; justify-items: center; gap: 9px; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.premium-theme .kv-cast-option > input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.premium-theme .kv-cast-option > .kv-avatar { width: min(100%, 84px); }
+.premium-theme .kv-cast-option::before {
+  content: ''; position: absolute; top: -5px; left: 50%; width: calc(min(100%, 84px) + 10px); aspect-ratio: 1; margin-left: calc((min(100%, 84px) + 10px) / -2);
+  border: 2.5px solid var(--g-olive); border-radius: 50%; corner-shape: round; opacity: 0; transform: scale(.9);
+}
+.premium-theme .kv-cast-option:has(:checked)::before { opacity: 1; transform: none; }
+.premium-theme .kv-cast-option:has(:focus-visible)::before { opacity: 1; transform: none; border-color: var(--focus-ring); }
+.premium-theme .kv-cast-name { color: var(--g-muted); font: 500 .8125rem/1.2 var(--g-sans); text-align: center; }
+.premium-theme .kv-cast-option:has(:checked) .kv-cast-name { color: var(--g-ink); }
+.premium-theme .kv-cast:disabled .kv-cast-option { cursor: default; }
+@media (min-width: 640px) { .premium-theme .kv-cast-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .premium-theme .gm-onboarding .kv-cast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 460px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .kv-avatar--stage > svg { animation: kv-arrive .62s var(--g-spring) backwards; transform-origin: 50% 100%; }
+  .premium-theme .kv-avatar--stage [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: kv-blink .26s ease-in-out .95s 2; }
+  .premium-theme .kv-cast-option::before { transition: opacity .18s var(--g-ease), transform .45s var(--g-spring); }
+  .premium-theme .kv-cast-option > .kv-avatar { transition: transform .45s var(--g-spring); }
+  .premium-theme .kv-cast-option:active > .kv-avatar { transform: scale(.93); }
+  @media (hover: hover) { .premium-theme .kv-cast-option:hover > .kv-avatar { transform: scale(1.04); } }
+}
+@keyframes kv-arrive { from { transform: translate3d(0, 34%, 0) scale(.92); } }
+@keyframes kv-blink { 50% { transform: scaleY(.1); } }

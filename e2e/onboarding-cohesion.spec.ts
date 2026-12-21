@@ -35,6 +35,7 @@ test.describe('Onboarding cohesion', () => {
     await assertPrimaryActionsFitViewport(page)
 
     await page.getByTestId('onboarding-welcome-start').click()
+    await page.getByTestId('onboarding-profile-skip').click()
     await expect(page.getByTestId('onboarding-method-step')).toBeVisible()
     await assertOnboardingChrome(page)
     await assertNoHorizontalOverflow(page, 'method')
@@ -42,6 +43,7 @@ test.describe('Onboarding cohesion', () => {
 
   test('method step offers placement and skip paths', async ({ page }) => {
     await page.getByTestId('onboarding-welcome-start').click()
+    await page.getByTestId('onboarding-profile-skip').click()
     await expect(page.getByTestId('onboarding-method-placement')).toBeVisible()
     await expect(page.getByTestId('onboarding-method-skip')).toBeVisible()
     await expect(page.getByTestId('onboarding-method-manual')).toHaveCount(0)
@@ -52,6 +54,7 @@ test.describe('Onboarding cohesion', () => {
 
   test('placement path keeps layout stable across intro and questions', async ({ page }) => {
     await page.getByTestId('onboarding-welcome-start').click()
+    await page.getByTestId('onboarding-profile-skip').click()
     await page.getByTestId('onboarding-method-placement').click()
     await expect(page.getByTestId('onboarding-placement-intro')).toBeVisible()
     await assertNoHorizontalOverflow(page, 'placement-intro')
@@ -78,6 +81,7 @@ test.describe('Onboarding cohesion', () => {
     )
 
     await page.getByTestId('onboarding-welcome-start').click()
+    await page.getByTestId('onboarding-profile-skip').click()
     await expect(page.getByTestId('onboarding-method-step')).toBeVisible()
     await page.getByTestId('onboarding-method-skip').click()
     await expect(page.getByTestId('onboarding-goals-step')).toBeVisible({ timeout: 20_000 })
