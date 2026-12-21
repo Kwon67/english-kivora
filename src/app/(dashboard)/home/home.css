@@ -112,25 +112,24 @@
   & .kh-legend i[data-level='4'] { background: var(--kh-heat-4); }
 }
 
-/* Seu bambu: o último bloco da página. Texto curto de um lado, o bambu do outro; no celular, um embaixo do outro. */
+/* Seu bambu: o último bloco da página. O cartão inteiro é a cena; no celular o texto fica acima do bambu. */
 .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-  & .kh-bamboo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: clamp(16px, 3vw, 32px);
-    padding: clamp(10px, 1.4vw, 14px);
-    overflow: hidden;
-  }
-  & .kh-bamboo-text { padding: clamp(10px, 1.6vw, 18px) 0 0 clamp(8px, 1.4vw, 16px); max-width: 34ch; }
-  & .kh-bamboo-text .gm-note { margin-top: 6px; }
+  & .kh-bamboo { position: relative; padding: 0; overflow: hidden; border-color: transparent; background: var(--g-sky); }
+  & .kh-bamboo-text { position: absolute; z-index: 1; top: var(--gc-pad); left: var(--gc-pad); max-width: 30ch; pointer-events: none; }
+  & .kh-bamboo-text .gm-section-head { justify-content: flex-start; gap: 12px; }
+  & .kh-bamboo-text .gm-note { margin-top: 6px; color: var(--g-ink-2); }
+  & .kh-modes .gc-mode-icon { justify-self: start; }
 }
 
 @media (max-width: 760px) {
   .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-    & .kh-bamboo { grid-template-columns: minmax(0, 1fr); }
-    & .kh-bamboo-text { max-width: none; padding: 8px 8px 0; }
     & .kh-tiles { --gm-cols: 2; gap: 10px; }
     & .kh-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@media (max-width: 47.99rem) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-bamboo-text { position: relative; top: 0; left: 0; max-width: none; padding: var(--gc-pad) var(--gc-pad) 4px; }
   }
 }
 @media (max-width: 430px) {
@@ -147,6 +146,7 @@
 .premium-theme .gm .kh-hero--mate { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
 .premium-theme .gm .kh-hero--mate > * { grid-column: 1 / -1; min-width: 0; }
 .premium-theme .gm .kh-hero--mate > :is(.gm-eyebrow, .gm-display) { grid-column: 1; }
+.premium-theme .gm .kh-hero--mate > .gm-eyebrow { justify-self: start; }
 .premium-theme .gm .kh-hero--mate > .gm-display { align-self: end; overflow-wrap: anywhere; }
 .premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 2; }
 .premium-theme .gm .kh-mate { display: grid; justify-items: end; align-content: end; gap: 10px; align-self: end; }

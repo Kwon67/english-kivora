@@ -127,7 +127,7 @@ async function View({ q }: { q: Record<string, string> }) {
 
       <header className="kh-hero kh-hero--mate">
         <p className="gm-eyebrow">Início · Nível {path.currentLevel}</p>
-        <h1 className="gm-display">{greetingFor(appHour())}{firstName ? <>, <em>{firstName}.</em></> : '.'}</h1>
+        <h1 className="gm-display">{`${greetingFor(appHour())}${firstName ? ',' : '.'}`}{firstName ? <><br /><em>{firstName}.</em></> : null}</h1>
         <p className="kh-summary" data-trend={behavior.trend}>{describeBehavior(behavior, streak)}</p>
         {companion(moment)}
       </header>
