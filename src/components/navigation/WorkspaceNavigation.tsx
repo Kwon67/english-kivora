@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, type CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
-import { Check, ChevronDown, ChevronRight, X, LogOut, Menu, MoreHorizontal, ArrowLeftRight, UserRound } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, X, LogOut, Menu, MoreHorizontal, ArrowLeftRight, Settings2, UserRound } from 'lucide-react'
 import { logoutAction } from '@/app/actions'
 import BrandMark from '@/components/ui/BrandMark'
 import WorkspaceLink from './WorkspaceLink'
@@ -10,10 +10,14 @@ import { learningNavigation, administrationNavigation, learningPrimary, adminPri
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/shadcn/dropdown-menu'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/shadcn/sheet'
 import { trackUxEvent } from '@/lib/uxAnalytics'
+import CharacterAvatar from '@/features/profile/components/CharacterAvatar'
+import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import { stagger } from '@/lib/stagger'
 
-export default function WorkspaceNavigation({ username, isAdmin, workspace = 'learning' }: {
+export default function WorkspaceNavigation({ username, character, isAdmin, workspace = 'learning' }: {
   username: string
+  /** The learner's Kivora character; without one the initial stands in. */
+  character?: KivoraCharacterId | null
   isAdmin: boolean
   workspace?: 'learning' | 'admin'
 }) {
@@ -30,6 +34,9 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
   // The drawer reads as one cascade across its groups: each heading follows the last item of the group above.
   const menuDelay = (groupIndex: number) => Math.min(480, 120 + groups.slice(0, groupIndex).reduce((total, group) => total + Math.min(group.items.length, 8) + 1, 0) * 40)
   const initials = username.trim().charAt(0).toUpperCase() || 'K'
+  const portrait = character
+    ? <CharacterAvatar character={character} className="workspace-account-initial" />
+    : <span className="workspace-account-initial" aria-hidden="true">{initials}</span>
   const navigate = (item: WorkspaceDestination) => {
     setDrawerOpen(false)
     trackUxEvent('nav_click', { href: item.href, label: item.label })
@@ -70,13 +77,14 @@ export default function WorkspaceNavigation({ username, isAdmin, workspace = 'le
         </nav>
         <div className="workspace-navigation-account">
           <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild><button className="workspace-account-trigger" aria-label="Abrir opções da conta"><span className="workspace-account-initial" aria-hidden="true">{initials}</span><ChevronDown size={14} aria-hidden="true" /></button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><button className="workspace-account-trigger" aria-label="Abrir opções da conta">{portrait}<ChevronDown size={14} aria-hidden="true" /></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="workspace-navigation-popup workspace-account-popup" sideOffset={12} collisionPadding={16} {...stagger({ delay: 60, step: 40, duration: 420 })}>
               <DropdownMenuLabel className="workspace-account-heading">
-                <span className="workspace-account-initial" aria-hidden="true">{initials}</span>
+                {portrait}
                 <span className="workspace-account-identity"><small>SUA CONTA</small><strong title={username}>{username}</strong></span>
               </DropdownMenuLabel>
-              <DropdownMenuItem asChild><WorkspaceLink href="/settings"><span className="workspace-account-item-icon"><UserRound size={18} aria-hidden="true" /></span><span>Minha conta</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>
+              {!admin && <DropdownMenuItem asChild><WorkspaceLink href="/profile"><span className="workspace-account-item-icon"><UserRound size={18} aria-hidden="true" /></span><span>Meu perfil</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>}
+              <DropdownMenuItem asChild><WorkspaceLink href="/settings"><span className="workspace-account-item-icon"><Settings2 size={18} aria-hidden="true" /></span><span>Minha conta</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>
               {isAdmin && <DropdownMenuItem asChild><WorkspaceLink href={switchHref} className="workspace-account-switch"><span className="workspace-account-item-icon"><ArrowLeftRight size={18} aria-hidden="true" /></span><span>{switchLabel}</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>}
               <DropdownMenuSeparator />
               <form action={logoutFormAction} aria-busy={logoutPending}>

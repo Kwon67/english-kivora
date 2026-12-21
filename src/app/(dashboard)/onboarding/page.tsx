@@ -11,6 +11,7 @@ import {
   getUserOnboardingStatus,
   shouldRequireOnboarding,
 } from '@/features/onboarding/lib/onboardingStatus'
+import { readLearnerProfile, suggestCharacter, suggestProfileName } from '@/features/profile/lib/learnerProfile'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -35,7 +36,7 @@ export default async function OnboardingPage() {
     getUserOnboardingStatus(supabase, user.id),
     supabase
       .from('profiles')
-      .select('role,created_at')
+      .select('role,created_at,username')
       .eq('id', user.id)
       .maybeSingle(),
   ])
@@ -57,6 +58,8 @@ export default async function OnboardingPage() {
       initialInterests={initialInterests}
       initialDailyGoalMinutes={initialDailyGoalMinutes}
       initialStudyExperience={initialStudyExperience}
+      initialName={suggestProfileName(user.user_metadata, profile?.username)}
+      initialCharacter={readLearnerProfile(user.user_metadata).character ?? suggestCharacter(user.id)}
     />
   )
 }

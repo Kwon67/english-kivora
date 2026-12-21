@@ -97,6 +97,7 @@ export async function isOnboardingComplete(
 
 export type OnboardingWizardStep =
   | 'welcome'
+  | 'profile'
   | 'method'
   | 'placement-test'
   | 'goals'

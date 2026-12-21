@@ -62,8 +62,8 @@ export default function OnboardingStarterPackStep({
 
   return (
     <OnboardingShell
-      step={5}
-      totalSteps={5}
+      step={6}
+      totalSteps={6}
       title="Seu primeiro pack"
       subtitle={
         preAssigned
