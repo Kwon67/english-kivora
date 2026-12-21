@@ -1600,7 +1600,7 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
   content: ''; position: absolute; top: calc(100% - 6px); left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 3px; background: inherit; transform: rotate(45deg);
 }
 
-.premium-theme .kv-guide { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 18px; }
+.premium-theme .kv-guide { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 22px; }
 .premium-theme .kv-guide > [data-ob-guide] { position: relative; z-index: 2; flex: none; }
 .premium-theme .kv-guide .kv-avatar { width: 54px; }
 .premium-theme .kv-guide-says {
@@ -1620,14 +1620,15 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 .premium-theme .kv-track > span:first-child { color: var(--g-ink); font-weight: 600; }
 .premium-theme .kv-track > span:first-child::after { opacity: 1; }
 
+.premium-theme .gm-ob-fieldset legend:has(+ .gm-ob-goals) { margin-bottom: 16px; }
 .premium-theme .kv-goal-note { min-height: 2.9em; margin-top: 14px; }
 .premium-theme .kv-goal-note > span { display: block; }
 .premium-theme .kv-goal-note strong { color: var(--g-olive); font: italic 400 1.0625rem/1.2 var(--g-serif); }
 
 /* The first pack: the character leans over the card's top edge. */
-.premium-theme .kv-pack { position: relative; margin-top: 78px; }
-.premium-theme .kv-pack-peek { position: absolute; right: 24px; bottom: 100%; width: 112px; height: 92px; overflow: hidden; }
-.premium-theme .kv-pack-peek > span { display: block; }
+.premium-theme .kv-pack { position: relative; margin-top: 88px; }
+.premium-theme .kv-pack-peek { position: absolute; right: 24px; bottom: 100%; width: 112px; height: 98px; clip-path: inset(-60px -20px 0); }
+.premium-theme .kv-pack-peek > span { display: block; padding-top: 2px; }
 .premium-theme .kv-pack-says { position: absolute; right: 142px; bottom: calc(100% + 26px); border-radius: 16px 16px 5px; background: var(--g-lime-soft); font-style: italic; }
 
 @media (min-width: 1024px) {
