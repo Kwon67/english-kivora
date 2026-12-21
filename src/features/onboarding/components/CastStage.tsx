@@ -6,11 +6,11 @@ import { KIVORA_CHARACTERS, type KivoraCharacterId } from '@/features/profile/ch
 
 /** The welcome line-up. `x` is where each one's speech bubble points, in % of the stage. */
 const LINE_UP: { id: KivoraCharacterId; hello: string; x: number }[] = [
-  { id: 'raposa', hello: 'Hey!', x: 14 },
-  { id: 'panda', hello: 'Hello!', x: 32 },
+  { id: 'raposa', hello: 'Hey!', x: 12 },
+  { id: 'panda', hello: 'Hello!', x: 28 },
   { id: 'capivara', hello: 'Hi there!', x: 50 },
-  { id: 'tucano', hello: 'Good morning!', x: 66 },
-  { id: 'axolote', hello: 'Welcome!', x: 85 },
+  { id: 'tucano', hello: 'Good morning!', x: 71 },
+  { id: 'gato', hello: 'Welcome!', x: 85 },
 ]
 
 /**
