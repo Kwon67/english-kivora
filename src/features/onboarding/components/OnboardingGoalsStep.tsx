@@ -108,7 +108,7 @@ export default function OnboardingGoalsStep({
       step={5}
       totalSteps={6}
       title="Monte sua rotina"
-      subtitle="Escolha o que quer praticar e quanto tempo tem por dia. Dá pra mudar tudo depois, no seu perfil."
+      subtitle="Escolha o que quer praticar e quanto tempo tem por dia."
       aside={levelNote}
       guide={<GuideNote character={character} word="Your turn!">Agora é do seu jeito.</GuideNote>}
     >

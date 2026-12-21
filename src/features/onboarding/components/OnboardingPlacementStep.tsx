@@ -383,7 +383,7 @@ export default function OnboardingPlacementStep({
 
           {outcome.partial ? (
             <p className="gm-ob-text" data-ob-item>
-              Você saiu antes do fim, então contamos só os níveis que completou. Dá pra refazer o teste depois, no seu perfil.
+              Você saiu antes do fim, então contamos só os níveis que completou.
             </p>
           ) : outcome.level === 'A1' ? (
             <p className="gm-ob-text" data-ob-item>
@@ -391,7 +391,7 @@ export default function OnboardingPlacementStep({
             </p>
           ) : (
             <p className="gm-ob-text" data-ob-item>
-              Você passou de nível acertando pelo menos {CAT_LEVEL_PASS} de {CAT_LEVEL_BLOCK} frases em cada um. Se achar puxado, dá pra voltar um nível quando quiser.
+              Você passou de nível acertando pelo menos {CAT_LEVEL_PASS} de {CAT_LEVEL_BLOCK} frases em cada um.
             </p>
           )}
 

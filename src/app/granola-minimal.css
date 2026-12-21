@@ -1583,7 +1583,7 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 .premium-theme .gm-ob-hero { min-width: 0; margin-bottom: clamp(24px, 6vw, 32px); }
 
 .premium-theme .kv-stage { position: relative; height: clamp(184px, 49vw, 250px); overflow: hidden; border-radius: 26px; corner-shape: squircle; background: var(--g-lime-soft); }
-.premium-theme .kv-stage-cast { position: absolute; inset: auto 2% 0; display: flex; align-items: flex-end; justify-content: center; }
+.premium-theme .kv-stage-cast { position: absolute; inset: auto 2% -8px; display: flex; align-items: flex-end; justify-content: center; }
 .premium-theme [data-kivora-workspace] .kv-stage-member, .premium-theme .kv-stage-member {
   position: relative; flex: 0 0 26%; min-width: 0; margin-inline: -5%; padding: 0; border: 0; background: transparent; box-shadow: none; line-height: 0;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
