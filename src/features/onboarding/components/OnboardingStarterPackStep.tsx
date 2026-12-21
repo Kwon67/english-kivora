@@ -78,7 +78,7 @@ export default function OnboardingStarterPackStep({
         showStarterSuggestion && !preAssigned ? (
           <p className="gm-ob-meta" data-testid="onboarding-starter-pack-suggestion">
             <Sparkles size={15} strokeWidth={1.75} aria-hidden />
-            Você está começando no A1, então separamos frases de Iniciante.
+            Separamos frases de iniciante, do A1.
           </p>
         ) : null
       }
