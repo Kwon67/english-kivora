@@ -112,28 +112,24 @@
   & .kh-legend i[data-level='4'] { background: var(--kh-heat-4); }
 }
 
-/* Seu bambu: o último bloco da página. Texto curto de um lado, o bambu do outro; no celular, um embaixo do outro. */
+/* Seu bambu: o último bloco da página. O cartão inteiro é a cena; no celular o texto fica acima do bambu. */
 .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-  & .kh-bamboo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(16px, 4vw, 48px);
-    padding-block: clamp(20px, 3vw, 32px);
-    overflow: hidden;
-  }
-  & .kh-bamboo-text { align-self: start; max-width: 34ch; }
-  & .kh-bamboo-text .gm-note { margin-top: 6px; }
-  & .kh-bamboo .kb-reveal { justify-self: center; padding-inline-end: clamp(0px, 3vw, 32px); }
+  & .kh-bamboo { position: relative; padding: 0; overflow: hidden; border-color: transparent; background: var(--g-sky); }
+  & .kh-bamboo-text { position: absolute; z-index: 1; top: var(--gc-pad); left: var(--gc-pad); max-width: 30ch; pointer-events: none; }
+  & .kh-bamboo-text .gm-section-head { justify-content: flex-start; gap: 12px; }
+  & .kh-bamboo-text .gm-note { margin-top: 6px; color: var(--g-ink-2); }
+  & .kh-modes .gc-mode-icon { justify-self: start; }
 }
 
 @media (max-width: 760px) {
   .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-    & .kh-bamboo { grid-template-columns: minmax(0, 1fr); }
-    & .kh-bamboo-text { max-width: none; }
-    & .kh-bamboo .kb-reveal { padding-inline-end: 0; }
     & .kh-tiles { --gm-cols: 2; gap: 10px; }
     & .kh-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@media (max-width: 47.99rem) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.kh {
+    & .kh-bamboo-text { position: relative; top: 0; left: 0; max-width: none; padding: var(--gc-pad) var(--gc-pad) 4px; }
   }
 }
 @media (max-width: 430px) {
@@ -144,6 +140,62 @@
     & .kh-bars > li { grid-template-rows: auto 96px auto; }
     & .kh-fold > summary { grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; }
   }
+}
+
+/* The learner's character beside the greeting, on the home and on the first day. The bubble sits over its head. */
+.premium-theme .gm .kh-hero--mate { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 12px; align-items: start; }
+.premium-theme .gm .kh-hero--mate > * { grid-column: 1 / -1; min-width: 0; }
+.premium-theme .gm .kh-hero--mate > :is(.gm-eyebrow, .gm-display) { grid-column: 1; }
+.premium-theme .gm .kh-hero--mate > .gm-eyebrow { align-self: end; justify-self: start; }
+.premium-theme .gm .kh-hero--mate > .gm-display { align-self: end; overflow-wrap: anywhere; }
+.premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 2; }
+/* Fixed width and a fixed row for the bubble: a longer line never pushes the title around. */
+.premium-theme .gm .kh-mate { display: grid; grid-template: 64px auto / 100%; justify-items: end; gap: 10px; align-self: end; width: 112px; }
+.premium-theme .gm .kh-mate-button {
+  grid-row: 2; display: block; width: 100%; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: transparent; box-shadow: none; line-height: 0;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.premium-theme .gm .kh-mate-button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; box-shadow: none; }
+.premium-theme .gm .kh-mate-says { grid-row: 1; align-self: end; width: max-content; max-width: 172px; margin: 0; text-align: center; }
+.premium-theme .gm .kh-mate-says > span {
+  position: relative; display: grid; gap: 1px; padding: 8px 13px 9px; border-radius: 15px; background: var(--g-lime-soft); transform-origin: calc(100% - 50px) 100%;
+}
+.premium-theme .gm .kh-mate-says > span::after {
+  content: ''; position: absolute; top: calc(100% - 6px); right: 50px; width: 11px; height: 11px; border-radius: 3px; background: inherit; transform: rotate(45deg);
+}
+.premium-theme .gm .kh-mate-says strong { position: relative; z-index: 1; color: var(--g-ink); font: italic 400 1.0625rem/1.15 var(--g-serif); text-wrap: balance; }
+.premium-theme .gm .kh-mate-says small { position: relative; z-index: 1; color: var(--g-muted); font: 400 .75rem/1.25 var(--g-sans); }
+@media (min-width: 48rem) {
+  .premium-theme .gm .kh-hero--mate { grid-template-rows: none; column-gap: 32px; }
+  .premium-theme .gm .kh-hero--mate > * { grid-column: 1; }
+  .premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 5; justify-items: center; }
+  .premium-theme .gm .kh-mate { grid-template-rows: 76px auto; width: clamp(150px, 17vw, 184px); }
+  .premium-theme .gm .kh-mate-says { max-width: 230px; }
+  .premium-theme .gm .kh-mate-says > span { padding: 10px 16px 11px; transform-origin: 50% 100%; }
+  .premium-theme .gm .kh-mate-says > span::after { right: calc(50% - 5.5px); }
+  .premium-theme .gm .kh-mate-says strong { font-size: 1.1875rem; }
+  .premium-theme .gm .kh-mate-says small { font-size: .8125rem; }
+}
+
+/* One character per way to practise, leaning over the bottom edge of its tile. */
+.premium-theme .gm .kh-modes .kh-mode-mate { position: absolute; right: 14px; bottom: 0; width: 88px; pointer-events: none; }
+.premium-theme .gm .kh-modes .gc-mode { min-height: 164px; }
+.premium-theme .gm .kh-modes .gc-mode small { max-width: calc(100% - 92px); }
+@media (max-width: 640px) {
+  .premium-theme .gm .kh-modes .kh-mode-mate { right: 8px; width: 58px; }
+  .premium-theme .gm .kh-modes .gc-mode { min-height: 178px; }
+  .premium-theme .gm .kh-modes .gc-mode small { max-width: none; }
+}
+@media (max-width: 430px) {
+  .premium-theme .gm .kh-modes .kh-mode-mate { right: 52px; width: 62px; }
+  .premium-theme .gm .kh-modes .gc-mode { min-height: 78px; padding-right: 122px; }
+}
+
+/* Until the character wakes up, its frame waits empty; without the script it shows by itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .kh-mate svg:not([data-awake]) { opacity: 0; animation: kh-failsafe .01s linear 1.8s forwards; }
+  .premium-theme .gm .kh-mate-button { transition: transform .4s var(--g-spring); }
+  .premium-theme .gm .kh-mate-button:active { transform: scale(.95); transition-duration: .12s; }
 }
 
 /* Before HomeMotion (GSAP) takes over, the blocks it animates wait hidden, so nothing flashes in and out between

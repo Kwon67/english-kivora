@@ -48,7 +48,10 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
       const q = gsap.utils.selector(element)
       const intro = gsap.timeline({ defaults: { ease: 'expo.out', duration: 0.9 } })
 
-      const [eyebrow, title, summary] = q('.kh-hero > *')
+      const [eyebrow] = q('.kh-hero > .gm-eyebrow')
+      const [title] = q('.kh-hero > .gm-display')
+      const [summary] = q('.kh-hero > .kh-summary')
+      const [mate] = q('.kh-hero > .kh-mate')
       if (eyebrow) intro.from(eyebrow, { y: 12, opacity: 0, duration: 0.6 }, 0)
       if (title) {
         const split = SplitText.create(title, { type: 'words', mask: 'words' })
@@ -56,6 +59,9 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
           .from(split.words, { yPercent: 110, duration: 1, stagger: 0.07, onComplete: () => split.revert() }, 0.05)
       }
       if (summary) intro.from(summary, { y: 14, opacity: 0, duration: 0.8 }, 0.35)
+
+      // The character's frame lands; the character comes up inside it by itself (HomeCompanion).
+      if (mate) intro.from(mate, { scale: 0.7, opacity: 0, transformOrigin: '70% 100%', duration: 0.9, ease: 'back.out(1.5)', clearProps: 'transform,opacity' }, 0.12)
 
       const [card] = q('.kh-next')
       if (card) {
