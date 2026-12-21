@@ -150,7 +150,7 @@
 .premium-theme .gm .kh-hero--mate > .gm-display { align-self: end; overflow-wrap: anywhere; }
 .premium-theme .gm .kh-hero--mate > .kh-mate { grid-area: 1 / 2 / span 2; }
 /* Fixed width and a fixed row for the bubble: a longer line never pushes the title around. */
-.premium-theme .gm .kh-mate { display: grid; grid-template-rows: 64px auto; justify-items: end; gap: 10px; align-self: end; width: 112px; }
+.premium-theme .gm .kh-mate { display: grid; grid-template: 64px auto / 100%; justify-items: end; gap: 10px; align-self: end; width: 112px; }
 .premium-theme .gm .kh-mate-button {
   grid-row: 2; display: block; width: 100%; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: transparent; box-shadow: none; line-height: 0;
   cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
