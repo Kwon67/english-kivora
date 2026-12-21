@@ -40,6 +40,10 @@ import {
 } from '@/features/onboarding/lib/onboardingUi'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
+import CharacterAvatar from '@/features/profile/components/CharacterAvatar'
+import type { KivoraCharacterId } from '@/features/profile/characters/characters'
+import { leaveStep } from '../lib/stepMotion'
+import GuideNote from './GuideNote'
 import OnboardingShell from './OnboardingShell'
 import { onboardingConnectionError } from '../lib/onboardingConnectionError'
 
@@ -53,6 +57,7 @@ export type PlacementOutcome = {
 }
 
 type OnboardingPlacementStepProps = {
+  character: KivoraCharacterId
   loading: boolean
   onBack: () => void
   onComplete: (result: PlacementOutcome) => void
@@ -122,6 +127,7 @@ function LevelScale({ level, atCeiling }: { level: CatLevel; atCeiling: boolean 
 }
 
 export default function OnboardingPlacementStep({
+  character,
   loading,
   onBack,
   onComplete,
@@ -245,7 +251,7 @@ export default function OnboardingPlacementStep({
       atCeiling: estimate.atCeiling,
       partial: abandoned,
     })
-    setPhase('result')
+    leaveStep(() => setPhase('result'))
   }
 
   async function handleSelectOption(index: number) {
@@ -314,10 +320,10 @@ export default function OnboardingPlacementStep({
       <OnboardingShell
         step={4}
         totalSteps={6}
-        eyebrow="Opcional"
         title="Teste rápido de nível"
         accentWords={2}
-        subtitle="Começa no A1, do zero. Cada nível tem 5 frases, então o resultado mostra o que você já domina de verdade, e não o que acertou no chute."
+        subtitle="Cada nível tem 5 frases. O resultado mostra o que você já domina de verdade, não o que acertou no chute."
+        guide={<GuideNote character={character} word="Let's see!">É opcional, e errar não tira nada de você.</GuideNote>}
       >
         <div className="gm-ob-step" data-testid="onboarding-placement-intro">
           <ul className="gm-ob-journey">
@@ -338,7 +344,7 @@ export default function OnboardingPlacementStep({
             <button
               type="button"
               disabled={loading}
-              onClick={() => setPhase('test')}
+              onClick={() => leaveStep(() => setPhase('test'))}
               className={onboardingPrimaryButton}
               data-testid="onboarding-placement-start"
             >
@@ -366,6 +372,7 @@ export default function OnboardingPlacementStep({
         title={`Você começa no ${outcome.displayLabel}`}
         subtitle={LEVEL_MEANING[outcome.level]}
         motionKey="placement-result"
+        guide={<GuideNote character={character} word={outcome.partial ? 'Good start!' : 'Well done!'}>{outcome.partial ? 'Esse é o seu ponto de partida.' : 'Você terminou o teste.'}</GuideNote>}
       >
         <div className="gm-ob-step" data-testid="onboarding-placement-result" ref={resultArea}>
           <div className="gm-ob-result" data-ob-item>
@@ -422,8 +429,8 @@ export default function OnboardingPlacementStep({
         <p className="gm-ob-levelup" aria-live="polite" data-show={levelUp ? '' : undefined}>
           {levelUp ? (
             <>
-              <TrendingUp size={15} strokeWidth={1.75} aria-hidden />
-              Mandou bem. Agora você está nas frases do {levelUp}.
+              <CharacterAvatar character={character} className="kv-avatar--mini" />
+              <strong lang="en">Great!</strong> Agora você está nas frases do {levelUp}.
             </>
           ) : null}
         </p>

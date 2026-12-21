@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Layers, Loader2, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2, Sparkles } from 'lucide-react'
 import { CEFR_LEVEL_LABELS, normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 import type { RankedStarterPack } from '@/features/onboarding/lib/suggestStarterPack'
 import {
@@ -10,9 +10,12 @@ import {
   onboardingPrimaryButton,
   onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
+import CharacterFigure from '@/features/profile/components/CharacterFigure'
+import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import OnboardingShell from './OnboardingShell'
 
 type OnboardingStarterPackStepProps = {
+  character: KivoraCharacterId
   packs: RankedStarterPack[]
   recommended: RankedStarterPack | null
   selectedPackId: string | null
@@ -44,6 +47,7 @@ function PackCardSkeleton() {
 }
 
 export default function OnboardingStarterPackStep({
+  character,
   packs,
   recommended,
   selectedPackId,
@@ -83,10 +87,12 @@ export default function OnboardingStarterPackStep({
         {isLoadingPacks ? (
           <PackCardSkeleton />
         ) : activePack ? (
-          <article className="gm-ob-pack" data-ob-item>
-            <span className="gm-ob-icon gm-ob-pack-icon" data-ob-draw aria-hidden>
-              <Layers size={24} strokeWidth={1.5} />
-            </span>
+          <article className="gm-ob-pack kv-pack" data-ob-item>
+            {/* The learner's character leans over the top of the card and hops when the pack changes. */}
+            <div className="kv-pack-peek" aria-hidden="true">
+              <span key={activePack.id}><CharacterFigure character={character} /></span>
+            </div>
+            <p className="kv-pack-says" lang="en">Ready?</p>
             <div className="gm-ob-stack">
               <div className="gm-ob-tags">
                 <span className={onboardingPackMetaPill}>
