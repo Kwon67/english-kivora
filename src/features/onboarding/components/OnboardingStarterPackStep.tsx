@@ -11,6 +11,7 @@ import {
   onboardingSecondaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
 import CharacterFigure from '@/features/profile/components/CharacterFigure'
+import CharacterLife from '@/features/profile/components/CharacterLife'
 import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import OnboardingShell from './OnboardingShell'
 
@@ -90,7 +91,7 @@ export default function OnboardingStarterPackStep({
           <article className="gm-ob-pack kv-pack" data-ob-item>
             {/* The learner's character leans over the top of the card and hops when the pack changes. */}
             <div className="kv-pack-peek" aria-hidden="true">
-              <span key={activePack.id}><CharacterFigure character={character} /></span>
+              <span key={activePack.id}><CharacterLife className="kv-life" idle entrance="signature" entranceDelay={1.1}><CharacterFigure character={character} /></CharacterLife></span>
             </div>
             <p className="kv-pack-says" lang="en">Ready?</p>
             <div className="gm-ob-stack">

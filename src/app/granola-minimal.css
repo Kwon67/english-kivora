@@ -1563,22 +1563,22 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .kv-avatar--stage > svg { animation: kv-arrive .62s var(--g-spring) backwards; transform-origin: 50% 100%; }
-  .premium-theme .kv-avatar--stage [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: kv-blink .26s ease-in-out .95s 2; }
   .premium-theme .kv-cast-option::before { transition: opacity .18s var(--g-ease), transform .45s var(--g-spring); }
   .premium-theme .kv-cast-option > .kv-avatar { transition: transform .45s var(--g-spring); }
   .premium-theme .kv-cast-option:active > .kv-avatar { transform: scale(.93); }
   @media (hover: hover) { .premium-theme .kv-cast-option:hover > .kv-avatar { transform: scale(1.04); } }
 }
 @keyframes kv-arrive { from { transform: translate3d(0, 34%, 0) scale(.92); } }
-@keyframes kv-blink { 50% { transform: scaleY(.1); } }
 
 /* The cast in the wizard ---------------------------------------------------------------------------------------- */
 /*
  * Kivora's characters carry the first run: five of them greet at the door, the chosen one walks each step beside
- * the title and leans over the first pack at the end. The rise is CSS so it starts with the first paint; blinks stop
- * after a few seconds. Transform and opacity only.
+ * the title and leans over the first pack at the end. The rise is CSS so it starts with the first paint; what each one
+ * does after that is in features/profile/characters (figureActs.ts, bringToLife.ts). Transform and opacity only.
  */
-.kv-figure { display: block; width: 100%; height: auto; overflow: visible; }
+/* Cut at the edge it leans over, with room above and beside it for a hop. */
+.kv-figure { display: block; width: 100%; height: auto; overflow: visible; clip-path: inset(-60% -40% 0); }
+.kv-life { display: block; }
 .premium-theme .gm-ob-word-mask { overflow-x: visible !important; }
 .premium-theme .gm-ob-hero { min-width: 0; margin-bottom: clamp(24px, 6vw, 32px); }
 
@@ -1649,7 +1649,6 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
   .premium-theme .kv-stage-member:nth-child(1) { --kv-i: 2.6; }
   .premium-theme .kv-stage-member:nth-child(5) { --kv-i: 3.2; }
   .premium-theme .kv-stage-member .kv-figure { transform-origin: 50% 100%; }
-  .premium-theme .kv-stage-member [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: kv-blink .24s ease-in-out calc(1.4s + var(--kv-i, 0) * .62s) 2; }
   .premium-theme .kv-stage-says > span { animation: kv-say .5s var(--g-spring) backwards; }
   .premium-theme .kv-track > span::after { animation: kv-climb 1.5s var(--g-ease) calc(.9s + var(--kv-i, 0) * .13s) backwards; }
   .premium-theme .kv-track > span:nth-child(2) { --kv-i: 1; }
@@ -1660,7 +1659,6 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
   .premium-theme .kv-track > span:first-child::after { animation: gm-mark .7s var(--g-ease) .7s backwards; }
   .premium-theme :is(.kv-goal-note > span, .kv-profile-with > strong) { animation: kv-note .42s var(--g-ease) backwards; }
   .premium-theme .kv-pack-peek > span { animation: kv-rise .8s cubic-bezier(.22, 1.12, .36, 1) .35s backwards; }
-  .premium-theme .kv-pack-peek [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: kv-blink .24s ease-in-out 1.5s 2; }
   .premium-theme .kv-pack-says { transform-origin: 100% 100%; animation: kv-say .5s var(--g-spring) .85s backwards; }
 }
 @keyframes kv-rise { from { transform: translate3d(0, 104%, 0); } }
