@@ -35,7 +35,7 @@ export default function FirstDayGuide({ plan, firstName, companion }: FirstDayGu
 
   return <>
     <header className="kh-hero--mate" data-testid="first-day-guide">
-      <p className="gm-eyebrow">Primeiro dia · {doneCount} de {steps.length} passos</p>
+      <p className="gm-eyebrow">Dia 1 · {doneCount} de {steps.length} passos</p>
       <h1 className="gm-display">{displayName ? <>{displayName}, seus primeiros <em>{totalMinutes} minutos.</em></> : <>Seus primeiros <em>{totalMinutes} minutos.</em></>}</h1>
       <p className="gm-sub">Três passos curtos, um de cada vez. No fim do terceiro você já sentiu o método funcionando, e não precisa decidir mais nada hoje.</p>
       {nextStep && <div className="gm-actions">
