@@ -65,6 +65,7 @@ import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 
 import { DashboardLayoutWrapper } from '@/components/layout/DashboardLayoutWrapper'
 import WorkspaceMotion from '@/components/motion/WorkspaceMotion'
+import { Tap, Cast } from './Tap'
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation'
 export const dynamic = 'force-dynamic'
 function percent(value: number, total: number) {
@@ -127,7 +128,7 @@ async function View({ q }: { q: Record<string, string> }) {
 
       <header className="kh-hero kh-hero--mate">
         <p className="gm-eyebrow">Início · Nível {path.currentLevel}</p>
-        <h1 className="gm-display">{`${greetingFor(appHour())}${firstName ? ',' : '.'}`}{firstName ? <><br /><em>{firstName}.</em></> : null}</h1>
+        <h1 className="gm-display">{`${greetingFor(appHour())}${firstName ? ',' : '.'}`}{firstName ? <>{' '}<br /><em>{firstName}.</em></> : null}</h1>
         <p className="kh-summary" data-trend={behavior.trend}>{describeBehavior(behavior, streak)}</p>
         {companion(moment)}
       </header>
@@ -287,8 +288,9 @@ async function View({ q }: { q: Record<string, string> }) {
 
 export default async function Tela({ searchParams }) {
   const q = await searchParams
+  if (q.v === 'cast') return <div style={{ background: '#fbfaf5', minHeight: '100vh' }}>{(q.at ?? '0.4,0.9,1.5').split(',').map(at => <div key={at} id={'r' + at}><Cast at={Number(at)} g={q.g ?? 'signature'} /></div>)}</div>
   return <DashboardLayoutWrapper>
     <WorkspaceNavigation username="Bruce" character={q.c ?? 'panda'} isAdmin={false} />
-    <main id="main-content" className="relative isolate mx-auto w-full min-w-0 bg-bg-primary font-body text-brand-dark"><WorkspaceMotion><div className="learning-home"><View q={q} /></div></WorkspaceMotion></main>
+    <main id="main-content" className="relative isolate mx-auto w-full min-w-0 bg-bg-primary font-body text-brand-dark"><WorkspaceMotion><div className="learning-home"><View q={q} />{q.tap ? <Tap rate={Number(q.tap)} secs={Number(q.secs ?? 8)} /> : null}</div></WorkspaceMotion></main>
   </DashboardLayoutWrapper>
 }

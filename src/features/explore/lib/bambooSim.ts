@@ -53,7 +53,7 @@ export function hitBamboo(sim: BambooSim, side: -1 | 1) {
   const direction = Math.abs(sim.bendV) > 0.12 ? Math.sign(sim.bendV) : -side
   const room = 1 - Math.min(1, Math.abs(sim.bend) / BEND_MAX) * 0.75
   sim.bendV += direction * (0.95 + sim.effort * 0.75) * room
-  sim.effort = Math.min(1, sim.effort + 0.14)
+  sim.effort = Math.min(1, sim.effort + 0.17)
   sim.swingV += 1.1 + sim.effort * 2.6
   sim.sinceHit = 0
   sim.climbing = false
@@ -67,7 +67,7 @@ function advance(sim: BambooSim, dt: number) {
   sim.bendV += pull * dt
   sim.bend = clamp(sim.bend + sim.bendV * dt, -BEND_MAX, BEND_MAX)
 
-  sim.effort = Math.max(0, sim.effort - dt * (sim.sinceHit > 0.5 ? 0.42 : 0.24))
+  sim.effort = Math.max(0, sim.effort - dt * (sim.sinceHit > 0.5 ? 0.42 : 0.2))
   sim.fear += (smooth(0.22, 0.92, sim.effort) - sim.fear) * (1 - Math.exp(-dt * 7))
 
   const flag = sim.fear * 1.08 + sim.fear * 0.2 * Math.sin(sim.time * 10.5)
