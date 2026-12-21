@@ -31,6 +31,8 @@ import {
   onboardingInterestChip,
   onboardingPrimaryButton,
 } from '@/features/onboarding/lib/onboardingUi'
+import type { KivoraCharacterId } from '@/features/profile/characters/characters'
+import GuideNote from './GuideNote'
 import OnboardingShell from './OnboardingShell'
 import type { PlacementOutcome } from './OnboardingPlacementStep'
 
@@ -49,7 +51,15 @@ const GOAL_PACE: Record<OnboardingDailyGoalMinutes, string> = {
   15: 'Intenso',
 }
 
+/** What each daily goal adds up to, said under the choice. */
+const GOAL_NOTE: Record<OnboardingDailyGoalMinutes, { word: string; copy: string }> = {
+  5: { word: 'Easy!', copy: 'Cabe na fila do café. Dá 35 minutos por semana.' },
+  10: { word: 'Nice!', copy: 'Um bom ritmo pra virar hábito. Dá 70 minutos por semana.' },
+  15: { word: 'Wow!', copy: 'Pra avançar mais rápido. Dá 1 hora e 45 por semana.' },
+}
+
 type OnboardingGoalsStepProps = {
+  character: KivoraCharacterId
   selectedInterests: OnboardingInterestId[]
   dailyGoalMinutes: OnboardingDailyGoalMinutes
   studyExperience: StudyExperience | null
@@ -65,6 +75,7 @@ type OnboardingGoalsStepProps = {
 }
 
 export default function OnboardingGoalsStep({
+  character,
   selectedInterests,
   dailyGoalMinutes,
   studyExperience,
@@ -97,8 +108,9 @@ export default function OnboardingGoalsStep({
       step={5}
       totalSteps={6}
       title="Monte sua rotina"
-      subtitle="Escolha o que quer praticar e quanto tempo tem por dia. Dá pra mudar tudo depois, no seu perfil."
+      subtitle="Escolha o que quer praticar e quanto tempo tem por dia."
       aside={levelNote}
+      guide={<GuideNote character={character} word="Your turn!">Agora é do seu jeito.</GuideNote>}
     >
       <div className="gm-ob-step" data-testid="onboarding-goals-step">
         <fieldset className="gm-ob-fieldset" data-ob-item>
@@ -128,7 +140,6 @@ export default function OnboardingGoalsStep({
 
         <fieldset className="gm-ob-fieldset" data-ob-item>
           <legend>Quanto tempo por dia?</legend>
-          <p className="gm-ob-hint">Pouco todo dia rende mais que muito de vez em quando.</p>
           <div className="gm-ob-goals" data-elastic-pill>
             {ONBOARDING_DAILY_GOALS.map((minutes) => {
               const selected = dailyGoalMinutes === minutes
@@ -151,6 +162,9 @@ export default function OnboardingGoalsStep({
               )
             })}
           </div>
+          <p className="gm-ob-hint kv-goal-note" aria-live="polite">
+            <span key={dailyGoalMinutes}><strong lang="en">{GOAL_NOTE[dailyGoalMinutes].word}</strong> {GOAL_NOTE[dailyGoalMinutes].copy}</span>
+          </p>
         </fieldset>
 
         <fieldset className="gm-ob-fieldset" data-ob-item>
@@ -193,7 +207,7 @@ export default function OnboardingGoalsStep({
             className={onboardingPrimaryButton}
             data-testid="onboarding-goals-continue"
           >
-            Continuar
+            {canContinue ? 'Continuar' : 'Escolha um tema'}
             <ArrowRight size={17} aria-hidden />
           </button>
           <button

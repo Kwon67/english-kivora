@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
   ArrowRight,
-  Clock,
   Gauge,
   Layers,
   Loader2,
   Sprout,
   Target,
+  UserRound,
 } from 'lucide-react'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics'
 import {
@@ -39,6 +39,9 @@ import {
 } from '@/features/onboarding/lib/onboardingUi'
 import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import { notify } from '@/lib/toast'
+import { leaveStep } from '../lib/stepMotion'
+import CastStage from './CastStage'
+import GuideNote from './GuideNote'
 import OnboardingGoalsStep from './OnboardingGoalsStep'
 import OnboardingPlacementStep, { type PlacementOutcome } from './OnboardingPlacementStep'
 import OnboardingProfileStep from './OnboardingProfileStep'
@@ -50,19 +53,24 @@ const TOTAL_STEPS = 6
 
 const JOURNEY = [
   {
+    icon: UserRound,
+    title: 'Seu perfil',
+    copy: 'Um nome e um personagem do Kivora pra estudar com você.',
+  },
+  {
     icon: Sprout,
     title: 'Você começa no A1',
-    copy: 'Todo aluno começa do zero. Se quiser, um teste rápido mostra se dá pra pular etapas.',
+    copy: 'Do zero, como todo aluno. Um teste rápido mostra se dá pra subir.',
   },
   {
     icon: Target,
     title: 'Seus temas e sua meta',
-    copy: 'Viagem, trabalho, conversa e quanto tempo por dia: 5, 10 ou 15 minutos.',
+    copy: 'Viagem, trabalho, conversa. E 5, 10 ou 15 minutos por dia.',
   },
   {
     icon: Layers,
     title: 'Seu primeiro pack',
-    copy: 'Frases prontas pra revisar hoje, no ritmo certo pra você não esquecer.',
+    copy: 'Frases prontas pra estudar hoje mesmo.',
   },
 ] as const
 
@@ -103,7 +111,8 @@ export default function OnboardingClient({
   initialCharacter = 'panda',
 }: OnboardingClientProps) {
   const router = useRouter()
-  const [step, setStep] = useState<OnboardingWizardStep>(initialStep)
+  const [step, showStep] = useState<OnboardingWizardStep>(initialStep)
+  const setStep = useCallback((next: OnboardingWizardStep) => leaveStep(() => showStep(next)), [])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [selectedInterests, setSelectedInterests] = useState<OnboardingInterestId[]>(initialInterests)
@@ -271,15 +280,9 @@ export default function OnboardingClient({
       <OnboardingShell
         step={1}
         totalSteps={TOTAL_STEPS}
-        eyebrow="Boas-vindas ao Kivora English"
         title="Seu inglês começa aqui"
-        subtitle="Em uns três minutos você define por onde começar, o que quer praticar e quanto tempo tem por dia."
-        aside={
-          <p className="gm-ob-meta">
-            <Clock size={15} strokeWidth={1.75} aria-hidden />
-            Leva uns 3 minutos
-          </p>
-        }
+        subtitle="Em uns 3 minutos você monta seu perfil, escolhe o que quer praticar e já sai com as primeiras frases."
+        hero={<CastStage />}
       >
         <div className="gm-ob-step" data-testid="onboarding-welcome-step">
           <ul className="gm-ob-journey">
@@ -331,7 +334,8 @@ export default function OnboardingClient({
         step={3}
         totalSteps={TOTAL_STEPS}
         title="Por onde você quer começar?"
-        subtitle="Todo aluno começa no A1, do zero. Se você já estuda há um tempo, o teste rápido confirma se dá pra subir."
+        subtitle="Se você já estuda há um tempo, o teste rápido confirma se dá pra subir."
+        guide={<GuideNote character={character} word="No rush!">Aqui todo mundo começa do zero.</GuideNote>}
       >
         <div className="gm-ob-step" data-testid="onboarding-method-step">
           <div className="gm-ob-options">
@@ -349,6 +353,9 @@ export default function OnboardingClient({
                 <span className="gm-ob-option-title">Começar do zero, no A1</span>
                 <span className="gm-ob-option-desc">
                   Frases curtas do dia a dia. O Kivora sobe de nível com você conforme você acerta.
+                </span>
+                <span className="kv-track" aria-hidden>
+                  {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => <span key={level}>{level}</span>)}
                 </span>
               </span>
             </button>
@@ -398,6 +405,7 @@ export default function OnboardingClient({
   if (step === 'placement-test') {
     return (
       <OnboardingPlacementStep
+        character={character}
         loading={loading}
         onBack={() => setStep('method')}
         onComplete={handlePlacementComplete}
@@ -408,6 +416,7 @@ export default function OnboardingClient({
   if (step === 'goals') {
     return (
       <OnboardingGoalsStep
+        character={character}
         selectedInterests={selectedInterests}
         dailyGoalMinutes={dailyGoalMinutes}
         studyExperience={studyExperience}
@@ -426,6 +435,7 @@ export default function OnboardingClient({
 
   return (
     <OnboardingStarterPackStep
+      character={character}
       error={error}
       packs={packOptions}
       recommended={recommendedPack}

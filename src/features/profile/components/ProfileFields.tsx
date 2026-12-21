@@ -21,12 +21,12 @@ export default function ProfileFields({ name, character, nameError, disabled = f
 
   return (
     <>
-      <div className="kv-profile-card" data-ob-item>
+      <div className="kv-profile-card">
         {/* The key replays the small jump and the blink each time another character takes the stage. */}
-        <CharacterAvatar key={character} character={character} className="kv-avatar--stage" />
-        <div className="kv-profile-id">
+        <span data-ob-guide><CharacterAvatar key={character} character={character} className="kv-avatar--stage" /></span>
+        <div className="kv-profile-id" data-ob-item>
           <p className="kv-profile-name">{name.trim() || 'Seu nome'}</p>
-          <p className="kv-profile-with">com {picked.name}, {picked.animal}</p>
+          <p className="kv-profile-with"><strong lang="en" key={character}>Hi! I’m {picked.name}.</strong>{picked.name}, {picked.animal}</p>
         </div>
       </div>
 
