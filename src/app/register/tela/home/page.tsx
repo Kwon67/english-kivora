@@ -65,7 +65,7 @@ import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 
 import { DashboardLayoutWrapper } from '@/components/layout/DashboardLayoutWrapper'
 import WorkspaceMotion from '@/components/motion/WorkspaceMotion'
-import { Tap, Cast } from './Tap'
+import { Tap, Cast, To } from './Tap'
 import WorkspaceNavigation from '@/components/navigation/WorkspaceNavigation'
 export const dynamic = 'force-dynamic'
 function percent(value: number, total: number) {
@@ -288,9 +288,10 @@ async function View({ q }: { q: Record<string, string> }) {
 
 export default async function Tela({ searchParams }) {
   const q = await searchParams
+  if (q.phone) return <div style={{ background: '#ddd', display: 'flex', gap: 20, padding: 10 }}>{q.phone.split('|').map(u => <iframe key={u} src={'/register/tela/home?' + u} style={{ width: 390, height: 844, border: 0, background: '#fff' }} />)}</div>
   if (q.v === 'cast') return <div style={{ background: '#fbfaf5', minHeight: '100vh' }}>{(q.at ?? '0.4,0.9,1.5').split(',').map(at => <div key={at} id={'r' + at}><Cast at={Number(at)} g={q.g ?? 'signature'} /></div>)}</div>
   return <DashboardLayoutWrapper>
     <WorkspaceNavigation username="Bruce" character={q.c ?? 'panda'} isAdmin={false} />
-    <main id="main-content" className="relative isolate mx-auto w-full min-w-0 bg-bg-primary font-body text-brand-dark"><WorkspaceMotion><div className="learning-home"><View q={q} />{q.tap ? <Tap rate={Number(q.tap)} secs={Number(q.secs ?? 8)} /> : null}</div></WorkspaceMotion></main>
+    <main id="main-content" className="relative isolate mx-auto w-full min-w-0 bg-bg-primary font-body text-brand-dark"><WorkspaceMotion><div className="learning-home"><View q={q} />{q.to ? <To sel={q.to} /> : null}{q.tap ? <Tap rate={Number(q.tap)} secs={Number(q.secs ?? 8)} /> : null}</div></WorkspaceMotion></main>
   </DashboardLayoutWrapper>
 }

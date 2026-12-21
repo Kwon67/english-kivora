@@ -28,3 +28,8 @@ export function Cast({ at, g }: { at: number; g: Gesture }) {
   }, [at, g])
   return <div id={`c${String(at).replace('.', '_')}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 14, padding: 20 }}>{KIVORA_CHARACTERS.map((c) => <CharacterAvatar key={c.id} character={c.id} />)}</div>
 }
+
+export function To({ sel }: { sel: string }) {
+  useEffect(() => { const t = setTimeout(() => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), 600); return () => clearTimeout(t) }, [sel])
+  return null
+}

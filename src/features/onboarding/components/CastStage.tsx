@@ -10,8 +10,8 @@ const LINE_UP: { id: KivoraCharacterId; hello: string; x: number }[] = [
   { id: 'raposa', hello: 'Hey!', x: 12 },
   { id: 'panda', hello: 'Hello!', x: 28 },
   { id: 'capivara', hello: 'Hi there!', x: 50 },
-  { id: 'tucano', hello: 'Good morning!', x: 71 },
-  { id: 'gato', hello: 'Welcome!', x: 85 },
+  { id: 'gato', hello: 'Welcome!', x: 70 },
+  { id: 'tucano', hello: 'Good morning!', x: 78 },
 ]
 /** From the middle outwards, the order they rise in. */
 const ACT_ORDER = [2, 1, 3, 0, 4]
