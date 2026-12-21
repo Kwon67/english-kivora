@@ -35,13 +35,14 @@ export default function BambooPanda() {
           <ellipse cx="6.4" cy="69.8" rx="3.7" ry="4.5" fill={PAD} />
           <circle cx="2.2" cy="62.4" r="1.7" fill={PAD} /><circle cx="6.4" cy="61.2" r="1.7" fill={PAD} /><circle cx="10.2" cy="62.8" r="1.7" fill={PAD} />
         </g>
-        <g data-k="arm-top"><path d={`M-26 -12C-16 -26 -8 -30 ${GRIP.x} ${GRIP.y}`} fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" /></g>
         <g data-k="head"><g transform="translate(-100.5 -119) scale(1.14)">
           {PANDA_HEAD}
           <g data-k="gasp" opacity="0">
             <ellipse cx="50" cy="73" rx="4.6" ry="5.4" fill={INK} /><path d="M46.6 75.6C47.6 73.8 48.8 73.2 50 73.2S52.4 73.8 53.4 75.6C52.6 77.4 51.4 78.4 50 78.4S47.4 77.4 46.6 75.6z" fill="#d9704c" />
           </g>
         </g></g>
+        {/* In front of the face: the paw that holds has to be seen holding. */}
+        <g data-k="arm-top"><path d={`M-26 -12C-16 -26 -8 -30 ${GRIP.x} ${GRIP.y}`} fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" /></g>
         <g data-k="arm-low"><path d="M-34 4C-22 -4 -10 -4 6 2" fill="none" stroke={INK} strokeWidth="16" strokeLinecap="round" /></g>
         <g data-k="sweat" opacity="0" fill="#7db9c4">
           <path d="M-98 -76C-103 -79 -105 -83 -104 -88C-99 -87 -96 -82 -98 -76z" /><path d="M-92 -96C-95 -101 -95 -105 -92 -109C-88 -105 -88 -100 -92 -96z" />

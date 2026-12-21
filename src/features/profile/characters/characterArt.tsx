@@ -113,7 +113,7 @@ export const CHARACTER_ART: Record<KivoraCharacterId, { background: string; art:
         <path data-p="body" data-o="50 104" d={shoulders(30, 77)} fill={INK} />
         {PANDA_HEAD}
         <g data-p="prop" data-o="72 92">
-          <path d="M66.5 106L78.5 68" fill="none" stroke={OLIVE} strokeWidth="4.6" strokeLinecap="round" />
+          <path d="M55.8 140L78.5 68" fill="none" stroke={OLIVE} strokeWidth="4.6" strokeLinecap="round" />
           <path d="M70.2 86.9l5.6 1.8M74.1 74.6l5.6 1.8" fill="none" stroke={LEAF} strokeWidth="2" strokeLinecap="round" />
           <path d="M78.5 69.5C76.5 62 79.5 56 87 53.5C89 61 86 67 78.5 69.5zM76.6 78C81 72.6 86.6 72 91.5 76C87.2 81.4 81.6 82 76.6 78z" fill={LEAF} />
           <ellipse cx="70.5" cy="93" rx="7.6" ry="5.8" transform="rotate(-16 70.5 93)" fill={INK} />
@@ -149,7 +149,7 @@ export const CHARACTER_ART: Record<KivoraCharacterId, { background: string; art:
     background: MUSTARD,
     art: (
       <>
-        <path data-p="body" data-o="46 104" d="M14 140V104C14 91 20.6 86 20.4 62H71.6C71.4 86 78 91 78 104V140Z" fill={INK} />
+        <path data-p="body" data-o="46 104" d="M14 140V104C14 91 22 88 22 72C22 62 31 56 46 56S70 62 70 72C70 88 78 91 78 104V140Z" fill={INK} />
         <g data-p="head" data-o="46 78">
           <g data-p="tuft" data-o="46 20"><path d="M45 24C40 18.5 38.6 13 40.4 7.6C44.4 10 46.6 12.8 47.4 16C49 12.2 52 10 56.2 9.6C55.8 15.2 53.4 20 49.4 24z" fill={INK} /></g>
           <path d={dome({ x: 46, t: 18, m: 48, b: 92, w: 28, top: 18, above: 17, below: 24, bottom: 15 })} fill={INK} />
