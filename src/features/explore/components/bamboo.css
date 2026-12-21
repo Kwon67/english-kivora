@@ -1,7 +1,7 @@
 /*
  * O bambu de níveis no fim da página inicial (BambooLevels.tsx e BambooPlay.tsx).
  *
- * Cores chapadas, sem degradê. O bambu apagado é uma sombra clara contra o céu; o verde usa o oliva e o lima da marca.
+ * Cores chapadas, sem degradê. O bambu que falta crescer é um verde bem claro; o conquistado usa o oliva e o lima da marca.
  * Só transform e opacidade se movem, e tudo parte do estado final do servidor (as animações usam `both`, então o
  * primeiro quadro já é o de partida e nada pisca). O balanço e o panda são atributos do svg, escritos pelo BambooPlay.
  */
@@ -9,13 +9,12 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 18px;
-  background: var(--g-sky, #d9e8e7);
+  border-radius: inherit;
 }
 .kb { margin: 0; width: 100%; display: grid; place-items: center; }
 .kb-svg {
   display: block;
-  height: clamp(500px, 74svh, 680px);
+  height: clamp(520px, 76svh, 700px);
   width: auto;
   max-width: 100%;
   overflow: visible;
@@ -67,13 +66,19 @@
 }
 .premium-theme .kb-reveal .kb-says strong { color: #1d2019; font: italic 400 1.1875rem/1.15 var(--g-serif, Georgia, serif); }
 
+@media (min-width: 48rem) {
+  /* Cena larga: o texto fica à esquerda, o bambu à direita e a fala ao lado do panda. */
+  .kb { place-items: end; padding-inline-end: clamp(24px, 6%, 56px); }
+  .premium-theme .kb-reveal .kb-says { top: 27%; right: calc(clamp(24px, 6%, 56px) + 256px); left: auto; border-radius: 16px 16px 5px; transform-origin: 100% 100%; }
+}
+
 /* Apagado ------------------------------------------------------------------------------------------------------ */
-.kb-culm-base { fill: #c2d6cf; }
-.kb-shade-base { fill: #b2c9c1; }
-.kb-node-base { fill: #9fb9b0; }
-.kb-leaf-base { fill: #bad0c8; }
-.kb-rib-base { fill: none; stroke: #a9c2b9; stroke-width: 1.5; stroke-linecap: round; }
-.kb-branch-base { fill: none; stroke: #a9c2b9; stroke-width: 4; stroke-linecap: round; }
+.kb-culm-base { fill: #bdd6a6; }
+.kb-shade-base { fill: #abc793; }
+.kb-node-base { fill: #93b27c; }
+.kb-leaf-base { fill: #b1cd9a; }
+.kb-rib-base { fill: none; stroke: #9dbb87; stroke-width: 1.5; stroke-linecap: round; }
+.kb-branch-base { fill: none; stroke: #9dbb87; stroke-width: 4; stroke-linecap: round; }
 
 /* Verde -------------------------------------------------------------------------------------------------------- */
 .kb-ground { fill: #c6dc7a; }
