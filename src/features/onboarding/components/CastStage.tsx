@@ -27,12 +27,13 @@ export default function CastStage() {
     const figure = stage.current?.querySelectorAll('.kv-figure')[index]
     if (!figure || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     figure.animate(
+      // It stretches from the edge instead of leaving it, so the cut of the drawing never shows.
       [
-        { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
-        { transform: 'translate3d(0, 3%, 0) scale(1.05, .94)', offset: 0.16 },
-        { transform: 'translate3d(0, -9%, 0) scale(.97, 1.05)', offset: 0.44 },
-        { transform: 'translate3d(0, 2%, 0) scale(1.03, .97)', offset: 0.74 },
-        { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
+        { transform: 'scale(1, 1)' },
+        { transform: 'scale(1.06, .92)', offset: 0.18 },
+        { transform: 'scale(.96, 1.12)', offset: 0.46 },
+        { transform: 'scale(1.03, .97)', offset: 0.74 },
+        { transform: 'scale(1, 1)' },
       ],
       { duration: 620, easing: 'cubic-bezier(.33, 0, .3, 1)' },
     )

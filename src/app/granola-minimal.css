@@ -1042,7 +1042,7 @@
   padding: clamp(20px, 4vw, 26px); border: 1px solid var(--g-line-strong); border-radius: 22px; background: transparent;
   color: var(--g-ink); text-align: left; box-shadow: none; cursor: pointer;
 }
-.premium-theme .gm-ob-option--lead { border-color: var(--g-ink); background: var(--g-sheet); }
+.premium-theme [data-kivora-workspace] .gm-ob-option--lead, .premium-theme .gm-ob-option.gm-ob-option--lead { border-color: color-mix(in oklab, var(--g-olive) 55%, var(--g-line-strong)); background: var(--g-sheet); }
 .premium-theme .gm-ob-option::after { content: ''; align-self: center; width: 8px; height: 8px; border: solid var(--g-ink); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .premium-theme .gm-ob-option:disabled { opacity: .5; cursor: not-allowed; }
 .premium-theme .gm-ob-option .gm-ob-icon { padding-top: 2px; }
@@ -1640,6 +1640,8 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The shell and its exits own the movement between steps; the page-wide rise would replay on each one. */
+  .premium-theme .gm-onboarding > * { animation: none; }
   .premium-theme .kv-stage-member { animation: kv-rise .8s cubic-bezier(.22, 1.18, .36, 1) calc(.12s + var(--kv-i, 0) * .09s) backwards; }
   .premium-theme .kv-stage-member:nth-child(3) { --kv-i: 0; }
   .premium-theme .kv-stage-member:nth-child(2) { --kv-i: 1; }
