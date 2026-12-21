@@ -1532,7 +1532,7 @@
  */
 .kv-avatar { display: block; flex: none; aspect-ratio: 1; overflow: hidden; border-radius: 50%; corner-shape: round; line-height: 0; }
 .kv-avatar > svg { display: block; width: 100%; height: 100%; }
-body .kv-avatar.workspace-account-initial { padding: 0; border: 0; border-radius: 50%; corner-shape: round; }
+body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .workspace-account-heading) .kv-avatar.workspace-account-initial { padding: 0; border: 0; border-radius: 50%; corner-shape: round; }
 .premium-theme .kv-avatar--stage { width: clamp(112px, 30vw, 148px); }
 .premium-theme .kv-profile-card { display: flex; align-items: center; gap: clamp(18px, 5vw, 28px); min-width: 0; }
 .premium-theme .kv-profile-id { min-width: 0; }
