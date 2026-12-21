@@ -96,7 +96,9 @@ export default function OnboardingShell({
         tl.from(lead, { opacity: first ? 0.55 : 0, y: 12, duration: duration.panel, stagger: 0.07 }, first ? 0.1 : 0.24)
       }
       if (items.length) {
-        tl.from(items, { opacity: 0, y: 18, duration: 0.72, stagger: 0.065, clearProps: 'opacity,transform' }, first ? 0.2 : 0.32)
+        // Options carry a CSS transition for their press. Left on, it drags every frame and flashes them on arrival.
+        gsap.set(items, { transition: 'none' })
+        tl.from(items, { opacity: 0, y: 18, duration: 0.72, stagger: 0.065, clearProps: 'opacity,transform,transition' }, first ? 0.2 : 0.32)
       }
       // The character flies from where it stood on the last screen; its note opens once it lands.
       const guideNode = scope.querySelector<HTMLElement>('.gm-ob-section [data-ob-guide]')
