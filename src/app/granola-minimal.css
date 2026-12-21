@@ -1582,14 +1582,14 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 .premium-theme .gm-ob-word-mask { overflow-x: visible !important; }
 .premium-theme .gm-ob-hero { min-width: 0; margin-bottom: clamp(24px, 6vw, 32px); }
 
-.premium-theme .kv-stage { position: relative; height: clamp(178px, 48vw, 236px); overflow: hidden; border-radius: 26px; corner-shape: squircle; background: var(--g-lime-soft); }
+.premium-theme .kv-stage { position: relative; height: clamp(184px, 49vw, 250px); overflow: hidden; border-radius: 26px; corner-shape: squircle; background: var(--g-lime-soft); }
 .premium-theme .kv-stage-cast { position: absolute; inset: auto 2% 0; display: flex; align-items: flex-end; justify-content: center; }
 .premium-theme [data-kivora-workspace] .kv-stage-member, .premium-theme .kv-stage-member {
-  position: relative; flex: 0 1 24%; min-width: 0; margin-inline: -1.6%; padding: 0; border: 0; background: transparent; box-shadow: none; line-height: 0;
+  position: relative; flex: 0 0 26%; min-width: 0; margin-inline: -5%; padding: 0; border: 0; background: transparent; box-shadow: none; line-height: 0;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.premium-theme .kv-stage-member:nth-child(3) { z-index: 3; flex-basis: 31%; }
-.premium-theme .kv-stage-member:is(:nth-child(2), :nth-child(4)) { z-index: 2; flex-basis: 27%; }
+.premium-theme .kv-stage-member:nth-child(3) { z-index: 3; flex-basis: 35%; }
+.premium-theme .kv-stage-member:is(:nth-child(2), :nth-child(4)) { z-index: 2; flex-basis: 30%; }
 .premium-theme .kv-stage-member:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; border-radius: 22px 22px 0 0; }
 .premium-theme .kv-stage-says { position: absolute; z-index: 4; top: 16px; margin: 0; transform: translate3d(-50%, 0, 0); pointer-events: none; }
 .premium-theme .kv-stage-says > span, .premium-theme .kv-pack-says {
@@ -1635,7 +1635,7 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
   .premium-theme .gm-onboarding[data-layout='split'] .gm-ob-hero { grid-area: 1 / 2; margin-bottom: 26px; }
   .premium-theme .gm-onboarding[data-layout='split'] .gm-ob-hero ~ .gm-ob-head { grid-area: 1 / 1 / span 2; }
   .premium-theme .gm-onboarding[data-layout='split'] .gm-ob-hero ~ .gm-ob-body { grid-area: 2 / 2; }
-  .premium-theme .kv-stage { height: 252px; }
+  .premium-theme .kv-stage { height: 270px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

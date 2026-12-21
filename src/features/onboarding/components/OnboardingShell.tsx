@@ -84,11 +84,13 @@ export default function OnboardingShell({
       const tl = gsap.timeline({ defaults: { ease: ease.reveal } })
 
       if (titleNode) {
-        // The masks cut whatever leans past a word's box (the dot of an italic i), so they go once the title lands.
+        // The masks cut whatever leans past a word's box (the dot of an italic i), so they open once the title lands.
         const split = SplitText.create(titleNode, { type: 'words', mask: 'words', wordsClass: 'gm-ob-word', aria: 'auto' })
+        // Opened, not reverted: rebuilding the title would replay its marker.
+        const openMasks = () => split.masks.forEach((mask) => { (mask as HTMLElement).style.overflow = 'visible' })
         tl.from(split.words, first
-          ? { opacity: 0.55, yPercent: 24, duration: duration.title, ease: ease.title, stagger: 0.045, onComplete: () => { split.revert() } }
-          : { yPercent: 110, duration: 0.95, ease: ease.title, stagger: 0.05, onComplete: () => { split.revert() } }, 0)
+          ? { opacity: 0.55, yPercent: 24, duration: duration.title, ease: ease.title, stagger: 0.045, onComplete: openMasks }
+          : { yPercent: 110, duration: 0.95, ease: ease.title, stagger: 0.05, onComplete: openMasks }, 0)
       }
       if (lead.length) {
         tl.from(lead, { opacity: first ? 0.55 : 0, y: 12, duration: duration.panel, stagger: 0.07 }, first ? 0.1 : 0.24)
