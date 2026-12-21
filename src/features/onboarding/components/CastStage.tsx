@@ -30,7 +30,7 @@ export default function CastStage() {
       [
         { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
         { transform: 'translate3d(0, 3%, 0) scale(1.05, .94)', offset: 0.16 },
-        { transform: 'translate3d(0, -15%, 0) scale(.97, 1.04)', offset: 0.44 },
+        { transform: 'translate3d(0, -9%, 0) scale(.97, 1.05)', offset: 0.44 },
         { transform: 'translate3d(0, 2%, 0) scale(1.03, .97)', offset: 0.74 },
         { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
       ],
