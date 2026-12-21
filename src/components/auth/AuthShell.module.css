@@ -260,8 +260,9 @@
   }
 
   /* The fields of the second sheet follow it out from under the first, so they start sooner than on arrival. */
-  .drawer .card { animation: none; }
-  .drawer .fields :global(fieldset) > * { animation-delay: calc(.1s + var(--n, 0) * .045s); }
+  .drawer:not([data-arriving]) .card { animation: none; }
+  .drawer[data-arriving] .card { animation-delay: .46s; }
+  .drawer:not([data-arriving]) .fields :global(fieldset) > * { animation-delay: calc(.1s + var(--n, 0) * .045s); }
   .drawer { transition: transform .36s var(--ease), opacity .24s ease; transform-origin: 50% 0; }
   .drawer[data-open] { transition: transform .62s var(--spring), opacity .18s ease; }
 

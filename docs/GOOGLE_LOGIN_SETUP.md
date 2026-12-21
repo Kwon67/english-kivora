@@ -10,7 +10,7 @@ Enquanto o Google estiver desligado, a produção mostra só o formulário de e-
 2. **App Information**: App name `Kivora English` e User support email.
 3. **Audience**: `External`.
 4. **Contact Information**: seu e-mail. Leia e aceite a política do Google.
-5. **Branding**: Application home page `https://kivoraenglish.com.br`, privacy policy `https://kivoraenglish.com.br/privacy`, terms of service `https://kivoraenglish.com.br/terms`, Authorized domains `kivoraenglish.com.br` e `supabase.co`.
+5. **Branding**: Application home page `https://kivoraenglish.com.br`, privacy policy `https://kivoraenglish.com.br/privacy`, terms of service `https://kivoraenglish.com.br/terms`, Authorized domains `kivoraenglish.com.br` e `odnsaeyrvhbpjtqkvzff.supabase.co`.
 6. **Data Access**: só `openid`, `.../auth/userinfo.email` e `.../auth/userinfo.profile`. O `openid` é adicionado à mão.
 7. **Clients** > **Create client** > Application type `Web application`.
    - Authorized JavaScript origins: `https://kivoraenglish.com.br`
@@ -26,6 +26,10 @@ Enquanto o Google estiver desligado, a produção mostra só o formulário de e-
 2. **Authentication** > **Sign In / Providers** > **Google**: ligue, cole o Client ID e o Client secret e salve.
 
 O secret fica só no Supabase. Ele não vai para o repositório, para a Vercel nem para mensagens.
+
+## Nome que aparece na tela do Google
+
+Até o Google verificar a marca, a tela dele mostra `odnsaeyrvhbpjtqkvzff.supabase.co` no lugar de Kivora English. O login funciona do mesmo jeito. Para trocar, peça a verificação em **Branding** (o domínio precisa estar confirmado no Search Console) ou use um domínio próprio no Supabase, que é um adicional pago.
 
 ## 3. Banco
 

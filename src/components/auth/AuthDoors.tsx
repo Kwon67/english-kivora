@@ -43,6 +43,8 @@ export default function AuthDoors({ title, googleLabel, emailLabel, next = null,
   const [open, setOpen] = useState(startOpen)
   // Outlives `open` while the sheet slides back, then takes it out of the page and of the tab order.
   const [present, setPresent] = useState(startOpen)
+  // Open from the first paint: the second sheet then lands with the page instead of sliding out.
+  const [arriving, setArriving] = useState(startOpen)
 
   useEffect(() => {
     if (open || !present) return
@@ -55,6 +57,7 @@ export default function AuthDoors({ title, googleLabel, emailLabel, next = null,
   }, [open, present])
 
   function toggle() {
+    setArriving(false)
     if (open) { setOpen(false); return }
     glideFooter(() => flushSync(() => setPresent(true)))
     const sheet = drawer.current
@@ -81,7 +84,7 @@ export default function AuthDoors({ title, googleLabel, emailLabel, next = null,
       <AuthSheet title={title}>
         <GoogleButton label={googleLabel} next={next} onNotice={setNotice} />
         <noscript><p role="alert">Ative o JavaScript para acessar sua conta.</p></noscript>
-        {notice && <p key={notice} role={notice === 'cancelled' ? 'status' : 'alert'} data-testid="google-notice">{googleNotices[notice]}</p>}
+        {notice && <p key={notice} role={notice === 'failed' || notice === 'busy' ? 'alert' : 'status'} data-testid="google-notice">{googleNotices[notice]}</p>}
         <p className={styles.or} aria-hidden="true"><span>ou</span></p>
         <button
           type="button"
@@ -98,7 +101,7 @@ export default function AuthDoors({ title, googleLabel, emailLabel, next = null,
         <div className={styles.footnote}>{footnote}</div>
       </AuthSheet>
       {/* Kept in the page while closed, so password managers know there is a form to fill. */}
-      <div id={drawerId} ref={drawer} className={styles.drawer} data-open={open || undefined} hidden={!present} inert={!open}>
+      <div id={drawerId} ref={drawer} className={styles.drawer} data-open={open || undefined} data-arriving={arriving || undefined} hidden={!present} inert={!open}>
         <AuthSheet>{children}</AuthSheet>
       </div>
     </div>
