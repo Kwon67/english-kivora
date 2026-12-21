@@ -2,6 +2,7 @@
 
 import { useId } from 'react'
 import CharacterAvatar from './CharacterAvatar'
+import CharacterLife from './CharacterLife'
 import { KIVORA_CHARACTERS, type KivoraCharacterId } from '@/features/profile/characters/characters'
 import { PROFILE_NAME_MAX } from '@/features/profile/lib/learnerProfile'
 
@@ -22,8 +23,8 @@ export default function ProfileFields({ name, character, nameError, disabled = f
   return (
     <>
       <div className="kv-profile-card">
-        {/* The key replays the small jump and the blink each time another character takes the stage. */}
-        <span data-ob-guide><CharacterAvatar key={character} character={character} className="kv-avatar--stage" /></span>
+        {/* The key replays the small jump and the character's own act each time another one takes the stage. */}
+        <span data-ob-guide><CharacterLife key={character} className="kv-life" idle entrance="signature" entranceDelay={0.7}><CharacterAvatar character={character} className="kv-avatar--stage" /></CharacterLife></span>
         <div className="kv-profile-id" data-ob-item>
           <p className="kv-profile-name">{name.trim() || 'Seu nome'}</p>
           <p className="kv-profile-with"><strong lang="en" key={character}>Hi! I’m {picked.name}.</strong>{picked.name}, {picked.animal}</p>

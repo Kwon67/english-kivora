@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Brain, Check, PenLine, type LucideIcon } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
@@ -12,6 +13,8 @@ const STEP_ICONS: Record<string, LucideIcon> = { learn: BookOpen, practice: PenL
 type FirstDayGuideProps = {
   plan: FirstDayPlan
   firstName?: string | null
+  /** O personagem do membro, ao lado do título. */
+  companion?: ReactNode
 }
 
 /** Usernames são gravados como o usuário digitou ("armando"), e abrem a frase do título. */
@@ -25,19 +28,20 @@ function toDisplayName(name: string | null | undefined): string | null {
  * Uma ação por vez. Os passos feitos e os travados continuam visíveis, mais claros, para o usuário
  * enxergar que existe um fim, sem disputar atenção com o passo atual.
  */
-export default function FirstDayGuide({ plan, firstName }: FirstDayGuideProps) {
+export default function FirstDayGuide({ plan, firstName, companion }: FirstDayGuideProps) {
   const { steps, nextStep, doneCount, totalMinutes } = plan
   const progress = doneCount / steps.length
   const displayName = toDisplayName(firstName)
 
   return <>
-    <header data-testid="first-day-guide">
+    <header className="kh-hero--mate" data-testid="first-day-guide">
       <p className="gm-eyebrow">Primeiro dia · {doneCount} de {steps.length} passos</p>
       <h1 className="gm-display">{displayName ? <>{displayName}, seus primeiros <em>{totalMinutes} minutos.</em></> : <>Seus primeiros <em>{totalMinutes} minutos.</em></>}</h1>
       <p className="gm-sub">Três passos curtos, um de cada vez. No fim do terceiro você já sentiu o método funcionando, e não precisa decidir mais nada hoje.</p>
       {nextStep && <div className="gm-actions">
         <Link href={nextStep.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill" data-testid="first-day-cta">{nextStep.cta}<ArrowRight size={18} aria-hidden="true" /></Link>
       </div>}
+      {companion}
     </header>
 
     <section aria-label="Passos do primeiro dia">

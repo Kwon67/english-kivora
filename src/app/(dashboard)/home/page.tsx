@@ -48,8 +48,15 @@ import { logger } from '@/lib/logger'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
+import CharacterAvatar from '@/features/profile/components/CharacterAvatar'
+import CharacterFigure from '@/features/profile/components/CharacterFigure'
+import CharacterLife from '@/features/profile/components/CharacterLife'
+import { KIVORA_CHARACTERS } from '@/features/profile/characters/characters'
+import { readLearnerProfile, suggestCharacter } from '@/features/profile/lib/learnerProfile'
+import HomeCompanion from '@/features/home/components/HomeCompanion'
+import { companionPhrases, practiceCast, type HomeMoment } from '@/features/home/lib/homeCast'
 import BambooLevels from '@/features/explore/components/BambooLevels'
-import BambooReveal from '@/features/explore/components/BambooReveal'
+import BambooPlay from '@/features/explore/components/BambooPlay'
 import { getBambooProgress } from '@/features/explore/lib/bambooProgress'
 import { EMPTY_LEVEL_PHRASE_PROGRESS, loadLevelPhraseProgress } from '@/features/explore/lib/levelPhraseProgress'
 import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
@@ -194,12 +201,21 @@ export default async function HomePage({
     practiceHref: pendingAssignments[0] ? `/play/${pendingAssignments[0].id}` : undefined,
   })
 
+  // The character the learner chose, or the steady one the profile suggests until they do.
+  const character = readLearnerProfile(user.user_metadata).character ?? suggestCharacter(user.id)
+  const characterName = KIVORA_CHARACTERS.find(item => item.id === character)?.name ?? 'Kivora'
+  const companion = (moment: HomeMoment) => (
+    <HomeCompanion name={characterName} phrases={companionPhrases(appHour(), moment)}>
+      <CharacterAvatar character={character} />
+    </HomeCompanion>
+  )
+
   // First day: one guided step at a time, as before. The summary has nothing to show yet.
   if (firstDayPlan.active) {
     return (
       <div className="gm" data-granola="courses">
         <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} />
+        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} companion={companion('lesson')} />
       </div>
     )
   }
@@ -271,11 +287,13 @@ export default async function HomePage({
   ]
 
   const modes = [
-    { href: '/review', title: 'Revisar', meta: reviewStats.totalDue > 0 ? `${reviewStats.totalDue} ${reviewStats.totalDue === 1 ? 'frase esperando' : 'frases esperando'}` : 'Revisão em dia', icon: RotateCcw, badge: reviewStats.totalDue > 0 ? String(reviewStats.totalDue > 99 ? '99+' : reviewStats.totalDue) : undefined },
-    { href: '/tutor', title: 'Conversar', meta: 'Voz ou texto com IA', icon: MessageCircle, badge: undefined },
-    { href: '/blitz', title: 'Jogar Blitz', meta: blitzBestScore > 0 ? `Recorde de ${blitzBestScore} pontos` : 'Um desafio rápido', icon: Zap, badge: undefined },
-  ]
+    { href: '/review', cast: 'review', title: 'Revisar', meta: reviewStats.totalDue > 0 ? `${reviewStats.totalDue} ${reviewStats.totalDue === 1 ? 'frase esperando' : 'frases esperando'}` : 'Revisão em dia', icon: RotateCcw, badge: reviewStats.totalDue > 0 ? String(reviewStats.totalDue > 99 ? '99+' : reviewStats.totalDue) : undefined },
+    { href: '/tutor', cast: 'talk', title: 'Conversar', meta: 'Voz ou texto com IA', icon: MessageCircle, badge: undefined },
+    { href: '/blitz', cast: 'blitz', title: 'Jogar Blitz', meta: blitzBestScore > 0 ? `Recorde de ${blitzBestScore} pontos` : 'Um desafio rápido', icon: Zap, badge: undefined },
+  ] as const
   const ActionIcon = action.icon
+  const cast = practiceCast(character)
+  const moment: HomeMoment = reviewStats.totalDue > 0 ? 'review' : streakStatus === 'risk' ? 'risk' : pendingAssignments[0] ? 'lesson' : 'done'
 
   return (
     <HomeMotion>
@@ -283,10 +301,11 @@ export default async function HomePage({
       <HomeRealtime />
       <Suspense fallback={null}><HomeNotice /></Suspense>
 
-      <header className="kh-hero">
+      <header className="kh-hero kh-hero--mate">
         <p className="gm-eyebrow">Início · Nível {path.currentLevel}</p>
         <h1 className="gm-display">{greetingFor(appHour())}{firstName ? <>, <em>{firstName}.</em></> : '.'}</h1>
         <p className="kh-summary" data-trend={behavior.trend}>{describeBehavior(behavior, streak)}</p>
+        {companion(moment)}
       </header>
 
       <section className="gc-next kh-next" aria-labelledby="kh-next-title">
@@ -413,12 +432,13 @@ export default async function HomePage({
 
       <section aria-labelledby="kh-modes-title" data-kh-block>
         <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
-        <nav className="gc-modes" aria-label="Outros jeitos de praticar">
-          {modes.map(mode => (
+        <nav className="gc-modes kh-modes" aria-label="Outros jeitos de praticar">
+          {modes.map((mode, index) => (
             <Link key={mode.href} href={mode.href} prefetch={false} className="gc-mode" data-badge={mode.badge}>
               <span className="gc-mode-icon" aria-hidden="true"><mode.icon size={19} strokeWidth={1.7} /></span>
               <strong>{mode.title}</strong>
               <small>{mode.meta}</small>
+              <CharacterLife className="kh-mode-mate" entrance="signature" entranceDelay={0.7 + index * 0.9} onReach="signature"><CharacterFigure character={cast[mode.cast]} /></CharacterLife>
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           ))}
@@ -432,9 +452,9 @@ export default async function HomePage({
               <h2 id="kh-bamboo-title">Seu bambu</h2>
               <span className="gm-head-meta">{bamboo.complete ? 'Topo' : `Nível ${bamboo.currentLevel}`}</span>
             </div>
-            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. No topo, você já usa o inglês no dia a dia.</p>
+            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. O Bambu já subiu para te esperar: toque para balançar.</p>
           </div>
-          <BambooReveal><BambooLevels progress={bamboo} /></BambooReveal>
+          <BambooPlay><BambooLevels progress={bamboo} /></BambooPlay>
         </section>
       ) : null}
     </HomeMotion>
