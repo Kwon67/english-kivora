@@ -1640,7 +1640,7 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .premium-theme .kv-stage-member { animation: kv-rise .85s var(--g-spring) calc(.12s + var(--kv-i, 0) * .09s) backwards; }
+  .premium-theme .kv-stage-member { animation: kv-rise .8s cubic-bezier(.22, 1.18, .36, 1) calc(.12s + var(--kv-i, 0) * .09s) backwards; }
   .premium-theme .kv-stage-member:nth-child(3) { --kv-i: 0; }
   .premium-theme .kv-stage-member:nth-child(2) { --kv-i: 1; }
   .premium-theme .kv-stage-member:nth-child(4) { --kv-i: 1.6; }
@@ -1657,7 +1657,7 @@ body.premium-theme:has(.workspace-navigation) :is(.workspace-account-trigger, .w
   .premium-theme .kv-track > span:nth-child(6) { --kv-i: 5; }
   .premium-theme .kv-track > span:first-child::after { animation: gm-mark .7s var(--g-ease) .7s backwards; }
   .premium-theme :is(.kv-goal-note > span, .kv-profile-with > strong) { animation: kv-note .42s var(--g-ease) backwards; }
-  .premium-theme .kv-pack-peek > span { animation: kv-rise .8s var(--g-spring) .35s backwards; }
+  .premium-theme .kv-pack-peek > span { animation: kv-rise .8s cubic-bezier(.22, 1.12, .36, 1) .35s backwards; }
   .premium-theme .kv-pack-peek [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: kv-blink .24s ease-in-out 1.5s 2; }
   .premium-theme .kv-pack-says { transform-origin: 100% 100%; animation: kv-say .5s var(--g-spring) .85s backwards; }
 }
