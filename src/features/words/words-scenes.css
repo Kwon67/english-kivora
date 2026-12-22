@@ -9,15 +9,15 @@
 .premium-theme .gm .k-word-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 168px; padding: 18px 20px; border: 1px solid var(--g-line); border-radius: 18px; background: var(--gc-sheet); text-align: left; }
 .premium-theme .gm .k-word-top { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; color: var(--g-olive); font: 500 .8125rem/1.3 var(--g-sans); text-overflow: ellipsis; white-space: nowrap; }
 .premium-theme .gm .k-word-card .k-card-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.premium-theme .gm .k-word-card .k-card-title { padding-top: 0; }
+.premium-theme .gm .k-word-card .k-card-title { padding-top: 18px; }
 .premium-theme .gm .k-word-card .k-card-copy { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .premium-theme .gm .k-word-card [data-empty] { color: color-mix(in oklab, var(--g-ink) 26%, transparent); }
 .premium-theme .gm .k-word-filed { z-index: 1; background: var(--g-lime); border-color: var(--g-lime); opacity: 0; pointer-events: none; }
 
 .premium-theme .gm .k-ask { padding: var(--gc-pad); }
-.premium-theme .gm .k-ask-line { display: flex; flex-wrap: wrap; gap: 4px 2px; margin: 18px 0 2px -8px; }
+.premium-theme .gm .k-ask-line { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 18px 0 2px -6px; }
 .premium-theme .gm .k-ask-line button {
-  min-height: 48px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--g-ink); box-shadow: none; cursor: pointer;
+  min-height: 48px; padding: 0 6px; border: 0; border-radius: 12px; background: transparent; color: var(--g-ink); box-shadow: none; cursor: pointer;
   font: 400 clamp(28px, 8vw, 40px)/1.1 var(--g-serif); letter-spacing: -.025em;
 }
 .premium-theme .gm .k-ask-line button:hover:not(:disabled) { background: var(--g-lime); }
