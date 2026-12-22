@@ -1,23 +1,21 @@
 import Link from '@/components/navigation/WorkspaceLink'
 import type { LucideIcon } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Display from '@/components/ui/Display'
-import { ArrowRight, ArrowUpRight, MessageCircle, RotateCcw, Sprout, Zap } from 'lucide-react'
+import NextStep from '@/components/ui/NextStep'
+import StopLine from '@/components/ui/StopLine'
+import { phrases, type DayPath } from '@/features/home/lib/dayPath'
+import { ArrowRight, ArrowUpRight, MessageCircle, RotateCcw, Zap } from 'lucide-react'
 
 type Props = {
-  username: string | null; level: string; completionRate: number;
+  username: string | null; level: string; day: DayPath; dayLine: string;
   streak: number; due: number; reviewed: number; kicker: string;
-  action: { href: string; label: string; title: string; description: string; icon?: LucideIcon };
+  action: { href: string; label: string; title: string; mark?: string; description: string; icon?: LucideIcon };
   secondary?: ReactNode; plan: ReactNode; trail: ReactNode;
 }
 
-function Meter({ value, label }: { value: number; label: string }) {
-  return <div className="gm-meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{ transform: `scaleX(${value / 100})` }} /></div>
-}
-
-/** Trilhas: greeting, the one next step, today's numbers, other rhythms and where the path stands. */
-export default function DashboardOverview({ username, level, completionRate, streak, due, reviewed, kicker, action, secondary, plan, trail }: Props) {
-  const dailyPercent = Math.max(0, Math.min(100, completionRate))
+/** Trilhas: greeting, the one next step straight on the page, where the path stands, how today is going and other rhythms. */
+export default function DashboardOverview({ username, level, day, dayLine, streak, due, reviewed, kicker, action, secondary, plan, trail }: Props) {
   const raw = username?.trim().split(/\s+/)[0] || 'estudante'
   const name = raw.charAt(0).toUpperCase() + raw.slice(1)
   const modes = [
@@ -30,26 +28,20 @@ export default function DashboardOverview({ username, level, completionRate, str
     <header>
       <p className="gm-eyebrow">Trilha {level} · {streak} {streak === 1 ? 'dia seguido' : 'dias seguidos'}</p>
       <Display>Vamos praticar, <em>{name}?</em></Display>
-      <div className="gc-next">
-        <span className="gc-next-label">{kicker}</span>
-        <h2>{action.title}</h2>
-        <div className="gm-actions">
-          <Link href={action.href} prefetch={false} className="g-pill" data-testid="continue-learning">{action.label}<ArrowRight size={18} aria-hidden="true" /></Link>
-          {secondary}
-        </div>
-        <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-      </div>
     </header>
+
+    <NextStep className="k-next--page" id="next-step-title" tag={kicker} title={action.title} mark={action.mark} copy={action.description}>
+      <Link href={action.href} prefetch={false} className="g-pill" data-testid="continue-learning">{action.label}<ArrowRight size={18} aria-hidden="true" /></Link>
+      {secondary}
+    </NextStep>
 
     {trail}
 
-    <section className="gc-card" aria-labelledby="today-title">
-      <div className="gm-section-head"><h2 id="today-title">Hoje</h2><span className="gm-head-meta">{dailyPercent}% do plano</span></div>
-      <Meter value={dailyPercent} label="Plano diário concluído" />
-      <dl className="gm-stats gm-stats--flush" style={{ '--gm-cols': 2 } as CSSProperties}>
-        <div><dt>Para revisar</dt><dd>{due}</dd></div>
-        <div><dt>Revisadas hoje</dt><dd>{reviewed}</dd></div>
-      </dl>
+    <section aria-labelledby="today-title">
+      <h2 id="today-title" className="k-title k-title--sm">Seu dia <em>{day.done ? 'está feito.' : 'até aqui.'}</em></h2>
+      <p className="k-line">{dayLine}</p>
+      <StopLine states={day.stops.map(stop => stop.state)} label={`${day.stops.filter(stop => stop.state === 'done').length} de ${day.stops.length - 1} etapas de hoje feitas`} />
+      <p className="k-line k-line--foot">{reviewed > 0 ? `Você já reviu ${phrases(reviewed)} hoje` : 'Nenhuma frase revista hoje'}{due > 0 ? `, e ${due === 1 ? 'tem 1 esperando' : `tem ${due} esperando`}.` : '.'}</p>
       <div className="gm-inline-links">{plan}<Link href="/history" className="gm-link">Ver progresso</Link></div>
     </section>
 

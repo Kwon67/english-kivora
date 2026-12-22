@@ -1,0 +1,6 @@
+.speech-diagnostics { display: grid; gap: 8px; width: 100%; margin-top: 28px; padding: 14px 16px; border-radius: 16px; background: rgb(0 0 0 / .04); color: var(--g-ink-2, #444); font: 400 .8125rem/1.45 ui-monospace, Menlo, monospace; text-align: left; }
+.speech-diagnostics fieldset { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0; border: 0; }
+.speech-diagnostics label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.speech-diagnostics ol { margin: 0; padding: 0; list-style: none; }
+.speech-diagnostics li { display: grid; grid-template-columns: 2ch 7ch minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+.speech-diagnostics li[data-first]:not(:first-child) { margin-top: 8px; }

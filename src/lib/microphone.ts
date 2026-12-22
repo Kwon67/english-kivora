@@ -1,3 +1,5 @@
+import { withSoundsHushed } from '@/lib/sound/player'
+
 export function getMicrophoneErrorMessage(error: unknown) {
   if (!(error instanceof DOMException)) {
     return 'Não consegui iniciar o microfone. Tente novamente.'
@@ -91,6 +93,8 @@ export async function requestMicrophoneAccess() {
   // Release any held stream so Web Speech / MediaRecorder can capture cleanly.
   releasePrewarmedMicrophone()
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: PREWARM_AUDIO_CONSTRAINTS })
-  stream.getTracks().forEach((track) => track.stop())
+  await withSoundsHushed(async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: PREWARM_AUDIO_CONSTRAINTS })
+    stream.getTracks().forEach((track) => track.stop())
+  })
 }

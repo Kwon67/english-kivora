@@ -2,8 +2,7 @@
 
 import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
@@ -383,43 +382,9 @@ export default function ReviewClient({
   ])
 
   useEffect(() => {
-    if (dueCards.length > 0 || completedCount === 0 ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const duration = 3000
-    const animationEnd = Date.now() + duration
-    let disposed = false
-    let interval = 0
-
-    void import('canvas-confetti').then(({ default: confetti }) => {
-      if (disposed) return
-      // Follow-through: the marked word of the title bounces and rings spread from it.
-      burstFollowThrough({ target: document.querySelector('.gm-guided .gm-display em') })
-      interval = window.setInterval(() => {
-        const remaining = animationEnd - Date.now()
-        if (remaining <= 0) {
-          window.clearInterval(interval)
-          return
-        }
-        for (const edge of [0.1, 0.7]) {
-          void confetti({
-            startVelocity: 30,
-            spread: 360,
-            ticks: 60,
-            zIndex: 0,
-            disableForReducedMotion: true,
-            colors: CELEBRATION_COLORS,
-            particleCount: 50 * (remaining / duration),
-            origin: { x: edge + Math.random() * 0.2, y: Math.random() - 0.2 },
-          })
-        }
-      }, 250)
-    })
-
-    return () => {
-      disposed = true
-      window.clearInterval(interval)
-    }
+    if (dueCards.length > 0 || completedCount === 0) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-guided .gm-display em')), 120)
+    return () => window.clearTimeout(timer)
   }, [dueCards.length, completedCount])
 
 	  useEffect(() => {
@@ -544,6 +509,8 @@ export default function ReviewClient({
 
       submissionLock.current = true
       setIsLoading(true)
+      if (practiceOutcome && practiceOutcome !== 'unscored') feedback.click()
+      else feedback.recall(quality > 0, quality >= 4)
 
       // Combo Logic
       if (quality === 5) {

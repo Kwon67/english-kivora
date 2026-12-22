@@ -3,13 +3,14 @@
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import type { PhraseMark, SpokenVerdict } from '@/features/game/lib/spokenForm'
-import { AnswerActions, AnswerFrame, PhrasePanel, type AnswerLang } from './AnswerPanel'
+import { AnswerActions, AnswerFrame, PhrasePanel, type AnswerCue, type AnswerLang } from './AnswerPanel'
 
 /** O resultado do que foi escrito (Escrita e Escuta), na mesma peça da fala: a frase mostra o que faltou e só há um caminho. */
-export default function AnswerResult({ tone, right, verdict, title, text, marks, lang = 'en', meaning, audio, given, note, onNext }: {
+export default function AnswerResult({ tone, right, verdict, cue, title, text, marks, lang = 'en', meaning, audio, given, note, onNext }: {
   tone: 'listening' | 'writing'
   right: boolean
   verdict: SpokenVerdict
+  cue?: AnswerCue
   title: ReactNode
   text: string
   /** Sem marcas, a frase aparece inteira: a tradução livre não tem correção palavra a palavra. */
@@ -23,7 +24,7 @@ export default function AnswerResult({ tone, right, verdict, title, text, marks,
   onNext: () => void
 }) {
   return (
-    <AnswerFrame tone={tone} view={right ? 'right' : 'wrong'} verdict={verdict}>
+    <AnswerFrame tone={tone} view={right ? 'right' : 'wrong'} verdict={verdict} cue={cue}>
       <PhrasePanel
         title={title}
         titleKey={verdict}

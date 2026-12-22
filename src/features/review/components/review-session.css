@@ -18,8 +18,9 @@
   position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 31rem; padding: 60px var(--gc-pad) var(--gc-pad); transform-origin: 50% 100%;
 }
 .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > * + * { margin-top: 0; }
-.premium-theme .gm .rv-card[data-state='next'] { z-index: 1; transform: translate3d(0, 9px, 0) scale(.955); }
-.premium-theme .gm .rv-card[data-state='leaving'] { z-index: 3; pointer-events: none; }
+/* Only the current card gives the pile its size: a long phrase waiting under a short one doesn't stretch it. */
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-state='next'] { position: absolute; z-index: 1; inset: 0; min-height: 0; overflow: hidden; transform: translate3d(0, 9px, 0) scale(.955); }
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-state='leaving'] { position: absolute; z-index: 3; inset: 0 0 auto; min-height: 100%; pointer-events: none; }
 /* The cards still to come are a little greener; the colour lifts as one comes up. */
 .premium-theme .gm .rv-card > .gm-review-card::before { content: ''; position: absolute; z-index: 4; inset: -1px; border-radius: inherit; background: color-mix(in oklab, var(--g-lime) 22%, var(--gc-sheet)); opacity: 0; pointer-events: none; }
 .premium-theme .gm .rv-card[data-state='next'] > .gm-review-card::before { opacity: 1; }
@@ -65,8 +66,10 @@
   /* 1. Show the answer. The button itself goes up and opens into the answer: the sheet starts on the button, in its colour. */
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet { animation: rv-lift .6s var(--rv-spring) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet::after { animation: rv-fade-out .13s linear backwards; }
-  .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: rv-ink .06s linear backwards; }
-  .premium-theme .gm .rv-card[data-revealed] .rv-words > span { animation: rv-word .6s var(--rv-spring) calc(min(var(--w), 7) * 22ms) backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: rv-ride .6s var(--rv-spring) backwards; }
+  /* --w goes from 0, the first word, to 1, the last: they are written in reading order as the sheet opens over them. */
+  .premium-theme .gm .rv-card[data-revealed] .rv-words > span { --at: calc(var(--w) * 120ms); animation: k-show .07s linear var(--at) backwards, rv-word .52s var(--rv-spring) var(--at) backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-words > span:first-child { animation-name: rv-ink, rv-word; }
   /* The answer arrives under the phrase and the phrase feels it. */
   .premium-theme .gm .rv-card[data-revealed] .rv-face > .gm-prompt { animation: rv-nudge .46s var(--g-ease) .13s; }
   .premium-theme .gm .rv-card[data-revealed] .rv-tip { animation: k-show .3s linear .25s backwards; }
@@ -98,7 +101,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .premium-theme .gm .rv-card[data-state='leaving'] { display: none; } }
 @keyframes rv-lift { from { transform: translate3d(0, var(--rv-dy, 190px), 0) scaleY(var(--rv-sy, .72)); } }
-@keyframes rv-word { from { transform: translate3d(0, calc(var(--rv-dy, 190px) - 8px), 0); } }
+@keyframes rv-ride { from { transform: translate3d(0, calc(var(--rv-dy, 190px) - 8px), 0); } }
+@keyframes rv-word { from { transform: translate3d(0, 18px, 0); } }
 @keyframes rv-ink { from { opacity: .4; } }
 @keyframes rv-nudge { 35% { transform: translate3d(0, -5px, 0); } }
 @keyframes rv-fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -109,11 +113,9 @@
 @keyframes rv-rise { from { transform: translate3d(0, 9px, 0) scale(.955); } }
 @keyframes rv-queue { from { transform: translate3d(0, 18px, 0) scale(.905); } }
 
-/* On a phone the session is the whole screen: the menu and the tab bar step aside until the X. ----------------- */
+/* On a phone the session is the whole screen: the menu and the tab bar step aside until the X (granola-app.css). ---- */
 .premium-theme .gm.gm-review:has(.rv-screen) { overflow-x: clip; overflow-clip-margin: 0; }
 @media (max-width: 767px) {
-  html:has([data-study-focus]) :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
-  html:has([data-study-focus]) .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .premium-theme .gm.gm-review[data-study-focus] { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); margin-inline: calc(-1 * var(--workspace-gutter, 1rem)); padding-inline: var(--workspace-gutter, 1rem); width: auto; }
   .premium-theme .gm .rv-screen { gap: 12px; min-height: calc(100svh - env(safe-area-inset-top, 0px) - 18px); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 10px); }
   .premium-theme .gm .rv-screen .gm-session { gap: 8px; }

@@ -17,8 +17,11 @@ import { nextLapseCount } from '../lib/leech'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { recordReturn, type ReviewReturn } from '../lib/returnBuckets'
 import ReturnTimeline from './ReturnTimeline'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
+import LessonSong from '@/components/song/LessonSong'
+import { recordAnswer, reviewSong, type Answered } from '@/lib/sound/song'
+import { REVIEW_GRADE } from '../lib/reviewGrades'
 export type { DueCard } from './GuidedReviewClient'
 const STORAGE = 'kivora-focused-review-v2'
 /** One appearance of a phrase: the same card coming back later is another turn. */
@@ -39,6 +42,8 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const [leaving, setLeaving] = useState<Array<{ card: DueCard; turn: number }>>([])
   // When each answered phrase comes back, for the picture at the end of the session.
   const [returns, setReturns] = useState<ReviewReturn[]>([])
+  const [heard, setHeard] = useState<Answered[]>([])
+  const song = useMemo(() => reviewSong(heard), [heard])
   const restored = useRef(false)
   const screen = useRef<HTMLDivElement>(null)
   const active = queue[0], total = completed + queue.length + pending.length
@@ -93,6 +98,10 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   function rate({ quality, practice }: ReviewAnswer) {
     if (!active || !ready || lastRated.current === turnOf(active)) return false
     lastRated.current = turnOf(active); setError('')
+    // Quem completou a frase já ouviu se acertou; aqui a nota só marca o toque.
+    if (practice) feedback.click()
+    else feedback.recall(quality > REVIEW_GRADE.AGAIN, quality >= REVIEW_GRADE.GOOD, screen.current?.querySelector('.gm-session-count'))
+    setHeard(current => recordAnswer(current, active.card_id, quality > REVIEW_GRADE.AGAIN && practice?.practiceOutcome !== 'wrong'))
     // The next card shows at once; the answer is saved in the background, in order.
     const answered = active
     void saves.current?.enqueue(() => submitCardReview({ cardId: answered.card_id, packId: answered.pack_id, quality, expectedTotalReviews: answered.total_reviews || 0, ...practice }))
@@ -117,28 +126,18 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   // it had to be scrolled: the next one is placed at its beginning in the very frame it appears.
   useLayoutEffect(() => {
     if (!lastRated.current || !screen.current) return
-    const top = screen.current.getBoundingClientRect().top - (parseFloat(getComputedStyle(screen.current).scrollMarginTop) || 0)
-    if (top < -1) window.scrollTo({ top: window.scrollY + top, behavior: 'instant' })
+    placeAtStart(screen.current)
     // Focus moves with the phrase, without scrolling.
     const card = screen.current.querySelector<HTMLElement>('.rv-card[data-state="active"]')
     ;(card?.querySelector<HTMLElement>('.gc-write-field input') ?? card?.querySelector<HTMLElement>('.gm-review-reveal'))?.focus({ preventScroll: true })
   }, [completed])
-  // The session ended with answers given: one short burst from the marked word, once.
-  const finished = !active && !pending.length && completed > 0
+  // No primeiro dia a tela seguinte é do guia, sem a música: o motivo do Kivora toca na palavra marcada do título dele.
+  const handedOver = !active && !pending.length && completed > 0 && Boolean(rest?.firstDay)
   useEffect(() => {
-    if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let disposed = false
-    // The title's words are still rising when the last card leaves; the burst waits for them.
-    const risen = new Promise(resolve => setTimeout(resolve, 850))
-    void Promise.all([import('canvas-confetti'), risen]).then(([{ default: confetti }]) => {
-      const word = document.querySelector('.gm .gm-display em')
-      if (disposed || !word) return
-      const box = word.getBoundingClientRect()
-      burstFollowThrough({ target: word })
-      void confetti({ particleCount: 46, spread: 74, startVelocity: 26, ticks: 90, scalar: .85, disableForReducedMotion: true, colors: CELEBRATION_COLORS, origin: { x: (box.left + box.width / 2) / window.innerWidth, y: (box.top + box.height / 2) / window.innerHeight } })
-    }).catch(() => undefined)
-    return () => { disposed = true }
-  }, [finished])
+    if (!handedOver) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm .gm-display em')), 450)
+    return () => window.clearTimeout(timer)
+  }, [handedOver])
   if (initialLoadStatus !== 'ok' && !active) return <div className="gm" data-granola="review">
     <header>
       <p className="gm-eyebrow">Revisão</p>
@@ -158,6 +157,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     <PracticeRoutes />
   </div>
   if (!active) return <div className="gm" data-granola="review">
+    <LessonSong steps={song} />
     <header>
       <p className="gm-eyebrow">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
       <Display>{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</Display>

@@ -1,5 +1,5 @@
 import { toast, type ExternalToast } from 'sonner'
-import { bounce } from '@/lib/celebrate'
+import { bounce } from '@/lib/bounce'
 import { placeNotice } from '@/lib/noticePlacement'
 
 type NotifyOptions = Pick<ExternalToast, 'description'>

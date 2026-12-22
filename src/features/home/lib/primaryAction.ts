@@ -1,3 +1,4 @@
+import { lessonName, phrases } from './dayPath'
 import { BookOpen, Brain, CheckCircle2, Zap, type LucideIcon } from 'lucide-react'
 
 /**
@@ -73,6 +74,8 @@ export type HomeAction = {
 
 export type HomePrimaryAction = HomeAction & {
   title: string
+  /** The end of the title, when it carries the highlighter. */
+  mark?: string
   description: string
 }
 
@@ -84,6 +87,8 @@ export function resolvePrimaryHomeAction(options: {
   streakStatus: StreakStatus
   hasPendingReviews: boolean
   reviewDue: number
+  /** How many of those the learner has never seen. */
+  reviewNew?: number
   nextAssignment: HomeAssignment | undefined
   showBlitzCta: boolean
   blitzBestScore: number
@@ -91,24 +96,32 @@ export function resolvePrimaryHomeAction(options: {
 }): { action: HomePrimaryAction; kicker: string } {
   if (options.streakStatus === 'risk' && !options.hasPendingReviews) {
     return {
-      kicker: 'Sequência em risco',
+      kicker: 'Ainda dá tempo',
       action: {
         href: '/blitz/play',
         label: 'Jogar Blitz agora',
-        title: 'Sua sequência está em risco.',
-        description: 'Jogue uma partida rápida hoje para manter seu ritmo.',
+        title: 'Não perca sua sequência.',
+        mark: 'sua sequência.',
+        description: 'Uma partida rápida hoje já segura o ritmo.',
         icon: Zap,
       },
     }
   }
   if (options.hasPendingReviews) {
+    // The queue also brings phrases the learner has never seen, and nobody remembers what they never met.
+    const fresh = Math.min(options.reviewNew ?? 0, options.reviewDue)
+    const back = options.reviewDue - fresh
+    const amount = back === 0 ? `${phrases(fresh)} ${fresh === 1 ? 'nova' : 'novas'}.` : `${phrases(options.reviewDue)}.`
     return {
-      kicker: 'Revisão curta',
+      kicker: 'Agora',
       action: {
         href: '/review',
-        label: 'Revisar agora',
-        title: 'Sua revisão curta está pronta.',
-        description: `${options.reviewDue} frase${options.reviewDue === 1 ? '' : 's'} esperando por você.`,
+        label: back === 0 ? 'Começar' : 'Revisar agora',
+        title: `${back === 0 ? 'Conheça' : fresh > 0 ? 'Hora de estudar' : 'Hora de lembrar'} ${amount}`,
+        mark: amount,
+        description: back === 0 ? 'Do seu nível, uma de cada vez.'
+          : fresh > 0 ? `${back} que você já viu e ${fresh} ${fresh === 1 ? 'nova' : 'novas'}.`
+            : back === 1 ? 'Ela volta bem na hora em que você ia esquecer.' : 'Elas voltam bem na hora em que você ia esquecer.',
         icon: Brain,
       },
     }
@@ -118,27 +131,25 @@ export function resolvePrimaryHomeAction(options: {
       kicker: 'Próxima lição',
       action: {
         href: `/play/${options.nextAssignment.id}`,
-        label: 'Começar atividade',
-        title: options.nextAssignment.packs?.name || 'Sessão pronta para hoje.',
-        description: options.nextAssignment.packs?.description || 'Sessão pronta para hoje.',
+        label: 'Começar lição',
+        title: lessonName(options.nextAssignment.packs?.name),
+        description: options.nextAssignment.packs?.description || 'Sua lição de hoje está pronta.',
         icon: BookOpen,
       },
     }
   }
   if (options.showBlitzCta) {
     return {
-      kicker: 'Blitz do dia',
+      kicker: 'Se quiser mais',
       action: {
         href: '/blitz/play',
         label: 'Jogar Blitz',
-        title:
-          options.blitzBestScore > 0
-            ? `Bater seu recorde de ${options.blitzBestScore} pontos.`
-            : 'Desafio relâmpago para manter o ritmo.',
+        title: options.blitzBestScore > 0 ? `Bata seu recorde de ${options.blitzBestScore} pontos.` : 'Que tal um desafio rápido?',
+        mark: options.blitzBestScore > 0 ? `${options.blitzBestScore} pontos.` : 'desafio rápido?',
         description:
           options.incompleteBlitzQuestCount > 0
-            ? `Falta${options.incompleteBlitzQuestCount === 1 ? '' : 'm'} ${options.incompleteBlitzQuestCount} missão${options.incompleteBlitzQuestCount === 1 ? '' : 'ões'} de Blitz para fechar o dia.`
-            : 'Tudo em dia. Um Blitz mantém o ritmo.',
+            ? `Falta${options.incompleteBlitzQuestCount === 1 ? '' : 'm'} ${options.incompleteBlitzQuestCount} ${options.incompleteBlitzQuestCount === 1 ? 'missão' : 'missões'} de Blitz para fechar o dia.`
+            : 'Não é obrigatório. É só pra se divertir com o que já sabe.',
         icon: Zap,
       },
     }
@@ -147,9 +158,10 @@ export function resolvePrimaryHomeAction(options: {
     kicker: 'Tudo em dia',
     action: {
       href: '/history',
-      label: 'Ver histórico',
-      title: 'Tudo em dia por agora.',
-      description: 'Acompanhe sua evolução ou explore novos conteúdos.',
+      label: 'Ver meu progresso',
+      title: 'Por hoje é só.',
+      mark: 'é só.',
+      description: 'Veja o quanto você já andou ou escolha um tema novo.',
       icon: CheckCircle2,
     },
   }

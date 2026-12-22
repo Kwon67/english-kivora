@@ -8,6 +8,7 @@ import { buildClozeChallenge } from '../lib/clozeChallenge'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
 import { isGradeAllowedAfterPractice, type PracticeOutcome } from '../lib/practiceOutcome'
+import { feedback } from '@/lib/feedback'
 import type { DueCard } from './GuidedReviewClient'
 import './review-session.css'
 
@@ -89,7 +90,12 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
   }
   function confirmCloze() {
     if (!active || !challenge || !allGapsFilled || !ready || revealed) return
-    setOutcome(challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer) ? 'correct' : 'wrong')
+    const right = challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer)
+    const sheet = root.current?.querySelector('.gm-review-card')
+    if (right) feedback.success(sheet, { hold: 1.4 })
+    else if (fellForTrap) feedback.error(sheet, { hold: 1.4 })
+    else feedback.almost(sheet, { hold: 1.4 })
+    setOutcome(right ? 'correct' : 'wrong')
     setRevealed(true)
   }
   function rate(quality: number) {
@@ -135,6 +141,7 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
 
   const tag = card.isNew ? 'Nova descoberta' : getCardReasonLabel(card.selectionTag as CardReasonTag) || card.selectionTag || 'Hora de relembrar'
   const firstSight = firstDay && card.isNew
+  const pieces = portuguese.trim().split(/(\s+)/)
 
   return <section ref={root} className="gm-review-exercise rv-card" data-state={state} data-risen={risen || undefined} data-revealed={revealed || undefined} data-cloze={isCloze || undefined}
     data-side={state === 'leaving' ? (chosen ?? 0) >= REVIEW_GRADE.GOOD ? 'right' : 'left' : undefined} aria-label={active ? 'Exercício de revisão' : undefined} aria-hidden={active ? undefined : true} inert={!active}>
@@ -174,7 +181,7 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
         <div ref={answerBox} className="rv-answer" data-size={phraseSize(portuguese)}>
           <p className="rv-wait" aria-hidden={revealed || undefined}>{firstSight ? 'É a primeira vez que você vê esta frase. Ouça e tente adivinhar.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
           <span className="rv-sheet" aria-hidden="true" />
-          <p className="rv-words" lang="pt-BR" aria-hidden="true">{portuguese.split(/(\s+)/).map((piece, index) => piece.trim() ? <span key={index} style={{ '--w': index / 2 } as CSSProperties}>{piece}</span> : piece)}</p>
+          <p className="rv-words" lang="pt-BR" aria-hidden="true">{pieces.map((piece, index) => piece.trim() ? <span key={index} style={{ '--w': index / Math.max(1, pieces.length - 1) } as CSSProperties}>{piece}</span> : piece)}</p>
           <p className="sr-only" lang="pt-BR" aria-live="polite">{revealed ? portuguese : ''}</p>
         </div>
       </div>}

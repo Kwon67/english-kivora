@@ -22,6 +22,7 @@ import { saveBlitzRun } from '@/app/actions'
 import type { BlitzAiPackDraft } from '@/app/actions'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
 import { useUIStore } from '@/store/uiStore'
 import {
   BLITZ_LIVES,
@@ -154,6 +155,10 @@ export default function BlitzClient({
     setZenMode(true)
     return () => setZenMode(false)
   }, [setZenMode])
+
+  useEffect(() => {
+    placeAtStart(document.querySelector('.blitz-match'))
+  }, [currentCard?.id, currentMode])
 
   useEffect(() => {
     const snapshot = loadBlitzResultSnapshot(userId)
@@ -327,7 +332,7 @@ export default function BlitzClient({
     setCombo(nextCombo)
     setMaxCombo((value) => Math.max(value, nextCombo))
     setCardsAnswered((value) => value + 1)
-    feedback.streak(Math.min(nextCombo, 3))
+    feedback.streak(nextCombo)
 
     setRoundFeedback({ kind: 'correct', label: 'Última resposta: correta' })
 
@@ -355,9 +360,9 @@ export default function BlitzClient({
 
   const handleMatchingPairCorrect = useCallback(() => {
     if (finishedRef.current) return
-    feedback.streak(1)
+    feedback.streak(combo + 1)
     setRoundFeedback({ kind: 'correct', label: 'Último par: correto' })
-  }, [])
+  }, [combo])
 
   const handleMatchingWrong = useCallback((attempt?: MatchingWrongAttempt) => {
     if (finishedRef.current) return
@@ -401,7 +406,8 @@ export default function BlitzClient({
       })
     }
 
-    feedback.error()
+    // Na escuta o resultado já tocou quando apareceu; isto é só o Continuar.
+    if (!(mode === 'move' && currentMode === 'listening')) feedback.error()
     setRoundFeedback({ kind: 'wrong', label: 'Última resposta: incorreta · −1 vida' })
     setLives(nextLives)
     setCombo(0)

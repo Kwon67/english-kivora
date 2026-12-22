@@ -11,7 +11,7 @@ import { CEFR_LEVELS, type CefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { COMMUNICATIVE_CURRICULUM, SKILL_LABELS } from '../lib/communicativeCurriculum'
 import { emptyTodayDraft, restoreTodayDraft, TODAY_LESSONS, type TodayDraft } from '../lib/todayLesson'
 import StepTrack from './StepTrack'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
 import ShadowingPractice from './ShadowingPractice'
 import LocalSpeakingPractice from './LocalSpeakingPractice'
 import type { TodayLesson } from '../lib/todayLesson'
@@ -66,7 +66,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
       if (result.status === 'error') { setSaveError(result.message); setSaveConflict(result.code === 'conflict'); return }
       const completed = { ...draft, attemptId, step: 4, completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), accountSaved: result.status === 'saved' }
       setDraft(completed); onComplete?.(completed)
-      requestAnimationFrame(() => burstFollowThrough({ target: document.querySelector('.k-step[data-here] .k-step-dot') }))
+      requestAnimationFrame(() => feedback.finale(document.querySelector('.gm-today-step h2 em') ?? document.querySelector('.k-step[data-here] .k-step-dot')))
     } catch { setSaveError('Não foi possível confirmar o registro na conta. O rascunho foi preservado. Tente novamente.') }
     finally { saveLock.current = false; setSaving(false) }
   }

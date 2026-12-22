@@ -2,14 +2,13 @@
 
 import './review-scenes.css'
 import { useRef, useState } from 'react'
-import Dial from '@/components/scenes/Dial'
+import Percent from '@/components/scenes/Percent'
 import { countIn, useScene } from '@/components/scenes/useScene'
 
 type Session = { date: string; accuracy: number; pack: string }
 
 /**
- * How often the answers are right: a dial that fills tick by tick up to the average, and the latest sessions beside it as
- * bars. Tapping a bar says which session it was.
+ * How often the answers are right: the average as one large figure, and the latest sessions beside it as bars. Tapping a bar says which session it was.
  */
 export default function AccuracyDial({ accuracy, sessions, note }: { accuracy: number; sessions: Session[]; note: string }) {
   const root = useRef<HTMLElement>(null)
@@ -19,14 +18,14 @@ export default function AccuracyDial({ accuracy, sessions, note }: { accuracy: n
 
   useScene(root, (timeline, select) => {
     timeline
-      .from(select('.k-dial-tick[data-on]'), { opacity: 0, duration: 0.22, ease: 'none', stagger: 0.022 }, 0.1)
+      .from(select('.k-percent-fill'), { xPercent: -100, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0.1)
       .from(select('.k-bar > i'), { scaleY: 0, duration: 0.75, ease: 'back.out(1.3)', stagger: 0.045, clearProps: 'transform' }, 0.25)
-    countIn(timeline, select('.k-dial-value')[0] as Element | undefined, accuracy, 0.1)
+    countIn(timeline, select('.k-percent-value')[0] as Element | undefined, accuracy, 0.1)
   })
 
   return (
     <section ref={root} className="k-scene k-scene--split k-accuracy" data-tone="lime" data-live data-own-motion aria-labelledby="accuracy-title">
-      <Dial value={accuracy} />
+      <Percent value={accuracy} />
       <div className="k-accuracy-side">
         <h2 id="accuracy-title" className="k-scene-title">Precisão das respostas</h2>
         <p className="k-scene-note">{note}</p>

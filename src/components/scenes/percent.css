@@ -1,0 +1,11 @@
+/* A result: one large figure, one solid line and the facts under it. */
+.premium-theme .gm .k-percent { min-width: 0; }
+.premium-theme .gm .k-percent-text { color: var(--g-ink); font: 400 clamp(84px, 24vw, 128px)/.82 var(--g-serif); letter-spacing: -.055em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.premium-theme .gm .k-percent-text small { margin-left: .08em; color: var(--g-olive); font-size: .4em; letter-spacing: 0; }
+.premium-theme .gm .k-percent-line { position: relative; margin-top: 24px; }
+.premium-theme .gm .k-percent-track { display: block; overflow: hidden; height: 10px; border-radius: 999px; corner-shape: round; background: color-mix(in oklab, var(--g-olive) 18%, transparent); }
+.premium-theme .gm .k-percent-fill { display: block; height: 100%; border-radius: inherit; background: var(--g-olive); }
+.premium-theme .gm .k-percent-mark { position: absolute; top: -5px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 3px; background: var(--g-ink); box-shadow: 0 0 0 3px var(--k-tone); }
+.premium-theme .gm .k-score-facts { display: flex; flex-wrap: wrap; gap: 14px 26px; margin-top: 18px; padding-top: 16px; border-top: 1px solid color-mix(in oklab, var(--g-ink) 12%, transparent); }
+.premium-theme .gm .k-score-fact dt { color: var(--g-ink-2); font: 400 .9375rem/1.3 var(--g-sans); }
+.premium-theme .gm .k-score-fact dd { margin-top: 5px; color: var(--g-ink); font: 400 1.625rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
