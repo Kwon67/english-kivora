@@ -297,8 +297,11 @@ export default function GameWrapper({
     nextStep()
   }
 
-  /** Na fala o acerto fica na tela até a pessoa seguir: contar o ponto e avançar são dois momentos. */
-  function handleSpokenCorrect(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
+  /**
+   * Na fala, na escrita e na escuta o resultado fica na tela até a pessoa seguir: contar o ponto e avançar são dois
+   * momentos. Por isso a chave desses exercícios não leva o placar, que muda já na resposta e apagava o resultado.
+   */
+  function handleAnswered(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
     if (mode !== 'move') answerCorrect(currentCard?.id, latencyMs)
     if (mode !== 'report') nextStep()
   }
@@ -814,26 +817,26 @@ export default function GameWrapper({
           )}
 
           {currentCard && gameMode === 'typing' && useGuidedWritingMode && (
-            <div key={`sentence-build-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              <SentenceBuildMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
+            <div key={`sentence-build-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
+              <SentenceBuildMode card={currentCard} onCorrect={handleAnswered} onWrong={handleWrong} />
             </div>
           )}
 
           {currentCard && gameMode === 'typing' && !useGuidedWritingMode && (
-            <div key={`typing-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+            <div key={`typing-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <TypingMode
                 card={currentCard}
                 direction={typingDirection}
-                onCorrect={handleCorrect}
+                onCorrect={handleAnswered}
                 onWrong={handleWrong}
               />
             </div>
           )}
 
           {currentCard && playedMode === 'listening' && (
-            <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+            <div key={`listening-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICES[speechReason]}</p> : null}
-              <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
+              <ListeningMode card={currentCard} onCorrect={handleAnswered} onWrong={handleWrong} />
             </div>
           )}
 
@@ -841,7 +844,7 @@ export default function GameWrapper({
             <div key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <SpeakingMode
                 card={currentCard}
-                onCorrect={handleSpokenCorrect}
+                onCorrect={handleAnswered}
                 onWrong={handleWrong}
                 onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />

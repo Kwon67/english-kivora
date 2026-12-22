@@ -10,7 +10,7 @@ import { matchTypingAnswer, type TypingAnswerMatchKind } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { feedback } from '@/lib/feedback'
-import { judgeSpoken } from '@/features/game/lib/spokenForm'
+import { judgeSpoken, markPhrase } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
 
@@ -159,7 +159,7 @@ export default function TypingMode({
   if (answerResult && !isBlitzVariant) {
     const right = answerResult === 'exact'
     // Só o inglês tem corretor palavra a palavra; na tradução livre a referência aparece inteira.
-    const judged = isProduction && !right ? judgeSpoken(englishPhrase, input) : null
+    const judged = isProduction && !right ? { verdict: judgeSpoken(englishPhrase, input).verdict, marks: markPhrase(englishPhrase, input) } : null
     return (
       <AnswerResult
         tone="writing"
