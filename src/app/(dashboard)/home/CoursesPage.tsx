@@ -213,15 +213,15 @@ export default async function HomePage({
 
   // Both batches are independent of each other, so they run as a single round trip
   // instead of two sequential awaits.
-  const loadDashboard = () => Promise.all([
-    withTimeout(fetchHomeDashboardData(supabase, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
+  const loadDashboard = (db: typeof supabase) => Promise.all([
+    withTimeout(fetchHomeDashboardData(db, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
     Promise.all([
-      withTimeout(getReviewStats(user.id, supabase), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
+      withTimeout(getReviewStats(user.id, db), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
         () => EMPTY_REVIEW_STATS
       ),
-      withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
-      withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-      withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
+      withTimeout(getProblemWordsCount(db, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
+      withTimeout(getUserBlitzBest(db, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
+      withTimeout(getLearnerCefrProfile(db, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
         level: null,
         levelName: 'Em avaliação',
         confidence: 0,
@@ -240,7 +240,7 @@ export default async function HomePage({
         progressToNext: 0,
         source: 'auto' as const,
       })),
-      withTimeout(getUserOnboardingStatus(supabase, user.id), QUERY_TIMEOUT_MS, {
+      withTimeout(getUserOnboardingStatus(db, user.id), QUERY_TIMEOUT_MS, {
         completed: false,
         row: null,
       }).catch(() => ({ completed: false, row: null })),
@@ -253,7 +253,7 @@ export default async function HomePage({
       ),
       withTimeout(
         Promise.resolve(
-          supabase
+          db
             .from('packs')
             .select('id,name,description,level,category,curriculum_position,created_at')
             .eq('is_public', true)
@@ -268,9 +268,9 @@ export default async function HomePage({
     QUERY_TIMEOUT_MS,
     { recentPlans: [], recentOpenedResourceIds: [] }
   ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
-  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadDashboard()])
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadDashboard(supabase)])
   const [dashboardData, reviewQueryResults, curriculumResults] =
-    dailyPlan?.created ? await loadDashboard() : firstRead
+    dailyPlan?.created ? await loadDashboard(await createClient({ fresh: true })) : firstRead
   const [curriculumState, curriculumPacks] = curriculumResults
   const [profileResult, assignmentsResult, streakResult] = dashboardData
   const [reviewStats, problemWordsCount, blitzBest, cefrProfile, onboardingStatus] =

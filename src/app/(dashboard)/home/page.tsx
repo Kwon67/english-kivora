@@ -153,30 +153,30 @@ export default async function HomePage({
   const today = getAppDateString()
   const evidenceSince = getAppDayStartUtcIso(shiftAppDate(today, -(HEATMAP_WEEKS_FULL * 7 + 6)))
 
-  const loadNumbers = () => {
+  const loadNumbers = (db: typeof supabase) => {
     const curriculumRead = withTimeout(getCurriculumState(user.id), QUERY_TIMEOUT_MS, FALLBACK_CURRICULUM).catch(() => FALLBACK_CURRICULUM)
-    const packsRead = withTimeout(Promise.resolve(supabase.from('packs').select('id,name,description,level,category,curriculum_position,created_at').eq('is_public', true))
+    const packsRead = withTimeout(Promise.resolve(db.from('packs').select('id,name,description,level,category,curriculum_position,created_at').eq('is_public', true))
       .then(({ data }) => (data || []) as CurriculumPackRow[]), QUERY_TIMEOUT_MS, [] as CurriculumPackRow[]).catch(() => [] as CurriculumPackRow[])
     return Promise.all([
-      rows<HomeProfile>(supabase.from('profiles').select('username,role,created_at').eq('id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeProfile>>, null as unknown as HomeProfile),
+      rows<HomeProfile>(db.from('profiles').select('username,role,created_at').eq('id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeProfile>>, null as unknown as HomeProfile),
       // Lessons assigned by the teacher or the daily routine: today's plan, the next lesson and the level's progress.
-      rows<HomeAssignment[]>(supabase.from('assignments')
+      rows<HomeAssignment[]>(db.from('assignments')
         .select('id,pack_id,assigned_date,created_at,status,game_mode,assigned_by,packs(name,description,level),badges(name,icon_name)')
         .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }) as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
       // Streak: user_streaks, the same row the streak reminders use.
-      rows<HomeStreak>(supabase.from('user_streaks').select('current_streak,longest_streak,last_activity_date,streak_frozen_until').eq('user_id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeStreak>>, null as unknown as HomeStreak),
+      rows<HomeStreak>(db.from('user_streaks').select('current_streak,longest_streak,last_activity_date,streak_frozen_until').eq('user_id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeStreak>>, null as unknown as HomeStreak),
       // Review queue: phrases due now and phrases reviewed today (card_reviews).
-      withTimeout(getReviewQueueSummaryForUser(supabase as unknown as Parameters<typeof getReviewQueueSummaryForUser>[0], user.id), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(() => EMPTY_REVIEW_STATS),
-      withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
-      withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-      withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
+      withTimeout(getReviewQueueSummaryForUser(db as unknown as Parameters<typeof getReviewQueueSummaryForUser>[0], user.id), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(() => EMPTY_REVIEW_STATS),
+      withTimeout(getProblemWordsCount(db, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
+      withTimeout(getUserBlitzBest(db, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
+      withTimeout(getLearnerCefrProfile(db, user.id, user.user_metadata), QUERY_TIMEOUT_MS, FALLBACK_CEFR).catch(() => FALLBACK_CEFR),
       curriculumRead,
       packsRead,
       // Study days: every game answer and every review in the last 13 weeks, the same source as Progresso's heatmap.
-      withTimeout(loadStudyEvidence(supabase, user.id, evidenceSince).then(aggregateStudyDays), QUERY_TIMEOUT_MS, [] as StudyDay[]).catch(() => [] as StudyDay[]),
+      withTimeout(loadStudyEvidence(db, user.id, evidenceSince).then(aggregateStudyDays), QUERY_TIMEOUT_MS, [] as StudyDay[]).catch(() => [] as StudyDay[]),
       // Phrases studied in the current level (the bamboo's green). It only needs the level and its lessons.
       withTimeout(Promise.all([curriculumRead, packsRead]).then(([curriculum, packs]) => curriculum === FALLBACK_CURRICULUM ? EMPTY_LEVEL_PHRASE_PROGRESS : loadLevelPhraseProgress(
-        supabase as unknown as Parameters<typeof loadLevelPhraseProgress>[0],
+        db as unknown as Parameters<typeof loadLevelPhraseProgress>[0],
         user.id,
         packs.filter(pack => normalizePackLevel(pack.level) === curriculum.currentLevel).map(pack => pack.id),
       )), QUERY_TIMEOUT_MS, EMPTY_LEVEL_PHRASE_PROGRESS).catch(() => EMPTY_LEVEL_PHRASE_PROGRESS),
@@ -184,9 +184,9 @@ export default async function HomePage({
   }
   // The numbers are read while the plan is checked, because on almost every visit the plan is already there.
   // When this visit is the one that creates it, they are read again, so the first visit never shows an empty plan.
-  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadNumbers()])
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadNumbers(supabase)])
   const [profileResult, assignmentsResult, streakResult, reviewStats, problemWordsCount, blitzBest, cefrProfile, curriculumState, curriculumPacks, studyDays, levelPhrases] =
-    dailyPlan?.created ? await loadNumbers() : firstRead
+    dailyPlan?.created ? await loadNumbers(await createClient({ fresh: true })) : firstRead
 
   const profile = profileResult.data
   const allAssignments = assignmentsResult.data || []
