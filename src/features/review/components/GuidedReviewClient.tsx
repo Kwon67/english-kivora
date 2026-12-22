@@ -19,6 +19,7 @@ import {
 } from '@/features/review/lib/learningSteps'
 import { getDueCards, refreshReviewQueue, submitCardReview } from '@/app/actions'
 import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import './review-session.css'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import ReviewModePractice from '@/features/review/components/ReviewModePractice'
 import AudioButton from '@/components/ui/AudioButton'
@@ -860,7 +861,7 @@ export default function ReviewClient({
   }
 
   return (
-    <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review">
+    <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review" data-study-focus="">
       <div className="gm-session">
         <div className="gm-session-top">
           <p className="gm-eyebrow">{sessionTitle === 'Revisão curta' ? 'Prática guiada' : sessionTitle}</p>
@@ -987,13 +988,9 @@ export default function ReviewClient({
                     </button>
                   ))}
                 </div>
-                <p className="gm-review-save" role="status">
-                  {isLoading
-                    ? 'Salvando resposta…'
-                    : visibleQualityButtons.length === qualityButtons.length
-                      ? 'Deslize para a esquerda se errou, para a direita se foi fácil.'
-                      : 'Sua resposta define quando esta frase volta.'}
-                </p>
+                {isLoading || visibleQualityButtons.length === qualityButtons.length ? <p className="gm-review-save" role="status">
+                  {isLoading ? 'Salvando resposta…' : 'Deslize para a esquerda se errou, para a direita se foi fácil.'}
+                </p> : null}
               </>
             ) : (
               <button type="button" onClick={() => setShowAnswer(true)} className="g-pill gm-review-reveal">

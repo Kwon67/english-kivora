@@ -6,7 +6,10 @@ import { publicSiteOrigin } from '@/lib/publicSite'
 import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Inter } from 'next/font/google';
 import Notices from '@/components/layout/Notices';
+<<<<<<< HEAD
 import AvisoTeste from '@/app/register/AvisoTeste';
+=======
+>>>>>>> fix/revelar-resposta
 import AnalyticsProvider from '@/components/layout/AnalyticsProvider';
 import SiteAnalytics from '@/components/layout/SiteAnalytics';
 import SitePointer from '@/components/layout/SitePointer';
@@ -126,7 +129,11 @@ export default async function RootLayout({
 	          <AnalyticsProvider />
 	          <SiteAnalytics />
 	          <PWAExperience publicVapidKey={publicVapidKey} />
+<<<<<<< HEAD
 	          <Notices /><AvisoTeste />
+=======
+	          <Notices />
+>>>>>>> fix/revelar-resposta
 	      </body>
 	    </html>);
 

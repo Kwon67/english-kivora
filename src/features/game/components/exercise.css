@@ -142,10 +142,20 @@
   .premium-theme .kx-answer:nth-child(n + 4) { animation-delay: .15s; }
   .premium-theme .kx-answer:active:not(:disabled) { transform: scale(.985); }
   .premium-theme .kx-answer > svg, .premium-theme .kx-line .kx-word, .premium-theme .kx-pair-top > svg { animation: kx-pop .4s var(--g-spring); }
+<<<<<<< HEAD
   .premium-theme .kx-pair[data-match-state='error'] { animation: kx-no .42s ease-in-out; }
   .premium-theme .kx-note { animation: kx-rise .5s var(--g-ease) .1s backwards; }
   .premium-theme .kx-card-body > * { animation: kx-rise .45s var(--g-ease) backwards; }
   .premium-theme .kx-grades > * { animation: kx-rise .45s var(--g-ease) backwards; }
+=======
+  .premium-theme .kx-answer[data-result='correct'] { animation: kx-yes .42s var(--g-spring); }
+  .premium-theme .kx-pair[data-match-state='error'] { animation: kx-no .42s ease-in-out; }
+  .premium-theme .kx-note { animation: kx-rise .5s var(--g-ease) .1s backwards; }
+  /* Turned over: the words are readable on the first frame and settle into place; the two answers follow. */
+  .premium-theme .kx-card-body > * { animation: k-show .1s linear backwards, k-drop .42s var(--g-spring) backwards; }
+  .premium-theme .kx-grades > * { animation: k-show .12s linear .05s backwards, k-lift .46s var(--g-spring) .05s backwards; }
+  .premium-theme .kx-grades > :nth-child(2) { animation-delay: .1s; }
+>>>>>>> fix/revelar-resposta
   @media (hover: hover) {
     .premium-theme .kx-go:hover:not(:disabled) > svg { transform: translate3d(3px, 0, 0); }
     .premium-theme :is(.kx-answer, .kx-word, .kx-quiet, .kx-pair):hover:not(:disabled, [data-result], [data-match-state]) { border-color: var(--g-ink); }
@@ -153,4 +163,8 @@
 }
 @keyframes kx-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
 @keyframes kx-pop { from { opacity: 0; transform: scale(.7); } }
+<<<<<<< HEAD
+=======
+@keyframes kx-yes { from { transform: scale(.965); } }
+>>>>>>> fix/revelar-resposta
 @keyframes kx-no { 20%, 60% { transform: translate3d(-5px, 0, 0); } 40%, 80% { transform: translate3d(5px, 0, 0); } }

@@ -8,12 +8,14 @@ import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations
 import { buildMultipleChoiceOptions } from '@/features/game/lib/multipleChoiceOptions'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
+<<<<<<< HEAD
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+=======
+>>>>>>> fix/revelar-resposta
 import './exercise.css'
 import { feedback } from '@/lib/feedback'
 
-gsap.registerPlugin(useGSAP)
 
 
 interface MultipleChoiceProps {
@@ -39,19 +41,6 @@ export default function MultipleChoice({
   const [startTime] = useState(() => Date.now())
   const root = useRef<HTMLDivElement>(null)
   const validated = useRef(false)
-
-  useGSAP(() => {
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (!root.current || isAssignment || isBlitzVariant) return
-      if (!isValidated) {
-        gsap.from(root.current.querySelectorAll('[data-choice-enter]'), { y: 12, stagger: .06, duration: .45, ease: 'power3.out', clearProps: 'transform' })
-      } else {
-        gsap.from(root.current.querySelectorAll('[data-result=correct]'), { scale: .97, duration: .35, ease: 'back.out(1.4)', clearProps: 'transform' })
-      }
-    })
-    return () => media.revert()
-  }, { scope: root, dependencies: [card.id, isAssignment, isBlitzVariant, isValidated], revertOnUpdate: true })
 
   const options = useMemo(() => {
     return buildMultipleChoiceOptions(card, allCards)
@@ -187,11 +176,19 @@ export default function MultipleChoice({
 
   return (
     <div ref={root} className="kx">
+<<<<<<< HEAD
       <div className="kx-top" data-choice-enter>
         <p className="kx-instruction"><ListChecks aria-hidden="true" />Escolha a tradução</p>
         <AudioButton url={card.audio_url} fallbackText={phrase} autoPlay={true} variant="game" />
       </div>
       <h2 data-testid="multiple-choice-question" data-choice-enter tabIndex={isAssignment || isBlitzVariant ? -1 : undefined} className={promptClass} lang="en">{phrase}</h2>
+=======
+      <div className="kx-top">
+        <p className="kx-instruction"><ListChecks aria-hidden="true" />Escolha a tradução</p>
+        <AudioButton url={card.audio_url} fallbackText={phrase} autoPlay={true} variant="game" />
+      </div>
+      <h2 data-testid="multiple-choice-question" tabIndex={isAssignment || isBlitzVariant ? -1 : undefined} className={promptClass} lang="en">{phrase}</h2>
+>>>>>>> fix/revelar-resposta
       <div className="kx-answers" role="group" aria-label="Alternativas">
         {options.map((option, index) => {
           const correct = acceptedAnswers.includes(option.trim().toLowerCase())

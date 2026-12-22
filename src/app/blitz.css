@@ -328,7 +328,6 @@
   .blitz-overview > :nth-child(n + 4) { animation-delay: .18s; }
   .blitz-hud, .blitz-round { animation: g-rise .6s var(--g-ease) backwards; }
   .blitz-round { animation-delay: .05s; }
-  .blitz-result { animation: g-in .5s var(--g-ease) backwards; }
   .blitz-entry-guide summary::after { transition: transform .35s var(--g-spring); }
   .blitz-close { transition: transform .22s var(--g-ease); }
   .blitz-close:active { transform: scale(.96); }
