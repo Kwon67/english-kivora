@@ -52,7 +52,7 @@ export default async function BlitzPlayPage({
       <BlitzShell>
         <div className="blitz-overview">
           <div className="blitz-intro blitz-play-empty">
-              <Display base="blitz-display">Blitz IA indisponível</Display>
+              <Display base="blitz-display">Blitz IA <em>indisponível.</em></Display>
               <p className="blitz-sub">{error}</p>
               <Link href="/blitz/play" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
                 Jogar modo padrão <ArrowRight size={16} aria-hidden="true" />
@@ -68,8 +68,8 @@ export default async function BlitzPlayPage({
       <BlitzShell>
         <div className="blitz-overview">
           <div className="blitz-intro blitz-play-empty">
-              <Display base="blitz-display">Cards insuficientes</Display>
-              <p className="blitz-sub">Você precisa de pelo menos alguns cards para jogar Blitz. Explore packs ou complete atividades primeiro.</p>
+              <Display base="blitz-display">Faltam <em>frases.</em></Display>
+              <p className="blitz-sub">O Blitz precisa de algumas frases para montar a partida. Conclua uma lição ou escolha uma coleção.</p>
               <Link href="/explore" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
                 Explorar packs <ArrowRight size={16} aria-hidden="true" />
               </Link>

@@ -238,7 +238,7 @@ export default function BlitzResult({
       <div className="blitz-result-body" tabIndex={0} role="region" aria-label="Detalhes da partida">
         <dl className="blitz-result-metrics" {...stagger({ variant: 'pop', delay: 180, step: 80 })}>
           <div><dt>Pontuação</dt><dd><BlitzCountUpNumber value={score} duration={0.35} /></dd></div>
-          <div><dt>Melhor combo</dt><dd>{maxCombo}</dd></div>
+          <div><dt>Combo</dt><dd>{maxCombo}</dd></div>
           <div><dt>Recorde</dt><dd>{personalBest}</dd></div>
         </dl>
 
