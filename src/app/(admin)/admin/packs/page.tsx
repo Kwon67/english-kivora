@@ -1,7 +1,7 @@
 'use client'
-import { VOICES, TTS_DEFAULT_VOICE } from '@/lib/voices'
+import { NO_VOICE_SERVICE, playbackRole, VOICES, TTS_DEFAULT_VOICE } from '@/lib/voices'
 import { WELCOME_TEXT } from '@/lib/audioRoles'
-import { hasCardAudio } from '@/lib/staticAudio'
+import { hasCardAudio, staticAudioUrl } from '@/lib/staticAudio'
 import DataLoadState from '@/components/ui/DataLoadState'
 
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
@@ -31,6 +31,9 @@ import { ArrowLeft, ArrowRight, AudioLines, CircleAlert, FileText, FolderOpen, L
 type PendingDeleteAction =
   | { type: 'pack'; id: string; name: string }
   | { type: 'card'; id: string; name: string }
+
+// Same flag the player uses: whether this build has a voice service to record a phrase that has no recording.
+const voiceServiceReady = process.env.NEXT_PUBLIC_KIVORA_F0_CONFIGURED === 'true'
 
 export default function PacksPage() {
   const [loadingPacks, setLoadingPacks] = useState(true)
@@ -84,52 +87,31 @@ export default function PacksPage() {
   const [previewingVoice, setPreviewingVoice] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
-  async function handlePreviewVoice(e?: React.MouseEvent, voiceToPreview?: string) {
-    if (e) {
-       e.preventDefault()
-       e.stopPropagation()
-    }
+  // The samples are recordings of the site itself. Playing the file straight from the tap keeps Safari from
+  // blocking it, which it does when the sound only starts after a request comes back.
+  function handlePreviewVoice(event: React.MouseEvent, voice: string) {
+    event.preventDefault()
+    event.stopPropagation()
     if (previewingVoice) return
-    setPreviewingVoice(true)
-    if (audioRef.current) audioRef.current.pause()
-
-    const voice = voiceToPreview || selectedVoice
-
-    try {
-      const previewText = WELCOME_TEXT
-      const url = `/api/tts/preview?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(previewText)}`
-      const res = await fetch(url)
-      if (!res.ok) {
-        const errText = await res.text()
-        if (res.status === 503 || errText.includes('503') || errText.includes('UNAVAILABLE')) {
-          notify.error('Erro ao carregar dados')
-        } else {
-          notify.error('Erro ao carregar dados')
-        }
-        setPreviewingVoice(false)
-        return
-      }
-      const blob = await res.blob()
-      if (blob.size === 0) {
-        setPreviewingVoice(false)
-        return
-      }
-      const blobUrl = URL.createObjectURL(blob)
-      const audio = new Audio(blobUrl)
-      audioRef.current = audio
-      audio.onended = () => { setPreviewingVoice(false); URL.revokeObjectURL(blobUrl) }
-      audio.onerror = () => {
-        setPreviewingVoice(false)
-        URL.revokeObjectURL(blobUrl)
-      }
-      await audio.play()
-    } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        setPreviewingVoice(false)
-        return
-      }
-      setPreviewingVoice(false)
+    const url = staticAudioUrl(WELCOME_TEXT, playbackRole(voice))
+    if (!url) {
+      notify.error('Essa voz ainda não tem amostra gravada.')
+      return
     }
+    audioRef.current?.pause()
+    const audio = new Audio(url)
+    audioRef.current = audio
+    setPreviewingVoice(true)
+    let over = false
+    const finish = (failed: boolean) => {
+      if (over) return
+      over = true
+      setPreviewingVoice(false)
+      if (failed) notify.error('Não deu para tocar a voz. Tente de novo.')
+    }
+    audio.onended = () => finish(false)
+    audio.onerror = () => finish(true)
+    audio.play().catch((reason: unknown) => finish(!(reason instanceof Error && reason.name === 'AbortError')))
   }
 
   const activePack = packs.find((p) => p.id === selectedPack)
@@ -209,6 +191,44 @@ export default function PacksPage() {
     onClose: closeRegenerate,
   })
 
+  /** Asks for the voice of each phrase, one at a time, and says at the end what really happened. */
+  async function recordVoices(cards: { id: string; english_phrase?: string | null }[], voice: string) {
+    const queue = cards.flatMap((card) => (card.english_phrase ? [{ id: card.id, phrase: card.english_phrase }] : []))
+    if (queue.length === 0) return
+    setTtsState({ active: true, currentCount: 0, totalCount: queue.length, failedCount: 0 })
+
+    let current = 0
+    let made = 0
+    let failed = 0
+    let noService = false
+    for (const { id, phrase } of queue) {
+      setTtsState(prev => prev ? { ...prev, currentPhrase: phrase } : null)
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cardId: id, text: phrase, voice })
+        })
+        const answer: { code?: string } | null = await res.json().catch(() => null)
+        if (res.ok) made++
+        else failed++
+        // Every other phrase would get the same answer.
+        if (answer?.code === 'configuration') { noService = true; break }
+      } catch {
+        failed++
+      }
+      current++
+      setTtsState(prev => prev ? { ...prev, currentCount: current, failedCount: failed } : null)
+    }
+
+    setTtsState(null)
+    loadPacks()
+    const ready = made === 1 ? '1 áudio pronto.' : `${made} áudios prontos.`
+    if (noService) notify.error(NO_VOICE_SERVICE)
+    else if (failed > 0) notify.error(`${ready} ${failed === 1 ? '1 ficou sem resposta.' : `${failed} ficaram sem resposta.`} Tente de novo em instantes.`)
+    else notify.success(ready)
+  }
+
   async function generateTtsForPack(packId: string) {
     const supabase = createClient()
     const { data: withoutLink } = await supabase
@@ -217,64 +237,11 @@ export default function PacksPage() {
       .eq('pack_id', packId)
       .is('audio_url', null)
     // Frases com gravação publicada já têm voz; só as realmente mudas entram na fila.
-    const cards = withoutLink?.filter((card) => !hasCardAudio(card))
-
-    if (!cards || cards.length === 0) return
-
-    setTtsState({ active: true, currentCount: 0, totalCount: cards.length, failedCount: 0 })
-
-    let current = 0
-    let failed = 0
-    for (const card of cards) {
-      setTtsState(prev => prev ? { ...prev, currentPhrase: card.english_phrase } : null)
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cardId: card.id, text: card.english_phrase, voice: selectedVoice })
-        })
-        if (!res.ok) failed++
-      } catch {
-        failed++
-      }
-      current++
-      setTtsState(prev => prev ? { ...prev, currentCount: current, failedCount: failed } : null)
-    }
-
-    setTtsState(null)
-    loadPacks()
-    return { generated: current - failed, failed }
+    await recordVoices((withoutLink || []).filter((card) => !hasCardAudio(card)), selectedVoice)
   }
 
   async function generateAllMissingTts() {
-    const missingCards = packs.flatMap(p => p.cards).filter(c => !hasCardAudio(c))
-    if (missingCards.length === 0) return
-
-    setTtsState({ active: true, currentCount: 0, totalCount: missingCards.length, failedCount: 0 })
-
-    let current = 0
-    let failed = 0
-    for (const card of missingCards) {
-      if (!card.english_phrase) continue
-      const phrase = card.english_phrase
-      setTtsState(prev => prev ? { ...prev, currentPhrase: phrase } : null)
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cardId: card.id, text: phrase, voice: selectedVoice })
-        })
-        if (!res.ok) failed++
-      } catch {
-        failed++
-      }
-      current++
-      setTtsState(prev => prev ? { ...prev, currentCount: current, failedCount: failed } : null)
-    }
-
-    setTtsState(null)
-    loadPacks()
-    notify.success(`Geração concluída! ${current - failed} áudios gerados.`)
+    await recordVoices(packs.flatMap(p => p.cards).filter(c => !hasCardAudio(c)), selectedVoice)
   }
 
   async function regenerateAllTtsForPack(packId: string) {
@@ -284,71 +251,17 @@ export default function PacksPage() {
       .select('id, english_phrase')
       .eq('pack_id', packId)
 
+    setShowRegenerateTts(null)
     if (!cards || cards.length === 0) {
-      notify.error('Erro ao carregar dados')
-      setShowRegenerateTts(null)
+      notify.error('Não deu para carregar as frases deste pack.')
       return
     }
-
-    setTtsState({ active: true, currentCount: 0, totalCount: cards.length, failedCount: 0 })
-    setShowRegenerateTts(null)
-
-    let current = 0
-    let failed = 0
-    for (const card of cards) {
-      if (!card.english_phrase) {
-        failed++
-        current++
-        continue
-      }
-      setTtsState(prev => prev ? { ...prev, currentPhrase: card.english_phrase } : null)
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cardId: card.id, text: card.english_phrase, voice: regenerateVoice })
-        })
-        if (!res.ok) failed++
-      } catch {
-        failed++
-      }
-      current++
-      setTtsState(prev => prev ? { ...prev, currentCount: current, failedCount: failed } : null)
-    }
-
-    setTtsState(null)
-    loadPacks()
-    notify.success(`Regeneração concluída! ${current - failed} áudios atualizados.`)
+    await recordVoices(cards, regenerateVoice)
   }
 
   async function regenerateSingleCardTts(cardId: string, text: string) {
-    if (!text) return
-    
-    setTtsState({ 
-      active: true, 
-      currentCount: 0, 
-      totalCount: 1, 
-      failedCount: 0,
-      currentPhrase: text
-    })
-
-    try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cardId, text, voice: selectedVoice })
-      })
-      
-      if (!res.ok) {
-        throw new Error('Erro na geração do áudio')
-      }
-      
-      loadPacks()
-    } catch {
-      notify.error('Erro ao carregar dados')
-    } finally {
-      setTtsState(null)
-    }
+    if (!voiceServiceReady) { notify.error(NO_VOICE_SERVICE); return }
+    await recordVoices([{ id: cardId, english_phrase: text }], selectedVoice)
   }
 
   function handleCreatePack(event: React.FormEvent<HTMLFormElement>) {
@@ -648,7 +561,7 @@ export default function PacksPage() {
             setShowImport(false)
             setImportMode('new')
 	            setSelectedPackForImport('')
-	            if (autoGenerateTts) await runVoices(() => generateTtsForPack(result.packId!))
+	            if (autoGenerateTts && voiceServiceReady) await runVoices(() => generateTtsForPack(result.packId!))
 	            loadPacks()
 	            notify.success('Pack adicionado com sucesso')
 	          } else if (result?.error) {
@@ -667,7 +580,7 @@ export default function PacksPage() {
             clearImportPreview()
 	            setShowImport(false)
 	            setImportPackVisibility('public')
-	            if (autoGenerateTts) await runVoices(() => generateTtsForPack(result.packId!))
+	            if (autoGenerateTts && voiceServiceReady) await runVoices(() => generateTtsForPack(result.packId!))
 	            loadPacks()
 	            notify.success('Pack adicionado com sucesso')
 	          } else if (result?.error) {
@@ -782,7 +695,7 @@ export default function PacksPage() {
                       >
                         <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />Editar
                       </button>
-                      <button type="button" onClick={() => setShowRegenerateTts(activePack.id)} className="gm-link" title="Refazer todas as vozes do pack">
+                      <button type="button" onClick={() => voiceServiceReady ? setShowRegenerateTts(activePack.id) : notify.error(NO_VOICE_SERVICE)} className="gm-link" title="Refazer todas as vozes do pack">
                         <Mic size={16} strokeWidth={1.75} aria-hidden="true" />Refazer vozes
                       </button>
                       <button
@@ -955,11 +868,11 @@ export default function PacksPage() {
             </Step>
 
             <Step icon={AudioLines} title="Áudio">
-              <label className="ka-switch">
+              {voiceServiceReady ? <label className="ka-switch">
                 <span><strong>Gerar áudio depois de importar</strong><small>{autoGenerateTts ? `Com a voz ${voiceName}, escolhida na aba Áudio.` : 'As frases entram sem áudio.'}</small></span>
                 <input type="checkbox" role="switch" checked={autoGenerateTts} onChange={(e) => setAutoGenerateTts(e.target.checked)} className="sr-only" />
                 <span className="ka-switch-track" aria-hidden="true"><span className="ka-switch-thumb" data-elastic-thumb /></span>
-              </label>
+              </label> : <p className="ka-hint">O site está sem serviço de voz, então as frases entram sem áudio novo. Só tocam as que já têm gravação.</p>}
             </Step>
           </ol>
 
@@ -1007,9 +920,11 @@ export default function PacksPage() {
           <div className="ka-health" role="img" aria-label={`${audioHealth}% das frases com áudio`}><TenLeaves filled={Math.round(audioHealth / 10)} /></div>
 
           <VoiceChoices name="default-voice" value={selectedVoice} previewing={previewingVoice} onChange={setSelectedVoice} onPreview={handlePreviewVoice} />
-          <p className="ka-hint">Vale para as frases novas e para os áudios que faltam.</p>
+          <p className="ka-hint">{voiceServiceReady
+            ? 'Vale para as frases novas e para os áudios que faltam.'
+            : `${NO_VOICE_SERVICE} As que já têm gravação tocam normalmente.`}</p>
 
-          {missingAudioCount > 0 && (
+          {missingAudioCount > 0 && voiceServiceReady && (
             <div className="gm-actions">
               <button type="button" onClick={() => void runVoices(generateAllMissingTts)} disabled={ttsState?.active} className="g-pill">
                 Gerar {missingAudioCount === 1 ? '1 áudio' : `${missingAudioCount.toLocaleString('pt-BR')} áudios`}<ArrowRight size={18} aria-hidden="true" />

@@ -6,6 +6,8 @@ export const VOICES = [
   { id: 'siren', name: 'Siren', meta: 'narração' },
   { id: 'jarnathan', name: 'Jarnathan', meta: 'conversação e personagens' },
 ] as const
+/** Shown wherever new audio is asked for while the site has no voice service to record it. */
+export const NO_VOICE_SERVICE = 'O site está sem serviço de voz, então não dá para gravar frase nova por aqui.'
 export function officialVoice(id: string): AudioVoice | null {
   return id === 'lauren' || id === 'siren' || id === 'jarnathan' ? id : null
 }
