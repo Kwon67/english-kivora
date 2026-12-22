@@ -51,5 +51,5 @@ export default function Lab({ q }) {
     if (!q.pre) act(); const frames = await shoot(at)
     window.parent.postMessage({ som: frames }, '*')
   })(); return () => { on = false } }, [])
-  return <GameClient cards={m === 'fim' ? cards : cards.slice(0, 5)} gameMode={m === 'typing' ? 'typing' : 'multiple_choice'} assignmentId={'som-' + m + (q.s ?? '')} packName="No restaurante" typingDirection="pt-to-en" timerConfig={{ timeLimitMinutes: null, startedAt: null, deadlineAt: null }} />
+  return <GameClient cards={m === 'fim' ? cards : cards.slice(0, 5)} gameMode={m === 'typing' ? 'typing' : 'multiple_choice'} assignmentId={'som-' + m + (q.s ?? '') + (q.k ?? '')} packName="No restaurante" typingDirection="pt-to-en" timerConfig={{ timeLimitMinutes: null, startedAt: null, deadlineAt: null }} />
 }

@@ -6,7 +6,7 @@ export default function Folha({ q }) {
   const [frames, set] = useState([]); const [on, go] = useState(false)
   useEffect(() => { go(true); const f = (e) => { if (e.data?.som) set(e.data.som) }; addEventListener('message', f); return () => removeEventListener('message', f) }, [])
   const y = Number(q.y ?? 0), h = Number(q.h ?? 844), z = Number(q.z ?? 1), w = Number(q.w ?? 390), x = Number(q.x ?? 0), cw = Number(q.cw ?? w); const t = (q.t ?? '0').split(',')
-  const src = '/som?' + new URLSearchParams(Object.entries(q).filter(([k]) => ['m', 's', 't', 'n', 'mate', 'miss', 'streak', 'pre'].includes(k)))
+  const src = '/som?' + new URLSearchParams(Object.entries(q).filter(([k]) => ['m', 's', 't', 'n', 'mate', 'miss', 'streak', 'pre', 'k'].includes(k)))
   if (!on) return null
   return <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#999', overflow: 'hidden' }}>
     <iframe src={src} style={{ position: 'absolute', left: -3000, width: w, height: 844, border: 0 }} />
