@@ -737,7 +737,7 @@ export default function GameWrapper({
         </div>
         <p className="gm-quiz-count">
           <span className="sr-only">Item {position} de {total}</span>
-          <span aria-hidden="true"><strong>{String(position).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true"><strong>{position}</strong> de {total}</span>
         </p>
         <div
           className="gm-quiz-track"

@@ -9,7 +9,9 @@ import { resolveTypingDirectionForPack } from '@/features/game/lib/typingDirecti
 import { createClient } from '@/lib/supabase/server'
 import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
 import GameClient from './GameClient'
-import EmptyState from '@/components/ui/EmptyState'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import Display from '@/components/ui/Display'
 
 export default async function PlayPage({
   params,
@@ -64,17 +66,13 @@ export default async function PlayPage({
   }
   if (!cards || cards.length === 0) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center px-4">
-        <EmptyState
-          imageSrc="/images/mindmarket/discovery.png"
-          imageAlt="Ilustração de lição sem frases"
-          title="Lição sem frases"
-          description="Esta lição ainda está sem frases. Volte para o início que o seu plano de hoje já tem outra pronta."
-          actionHref="/home"
-          actionLabel="Voltar ao início"
-          transitionTypes={navBackTransitionTypes}
-          className="w-full max-w-xl"
-        />
+      <div className="gm" data-granola="play">
+        <header>
+          <p className="gm-eyebrow">Lição</p>
+          <Display>Lição sem <em>frases.</em></Display>
+          <p className="gm-sub">Ela ainda está vazia. Volte para o início: o seu plano de hoje já tem outra pronta.</p>
+          <div className="gm-actions"><Link href="/home" transitionTypes={navBackTransitionTypes} className="g-pill">Voltar ao início <ArrowRight size={18} aria-hidden="true" /></Link></div>
+        </header>
       </div>
     )
   }

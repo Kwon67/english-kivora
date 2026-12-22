@@ -1,41 +1,43 @@
 'use client'
 
-import './exercise.css'
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import type { MarkedWord } from '@/features/game/lib/markWords'
+import type { PhraseMark, SpokenVerdict } from '@/features/game/lib/spokenForm'
+import { AnswerActions, AnswerFrame, PhrasePanel, type AnswerLang } from './AnswerPanel'
 
-type AnswerResultProps = {
-  tone: 'right' | 'near' | 'wrong'
-  /** The verdict in two beats: a plain word and the one that carries it. */
+/** O resultado do que foi escrito (Escrita e Escuta), na mesma peça da fala: a frase mostra o que faltou e só há um caminho. */
+export default function AnswerResult({ tone, right, verdict, title, text, marks, lang = 'en', meaning, audio, given, note, onNext }: {
+  tone: 'listening' | 'writing'
+  right: boolean
+  verdict: SpokenVerdict
   title: ReactNode
-  /** The phrase to keep. With marks, it shows by itself what was missing. */
-  phrase: string | MarkedWord[]
-  lang: 'en' | 'pt-BR'
+  text: string
+  /** Sem marcas, a frase aparece inteira: a tradução livre não tem correção palavra a palavra. */
+  marks?: PhraseMark[]
+  lang?: AnswerLang
   meaning?: string
   audio?: ReactNode
-  /** What the learner answered, when it was not that. */
+  /** O que a pessoa escreveu, quando não era isso. */
   given?: string
-  note?: string
+  note: string
   onNext: () => void
-}
-
-/** What an exercise answers back: the verdict, the phrase itself and one way forward. Every exercise ends in this one. */
-export default function AnswerResult({ tone, title, phrase, lang, meaning, audio, given, note, onNext }: AnswerResultProps) {
+}) {
   return (
-    <div className="kx-result" data-tone={tone}>
-      <h2 className="kx-verdict" role="status">{title}</h2>
-      <div className="kx-sheet">
-        <p className="kx-phrase" lang={lang}>
-          {typeof phrase === 'string' ? phrase : phrase.map((word, i) => (
-            <Fragment key={i}>{i > 0 && ' '}{word.ok ? word.text : <mark>{word.text}</mark>}</Fragment>
-          ))}
-        </p>
-        {(meaning || audio) && <div className="kx-sheet-row">{meaning && <p>{meaning}</p>}{audio}</div>}
-        {given && <p className="kx-given"><span>Você escreveu</span> <em lang={lang}>{given}</em></p>}
-      </div>
-      {note && <p className="kx-note">{note}</p>}
-      <button type="button" onClick={onNext} className="kx-go">Continuar <ArrowRight aria-hidden="true" /></button>
-    </div>
+    <AnswerFrame tone={tone} view={right ? 'right' : 'wrong'} verdict={verdict}>
+      <PhrasePanel
+        title={title}
+        titleKey={verdict}
+        text={text}
+        marks={marks ?? text.trim().split(/\s+/).map((word) => ({ text: word, heard: true }))}
+        lang={lang}
+        translation={meaning}
+        said={given ? { label: 'Você escreveu', text: given } : undefined}
+      >
+        {audio}
+      </PhrasePanel>
+      <AnswerActions note={note}>
+        <button type="button" onClick={onNext} className="g-pill">Continuar <ArrowRight size={18} aria-hidden="true" /></button>
+      </AnswerActions>
+    </AnswerFrame>
   )
 }

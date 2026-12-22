@@ -6,32 +6,34 @@ import type { PhraseMark, SpokenVerdict } from '@/features/game/lib/spokenForm'
 /**
  * O resultado de um exercício de frase: título com a palavra marcada, um painel onde a própria frase mostra o que faltou,
  * uma linha de explicação e os botões. Nasceu na fala e serve a qualquer exercício em que a resposta é a frase em inglês:
- * `judgeSpoken(frase, resposta)` (lib/spokenForm) devolve o veredito e as marcas prontas. Fora do Blitz, quem usa precisa
- * estar dentro de `.gm.gm-exercises`.
+ * `judgeSpoken(frase, resposta)` (lib/spokenForm) devolve o veredito e as marcas prontas. Quem usa precisa estar
+ * dentro de `.gm-exercises` (lições e revisão) ou de `.blitz-round`.
  */
 
 export type AnswerView = 'ask' | 'opening' | 'listening' | 'checking' | 'right' | 'wrong'
 
+/** A frase é em inglês; só na tradução para o português ela muda de língua. */
+export type AnswerLang = 'en' | 'pt-BR'
+
 /** Frases compridas usam letra menor, para a frase e os botões caberem juntos no celular. */
 export const isLongPhrase = (text: string) => text.length > 56
 
-export function AnswerFrame({ tone, view, verdict, blitz = false, children }: {
+export function AnswerFrame({ tone, view, verdict, children }: {
   tone: 'speaking' | 'listening' | 'writing'
   view: AnswerView
   verdict?: SpokenVerdict
-  blitz?: boolean
   children: ReactNode
 }) {
   return (
-    <div data-tone={tone} data-speech={view} data-verdict={verdict} className={`exercise-prompt speech ${blitz ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'speech--practice'} mx-auto w-full max-w-[760px]`}>
+    <div data-tone={tone} data-speech={view} data-verdict={verdict} className="exercise-prompt speech speech--practice mx-auto w-full max-w-[760px]">
       {children}
     </div>
   )
 }
 
-function MarkedPhrase({ marks, text }: { marks: PhraseMark[]; text: string }) {
+function MarkedPhrase({ marks, text, lang }: { marks: PhraseMark[]; text: string; lang: AnswerLang }) {
   return (
-    <p className="speech-phrase-en" lang="en" aria-label={text}>
+    <p className="speech-phrase-en" lang={lang} aria-label={text}>
       {marks.map((mark, index) => {
         const [from, to] = mark.gap ?? [0, 0]
         const pieces = mark.gap
@@ -49,13 +51,14 @@ function MarkedPhrase({ marks, text }: { marks: PhraseMark[]; text: string }) {
   )
 }
 
-export function PhrasePanel({ ref, title, titleKey, text, marks, translation, said, children }: {
+export function PhrasePanel({ ref, title, titleKey, text, marks, lang = 'en', translation, said, children }: {
   ref?: Ref<HTMLDivElement>
   title: ReactNode
   /** Muda quando o título muda, para as palavras subirem de novo. */
   titleKey: string
   text: string
   marks: PhraseMark[]
+  lang?: AnswerLang
   translation?: string | null
   /** O que a pessoa respondeu, embaixo da frase: "Eu ouvi", "Você escreveu". */
   said?: { label: string; text: string }
@@ -67,20 +70,20 @@ export function PhrasePanel({ ref, title, titleKey, text, marks, translation, sa
       <Display as="h2" base="speech-title" key={titleKey}>{title}</Display>
       <div className="speech-listen" ref={ref}>
         <div className="speech-phrase" data-long={isLongPhrase(text) || undefined}>
-          <MarkedPhrase marks={marks} text={text} />
+          <MarkedPhrase marks={marks} text={text} lang={lang} />
           <p className="speech-phrase-pt">{translation}</p>
         </div>
         {children}
-        {said ? <p className="speech-heard"><span>{said.label}</span> <q lang="en">{said.text}</q></p> : null}
+        {said ? <p className="speech-heard"><span>{said.label}</span> <q lang={lang}>{said.text}</q></p> : null}
       </div>
     </div>
   )
 }
 
-export function AnswerActions({ note, children }: { note: string; children: ReactNode }) {
+export function AnswerActions({ note, children }: { note?: string; children: ReactNode }) {
   return (
     <div className="speech-result">
-      <p className="speech-note" role="status">{note}</p>
+      {note ? <p className="speech-note" role="status">{note}</p> : null}
       <div className="speech-actions">{children}</div>
     </div>
   )

@@ -161,7 +161,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   const again = () => { onRetry?.(); speak() }
 
   return (
-    <AnswerFrame tone="speaking" view={view} verdict={result?.verdict} blitz={isBlitzVariant}>
+    <AnswerFrame tone="speaking" view={view} verdict={result?.verdict}>
       <PhrasePanel
         ref={phraseRef}
         titleKey={result ? result.verdict + misses : 'ask'}
@@ -172,7 +172,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
         said={showHeard ? { label: 'Eu ouvi', text: heardText } : undefined}
       >
         <AudioButton
-          className={isBlitzVariant ? 'blitz-speech-player' : 'speech-player'}
+          className="speech-player"
           url={card.audio_url} fallbackText={englishPhrase}
           autoPlay={true}
           variant="game"
@@ -195,7 +195,6 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
               type="button"
               onClick={listening ? stop : speak}
               aria-label={listening ? 'Terminar de falar' : 'Falar a frase'}
-              data-blitz-mic={isBlitzVariant || undefined}
               data-state={view === 'ask' ? 'idle' : view}
               disabled={unusable || phase === 'checking'}
               className="speech-mic"

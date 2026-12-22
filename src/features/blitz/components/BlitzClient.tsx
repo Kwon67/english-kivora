@@ -472,8 +472,9 @@ export default function BlitzClient({
   if (!currentCard) {
     return (
       <BlitzShell>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <p>Não há cards suficientes para jogar.</p>
+        <div className="blitz-play-empty">
+          <h1 className="blitz-display">Faltam frases</h1>
+          <p className="blitz-sub">Ainda não há frases suficientes para montar a partida. Conclua uma lição e volte aqui.</p>
         </div>
       </BlitzShell>
     )

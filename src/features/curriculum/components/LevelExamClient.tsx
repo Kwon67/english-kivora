@@ -161,7 +161,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
         <p className="gm-eyebrow">Prova final · {props.level}</p>
         <p className="gm-quiz-count">
           <span className="sr-only">Questão {running.index + 1} de {total}</span>
-          <span aria-hidden="true"><strong>{String(running.index + 1).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true"><strong>{running.index + 1}</strong> de {total}</span>
         </p>
         <div
           className="gm-quiz-track"
