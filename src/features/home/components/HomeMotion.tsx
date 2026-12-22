@@ -73,11 +73,10 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         reveal.from(block, { y: compact ? 22 : 32, opacity: 0, duration: 0.9, clearProps: 'transform,opacity' }, 0)
         const marks = block.querySelectorAll('.k-title')
         if (marks.length) reveal.fromTo(marks, { '--k-mark': 0 }, { '--k-mark': 1, duration: 0.8, clearProps: '--k-mark' }, 0.35)
-        // The week grows: each shoot pushes up on its own day, then opens its two leaves.
+        // The week grows: each shoot pushes up on its own day, then opens its leaves.
         const shoots = block.querySelectorAll('.kw-stalk')
         reveal.from(shoots, { scaleY: 0, duration: 1.1, ease: 'elastic.out(1, 0.62)', stagger: 0.075 }, 0.2)
-          .from(block.querySelectorAll('.kw-leaf--a'), { scale: 0, rotation: 50, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.075, clearProps: 'transform' }, 0.62)
-          .from(block.querySelectorAll('.kw-leaf--b'), { scale: 0, rotation: -50, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.075, clearProps: 'transform' }, 0.7)
+          .from(block.querySelectorAll('.kw-leaf'), { scale: 0, rotation: (_index: number, leaf: SVGElement) => leaf.dataset.side === 'left' ? 24 : leaf.dataset.side ? -24 : 0, svgOrigin: '0 0', duration: 0.8, ease: 'back.out(2.2)', stagger: 0.05, clearProps: 'all' }, 0.55)
           .from(block.querySelectorAll('.kw-count'), { y: 8, opacity: 0, duration: 0.4, stagger: 0.075, clearProps: 'transform,opacity' }, 0.6)
           .from(block.querySelectorAll('.kw-seed'), { scale: 0, duration: 0.5, ease: 'back.out(2)', stagger: 0.05, clearProps: 'transform' }, 0.3)
         block.querySelectorAll('.kw-count').forEach((count, day) => countUp(count, reveal, 0.6 + day * 0.075, restores))
