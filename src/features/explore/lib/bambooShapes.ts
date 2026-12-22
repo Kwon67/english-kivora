@@ -1,8 +1,9 @@
-import { culmWidth, SEGMENT_H } from './bambooGeometry'
+import { CULM_W, SEGMENT_H } from './bambooGeometry'
 
 /**
- * Every outline of the bamboo, worked out from numbers instead of drawn by eye: the culm is mirrored around its axis,
- * each node is the same shape at the width the taper gives it, and each leaf follows a midrib that gravity bends.
+ * Every outline of the bamboo, worked out from numbers instead of drawn by eye: the culm is mirrored around its axis
+ * and keeps one width from the ground to the tip, each node is the same shape, and each leaf follows a midrib that gravity
+ * bends.
  */
 
 const n = (value: number) => String(Math.round(value * 100) / 100)
@@ -14,27 +15,35 @@ const pt = (x: number, y: number) => `${n(x)} ${n(y)}`
 const FLARE = 0.13
 const FLARE_FADE = 7
 
-/** Half the width of segment `index`, `y` units above its foot. */
-export function culmHalf(index: number, y: number) {
-  const near = Math.exp(-y / FLARE_FADE) + Math.exp(-(SEGMENT_H - y) / FLARE_FADE)
-  return (culmWidth(index * SEGMENT_H + y) / 2) * (1 + FLARE * near)
+/** Half the width of a joint `joint` units tall, `y` units above its foot. Every joint is the same, wherever it stands. */
+export function culmHalf(y: number, joint = SEGMENT_H) {
+  const near = Math.exp(-y / FLARE_FADE) + Math.exp(-(joint - y) / FLARE_FADE)
+  return (CULM_W / 2) * (1 + FLARE * near)
 }
 
 /** Heights where the outline is sampled: close together at the ends, where it curves, and far apart in between. */
-const CULM_STOPS = [0, 3, 7, 13, 22, SEGMENT_H / 2, SEGMENT_H - 22, SEGMENT_H - 13, SEGMENT_H - 7, SEGMENT_H - 3, SEGMENT_H]
+const culmStops = (joint: number) => [0, 3, 7, 13, 22, joint / 2, joint - 22, joint - 13, joint - 7, joint - 3, joint]
 
 /** How far the front of a ring hangs below its ends. It is what makes a flat shape read as a round stem. */
 const SAG = 2.6
 
-/** The part of a segment between two sides (-1 left edge, 1 right edge), from its foot up to `top`. */
-export function culmBand(index: number, from: number, to: number, top = SEGMENT_H) {
-  const stops = [...CULM_STOPS.filter((y) => y < top), top]
-  const edge = (side: number) => stops.map((y) => pt(side * culmHalf(index, y), -y))
-  if (top === SEGMENT_H) return `M${edge(from).join('L')}L${edge(to).reverse().join('L')}Z`
+/** The part of a joint between two sides (-1 left edge, 1 right edge), from its foot up to `top`. */
+export function culmBand(from: number, to: number, joint = SEGMENT_H, top = joint) {
+  const stops = [...culmStops(joint).filter((y) => y < top), top]
+  const edge = (side: number) => stops.map((y) => pt(side * culmHalf(y, joint), -y))
+  if (top === joint) return `M${edge(from).join('L')}L${edge(to).reverse().join('L')}Z`
   // Half grown: the green ends in the same curve as the rings, like water in a round glass.
-  const half = culmHalf(index, top), at = (side: number) => -top + SAG * (1 - side * side)
+  const half = culmHalf(top, joint), at = (side: number) => -top + SAG * (1 - side * side)
   const left = [...edge(from).slice(0, -1), pt(from * half, at(from))], right = [...edge(to).slice(0, -1), pt(to * half, at(to))]
   return `M${left.join('L')}Q${pt(((from + to) / 2) * half, -top + SAG * (1 - from * to))} ${right.reverse().join('L')}Z`
+}
+
+/** The last piece, above the top node: as wide as the rest and closed by a round end. Cut between two sides like the others. */
+export function capBand(from: number, to: number, height: number) {
+  const half = CULM_W / 2, round = half * 0.86
+  const shoulder = (side: number) => height - round + round * Math.sqrt(1 - side * side)
+  const foot = (side: number) => [0, 3, 7, 13, 22].filter((y) => y < height - round).map((y) => pt(side * half * (1 + FLARE * Math.exp(-y / FLARE_FADE)), -y))
+  return `M${foot(from).join('L')}L${pt(from * half, -shoulder(from))}A${n(half)} ${n(round)} 0 0 1 ${pt(to * half, -shoulder(to))}L${foot(to).reverse().join('L')}Z`
 }
 
 /** A ring around the culm: `half` wide, `h` tall, its middle at `y`. `from` and `to` cut it between two sides. */

@@ -8,9 +8,9 @@ import { DEFAULT_MATE, mateFromCookies } from '@/lib/mateCookie'
 import { playHits } from '@/lib/sound/player'
 import { melodyNote, songHits, type SongStep } from '@/lib/sound/score'
 import { songCanes, SONG_STAGE, type Cane } from '@/lib/sound/song'
-import { Culm, LeafBlade, Ring, type Leaf } from '@/features/explore/components/BambooParts'
-import { culmWidth, SEGMENT_H } from '@/features/explore/lib/bambooGeometry'
-import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
+import { Cap, Culm, LeafBlade, NODE_HALF, Ring, type Leaf } from '@/features/explore/components/BambooParts'
+import { CULM_W, SEGMENT_H } from '@/features/explore/lib/bambooGeometry'
+import { leafShape } from '@/features/explore/lib/bambooShapes'
 import { CHARACTER_ART } from '@/features/profile/characters/characterArt'
 import { performSong, pluckCane } from './performance'
 
@@ -33,48 +33,39 @@ function Leaves({ y, leaves, part }: { y: number; leaves: Leaf[]; part: 'leaf' |
 }
 
 /**
- * Um bambu da home em miniatura, com as mesmas peças: gomos retos que afinam até a ponta, e toda folha tem o seu par.
- * Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. A frase que não entrou fica só no primeiro gomo.
+ * Um bambu da home em miniatura, com as mesmas peças: gomos retos, todos da mesma espessura até a ponta redonda, e toda
+ * folha tem o seu par. Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. A frase que não entrou fica só
+ * no primeiro gomo.
  */
 function CaneArt({ cane, gap }: { cane: Cane; gap: number }) {
   const { width, height, kind } = cane
   const low = kind === 'low'
-  const unit = width / culmWidth(SEGMENT_H / 2)
-  const tip = low ? 0 : 12 + width * 1.5
+  const unit = width / CULM_W
+  const tip = low ? 0 : 8 + width * 0.8
   const trunk = height - tip + ROOT
-  const joints = low ? 1 : Math.min(5, Math.max(kind === 'recovered' ? 2 : 1, Math.round(trunk / (9 + width * 1.8))))
+  const joints = low ? 1 : Math.min(5, Math.max(2, Math.round(trunk / (9 + width * 1.8))))
   const joint = trunk / joints
   const pale = low ? 1 : kind === 'recovered' ? Math.ceil(joints / 3) : 0
   const layer = (at: number) => (at < pale ? 'dim' as const : 'lit' as const)
-  const half = (at: number) => culmHalf(at, SEGMENT_H)
-  // A ponta afina em dois gomos curtos, como a da home.
-  const stages = [{ y: 0, w: half(joints - 1) * unit * 0.8 }, { y: tip * 0.5, w: width * 0.26 }, { y: tip, w: 0.5 }]
+  const side = NODE_HALF * unit * 0.8
   const len = 8 + width * 0.95
   return (
     <g transform={`translate(0 ${ROOT})`}>
-      {Array.from({ length: joints }, (_, at) => (
-        <g key={at} transform={`translate(0 ${-joint * at}) scale(${unit} ${joint / SEGMENT_H})`}><Culm index={at} layer={layer(at)} /></g>
-      ))}
       {low ? null : (
         <g transform={`translate(0 ${-trunk})`}>
-          {[0, 1].map((at) => {
-            const [foot, top] = [stages[at], stages[at + 1]]
-            return (
-              <g key={at}>
-                <path d={`M${-foot.w} ${-foot.y}L${-top.w} ${-top.y}H${top.w}L${foot.w} ${-foot.y}Z`} className="kb-lit-culm" />
-                <path d={`M${-foot.w} ${-foot.y}L${-top.w} ${-top.y}H${-top.w * 0.42}L${-foot.w * 0.42} ${-foot.y}Z`} className="kb-lit-shade" />
-              </g>
-            )
-          })}
-          <g transform={`translate(0 ${-stages[1].y}) scale(${unit})`}><Ring half={stages[1].w / unit + 1} scale={0.7} layer="lit" /></g>
-          <Leaves part="bloom" y={-tip + 1} leaves={[{ x: 0, y: 0, len, tone: 3, shape: leafShape(len * 0.9, -90, 0, len * 0.15) }, ...pair(0.01, 58, 56, len * 0.86, 2)]} />
-          <Leaves part="bloom" y={-stages[1].y - 1} leaves={pair(stages[1].w * 0.8, 40, 74, len * 1.15, 1)} />
-          {/* Só onde cabem sem passar por cima do bambu vizinho. */}
-          {gap > 9 ? <Leaves part="leaf" y={-1} leaves={pair(half(joints - 1) * unit * 0.8, 40, 70, Math.min(len * 1.1, gap), 2)} /> : null}
+          {/* Saem de trás da ponta. */}
+          <Leaves part="bloom" y={-tip + width * 0.4} leaves={[{ x: 0, y: 0, len, tone: 3, shape: leafShape(len * 1.05, -90, 0, len * 0.16) }, ...pair(0.01, 52, 56, len, 2)]} />
+          <g transform={`scale(${unit})`}><Cap height={tip / unit} layer="lit" /></g>
         </g>
       )}
       {Array.from({ length: joints }, (_, at) => (
-        <g key={at} transform={`translate(0 ${-joint * (at + 1)}) scale(${unit})`}><Ring half={half(at)} layer={layer(at)} /></g>
+        <g key={at} transform={`translate(0 ${-joint * at}) scale(${unit} ${joint / SEGMENT_H})`}><Culm layer={layer(at)} /></g>
+      ))}
+      {low ? null : <Leaves part="bloom" y={-trunk - 1} leaves={pair(side, 40, 74, len * 1.15, 1)} />}
+      {/* Só onde cabem sem passar por cima do bambu vizinho. */}
+      {!low && gap > 9 ? <Leaves part="leaf" y={-trunk + joint - 1} leaves={pair(side, 40, 70, Math.min(len * 1.1, gap), 2)} /> : null}
+      {Array.from({ length: joints }, (_, at) => (
+        <g key={at} transform={`translate(0 ${-joint * (at + 1)}) scale(${unit})`}><Ring layer={layer(at)} /></g>
       ))}
     </g>
   )
