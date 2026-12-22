@@ -4,6 +4,7 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { protectJsonPost, rateLimitRequest } from '@/lib/rateLimit'
 import { generateAndStoreCardAudio } from '@/lib/cardAudio'
 import {
+  getTtsProviderConfig,
   synthesizeSpeechToBuffer,
   TTS_DEFAULT_VOICE,
   TtsTextSchema,
@@ -11,6 +12,7 @@ import {
   parseTtsVoice,
   TtsError,
 } from '@/lib/tts'
+import { NO_VOICE_SERVICE } from '@/lib/voices'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -119,6 +121,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, audio_url: result.audioUrl, reused: result.reused })
   } catch (err: unknown) {
     console.error('TTS Route Error:', err instanceof TtsError ? err.code : 'unexpected')
+    if (err instanceof TtsError && err.code === 'configuration' && getTtsProviderConfig().provider === 'recordings') {
+      // Trying again does not help here: there is no recording and no voice service to make one.
+      return NextResponse.json({ error: NO_VOICE_SERVICE, code: err.code }, { status: 503 })
+    }
     return NextResponse.json(
       { error: 'Não foi possível preparar o áudio. Tente novamente.' },
       { status: err instanceof TtsError ? (err.code === 'card_changed' ? 409 : 503) : 500 },

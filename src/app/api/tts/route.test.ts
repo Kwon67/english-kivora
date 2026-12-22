@@ -7,6 +7,8 @@ vi.mock('@/lib/rateLimit', () => ({ protectJsonPost: () => null, rateLimitReques
 
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { generateAndStoreCardAudio } from '@/lib/cardAudio'
+import { TtsError } from '@/lib/tts'
+import { NO_VOICE_SERVICE } from '@/lib/voices'
 import { POST } from './route'
 
 const cardId = '5eededa0-fdaa-4d49-ad77-6ac72d1e64ed'
@@ -74,5 +76,21 @@ describe('card audio authorization', () => {
     setDatabase({ role: 'admin' })
     expect((await POST(request('Different text.'))).status).toBe(409)
     expect(generateAndStoreCardAudio).not.toHaveBeenCalled()
+  })
+})
+
+describe('card audio failures', () => {
+  it('says there is no voice service instead of asking to try again', async () => {
+    setDatabase({ role: 'admin', isPublic: true })
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(generateAndStoreCardAudio).mockRejectedValueOnce(new TtsError('sem gravação', 'configuration'))
+    const missing = await POST(request())
+    expect(missing.status).toBe(503)
+    expect(await missing.json()).toEqual({ error: NO_VOICE_SERVICE, code: 'configuration' })
+
+    vi.mocked(generateAndStoreCardAudio).mockRejectedValueOnce(new TtsError('fora do ar', 'provider', true))
+    const outage = await POST(request())
+    expect(outage.status).toBe(503)
+    expect(await outage.json()).toEqual({ error: 'Não foi possível preparar o áudio. Tente novamente.' })
   })
 })
