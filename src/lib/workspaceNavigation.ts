@@ -7,6 +7,8 @@ import {
 export type WorkspaceDestination = {
   href: string
   label: string
+  /** The same place in the dock, where five names share one line. */
+  short?: string
   description: string
   icon: LucideIcon
   children?: string[]
@@ -30,7 +32,7 @@ export const learningNavigation: WorkspaceNavigationGroup[] = [
 ]
 export const administrationNavigation: WorkspaceNavigationGroup[] = [
   { label: 'Gerenciar', items: [
-    { href: '/admin/dashboard', label: 'Visão geral', description: 'Atividade e desempenho', icon: LayoutDashboard, children: ['/admin'] },
+    { href: '/admin/dashboard', label: 'Visão geral', short: 'Geral', description: 'Atividade e desempenho', icon: LayoutDashboard, children: ['/admin'] },
     { href: '/admin/members', label: 'Membros', description: 'Alunos e permissões', icon: Users },
     { href: '/admin/packs', label: 'Conteúdo', description: 'Packs, frases e organização', icon: Package },
     { href: '/admin/reports', label: 'Relatórios', description: 'Análise e exportação', icon: FileText },

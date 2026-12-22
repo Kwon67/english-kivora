@@ -64,7 +64,7 @@ function isLearningIntelligenceTableMissing(error: { message?: string; code?: st
   return error.code === '42P01' || /learning_resource_events|learning_plan_history/i.test(error.message || '')
 }
 
-type ReportItem = { key: string; title: string; meta: string; lang?: string } & ({ end: string } | { accuracy: number })
+type ReportItem = { key: string; title: string; meta: string; lang?: string } & ({ end: number } | { accuracy: number })
 
 /** A short list between hairlines. A share of right answers is drawn as leaves; anything else is a figure. */
 function ReportList({ id, title, mark, note, empty, items }: { id: string; title: string; mark: string; note: string; empty: string; items: ReportItem[] }) {
@@ -76,7 +76,7 @@ function ReportList({ id, title, mark, note, empty, items }: { id: string; title
   ) : (
     <li key={item.key} className="gm-row gm-row--static gm-row--plain">
       <span className="gm-row-copy"><span className="gm-row-title" lang={item.lang}>{item.title}</span><span className="gm-row-meta">{item.meta}</span></span>
-      <span className="gm-row-end"><span className="ka-figure">{item.end}</span></span>
+      <span className="gm-row-end"><span className="ka-figure">{item.end}<small>×</small></span></span>
     </li>
   ))
   return (
@@ -363,7 +363,7 @@ export default async function AdminReportsPage() {
 
         <div className="ka-stack">
           <ReportList id="frases-title" title="Frases que mais" mark="escapam." note="Quantas vezes cada uma foi errada." empty="Nenhuma frase se destacou pelos erros no período."
-            items={topWeakCards.map((card) => ({ key: card.id, title: card.en, meta: card.pt, end: `${card.count}×`, lang: 'en' }))} />
+            items={topWeakCards.map((card) => ({ key: card.id, title: card.en, meta: card.pt, end: card.count, lang: 'en' }))} />
           <ReportList id="packs-title" title="Packs mais" mark="difíceis." note="Do menor acerto para o maior." empty="Sem partidas de pack no período."
             items={weakestPacks.map((pack) => ({ key: pack.packName, title: pack.packName, meta: `${pack.sessions} ${pack.sessions === 1 ? 'partida' : 'partidas'}`, accuracy: pack.accuracy }))} />
           <ReportList id="modos-title" title="Onde cada um" mark="tropeça." note="Aluno e tipo de prática com menor acerto." empty="Sem partidas no período."

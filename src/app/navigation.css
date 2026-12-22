@@ -200,17 +200,16 @@ body.premium-theme:has(.workspace-navigation) {
     border-bottom: 1px solid var(--kivora-line);
     margin-bottom: 6px;
   }
-  & .workspace-account-heading .workspace-account-initial,
-  & .workspace-account-item-icon {
+  & .workspace-account-heading .workspace-account-initial {
     background: var(--kivora-paper);
     color: var(--kivora-ink);
     border-radius: 11px;
     corner-shape: squircle;
   }
   & .workspace-account-heading .workspace-account-initial { background: var(--brand-light-purple); }
-  & .workspace-account-item-icon { background: var(--brand-sky); }
-  & .workspace-account-switch .workspace-account-item-icon { background: var(--brand-highlight); }
-  & .workspace-account-logout .workspace-account-item-icon { background: var(--brand-coral); }
+  /* Dry icons, no coloured squares behind them. */
+  & .workspace-account-item-icon { background: none; color: var(--kivora-ink); }
+  & .workspace-account-logout, & .workspace-account-logout .workspace-account-item-icon { color: #a2482f; }
   & .workspace-account-popup .workspace-account-heading {
     padding: 14px 12px;
     border-radius: var(--workspace-inset-radius);
