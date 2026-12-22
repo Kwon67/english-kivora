@@ -12,13 +12,14 @@ const parts = (svg: SVGSVGElement, name: string) => [...svg.querySelectorAll<SVG
 export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, steps: SongStep[], ending: 'signature' | 'rest', opening = 0) {
   const get = readParts(svg)
   const canes = parts(svg, 'cane')
-  const leaves = canes.map((cane) => cane.querySelector<SVGGElement>("[data-s='leaf']"))
+  const leaves = canes.map((cane) => [...cane.querySelectorAll<SVGGElement>("[data-s='leaf']")])
   const blooms = canes.map((cane) => [...cane.querySelectorAll<SVGGElement>("[data-s='bloom']")])
   const { step, at, end } = songTimes(steps.length)
-  const open = (list: (SVGGElement | null)[]) => list.filter((item): item is SVGGElement => item !== null)
-  gsap.set([...canes, ...open(leaves), ...blooms.flat()], { svgOrigin: '0 0' })
+  /** Os dois lados abrem espelhados, do caule para fora. */
+  const fold = (leaf: SVGGElement, angle: number) => -angle * Number(leaf.dataset.side)
+  gsap.set([...canes, ...leaves.flat(), ...blooms.flat()], { svgOrigin: '0 0' })
   gsap.set(canes, { scaleY: 0, scaleX: 1 })
-  gsap.set([...open(leaves), ...blooms.flat()], { scale: 0 })
+  gsap.set([...leaves.flat(), ...blooms.flat()], { scale: 0 })
 
   const show = gsap.timeline({ delay: opening })
   const climb = Math.min(0.2, Math.max(0.12, step * 1.1))
@@ -26,8 +27,7 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
   canes.forEach((cane, i) => {
     show.to(cane, { scaleY: 1.05, duration: climb, ease: 'power3.out' }, Math.max(0, at[i] - climb * 0.72))
       .to(cane, { scaleY: 1, duration: 0.55, ease: 'elastic.out(1, 0.42)' }, at[i] + climb * 0.28)
-    const leaf = leaves[i]
-    if (leaf) show.fromTo(leaf, { scale: 0, rotation: i % 2 ? -50 : 50 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(2.2)' }, at[i] + 0.02)
+    for (const leaf of leaves[i]) show.fromTo(leaf, { scale: 0, rotation: fold(leaf, 50) }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(2.2)' }, at[i] + 0.02)
     // Its neighbour gives it room.
     if (i > 0 && steps.length <= 14) show.to(canes[i - 1], { rotation: -2.4, duration: 0.09, ease: 'power2.out' }, at[i]).to(canes[i - 1], { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, at[i] + 0.09)
   })
@@ -73,8 +73,8 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
     const wave = ra + Math.min(0.34, (canes.length - 1 - i) * 0.03)
     show.to(cane, { y: -7, scaleY: 1.02, duration: 0.11, ease: 'power2.out' }, wave)
       .to(cane, { y: 0, scaleY: 1, duration: 0.6, ease: 'bounce.out' }, wave + 0.11)
-    blooms[i].forEach((bloom, side) => {
-      show.fromTo(bloom, { scale: 0, rotation: (i + side) % 2 ? -44 : 44 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.6)' }, wave + side * 0.05)
+    blooms[i].forEach((bloom, order) => {
+      show.fromTo(bloom, { scale: 0, rotation: fold(bloom, 44) }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.6)' }, wave + Math.floor(order / 2) * 0.05)
     })
   })
   return show

@@ -3,12 +3,14 @@
 import './song.css'
 import { useCallback, useRef, useSyncExternalStore, type PointerEvent } from 'react'
 import { Play } from 'lucide-react'
-import { BAMBOO, leafPath, ribPath, sagFor } from '@/lib/bambooLeaf'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { DEFAULT_MATE, mateFromCookies } from '@/lib/mateCookie'
 import { playHits } from '@/lib/sound/player'
 import { melodyNote, songHits, type SongStep } from '@/lib/sound/score'
 import { songCanes, SONG_STAGE, type Cane } from '@/lib/sound/song'
+import { Culm, LeafBlade, Ring, type Leaf } from '@/features/explore/components/BambooParts'
+import { culmWidth, SEGMENT_H } from '@/features/explore/lib/bambooGeometry'
+import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
 import { CHARACTER_ART } from '@/features/profile/characters/characterArt'
 import { performSong, pluckCane } from './performance'
 
@@ -16,51 +18,65 @@ const never = () => () => undefined
 /** O tempo da página chegar antes de a música começar. */
 const OPENING = 0.4
 
-function Leaf({ x, y, rot, len, tone, part }: { x: number; y: number; rot: number; len: number; tone: number; part: 'leaf' | 'bloom' }) {
-  const sag = sagFor(rot)
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <g data-s={part}>
-        <path d={leafPath(len, sag)} fill={BAMBOO.leaves[tone % 3]} />
-        <path d={ribPath(len, sag)} fill="none" stroke={BAMBOO.rib} strokeWidth="1" strokeLinecap="round" opacity=".75" />
-      </g>
-    </g>
-  )
+/** Quanto do pé fica atrás do chão. */
+const ROOT = 8
+
+/** Uma folha de cada lado, uma o espelho exato da outra. `x` é a metade da largura do nó de onde elas saem. */
+function pair(x: number, up: number, droop: number, len: number, tone: Leaf['tone']): Leaf[] {
+  return [180 + up, -up].map((degrees, side) => ({ x: side ? x : -x, y: 0, len, tone, shape: leafShape(len, degrees, droop, len * 0.16) }))
 }
 
-/** Como cada topo floresce, em ângulo e tamanho. Não há dois vizinhos iguais: iguais, em V, pareciam orelhas. */
-const CROWNS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
-  [[-52, 1.05], [-112, 0.62]],
-  [[-24, 1]],
-  [[-82, 1.1], [-34, 0.8], [-140, 0.7]],
-  [[-150, 0.95], [-64, 0.6]],
-  [[-68, 1.15]],
-]
+function Leaves({ y, leaves, part }: { y: number; leaves: Leaf[]; part: 'leaf' | 'bloom' }) {
+  return leaves.map((leaf, i) => (
+    <g key={i} transform={`translate(${leaf.x.toFixed(2)} ${y.toFixed(2)})`}><g data-s={part} data-side={Math.sign(leaf.x)}><LeafBlade leaf={{ ...leaf, x: 0 }} layer="lit" /></g></g>
+  ))
+}
 
-/** Um bambu cortado, em pé: dá para ver que é oco. Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. */
-function CaneArt({ cane, index }: { cane: Cane; index: number }) {
-  const { width: w, height: h, kind, leafSide } = cane
+/**
+ * Um bambu da home em miniatura, com as mesmas peças: gomos retos que afinam até a ponta, e toda folha tem o seu par.
+ * Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. A frase que não entrou fica só no primeiro gomo.
+ */
+function CaneArt({ cane, gap }: { cane: Cane; gap: number }) {
+  const { width, height, kind } = cane
   const low = kind === 'low'
-  const joint = Math.round(h * 0.46)
-  const lip = Math.max(1.6, w * 0.19)
-  const fills = low ? [BAMBOO.pale, BAMBOO.paleShade, BAMBOO.paleNode] : [BAMBOO.culm, BAMBOO.shade, BAMBOO.node]
-  // Side by side, thin canes would drown in leaves: only every other one keeps them.
-  const leafy = !low && (w > 9 || index % 2 === 0)
-  const len = 13 + w * 0.8
+  const unit = width / culmWidth(SEGMENT_H / 2)
+  const tip = low ? 0 : 12 + width * 1.5
+  const trunk = height - tip + ROOT
+  const joints = low ? 1 : Math.min(5, Math.max(kind === 'recovered' ? 2 : 1, Math.round(trunk / (9 + width * 1.8))))
+  const joint = trunk / joints
+  const pale = low ? 1 : kind === 'recovered' ? Math.ceil(joints / 3) : 0
+  const layer = (at: number) => (at < pale ? 'dim' as const : 'lit' as const)
+  const half = (at: number) => culmHalf(at, SEGMENT_H)
+  // A ponta afina em dois gomos curtos, como a da home.
+  const stages = [{ y: 0, w: half(joints - 1) * unit * 0.8 }, { y: tip * 0.5, w: width * 0.26 }, { y: tip, w: 0.5 }]
+  const len = 8 + width * 0.95
   return (
-    <>
-      <path d={`M${-w / 2} 12V${-h}H${w / 2}V12Z`} fill={fills[0]} />
-      <path d={`M${-w / 2} 12V${-h}H${-w * 0.2}V12Z`} fill={fills[1]} />
-      {!low && w > 7 ? <rect x={w * 0.2} y={-h + 8} width={Math.max(1.2, w * 0.1)} height={h - joint - 15} rx={w * 0.05} fill={BAMBOO.shine} /> : null}
-      {kind === 'recovered' ? <><path d={`M${-w / 2} 12V${-joint}H${w / 2}V12Z`} fill={BAMBOO.pale} /><path d={`M${-w / 2} 12V${-joint}H${-w * 0.2}V12Z`} fill={BAMBOO.paleShade} /></> : null}
-      {low ? null : <rect x={-w / 2 - 1.2} y={-joint - 1.7} width={w + 2.4} height="3.4" rx="1.7" fill={fills[2]} />}
-      <ellipse cy={-h} rx={w / 2} ry={lip} fill={low ? BAMBOO.pale : BAMBOO.shine} />
-      <ellipse cy={-h + lip * 0.1} rx={w / 2 - w * 0.13} ry={lip * 0.66} fill={fills[2]} />
-      {leafy && index % 2 === 0 ? <Leaf part="leaf" x={(leafSide * w) / 2} y={index % 4 === 0 ? -joint - 2 : -Math.round(h * 0.6)} rot={leafSide > 0 ? -38 : 218} len={len} tone={index} /> : null}
-      {leafy ? CROWNS[index % CROWNS.length].map(([rot, size], leaf) => (
-        <Leaf key={leaf} part="bloom" x={leafSide * w * 0.28 * Math.sign(90 + rot)} y={-h} rot={leafSide > 0 ? rot : 180 - rot} len={len * size} tone={index + leaf + 1} />
-      )) : null}
-    </>
+    <g transform={`translate(0 ${ROOT})`}>
+      {Array.from({ length: joints }, (_, at) => (
+        <g key={at} transform={`translate(0 ${-joint * at}) scale(${unit} ${joint / SEGMENT_H})`}><Culm index={at} layer={layer(at)} /></g>
+      ))}
+      {low ? null : (
+        <g transform={`translate(0 ${-trunk})`}>
+          {[0, 1].map((at) => {
+            const [foot, top] = [stages[at], stages[at + 1]]
+            return (
+              <g key={at}>
+                <path d={`M${-foot.w} ${-foot.y}L${-top.w} ${-top.y}H${top.w}L${foot.w} ${-foot.y}Z`} className="kb-lit-culm" />
+                <path d={`M${-foot.w} ${-foot.y}L${-top.w} ${-top.y}H${-top.w * 0.42}L${-foot.w * 0.42} ${-foot.y}Z`} className="kb-lit-shade" />
+              </g>
+            )
+          })}
+          <g transform={`translate(0 ${-stages[1].y}) scale(${unit})`}><Ring half={stages[1].w / unit + 1} scale={0.7} layer="lit" /></g>
+          <Leaves part="bloom" y={-tip + 1} leaves={[{ x: 0, y: 0, len, tone: 3, shape: leafShape(len * 0.9, -90, 0, len * 0.15) }, ...pair(0.01, 58, 56, len * 0.86, 2)]} />
+          <Leaves part="bloom" y={-stages[1].y - 1} leaves={pair(stages[1].w * 0.8, 40, 74, len * 1.15, 1)} />
+          {/* Só onde cabem sem passar por cima do bambu vizinho. */}
+          {gap > 9 ? <Leaves part="leaf" y={-1} leaves={pair(half(joints - 1) * unit * 0.8, 40, 70, Math.min(len * 1.1, gap), 2)} /> : null}
+        </g>
+      )}
+      {Array.from({ length: joints }, (_, at) => (
+        <g key={at} transform={`translate(0 ${-joint * (at + 1)}) scale(${unit})`}><Ring half={half(at)} layer={layer(at)} /></g>
+      ))}
+    </g>
   )
 }
 
@@ -114,13 +130,14 @@ export default function LessonSong({ steps, ending = 'signature' }: { steps: Son
 
   if (steps.length === 0) return null
   const { width, height, ground, mate } = SONG_STAGE
+  const gap = (canes.length > 1 ? canes[1].x - canes[0].x : 40) - canes[0].width
   return (
     <figure ref={root} className="k-song">
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" data-figure={character}
         onPointerDown={touch} onPointerMove={touch} onPointerUp={release} onPointerCancel={release} onPointerLeave={release}>
         <g transform={`translate(${mate} ${ground - 93})`}><g data-p="figure" data-o="50 100">{CHARACTER_ART[character].art}</g></g>
         {canes.map((cane, index) => (
-          <g key={index} transform={`translate(${cane.x} ${ground})`}><g data-s="cane"><CaneArt cane={cane} index={index} /></g></g>
+          <g key={index} transform={`translate(${cane.x} ${ground})`}><g data-s="cane"><CaneArt cane={cane} gap={gap} /></g></g>
         ))}
         <path className="k-song-ground" d={`M-600 ${height + 4}V${ground + 5}H-4C70 ${ground - 5} 150 ${ground - 1} 214 ${ground + 1}S306 ${ground - 6} ${width + 4} ${ground + 2}H${width + 600}V${height + 4}Z`} />
       </svg>

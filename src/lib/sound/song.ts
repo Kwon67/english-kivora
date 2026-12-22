@@ -42,20 +42,18 @@ export function reviewSong(list: Answered[]): SongStep[] {
 
 export const SONG_STAGE = { width: 342, height: 208, ground: 178, left: 16, right: 236, mate: 238 } as const
 
-export type Cane = { x: number; width: number; height: number; kind: 'grown' | 'recovered' | 'low'; leafSide: 1 | -1 }
+export type Cane = { x: number; width: number; height: number; kind: 'grown' | 'recovered' | 'low' }
 
 /** Onde fica cada bambu. A altura desenha a melodia: nota mais aguda, bambu mais alto. */
 export function songCanes(steps: SongStep[]): Cane[] {
   const room = SONG_STAGE.right - SONG_STAGE.left
   const pitch = Math.min(31, room / Math.max(1, steps.length))
   const start = SONG_STAGE.left + (room - pitch * steps.length) / 2
-  const width = Math.round(Math.min(18, pitch * 0.68) * 10) / 10
+  const width = Math.round(Math.min(13, pitch * 0.46) * 10) / 10
   return steps.map((step, i) => ({
     x: Math.round((start + pitch * (i + 0.5)) * 10) / 10,
     width,
     height: step.note === null ? 30 : Math.round(62 + noteHeight(step.note) * 74),
     kind: step.note === null ? 'low' : step.recovered ? 'recovered' : 'grown',
-    // As pontas viram para dentro: nem folha cortada na borda, nem folha no rosto do personagem.
-    leafSide: i === 0 ? 1 : i === steps.length - 1 ? -1 : i % 2 ? 1 : -1,
   }))
 }
