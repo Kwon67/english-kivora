@@ -3,14 +3,17 @@
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect } from 'react'
-import { Check, Minus, X } from 'lucide-react'
+import { ArrowRight, PenLine } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
 import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
 import { matchTypingAnswer, type TypingAnswerMatchKind } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { feedback } from '@/lib/feedback'
-import { primaryBtn } from '@/lib/brandUi'
+import { markWords } from '@/features/game/lib/markWords'
+import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
+import AnswerResult from './AnswerResult'
+import './exercise.css'
 
 
 /**
@@ -64,8 +67,6 @@ export default function TypingMode({
   const [startTime] = useState(() => Date.now())
 
   const submitted = answerResult !== null
-  const isExactAnswer = answerResult === 'exact'
-  const isPartialAnswer = answerResult === 'partial'
 
   const triggerConfetti = useCallback(async () => {
     const { default: confetti } = await import('canvas-confetti')
@@ -156,201 +157,58 @@ export default function TypingMode({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [submitted, handleNext])
 
+  if (answerResult && !isBlitzVariant) {
+    // Só o inglês tem corretor palavra a palavra; na tradução livre a referência aparece inteira.
+    const phrase = isProduction && answerResult !== 'exact'
+      ? markWords(englishPhrase, scoreSpeechTranscript(englishPhrase, input).alignment.expected)
+      : isProduction ? englishPhrase : referenceAnswer
+    return (
+      <AnswerResult
+        tone={answerResult === 'exact' ? 'right' : answerResult === 'partial' ? 'near' : 'wrong'}
+        title={answerResult === 'exact' ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
+        phrase={phrase}
+        lang={isProduction ? 'en' : 'pt-BR'}
+        meaning={promptText}
+        audio={<AudioButton url={card.audio_url} fallbackText={englishPhrase} autoPlay={isProduction} variant="game" />}
+        given={answerResult === 'exact' ? undefined : input.trim()}
+        note={answerResult === 'partial'
+          ? isProduction ? 'As palavras estão certas, mas escapou um artigo ou uma letra.' : 'O sentido bate, mas a forma ainda não está exata.'
+          : undefined}
+        onNext={handleNext}
+      />
+    )
+  }
+
   return (
-    <div
-      data-tone="writing"
-      className={`exercise-prompt ${isBlitzVariant ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'game-glass-card'} mx-auto w-full max-w-[760px] p-5 sm:p-7`}
-    >
-      <div>
-        <p className="section-kicker">
-          {isProduction ? 'Reconstrua a frase estudada' : 'Escreva a tradução'}
-        </p>
-        {/* Stacked on phones: sitting inline, the audio button stole enough width that a long
-            prompt wrapped to one word per line. Side by side again from `sm` where there's room. */}
-        <div className="mt-3 flex items-start justify-between gap-3">
-          <h2
-            data-testid="typing-question"
-            className="min-w-0 break-words text-2xl font-medium leading-tight text-text sm:text-4xl"
-          >
-            {promptText}
-          </h2>
-          {/* Na produção o áudio do inglês entregaria a resposta: só toca depois de responder. */}
-          {!isProduction ? (
-            <AudioButton
-              url={card.audio_url}
-              fallbackText={englishPhrase}
-              autoPlay={true}
-              variant="game"
-              className="shrink-0 sm:mt-1"
-            />
-          ) : null}
-        </div>
+    <div className="kx">
+      <div className="kx-top">
+        <p className="kx-instruction"><PenLine aria-hidden="true" />{isProduction ? 'Escreva em inglês' : 'Escreva a tradução'}</p>
+        {/* Na produção o áudio do inglês entregaria a resposta: só toca depois de responder. */}
+        {!isProduction && <AudioButton url={card.audio_url} fallbackText={englishPhrase} autoPlay={true} variant="game" />}
       </div>
-
-      <form onSubmit={handleSubmit} className="mt-5">
-        <div className="relative">
-          <input
-            type="text"
-            value={input}
-            onChange={(event) => {
-              if (submitted) return
-              setInput(event.target.value)
-            }}
-            placeholder={
-              isProduction
-                ? 'Digite a frase em inglês...'
-                : 'Digite a tradução em português...'
-            }
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="done"
-            inputMode="text"
-            data-testid="typing-input"
-            aria-label={
-              isProduction ? 'Frase em inglês' : 'Tradução em português'
-            }
-            className={`touch-manipulation w-full rounded-control border px-4 py-3.5 pr-14 text-base font-semibold text-text outline-none transition-all placeholder:text-text-subtle ${
-              submitted
-                ? answerResult === 'exact'
-                  ? 'border-primary/20 bg-primary-light'
-                  : answerResult === 'partial'
-                    ? 'border-[rgba(115,88,2,0.18)] bg-[rgba(115,88,2,0.08)]'
-                    : 'border-[rgba(186,26,26,0.18)] bg-[rgba(186,26,26,0.07)] animate-shake'
-                : 'home-frosted-subtle border-brand-dark/15 focus:border-[var(--focus-ring)]'
-            }`}
-          />
-
-          {submitted && (
-            <div
-              className={`absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full ${
-                answerResult === 'exact'
-                  ? 'bg-primary text-on-primary'
-                  : answerResult === 'partial'
-                    ? 'bg-[var(--color-accent)] text-on-primary'
-                    : 'bg-[var(--color-error)] text-on-primary'
-              }`}
-            >
-              {isExactAnswer ? (
-                <Check className="h-4 w-4" strokeWidth={1.5} />
-              ) : isPartialAnswer ? (
-                <Minus className="h-4 w-4" strokeWidth={1.5} />
-              ) : (
-                <X className="h-4 w-4" strokeWidth={1.5} />
-              )}
-            </div>
-          )}
-        </div>
-
-        {!submitted && (
-          <button
-            type="submit"
-            disabled={!input.trim()}
-            data-testid="typing-submit"
-            className={
-              isBlitzVariant
-                ? `${primaryBtn} touch-manipulation mt-4 w-full py-4`
-                : 'btn-primary touch-manipulation mt-4 w-full py-4'
-            }
-          >
-            Confirmar resposta
-          </button>
-        )}
+      <h2 data-testid="typing-question" className={`kx-prompt${promptText.length > 34 ? ' kx-prompt--long' : ''}`} lang={isProduction ? 'pt-BR' : 'en'}>{promptText}</h2>
+      <form onSubmit={handleSubmit} className="kx-form">
+        <input
+          type="text"
+          value={input}
+          onChange={(event) => {
+            if (!submitted) setInput(event.target.value)
+          }}
+          placeholder={isProduction ? 'A frase em inglês' : 'A tradução em português'}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          inputMode="text"
+          data-testid="typing-input"
+          aria-label={isProduction ? 'Frase em inglês' : 'Tradução em português'}
+          className="kx-field"
+        />
+        <button type="submit" disabled={submitted || !input.trim()} data-testid="typing-submit" className="kx-go">
+          Confirmar <ArrowRight aria-hidden="true" />
+        </button>
       </form>
-
-      {submitted && (
-        <div
-          className={`mt-5 animate-fade-in rounded-container border p-5 ${
-            answerResult === 'exact'
-              ? 'home-frosted-subtle border-brand-dark/20'
-              : answerResult === 'partial'
-                ? 'border-[rgba(115,88,2,0.16)] bg-[rgba(115,88,2,0.07)]'
-                : 'border-[rgba(186,26,26,0.18)] bg-[rgba(186,26,26,0.05)]'
-          }`}
-        >
-          {answerResult === 'wrong' ? (
-            <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-subtle">
-                {isProduction ? 'Frase de referência' : 'Tradução de referência'}
-              </p>
-              <p className="mt-3 text-2xl font-semibold text-[var(--color-error)]">
-                &quot;{referenceAnswer}&quot;
-              </p>
-              {isProduction ? (
-                <AudioButton
-                  url={card.audio_url}
-                  fallbackText={englishPhrase}
-                  autoPlay={true}
-                  variant="game"
-                  className="mx-auto mt-3"
-                />
-              ) : null}
-            </div>
-          ) : answerResult === 'partial' ? (
-            <div className="text-left">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-subtle">
-                    Quase lá
-                  </p>
-                  <p className="mt-2 text-lg font-semibold leading-snug text-text">
-                    {isProduction
-                      ? 'As palavras estão certas, mas escapou um artigo ou uma letra.'
-                      : 'O sentido bate, mas a forma ainda não está exata.'}
-                  </p>
-                </div>
-                <span className="inline-flex shrink-0 rounded-label home-frosted-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-                  Parcial
-                </span>
-              </div>
-              <div className="mt-4 rounded-container home-frosted-subtle border border-brand-dark/15 px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-subtle">
-                  Referência
-                </p>
-                <p className="mt-1 text-base font-semibold text-text">
-                  &quot;{referenceAnswer}&quot;
-                </p>
-                {isProduction ? (
-                  <AudioButton
-                    url={card.audio_url}
-                    fallbackText={englishPhrase}
-                    autoPlay={true}
-                    variant="game"
-                    className="mt-2"
-                  />
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                Excelente
-              </p>
-              <p className="mt-3 text-lg font-semibold text-primary">
-                Resposta exata. Quando quiser, siga para o próximo card.
-              </p>
-              {isProduction ? (
-                <AudioButton
-                  url={card.audio_url}
-                  fallbackText={englishPhrase}
-                  autoPlay={true}
-                  variant="game"
-                  className="mx-auto mt-3"
-                />
-              ) : null}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={handleNext}
-            className={`mt-5 w-full py-3 ${answerResult === 'partial' ? 'btn-ghost border-border bg-surface-container-lowest/78 text-text hover:bg-surface-container-low' : 'btn-primary'}`}
-          >
-            Ir para a próxima
-          </button>
-        </div>
-      )}
     </div>
   )
 }

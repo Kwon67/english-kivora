@@ -1,0 +1,174 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The exercises, wherever they run: the lesson, the review and Blitz.
+ *
+ * Same voice as the way in and the introduction: serif for the language being learned, sans for what the app says, white
+ * sheets with a hairline, olive pills with the arrow in a lime coin. The type sizes are the introduction's
+ * (.gm-ob-prompt, .gm-ob-answer, .gm-ob-instruction). Only transform and opacity move.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme .kx, .premium-theme .kx-result { width: 100%; max-width: 46rem; min-width: 0; margin-inline: auto; color: var(--g-ink); font-family: var(--g-sans); text-align: left; }
+.premium-theme .kx { display: grid; gap: clamp(20px, 5.2vw, 28px); }
+.premium-theme .kx :where(p, h2, h3, form) { margin: 0; }
+
+.premium-theme .kx-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; }
+.premium-theme .kx-instruction { display: flex; align-items: center; gap: 9px; color: var(--g-muted); font: 500 .9375rem/1.4 var(--g-sans); letter-spacing: 0; }
+.premium-theme .kx-instruction svg { flex: none; width: 18px; height: 18px; color: var(--g-olive); stroke-width: 1.75; }
+.premium-theme .kx .kx-prompt { max-width: 20ch; color: var(--g-ink); font: 400 clamp(32px, 8vw, 46px)/1.08 var(--g-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; outline: 0; }
+.premium-theme .kx .kx-prompt--long { max-width: none; font-size: clamp(26px, 6.4vw, 36px); line-height: 1.14; letter-spacing: -.024em; }
+.premium-theme .kx-count { flex: none; padding: 6px 10px; border-radius: 999px; background: var(--g-lime-soft); color: var(--g-olive); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+/* One pill moves the lesson on. */
+.premium-theme .kx-go {
+  display: inline-flex; align-items: center; justify-content: center; justify-self: start; gap: 12px; min-height: 54px; padding: 0 9px 0 26px; border: 1px solid var(--g-olive);
+  border-radius: 999px; corner-shape: round; background: var(--g-olive); color: var(--g-paper); font: 600 1rem/1 var(--g-sans); letter-spacing: 0; box-shadow: none; cursor: pointer; touch-action: manipulation;
+}
+.premium-theme .kx-go > svg { box-sizing: content-box; flex: none; width: 16px; height: 16px; padding: 9px; border-radius: 50%; corner-shape: round; background: var(--g-lime); color: var(--g-ink); }
+.premium-theme .kx-go:disabled { border-color: var(--g-line); background: var(--gc-wash); color: var(--g-muted); opacity: 1; cursor: not-allowed; }
+.premium-theme .kx-go:disabled > svg { background: var(--gc-sheet); color: var(--g-muted); }
+.premium-theme .kx-quiet {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 24px; border: 1px solid var(--g-line-strong); border-radius: 999px; corner-shape: round;
+  background: var(--gc-sheet); color: var(--g-ink); font: 600 1rem/1 var(--g-sans); box-shadow: none; cursor: pointer; touch-action: manipulation;
+}
+.premium-theme .kx-quiet:disabled { opacity: .45; cursor: not-allowed; }
+.premium-theme .kx-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 479px) {
+  .premium-theme .kx-go { width: 100%; justify-self: stretch; }
+  .premium-theme .kx-go > svg { margin-left: 2px; }
+}
+.premium-theme :is(.kx, .kx-result) :is(button, [role='button'], a, input):focus-visible { outline: 3px solid color-mix(in oklab, var(--focus-ring) 55%, transparent); outline-offset: 3px; }
+
+/* Sound: a paper pill. The listening exercise gives it the stage. */
+.premium-theme :is(.kx, .kx-result) div:has(> [data-audio-play]):has(> [data-audio-speed]) { flex: none; margin: 0; border: 1px solid var(--g-line-strong); background: transparent; }
+.premium-theme :is(.kx, .kx-result) [data-audio-play] { color: var(--g-ink); }
+.premium-theme :is(.kx, .kx-result) [data-audio-play].scale-110 { background: var(--g-lime); color: var(--g-ink); }
+.premium-theme :is(.kx, .kx-result) [data-audio-speed] { color: var(--g-ink); }
+.premium-theme .kx-stage { display: grid; justify-items: center; gap: 16px; padding: clamp(30px, 8vw, 44px) 20px clamp(26px, 7vw, 38px); border-radius: 26px; background: var(--g-sky); }
+.premium-theme .kx-stage div:has(> [data-audio-play]):has(> [data-audio-speed]) { gap: 4px; padding: 7px; border-color: transparent; background: var(--gc-sheet); }
+.premium-theme .kx-stage [data-audio-play] { width: 68px; height: 68px; padding: 0; border-radius: 50%; corner-shape: round; background: var(--g-lime); }
+.premium-theme .kx-stage [data-audio-play].scale-110 { background: var(--g-lime); }
+.premium-theme .kx-stage [data-audio-play] svg { width: 28px; height: 28px; }
+.premium-theme .kx-stage > p { color: var(--g-ink-2); font: 400 .9375rem/1.4 var(--g-sans); }
+
+/* Writing: a field tall enough for a sentence in the phrase's own type. */
+.premium-theme .kx-form { display: grid; gap: 14px; }
+.premium-theme .kx-form label { color: var(--g-ink); font: 600 .8125rem/1.4 var(--g-sans); }
+.premium-theme .kx .kx-field {
+  width: 100%; min-width: 0; min-height: 64px; margin: 0; padding: 0 20px; border: 1px solid var(--g-line-strong); border-radius: 18px; background: var(--gc-sheet); color: var(--g-ink);
+  font: 400 1.3125rem/1.3 var(--g-serif); letter-spacing: -.012em; box-shadow: none; outline: 0; touch-action: manipulation;
+}
+.premium-theme .kx .kx-field::placeholder { color: color-mix(in oklab, var(--g-ink) 42%, transparent); font: 400 1rem/1.3 var(--g-sans); letter-spacing: 0; opacity: 1; }
+.premium-theme .kx .kx-field:focus { border-color: var(--focus-ring); outline: 0; box-shadow: 0 0 0 4px color-mix(in oklab, var(--g-lime) 60%, transparent); }
+
+/* Choosing: the introduction's answers. */
+.premium-theme .kx-answers { display: grid; gap: 10px; }
+.premium-theme .kx-answer {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 62px; margin: 0; padding: 14px 20px; border: 1px solid var(--g-line-strong);
+  border-radius: 18px; background: var(--gc-sheet); color: var(--g-ink); font: 400 1.1875rem/1.32 var(--g-serif); letter-spacing: -.01em; text-align: left; box-shadow: none; cursor: pointer; touch-action: manipulation;
+}
+.premium-theme .kx-answer > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.premium-theme .kx-answer > svg { flex: none; width: 20px; height: 20px; }
+.premium-theme .kx-answer[aria-pressed='true'] { border-color: var(--g-olive); background: var(--g-lime-soft); }
+.premium-theme .kx-answer[data-result='correct'] { border-color: transparent; background: var(--g-lime); }
+.premium-theme .kx-answer[data-result='wrong'] { border-color: transparent; background: #f8e2d6; color: #7c2f1b; }
+.premium-theme .kx-answer[data-result='muted'] { opacity: .45; }
+.premium-theme .kx-answer:disabled { cursor: default; }
+
+/* Building: the sentence grows on a sheet, the words wait under it. */
+.premium-theme .kx-line { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px; min-height: 92px; padding: 18px; border: 1px solid var(--g-line); border-radius: 22px; background: var(--gc-sheet); }
+.premium-theme .kx-line > p { color: var(--g-muted); font-size: .9375rem; }
+.premium-theme .kx-words { display: flex; flex-wrap: wrap; gap: 8px; }
+.premium-theme .kx-word { min-height: 48px; margin: 0; padding: 0 18px; border: 1px solid var(--g-line-strong); border-radius: 999px; corner-shape: round; background: var(--gc-sheet); color: var(--g-ink); font: 400 1.125rem/1 var(--g-serif); box-shadow: none; cursor: pointer; touch-action: manipulation; }
+.premium-theme .kx-line .kx-word { border-color: transparent; background: var(--g-lime); }
+.premium-theme .kx-line[data-result='wrong'] .kx-word { background: #f3c4ab; }
+.premium-theme .kx-hints { display: flex; flex-wrap: wrap; gap: 6px; }
+.premium-theme .kx-hints > span { padding: 7px 10px; border-radius: 6px; background: var(--g-lime-soft); color: var(--g-olive); font: 600 .75rem/1 var(--g-mono); }
+
+/* Pairing: one card per side of each pair. */
+.premium-theme .kx-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) { .premium-theme .kx--wide { max-width: 60rem; } .premium-theme .kx--wide .kx-pairs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.premium-theme .kx-pair {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; min-height: 124px; padding: 14px 16px 16px; border: 1px solid var(--g-line-strong); border-radius: 18px;
+  background: var(--gc-sheet); color: var(--g-ink); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.premium-theme .kx-pair-top { display: flex; align-items: center; justify-content: space-between; min-height: 30px; color: var(--g-muted); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .06em; }
+.premium-theme .kx-pair-top svg { width: 18px; height: 18px; }
+.premium-theme .kx-pair-top > div { border: 0; padding: 0; background: transparent; box-shadow: none; }
+.premium-theme .kx-pair-top button { min-width: 44px; min-height: 44px; margin: -7px -11px; color: var(--g-ink); }
+.premium-theme .kx-pair > p { font: 400 1.125rem/1.22 var(--g-serif); letter-spacing: -.012em; overflow-wrap: anywhere; }
+.premium-theme .kx-pair[data-match-state='selected'] { border-color: var(--g-olive); background: var(--g-lime-soft); }
+.premium-theme .kx-pair[data-match-state='matched'] { border-color: transparent; background: var(--g-lime); cursor: default; pointer-events: none; }
+.premium-theme .kx-pair[data-match-state='matched'] .kx-pair-top { color: var(--g-ink); }
+.premium-theme .kx-pair[data-match-state='error'] { border-color: transparent; background: #f8e2d6; color: #7c2f1b; }
+.premium-theme .kx--compact .kx-pair { min-height: 104px; padding: 12px 14px 14px; }
+.premium-theme .kx--compact .kx-pair > p { font-size: 1.0625rem; }
+
+/* Remembering: a sheet to turn over, with the way in's window bar. */
+.premium-theme .kx-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; min-height: clamp(300px, 46svh, 400px); overflow: hidden; border: 1px solid var(--g-line); border-radius: 26px; background: var(--gc-sheet);
+  color: var(--g-ink); text-align: left; user-select: none; -webkit-user-drag: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.premium-theme .kx-card[data-flipped] { cursor: grab; }
+.premium-theme .kx-card[data-flipped]:active { cursor: grabbing; }
+.premium-theme .kx-card-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--g-line); color: var(--g-muted); font: 500 .6875rem/1 var(--g-mono); letter-spacing: .08em; text-transform: uppercase; }
+.premium-theme .kx-card-body { position: relative; z-index: 1; display: grid; flex: 1; align-content: center; gap: 14px; padding: clamp(24px, 6.4vw, 38px); pointer-events: none; }
+.premium-theme .kx-card-body > p { color: var(--g-muted); font: 400 1.0625rem/1.4 var(--g-sans); }
+.premium-theme .kx-card-hint { display: flex; align-items: center; gap: 9px; padding: 0 20px 20px; color: var(--g-muted); font: 500 .875rem/1.3 var(--g-sans); pointer-events: none; }
+.premium-theme .kx-card-hint svg { width: 18px; height: 18px; color: var(--g-olive); stroke-width: 1.75; }
+.premium-theme .kx-card-tint { position: absolute; inset: 0; background: var(--g-lime); opacity: 0; pointer-events: none; }
+.premium-theme .kx-card-tint[data-side='wrong'] { background: #f3c4ab; }
+.premium-theme .kx-grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.premium-theme .kx-grades > .kx-go { width: 100%; padding: 0 20px; }
+.premium-theme .kx-grades svg { box-sizing: border-box; width: 18px; height: 18px; margin: 0; padding: 0; background: none; color: inherit; stroke-width: 2; }
+
+/* Reading */
+.premium-theme .kx-passage { max-height: none; padding: clamp(20px, 5.4vw, 30px); border-radius: 22px; background: var(--g-sky); color: var(--g-ink); font: 400 1.1875rem/1.6 var(--g-serif); letter-spacing: -.005em; text-wrap: pretty; }
+
+/* The answer back: the verdict, the phrase and one way forward. The colour says how it went; the phrase says why. */
+.premium-theme .kx-result { display: grid; gap: clamp(18px, 4.8vw, 24px); }
+.premium-theme .kx-result .kx-verdict { margin: 0; color: var(--g-ink); font: 400 clamp(30px, 7.6vw, 42px)/1.08 var(--g-serif); letter-spacing: -.03em; text-wrap: balance; }
+.premium-theme .kx-verdict em { font-style: italic; }
+.premium-theme .kx-sheet { display: grid; gap: 16px; padding: clamp(20px, 5.4vw, 30px); border-radius: 24px; background: #e3f2ae; }
+.premium-theme .kx-result[data-tone='near'] .kx-sheet { background: var(--g-lime-soft); }
+.premium-theme .kx-result[data-tone='wrong'] .kx-sheet { background: #f8e2d6; }
+.premium-theme .kx-sheet p { margin: 0; }
+.premium-theme .kx-sheet .kx-phrase { color: var(--g-ink); font: 400 clamp(28px, 7.4vw, 40px)/1.16 var(--g-serif); letter-spacing: -.028em; overflow-wrap: anywhere; text-wrap: balance; }
+.premium-theme .kx-phrase mark { margin-inline: -.1em; padding: .02em .1em .06em; border-radius: 8px; background: #f3b99c; color: #7c2f1b; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.premium-theme .kx-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.premium-theme .kx-sheet-row > p { color: var(--g-ink-2); font: 400 1.0625rem/1.4 var(--g-sans); }
+.premium-theme .kx-sheet-row div:has(> [data-audio-play]):has(> [data-audio-speed]) { border-color: color-mix(in oklab, var(--g-ink) 16%, transparent); }
+.premium-theme .kx-given { padding-top: 15px; border-top: 1px solid color-mix(in oklab, var(--g-ink) 12%, transparent); color: var(--g-ink); overflow-wrap: anywhere; }
+.premium-theme .kx-given > span { margin-right: 6px; color: var(--g-ink-2); font: 400 .9375rem/1.5 var(--g-sans); }
+.premium-theme .kx-given > em { font: italic 400 1.25rem/1.35 var(--g-serif); letter-spacing: -.01em; }
+.premium-theme .kx-note { margin: 0; color: var(--g-ink-2); font: 400 1.0625rem/1.55 var(--g-sans); text-wrap: pretty; }
+.premium-theme .kx-note a { color: var(--g-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* Against the clock everything sits closer. */
+.premium-theme .blitz-round .kx { gap: 16px; }
+.premium-theme .blitz-round .kx .kx-prompt { font-size: clamp(27px, 6.6vw, 36px); }
+.premium-theme .blitz-round .kx-stage { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; padding: 16px; border-radius: 22px; }
+.premium-theme .blitz-round .kx-stage [data-audio-play] { width: 52px; height: 52px; }
+.premium-theme .blitz-round .kx-answer { min-height: 56px; padding-block: 11px; font-size: 1.125rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .kx-go, .premium-theme .kx-quiet, .premium-theme .kx-word, .premium-theme .kx-pair { transition: transform .22s var(--g-ease); }
+  .premium-theme .kx-go > svg { transition: transform .35s var(--g-spring); }
+  .premium-theme :is(.kx-go, .kx-quiet, .kx-word, .kx-pair):active:not(:disabled) { transform: scale(.97); }
+  .premium-theme .kx-answer { transition: transform .22s var(--g-ease), opacity .25s var(--g-ease); animation: kx-rise .5s var(--g-ease) backwards; }
+  .premium-theme .kx-answer:nth-child(2) { animation-delay: .05s; }
+  .premium-theme .kx-answer:nth-child(3) { animation-delay: .1s; }
+  .premium-theme .kx-answer:nth-child(n + 4) { animation-delay: .15s; }
+  .premium-theme .kx-answer:active:not(:disabled) { transform: scale(.985); }
+  .premium-theme .kx-answer > svg, .premium-theme .kx-line .kx-word, .premium-theme .kx-pair-top > svg { animation: kx-pop .4s var(--g-spring); }
+  .premium-theme .kx-pair[data-match-state='error'], .premium-theme .kx-line[data-result='wrong'] { animation: kx-no .42s ease-in-out; }
+  .premium-theme .kx-sheet { animation: kx-rise .55s var(--g-ease) backwards; }
+  .premium-theme .kx-phrase mark { animation: kx-pop .45s var(--g-spring) .22s backwards; display: inline-block; }
+  .premium-theme .kx-note, .premium-theme .kx-result > .kx-go { animation: kx-rise .5s var(--g-ease) .1s backwards; }
+  .premium-theme .kx-card-body > * { animation: kx-rise .45s var(--g-ease) backwards; }
+  .premium-theme .kx-grades > * { animation: kx-rise .45s var(--g-ease) backwards; }
+  @media (hover: hover) {
+    .premium-theme .kx-go:hover:not(:disabled) > svg { transform: translate3d(3px, 0, 0); }
+    .premium-theme :is(.kx-answer, .kx-word, .kx-quiet, .kx-pair):hover:not(:disabled, [data-result], [data-match-state]) { border-color: var(--g-ink); }
+  }
+}
+@keyframes kx-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+@keyframes kx-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes kx-no { 20%, 60% { transform: translate3d(-5px, 0, 0); } 40%, 80% { transform: translate3d(5px, 0, 0); } }

@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useMemo, useState } from 'react'
-import { Check, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, RotateCcw, TextCursorInput } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import { feedback } from '@/lib/feedback'
+import './exercise.css'
 
 const CONNECTOR_HINTS = ['however', 'although', 'whereas', 'therefore', 'moreover', 'nevertheless']
 
@@ -98,86 +99,34 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
     }
   }, [built, isValidated, onCorrect, onWrong, startTime, targetSentence, targetTokens.length])
 
+  const isRight = normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence)
+
   return (
-    <div className="space-y-5">
-      <p className="section-kicker">Escrita guiada</p>
-      <p className="text-sm font-semibold text-text-muted">{prompt}</p>
-
-      {connectorHints.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {connectorHints.map((hint) => (
-            <span
-              key={hint}
-              className="rounded-label border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-bold text-primary"
-            >
-              {hint}
-            </span>
+    <div className="kx">
+      <p className="kx-instruction"><TextCursorInput aria-hidden="true" />Monte a frase em inglês</p>
+      <h2 className={`kx-prompt${prompt.length > 34 ? ' kx-prompt--long' : ''}`} lang="pt-BR">{prompt}</h2>
+      {connectorHints.length > 0 && <div className="kx-hints" aria-label="Use">{connectorHints.map((hint) => <span key={hint} lang="en">{hint}</span>)}</div>}
+      <div className="kx-line" data-result={isValidated ? isRight ? 'correct' : 'wrong' : undefined}>
+        {built.length === 0
+          ? <p>Toque nas palavras, na ordem da frase.</p>
+          : built.map((token, index) => (
+            <button key={`${token}-${index}`} type="button" lang="en" onClick={() => removeToken(index)} disabled={isValidated} className="kx-word">{token}</button>
           ))}
-        </div>
-      ) : null}
-
-      <div className="min-h-14 rounded-[1rem] border border-dashed border-border-muted/25 bg-card px-3 py-3">
-        <div className="flex flex-wrap gap-2">
-          {built.length === 0 ? (
-            <span className="text-sm text-text-subtle">Toque nos blocos para montar a frase.</span>
-          ) : (
-            built.map((token, index) => (
-              <button
-                key={`${token}-${index}`}
-                type="button"
-                onClick={() => removeToken(index)}
-                disabled={isValidated}
-                className="rounded-label border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"
-              >
-                {token}
-              </button>
-            ))
-          )}
-        </div>
       </div>
-
-      <div className="flex flex-wrap gap-2">
+      <div className="kx-words">
         {pool.map((token, index) => (
-          <button
-            key={`${token}-${index}`}
-            type="button"
-            onClick={() => addToken(token, index)}
-            disabled={isValidated}
-            className="rounded-label border border-border-muted/20 bg-surface-container-low px-3 py-1.5 text-sm font-semibold text-text transition-colors hover:border-primary/20 hover:text-primary"
-          >
-            {token}
-          </button>
+          <button key={`${token}-${index}`} type="button" lang="en" onClick={() => addToken(token, index)} disabled={isValidated} className="kx-word">{token}</button>
         ))}
       </div>
-
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={handleCheck}
-          disabled={built.length !== targetTokens.length || isValidated}
-          className="btn-primary"
-        >
-          {isValidated ? (
-            normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence) ? (
-              <>
-                <Check className="h-4 w-4" />
-                Frase correta
-              </>
-            ) : (
-              <>
-                <X className="h-4 w-4" />
-                Tente novamente na próxima
-              </>
-            )
-          ) : (
-            'Verificar frase'
-          )}
+      <div className="kx-actions">
+        <button type="button" onClick={handleCheck} disabled={built.length !== targetTokens.length || isValidated} className="kx-go">
+          Confirmar <ArrowRight aria-hidden="true" />
         </button>
-        <button type="button" onClick={reset} disabled={isValidated} className="btn-ghost">
-          <RotateCcw className="h-4 w-4" />
-          Recomeçar
+        <button type="button" onClick={reset} disabled={isValidated || built.length === 0} className="kx-quiet">
+          <RotateCcw size={16} aria-hidden="true" /> Recomeçar
         </button>
       </div>
+      <p role="status" className="sr-only">{isValidated && (isRight ? 'Frase correta.' : `Frase incorreta. A frase é: ${targetSentence}`)}</p>
     </div>
   )
 }
