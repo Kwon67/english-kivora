@@ -8,7 +8,7 @@ Hoje, as trilhas, os diálogos, a transferência, o Tutor, os exercícios de lis
 
 `manifest.json` registra texto, idioma, perfil de geração, voz, modelo, caminho e SHA-256 dos bytes. O perfil 1 identifica exclusivamente inglês americano e MP3 a 44,1 kHz/128 kbps. As chaves originais continuam válidas. A normalização de texto usa NFC e remove espaços nas bordas. A pontuação é significativa.
 
-Os MP3s em `public/audio/kivora` usam URLs por conteúdo, cache imutável e suporte a pedidos de intervalos de bytes. Reproduzi-los custa zero créditos da ElevenLabs. O índice completo fica no servidor. Até 48 entradas, o cliente usa um índice pequeno. Acima disso, mantém as boas-vindas e a lista das partições disponíveis, e consulta apenas a partição necessária na mesma origem. Nenhum SDK da ElevenLabs vai para o navegador.
+Os MP3s em `public/audio/kivora` usam URLs por conteúdo, cache imutável e suporte a pedidos de intervalos de bytes. Reproduzi-los custa zero créditos da ElevenLabs. Quando o servidor precisa dos bytes (prova, cards privados e prévias), ele lê pelo domínio público do site, porque o endereço gerado de cada deploy (`VERCEL_URL`) fica atrás do login da Vercel. O índice completo fica no servidor. Até 48 entradas, o cliente usa um índice pequeno. Acima disso, mantém as boas-vindas e a lista das partições disponíveis, e consulta apenas a partição necessária na mesma origem. Nenhum SDK da ElevenLabs vai para o navegador.
 
 ## Inventário e fila
 
@@ -41,7 +41,7 @@ Cada tentativa reserva até 320 créditos do orçamento do período. O limite é
 
 ## Fallback gratuito
 
-Quando falta uma gravação, a aplicação pode consultar um recurso Speech F0 já existente. Esta opção vem desligada. O player mantém o arquivo legado quando disponível. Sem uma fonte utilizável, o Tutor continua pelo texto. As vozes candidatas para conversação feminina, masculina e narração são Ava Multilingual, Andrew Multilingual e Jenny, respectivamente. As frases usam pontuação original e SSML com ritmo padrão da voz.
+Quando falta uma gravação, a aplicação pode consultar um recurso Speech F0 já existente. Esta opção vem desligada. Com ela desligada, o painel avisa que o site está sem serviço de voz e não oferece gerar áudio. O player mantém o arquivo legado quando disponível. Sem uma fonte utilizável, o Tutor continua pelo texto. As vozes candidatas para conversação feminina, masculina e narração são Ava Multilingual, Andrew Multilingual e Jenny, respectivamente. As frases usam pontuação original e SSML com ritmo padrão da voz.
 
 A configuração do servidor está em `.env.example`. Cada síntese exige confirmação de assinatura com limite de gastos ativo, recurso SpeechServices F0 na região esperada, endpoint próprio do recurso e voz neural en-US em disponibilidade geral. O token ARM serve exclusivamente para leituras. A consulta de usos precisa identificar inequivocamente a cota neural mensal incluída, o consumo e a próxima renovação. Respostas desconhecidas bloqueiam o envio. Nenhuma etapa provisiona recursos ou altera o plano.
 
