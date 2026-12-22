@@ -21,7 +21,9 @@ export default function HomeCompanion({ name, phrases, children }: { name: strin
     const svg = root.current?.querySelector<SVGSVGElement>('svg[data-figure]')
     const character = svg?.dataset.figure
     if (!svg || !isKivoraCharacterId(character)) return
-    life.current = bringToLife(svg, character, { idle: true, entrance: 'arrive', entranceDelay: 0.35 })
+    // Already on screen because the script came late (home.css): it wakes up where it is instead of leaving and coming back.
+    const shown = getComputedStyle(svg).opacity === '1'
+    life.current = bringToLife(svg, character, { idle: true, ...(shown ? {} : { entrance: 'arrive', entranceDelay: 0.35 }) })
     return () => { life.current?.destroy(); life.current = null }
   }, [])
 
