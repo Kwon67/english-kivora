@@ -46,6 +46,8 @@
 .premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:active { transform: scale(.9); }
 .premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:focus-visible { box-shadow: 0 0 0 3px var(--g-lime); }
 .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast]:focus-visible { box-shadow: 0 0 0 3px var(--g-lime); }
+/* The ring above is the only one: the list itself (Alt+T) is a zero-height box and would show a square line. */
+.premium-theme [data-sonner-toaster]:focus-visible, .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast]:focus-visible, .premium-theme [data-sonner-toaster] .kivora-toast [data-close-button]:focus-visible { outline: none; }
 @media (hover: hover) { .premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:hover { background: var(--g-lime-soft); } }
 
 /* In: the card drops from under the bar and settles, the icon draws itself, the words follow. Out: quick, back up. */
