@@ -327,9 +327,9 @@ export default async function AdminReportsPage() {
       <WorkspaceSections label="Áreas dos relatórios" tabs={[
         { id: 'resumo', label: 'Resumo', description: '', icon: 'chart', anchors: [] },
         { id: 'classificacao', label: 'Ranking', description: '', icon: 'trophy', anchors: ['ranking'] },
-        { id: 'diagnostico', label: 'Aprendizado', description: '', icon: 'target', anchors: [] },
-        { id: 'recursos', label: 'Recursos IA', description: '', icon: 'sparkles', anchors: [] },
-        { id: 'alunos', label: 'Por membro', description: '', icon: 'users', anchors: ['membros'] },
+        { id: 'diagnostico', label: 'Frases', description: '', icon: 'target', anchors: [] },
+        { id: 'recursos', label: 'Recursos', description: '', icon: 'sparkles', anchors: [] },
+        { id: 'alunos', label: 'Alunos', description: '', icon: 'users', anchors: ['membros'] },
       ]}>
         <section aria-labelledby="resumo-title">
           <h2 id="resumo-title" className="k-title k-title--sm">O mês <em>em números.</em></h2>

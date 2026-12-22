@@ -70,6 +70,9 @@ export default function PacksPage() {
   const [editingPack, setEditingPack] = useState<string | null>(null)
   const [packEditForm, setPackEditForm] = useState({ name: '', description: '', level: '' })
   const [actionError, setActionError] = useState<string | null>(null)
+  // What went wrong is written at the top of the page; the form that caused it can be a screen below.
+  const errorRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (actionError) errorRef.current?.scrollIntoView({ block: 'start' }) }, [actionError])
   const [showRegenerateTts, setShowRegenerateTts] = useState<string | null>(null)
   const [pendingDeleteAction, setPendingDeleteAction] = useState<PendingDeleteAction | null>(null)
   const [regenerateVoice, setRegenerateVoice] = useState<string>(TTS_DEFAULT_VOICE)
@@ -188,6 +191,14 @@ export default function PacksPage() {
       return () => { document.body.style.overflow = '' }
     }
   }, [ttsState?.active])
+
+  // One run of voices at a time: a second tap before the window opens would pay for every phrase twice.
+  const voicesRunning = useRef(false)
+  async function runVoices<T>(run: () => Promise<T>) {
+    if (voicesRunning.current) return
+    voicesRunning.current = true
+    try { return await run() } finally { voicesRunning.current = false }
+  }
 
   const dismissRegenerate = useAnimatedDismiss(regenerateModalRef)
   const closeRegenerate = () => dismissRegenerate(() => setShowRegenerateTts(null))
@@ -350,6 +361,7 @@ export default function PacksPage() {
 	        const result = await createPack(formData)
 	        if (result?.success) {
 	          form.reset()
+	          setNewPackVisibility('public')
 	          setShowNewPack(false)
 	          loadPacks()
 	          notify.success('Pack adicionado com sucesso')
@@ -386,21 +398,25 @@ export default function PacksPage() {
     })
   }
 
-  async function handleCreateCard(formData: FormData) {
+  function handleCreateCard(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
     startTransition(async () => {
       setActionError(null)
       try {
 	        const result = await createCard(formData)
 	        if (result?.success) {
 	          loadPacks()
-	          notify.success('Pack adicionado com sucesso')
+	          form.reset()
+	          notify.success('Frase adicionada.')
 	          return
 	        }
 	        notify.error('Verifique os campos')
-	        setActionError(result?.error || 'Não foi possível adicionar o card.')
+	        setActionError(result?.error || 'Não foi possível adicionar a frase.')
 	      } catch (error) {
 	        notify.error('Verifique os campos')
-	        setActionError('Erro ao adicionar card: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
+	        setActionError('Erro ao adicionar frase: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
 	      }
     })
   }
@@ -423,7 +439,7 @@ export default function PacksPage() {
 	        loadPacks()
 	      } catch (error) {
 	        notify.error('Verifique os campos')
-	        setActionError('Erro ao excluir card: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
+	        setActionError('Erro ao excluir frase: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
 	      }
     })
   }
@@ -440,10 +456,10 @@ export default function PacksPage() {
 	          return
 	        }
 	        notify.error('Verifique os campos')
-	        setActionError(result?.error || 'Não foi possível atualizar o card.')
+	        setActionError(result?.error || 'Não foi possível atualizar a frase.')
 	      } catch (error) {
 	        notify.error('Verifique os campos')
-	        setActionError('Erro ao atualizar card: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
+	        setActionError('Erro ao atualizar frase: ' + (error instanceof Error ? error.message : 'Erro desconhecido'))
 	      }
     })
   }
@@ -632,7 +648,7 @@ export default function PacksPage() {
             setShowImport(false)
             setImportMode('new')
 	            setSelectedPackForImport('')
-	            if (autoGenerateTts) await generateTtsForPack(result.packId!)
+	            if (autoGenerateTts) await runVoices(() => generateTtsForPack(result.packId!))
 	            loadPacks()
 	            notify.success('Pack adicionado com sucesso')
 	          } else if (result?.error) {
@@ -651,7 +667,7 @@ export default function PacksPage() {
             clearImportPreview()
 	            setShowImport(false)
 	            setImportPackVisibility('public')
-	            if (autoGenerateTts) await generateTtsForPack(result.packId!)
+	            if (autoGenerateTts) await runVoices(() => generateTtsForPack(result.packId!))
 	            loadPacks()
 	            notify.success('Pack adicionado com sucesso')
 	          } else if (result?.error) {
@@ -701,7 +717,7 @@ export default function PacksPage() {
         <div><dt>Frases com áudio</dt><dd>{totalCards ? <>{audioHealth}<small>%</small></> : '—'}</dd></div>
       </dl>
 
-      {actionError && <p role="alert" className="ka-alert"><CircleAlert size={18} aria-hidden="true" />{actionError}</p>}
+      {actionError && <p ref={errorRef} role="alert" className="ka-alert ka-anchor"><CircleAlert size={18} aria-hidden="true" />{actionError}</p>}
 
       <WorkspaceSections
         label="Organização do conteúdo"
@@ -726,7 +742,7 @@ export default function PacksPage() {
                   <form className="ka-form" onSubmit={(event) => { event.preventDefault(); void handleUpdatePack(activePack.id) }}>
                     <div className="ka-field">
                       <label htmlFor="pack-name" className="gm-label">Nome do pack</label>
-                      <input id="pack-name" value={packEditForm.name} onChange={(e) => setPackEditForm({ ...packEditForm, name: e.target.value })} required className="gm-field" />
+                      <input id="pack-name" value={packEditForm.name} onChange={(e) => setPackEditForm({ ...packEditForm, name: e.target.value })} required minLength={3} className="gm-field" />
                     </div>
                     <div className="ka-pair ka-pair--narrow">
                       <div className="ka-field">
@@ -782,7 +798,7 @@ export default function PacksPage() {
                 )}
               </header>
 
-              <form action={handleCreateCard} className="ka-add" aria-labelledby="add-phrase-title">
+              <form onSubmit={handleCreateCard} className="ka-add" aria-labelledby="add-phrase-title">
                 <input type="hidden" name="pack_id" value={activePack.id} />
                 <h3 id="add-phrase-title" className="k-title k-title--sm">Nova <em>frase.</em></h3>
                 <div className="ka-pair">
@@ -809,6 +825,7 @@ export default function PacksPage() {
                 key={activePack.id}
                 cards={activePack.cards || []}
                 editingCardId={editingCard}
+                saving={isPending}
                 editForm={editForm}
                 onEditFormChange={setEditForm}
                 onStartEdit={(card) => {
@@ -821,7 +838,7 @@ export default function PacksPage() {
                 }}
                 onCancelEdit={() => setEditingCard(null)}
                 onSaveEdit={(cardId) => void handleUpdateCard(cardId)}
-                onRegenerateTts={(cardId, phrase) => void regenerateSingleCardTts(cardId, phrase)}
+                onRegenerateTts={(cardId, phrase) => void runVoices(() => regenerateSingleCardTts(cardId, phrase))}
                 onDelete={(card) =>
                   setPendingDeleteAction({
                     type: 'card',
@@ -842,11 +859,11 @@ export default function PacksPage() {
               <div className="ka-pair ka-pair--narrow">
                 <div className="ka-field">
                   <label htmlFor="create-pack-name" className="gm-label">Nome do pack</label>
-                  <input id="create-pack-name" name="name" placeholder="No aeroporto" required className="gm-field" />
+                  <input id="create-pack-name" name="name" placeholder="No aeroporto" required minLength={3} className="gm-field" />
                 </div>
                 <div className="ka-field">
                   <label htmlFor="create-pack-level" className="gm-label">Nível</label>
-                  <select id="create-pack-level" name="difficulty" className="gm-field">
+                  <select id="create-pack-level" name="difficulty" required className="gm-field">
                     <option value="">Escolha</option>
                     <option value="A1">A1 · Iniciante</option>
                     <option value="A2">A2 · Básico</option>
@@ -994,7 +1011,7 @@ export default function PacksPage() {
 
           {missingAudioCount > 0 && (
             <div className="gm-actions">
-              <button type="button" onClick={generateAllMissingTts} disabled={ttsState?.active} className="g-pill">
+              <button type="button" onClick={() => void runVoices(generateAllMissingTts)} disabled={ttsState?.active} className="g-pill">
                 Gerar {missingAudioCount === 1 ? '1 áudio' : `${missingAudioCount.toLocaleString('pt-BR')} áudios`}<ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
@@ -1038,7 +1055,7 @@ export default function PacksPage() {
             <VoiceChoices name="regenerate-voice" value={regenerateVoice} previewing={previewingVoice} onChange={setRegenerateVoice} onPreview={handlePreviewVoice} />
             <div className="gm-dialog-actions">
               <button type="button" onClick={closeRegenerate} className="g-pill g-pill--ghost g-pill--small">Cancelar</button>
-              <button type="button" onClick={() => regenerateAllTtsForPack(showRegenerateTts)} className="g-pill g-pill--small">Refazer vozes</button>
+              <button type="button" onClick={() => void runVoices(() => regenerateAllTtsForPack(showRegenerateTts))} className="g-pill g-pill--small">Refazer vozes</button>
             </div>
           </div>
         </ModalPortal>
