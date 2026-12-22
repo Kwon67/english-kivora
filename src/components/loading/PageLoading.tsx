@@ -11,7 +11,7 @@ type PageLoadingProps = {
   /** The page's root classes and area, so the header sits exactly where the real one lands. */
   className?: string
   area?: string
-  /** A session on screen (review, lesson) has a progress line where other pages have a title. */
+  /** A session on screen (the review) has a progress line where other pages have a title. */
   session?: boolean
   /** Lines under the title. */
   lines?: number

@@ -17,7 +17,7 @@
 .premium-theme .gm .k-ghost--title + .k-ghost--line { margin-top: 24px; }
 .premium-theme .gm .k-ghost--line:last-child:not(:nth-child(4)) { width: min(58%, 21rem); }
 
-/* A session (review, lesson): its badge and its progress line, then the card. */
+/* A session (the review): its badge and its progress line, then the card. */
 .premium-theme .gm .k-ghost--progress { width: 100%; height: 6px; margin-top: 26px; }
 .premium-theme .k-loading--session .k-wait { --k-sky: clamp(236px, calc(100svh - 380px), 360px); }
 .premium-theme .gm.k-loading--session > .k-wait { margin-top: 26px; }
