@@ -1,0 +1,31 @@
+/* Right answers on the progress page (AccuracyBranch.tsx): a strip of ground from side to side, torn on both edges, with a
+ * branch whose leaves are the latest sessions. Flat colours. */
+.premium-theme .gm .kr { position: relative; width: 100vw; margin: 34px calc(50% - 50vw) 30px; padding: 26px max(16px, 50% - 30rem) 24px; background: var(--g-lime-soft); }
+.premium-theme .gm .kr::before, .premium-theme .gm .kr::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 13px; background: inherit; clip-path: var(--g-torn); }
+.premium-theme .gm .kr::before { inset: auto 0 calc(100% - 1px); transform: scaleY(-1); }
+.premium-theme .gm .kr-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 18px; }
+.premium-theme .gm .kr-head .k-line { margin-top: 4px; font-size: 1rem; line-height: 1.45; }
+.premium-theme .gm .kr-figure { color: var(--g-ink); font: 400 clamp(84px, 23vw, 124px)/.8 var(--g-serif); letter-spacing: -.055em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.premium-theme .gm .kr-figure small { margin-left: .06em; color: var(--g-olive); font-size: .4em; letter-spacing: 0; }
+
+.premium-theme .gm .kr-branch { position: relative; max-width: 560px; margin-top: 16px; }
+.premium-theme .gm .kr-branch > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.premium-theme .gm .kr-twig { fill: #5b7f38; transform-origin: 0 0; }
+.premium-theme .gm .kr-leaf { fill: #a5c764; transform-origin: 0 0; }
+.premium-theme .gm .kr-leaf .kr-fold { fill: #92b752; }
+.premium-theme .gm .kr-leaf[data-picked] { fill: #55762f; }
+.premium-theme .gm .kr-leaf[data-picked] .kr-fold { fill: var(--g-olive); }
+.premium-theme .gm .kr-touch { position: absolute; inset: 0; display: flex; }
+.premium-theme .gm .kr-touch > button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: none; box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.premium-theme .gm .kr-info { min-height: 1.5em; margin-top: 8px; overflow: hidden; color: var(--g-ink-2); font: 400 1rem/1.5 var(--g-sans); text-overflow: ellipsis; white-space: nowrap; }
+.premium-theme .gm .kr-info strong { color: var(--g-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .kr-twig { animation: kr-twig .9s var(--g-ease) .25s backwards; }
+  .premium-theme .gm .kr-leaf { transition: transform .45s var(--g-spring), fill .2s ease; animation: kr-leaf .75s var(--g-spring) calc(.4s + var(--i) * 48ms) backwards; }
+  .premium-theme .gm .kr-leaf[data-picked] { transform: rotate(-7deg) scale(1.1); }
+  .premium-theme .gm .kr-info { animation: k-rise .35s var(--g-ease); }
+  :root:active-view-transition .premium-theme .gm .kr :is(.kr-twig, .kr-leaf) { animation-play-state: paused; }
+}
+@keyframes kr-twig { from { transform: scaleX(0); } }
+@keyframes kr-leaf { from { transform: rotate(38deg) scale(0); } }

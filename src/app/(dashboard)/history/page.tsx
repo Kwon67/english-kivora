@@ -1,10 +1,12 @@
+import './history.css'
 import Display from '@/components/ui/Display'
+import StopLine from '@/components/ui/StopLine'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { appDateRange, formatAppDate, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { readReportPages } from '@/features/admin/lib/reportPagination'
-import AccuracyDial from '@/features/review/components/AccuracyDial'
+import AccuracyBranch from '@/features/review/components/AccuracyBranch'
 import HistoryChart from '@/features/review/components/HistoryChart'
 import RetentionChart from '@/features/review/components/RetentionChart'
 import ActivityHeatmap from '@/features/review/components/ActivityHeatmap'
@@ -15,6 +17,7 @@ import RadarSkillsChart from '@/features/review/components/RadarSkillsChart'
 import { SessionErrorLog } from '@/features/game/components/SessionErrorsViewer'
 import HistoryFocusAreaSection from '@/features/review/components/HistoryFocusAreaSection'
 import { getB2LearningPath } from '@/features/cefr/lib/b2Progress'
+import { CEFR_LEVELS } from '@/features/cefr/lib/cefrLevels'
 import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import ProgressReportPanel from './ProgressReportPanel'
 import { buildProgressReport } from '@/features/review/lib/progressReport'
@@ -145,11 +148,11 @@ export default async function HistoryPage({
   const retentionCounts = progressReport?.buckets
   const retentionTotal = progressReport?.phrasesTotal ?? '—'
 
-  const retentionData = retentionCounts ? [
-    { name: 'Aprendendo', value: retentionCounts.learning, color: 'var(--g-peach)' },
-    { name: 'Familiar', value: retentionCounts.familiar, color: 'var(--g-sky)' },
-    { name: 'Intervalo longo', value: retentionCounts.mastered, color: 'var(--g-olive)' },
-  ].filter((d) => d.value > 0) : []
+  const retentionStages = retentionCounts ? [
+    { name: 'Aprendendo', value: retentionCounts.learning, joints: 1 },
+    { name: 'Familiar', value: retentionCounts.familiar, joints: 2 },
+    { name: 'Intervalo longo', value: retentionCounts.mastered, joints: 4 },
+  ] : []
 
   const studyDays = studyEvidence === null ? null : aggregateStudyDays(studyEvidence)
   const activityData = Object.fromEntries((studyDays ?? []).map((day) => [
@@ -200,11 +203,11 @@ export default async function HistoryPage({
   })
 
   const cefrProgress = cefrProfile.assessing ? 0 : (cefrProfile.progressToNext ?? 0)
-  const b2Progress = b2Path.b2Total > 0 ? Math.round((b2Path.b2Completed / b2Path.b2Total) * 100) : 0
+  const levelIndex = cefrProfile.assessing || !cefrProfile.level ? -1 : CEFR_LEVELS.indexOf(cefrProfile.level)
 
   const hasAnswers = totalCorrect + totalWrong > 0
   const headline = [
-    // With answers on record the dial above already says how accurate they were.
+    // With answers on record the branch above already says how accurate they were.
     ...(hasAnswers ? [] : [{ label: 'Precisão', value: '—', unit: '' }]),
     { label: 'Sessões', value: totalSessions, unit: '' },
     { label: 'Melhor sequência', value: bestStreak, unit: '' },
@@ -231,7 +234,7 @@ export default async function HistoryPage({
       </header>
 
       {hasAnswers ? (
-        <AccuracyDial
+        <AccuracyBranch
           accuracy={averageAccuracy}
           sessions={chartData.map(({ date, acerto, pack }) => ({ date, accuracy: acerto, pack }))}
           note={`${totalCorrect} ${totalCorrect === 1 ? 'acerto' : 'acertos'} em ${totalCorrect + totalWrong} ${totalCorrect + totalWrong === 1 ? 'resposta' : 'respostas'}${dateLabel ? ` em ${dateLabel}` : ' nas sessões recentes'}.`}
@@ -272,21 +275,21 @@ export default async function HistoryPage({
               <p className="gm-level-copy">{cefrProfile.assessing
                 ? 'Recalculada a cada revisão e lição.'
                 : cefrProfile.nextLevel
-                  ? `${cefrProgress}% rumo ao ${cefrProfile.nextLevel}`
+                  ? cefrProgress > 0 ? `${cefrProgress}% do caminho até o ${cefrProfile.nextLevel}.` : `O próximo é o ${cefrProfile.nextLevel}.`
                   : `Estimativa ${cefrProfile.level ?? 'em avaliação'} no escopo atual.`}</p>
-              {!cefrProfile.assessing && cefrProfile.nextLevel &&
-                <div className="gm-meter" role="progressbar" aria-label="Progresso de nível" aria-valuenow={cefrProgress}>
-                  <span style={{ transform: `scaleX(${Math.max(4, cefrProgress) / 100})` }} />
-                </div>}
+              {levelIndex >= 0 ? <>
+                <StopLine states={CEFR_LEVELS.map((_, index) => index < levelIndex ? 'done' : index === levelIndex ? 'now' : 'next')} label={`Nível ${cefrProfile.level}, de A1 a C2`} />
+                <span className="kr-levels" aria-hidden="true">{CEFR_LEVELS.map((level, index) => <span key={level} data-now={index === levelIndex || undefined}>{level}</span>)}</span>
+              </> : null}
               <p className="gm-note">Indicador baseado nos exercícios registrados, sem certificação CEFR.</p>
             </div>
             <div>
               <h2 className="gm-prompt-label">Trilha B2</h2>
-              <p className="gm-level-value">{b2Path.b2Completed}<small>/{b2Path.b2Total}</small></p>
+              <p className="gm-level-value">{b2Path.b2Completed}<small> de {b2Path.b2Total}</small></p>
               <p className="gm-level-copy">{b2Path.nextMilestone}</p>
-              <div className="gm-meter" role="progressbar" aria-label="Progresso na trilha B2" aria-valuenow={b2Progress}>
-                <span style={{ transform: `scaleX(${Math.max(b2Path.b2Total > 0 ? 4 : 0, b2Progress) / 100})` }} />
-              </div>
+              {b2Path.b2Total > 1 && b2Path.b2Total <= 8 ? <StopLine
+                states={Array.from({ length: b2Path.b2Total }, (_, index) => index < b2Path.b2Completed ? 'done' : 'next')}
+                label={`${b2Path.b2Completed} de ${b2Path.b2Total} lições do B2`} /> : null}
             </div>
           </section>
           <div id="graficos" className="gm-blocks gm-charts">
@@ -298,7 +301,7 @@ export default async function HistoryPage({
             <article>
               <h2 className="gm-h2">Estágios da revisão</h2>
               <p className="gm-note">Distribuição das frases pelo intervalo de revisão.</p>
-              {retentionCounts ? <RetentionChart data={retentionData} /> : <p role="status" className="gm-note">Distribuição indisponível no momento.</p>}
+              {retentionCounts ? <RetentionChart stages={retentionStages} /> : <p role="status" className="gm-note">Distribuição indisponível no momento.</p>}
             </article>
           </div>
         </div>

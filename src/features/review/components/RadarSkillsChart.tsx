@@ -1,3 +1,5 @@
+import { TenLeaves } from '@/features/home/components/WeekGrove'
+
 interface SkillData {
   subject: string
   A: number
@@ -16,7 +18,7 @@ export default function RadarSkillsChart({ data }: { data: SkillData[] }) {
             <span>{subject} <small>{total} {total === 1 ? 'resposta' : 'respostas'}</small></span>
             <strong>{A}%</strong>
           </div>
-          <div className="gm-skill-track" aria-hidden="true"><div className="gm-skill-fill" style={{ transform: `scaleX(${A / 100})` }} /></div>
+          <TenLeaves filled={Math.round(A / 10)} />
         </li>
       ))}
     </ul>

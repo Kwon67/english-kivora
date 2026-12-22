@@ -85,7 +85,7 @@ export default function HistoryFocusAreaSection({ sessions, filterDate }: Histor
         {totalErrors > 0 && <p className="gm-note">{totalErrors} {totalErrors === 1 ? 'erro registrado' : 'erros registrados'}.</p>}
 
         {localSessions.length > 0 ? (
-          <WorkspaceList as="ol" pageSize={5} className="gm-rows gm-sessions">
+          <WorkspaceList as="ol" pageSize={5} className="gm-rows gm-rows--paper gm-sessions">
             {localSessions.map(session => {
               const total = session.correct_answers + session.wrong_answers
               const pct = total > 0 ? Math.round((session.correct_answers / total) * 100) : 0
@@ -108,7 +108,7 @@ export default function HistoryFocusAreaSection({ sessions, filterDate }: Histor
                           : statusMeta.completedWithinTime === false
                             ? 'Fora do tempo'
                             : 'Concluída'}
-                        {' · '}{session.correct_answers} certos · {session.wrong_answers} erros
+                        {' · '}{session.correct_answers} {session.correct_answers === 1 ? 'acerto' : 'acertos'} · {session.wrong_answers} {session.wrong_answers === 1 ? 'erro' : 'erros'}
                       </span>
                     </span>
                     <span className="gm-row-score">{pct}<small>%</small></span>

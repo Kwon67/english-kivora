@@ -544,10 +544,10 @@
 .premium-theme .gm-collection .gm-stats { --gm-cols: 3; }
 .premium-theme .gm-search--submit input { padding-right: 116px; }
 .premium-theme .gm-search--submit > button {
-  width: auto; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--g-ink); color: var(--g-paper);
+  width: auto; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--g-olive); color: var(--g-paper);
   font: 500 .875rem/1 var(--g-sans);
 }
-.premium-theme .gm-search--submit > button:hover { background: var(--g-ink); opacity: .88; }
+.premium-theme .gm-search--submit > button:hover { background: var(--g-olive); opacity: .88; }
 .premium-theme .gm-results > * + * { margin-top: 22px; }
 .premium-theme .gm-results .gm-section-head { padding-bottom: 0; flex-wrap: wrap; }
 .premium-theme .gm-results-meta { display: inline-flex; align-items: baseline; gap: 18px; }
@@ -1197,12 +1197,6 @@
 @keyframes gm-pop { 40% { transform: scale(1.12); } }
 
 /* Charts inside minimal pages: flat landing tones, hairline legend, values behind a quiet link. */
-.premium-theme .gm .gm-split { height: 10px; gap: 3px; margin-block: 18px; border-radius: 0; background: transparent; }
-.premium-theme .gm .gm-split > span { border-radius: 3px; transform-origin: left center; }
-.premium-theme .gm .gm-split-legend { display: block; border-top: 1px solid var(--g-line); }
-.premium-theme .gm .gm-split-legend > li { min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--g-line); color: var(--g-ink-2); font-size: .9375rem; }
-.premium-theme .gm .gm-split-legend > li > span > span { width: 10px; height: 10px; border-radius: 3px; }
-.premium-theme .gm .gm-split-legend strong { color: var(--g-ink); font: 400 1.125rem/1 var(--g-serif); }
 .premium-theme .gm .gm-chart-values > summary {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--g-ink); font-weight: 500; list-style: none;
   text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--g-line-strong);
