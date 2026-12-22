@@ -1,6 +1,6 @@
 /* Right answers on the progress page (AccuracyBranch.tsx): a strip of ground from side to side, torn on both edges, with a
  * branch whose leaves are the latest sessions. Flat colours. */
-.premium-theme .gm .kr { position: relative; width: 100vw; margin: 34px calc(50% - 50vw) 30px; padding: 26px max(16px, 50% - 30rem) 24px; background: var(--g-lime-soft); }
+.premium-theme .gm .kr { position: relative; width: 100vw; margin: 34px calc(50% - 50vw) 30px; padding: 26px max(16px, 50vw - 50%) 24px; background: var(--g-lime-soft); }
 .premium-theme .gm .kr::before, .premium-theme .gm .kr::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 13px; background: inherit; clip-path: var(--g-torn); }
 .premium-theme .gm .kr::before { inset: auto 0 calc(100% - 1px); transform: scaleY(-1); }
 .premium-theme .gm .kr-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 18px; }

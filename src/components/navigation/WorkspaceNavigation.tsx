@@ -48,7 +48,7 @@ export default function WorkspaceNavigation({ username, character, isAdmin, work
     const Icon = item.icon
     return <WorkspaceLink href={item.href} className={compact ? 'workspace-dock-link' : 'workspace-navigation-link'} aria-current={destinationIsActive(pathname, item) ? 'page' : undefined} onNavigate={() => navigate(item)}>
       <Icon size={compact ? 21 : 19} strokeWidth={1.5} aria-hidden="true" />
-      <span>{item.label}</span>
+      <span>{compact ? item.short ?? item.label : item.label}</span>
     </WorkspaceLink>
   }
 

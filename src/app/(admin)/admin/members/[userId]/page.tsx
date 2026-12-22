@@ -103,8 +103,8 @@ export default async function MemberHistoryPage({ params }: { params:Promise<{us
           {signals.length ? (
             <AdminScene play="leaves"><ol className="gm-skill-bars">
               {signals.map(signal => {
-                const pct = Math.round(signal.correct * 100 / signal.total)
-                const state = signal.total < 6 ? 'poucas respostas ainda' : signal.correct / signal.total < .8 ? 'em reforço' : 'indo bem'
+                const pct = Math.floor(signal.correct * 100 / signal.total)
+                const state = signal.total < 6 ? 'poucas respostas ainda' : pct < 80 ? 'em reforço' : 'indo bem'
                 return <li key={signal.skill}>
                   <div><span>{SKILL_LABELS[signal.skill]} <small>{state}</small></span><strong>{pct}%</strong></div>
                   <TenLeaves filled={Math.round(pct / 10)} />
