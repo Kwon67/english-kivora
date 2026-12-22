@@ -55,6 +55,7 @@ export function songCanes(steps: SongStep[]): Cane[] {
     width,
     height: step.note === null ? 30 : Math.round(62 + noteHeight(step.note) * 74),
     kind: step.note === null ? 'low' : step.recovered ? 'recovered' : 'grown',
-    leafSide: i % 2 ? 1 : -1,
+    // As pontas viram para dentro: nem folha cortada na borda, nem folha no rosto do personagem.
+    leafSide: i === 0 ? 1 : i === steps.length - 1 ? -1 : i % 2 ? 1 : -1,
   }))
 }

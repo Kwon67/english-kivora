@@ -16,8 +16,8 @@ export const NOTE = {
 } as const
 
 /** Segundos desde o toque. */
-export const RIGHT = { hit: 0, open: 0.085, second: 0.17 } as const
-export const NEAR = { hit: 0, open: 0.085, half: 0.21 } as const
+export const RIGHT = { hit: 0, open: 0.1, second: 0.2 } as const
+export const NEAR = { hit: 0, open: 0.1, half: 0.24 } as const
 export const WRONG = { bend: 0, land: 0.46, again: 0.68 } as const
 export const SIGNATURE = { ki: 0, vo: 0.15, ra: 0.52 } as const
 

@@ -13,12 +13,12 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
   const get = readParts(svg)
   const canes = parts(svg, 'cane')
   const leaves = canes.map((cane) => cane.querySelector<SVGGElement>("[data-s='leaf']"))
-  const blooms = canes.map((cane) => cane.querySelector<SVGGElement>("[data-s='bloom']"))
+  const blooms = canes.map((cane) => [...cane.querySelectorAll<SVGGElement>("[data-s='bloom']")])
   const { step, at, end } = songTimes(steps.length)
   const open = (list: (SVGGElement | null)[]) => list.filter((item): item is SVGGElement => item !== null)
-  gsap.set([...canes, ...open(leaves), ...open(blooms)], { svgOrigin: '0 0' })
+  gsap.set([...canes, ...open(leaves), ...blooms.flat()], { svgOrigin: '0 0' })
   gsap.set(canes, { scaleY: 0, scaleX: 1 })
-  gsap.set([...open(leaves), ...open(blooms)], { scale: 0 })
+  gsap.set([...open(leaves), ...blooms.flat()], { scale: 0 })
 
   const show = gsap.timeline({ delay: opening })
   const climb = Math.min(0.2, Math.max(0.12, step * 1.1))
@@ -27,7 +27,7 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
     show.to(cane, { scaleY: 1.05, duration: climb, ease: 'power3.out' }, Math.max(0, at[i] - climb * 0.72))
       .to(cane, { scaleY: 1, duration: 0.55, ease: 'elastic.out(1, 0.42)' }, at[i] + climb * 0.28)
     const leaf = leaves[i]
-    if (leaf) show.fromTo(leaf, { scale: 0.04, rotation: i % 2 ? -50 : 50 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(2.2)' }, at[i] + 0.02)
+    if (leaf) show.fromTo(leaf, { scale: 0, rotation: i % 2 ? -50 : 50 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(2.2)' }, at[i] + 0.02)
     // Its neighbour gives it room.
     if (i > 0 && steps.length <= 14) show.to(canes[i - 1], { rotation: -2.4, duration: 0.09, ease: 'power2.out' }, at[i]).to(canes[i - 1], { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, at[i] + 0.09)
   })
@@ -57,7 +57,7 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
   show.to(get('look'), { x: 0, y: -0.8, duration: 0.14, ease: 'power2.out' }, ki)
     .to(get('head'), { rotation: 0, duration: 0.14, ease: 'power2.out' }, ki)
     .to(get('figure'), { y: 7, scaleX: 1.05, scaleY: 0.9, duration: vo - ki, ease: 'power2.out' }, ki)
-    .to(get('figure'), { y: -30, scaleX: 0.97, scaleY: 1.05, duration: air * 0.5, ease: 'power2.out' }, vo)
+    .to(get('figure'), { y: -19, scaleX: 0.97, scaleY: 1.05, duration: air * 0.5, ease: 'power2.out' }, vo)
     .to(get('figure'), { y: 0, duration: air * 0.5, ease: 'power2.in' }, vo + air * 0.5)
     .to(get('figure'), { scaleX: 1.07, scaleY: 0.88, duration: 0.07, ease: 'power2.out' }, ra)
     .to(get('figure'), { scaleX: 1, scaleY: 1, duration: 0.8, ease: 'elastic.out(1, 0.42)' }, ra + 0.07)
@@ -73,8 +73,9 @@ export function performSong(svg: SVGSVGElement, character: KivoraCharacterId, st
     const wave = ra + Math.min(0.34, (canes.length - 1 - i) * 0.03)
     show.to(cane, { y: -7, scaleY: 1.02, duration: 0.11, ease: 'power2.out' }, wave)
       .to(cane, { y: 0, scaleY: 1, duration: 0.6, ease: 'bounce.out' }, wave + 0.11)
-    const bloom = blooms[i]
-    if (bloom) show.fromTo(bloom, { scale: 0.04, rotation: i % 2 ? 50 : -50 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.4)' }, wave)
+    blooms[i].forEach((bloom, side) => {
+      show.fromTo(bloom, { scale: 0, rotation: (i + side) % 2 ? -44 : 44 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.6)' }, wave + side * 0.05)
+    })
   })
   return show
 }
