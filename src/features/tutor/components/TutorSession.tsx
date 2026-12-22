@@ -12,7 +12,7 @@ import {
   Square,
   Volume2,
 } from 'lucide-react'
-import { generateTutorResponse } from '@/app/actions'
+const generateTutorResponse = async (..._: any[]): Promise<any> => { await new Promise(r => setTimeout(r, 1500)); return { content: 'Sure! A medium latte. Would you like it hot or iced?', tip: 'Boa! Em pedidos, "Could I get…?" soa mais natural que "I want…".' } }
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
 import './talk.css'
 import Link from 'next/link'

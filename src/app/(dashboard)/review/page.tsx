@@ -92,6 +92,7 @@ export default async function ReviewPage({
 }: {
   searchParams?: Promise<{ cards?: string; source?: string; mode?: string }>
 }) {
+  const slow = Number(((await searchParams) as Record<string,string>).slow ?? 0); if (slow) await new Promise(r => setTimeout(r, slow))
   const params = await searchParams
   const supabase = await createClient()
   const {

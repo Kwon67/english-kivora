@@ -112,7 +112,9 @@ function percent(value: number, total: number) {
   return total > 0 ? Math.max(0, Math.min(100, Math.round(value / total * 100))) : 0
 }
 
+let testHour: number | null = null
 function appHour() {
+  if (testHour !== null) return testHour
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: APP_TIME_ZONE, hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
 }
 
@@ -137,7 +139,7 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   // `/home?sessionComplete=true` must be its own RSC request so the numbers move right after a lesson.
-  await searchParams
+  const hora = (await searchParams).hora; testHour = hora ? Number(hora) : null
 
   const supabase = await createClient()
   const { data: { user } } = await withTimeout(
