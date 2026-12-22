@@ -8,6 +8,7 @@ import {
   normalizePackLevel,
   type LearnerCefrLevel,
 } from '@/features/cefr/lib/cefrLevels'
+import { loadMeaningData } from '@/features/cards/lib/meaning/meaningData'
 import {
   EXAM_ATTEMPT_RESUME_MINUTES,
   getExamCooldownMinutes,
@@ -262,6 +263,8 @@ export async function submitLevelExamAction(
   if (attempt.submitted_at) return { success: false, error: 'Esta prova já foi entregue.' }
 
   const questions = attempt.questions as unknown as KeyedExamQuestion[]
+  // As outras formas certas de cada frase; se não carregarem, a correção segue sem elas.
+  await loadMeaningData()
   const result = gradeLevelExam(questions, parsedAnswers.data)
 
   // `.is('submitted_at', null)` torna a entrega idempotente: dois envios simultâneos não gravam

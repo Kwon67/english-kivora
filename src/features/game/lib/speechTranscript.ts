@@ -1,4 +1,4 @@
-import { editDistance } from './englishAnswerMatching'
+import { editDistance } from '@/features/cards/lib/meaning/editDistance'
 import { normalizeSpeechPhrase } from './speech-scoring'
 
 /**
