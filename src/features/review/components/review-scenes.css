@@ -1,0 +1,43 @@
+/* Revisão. While reviewing, the cards still to come wait behind the current one; at the end they fall into the moment they return. */
+.premium-theme .gm .k-pile { position: relative; isolation: isolate; }
+.premium-theme .gm .k-pile > .k-pile-sheet { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; height: 80px; border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
+.premium-theme .gm .k-pile > .k-pile-sheet[data-depth='1'] { transform: translate3d(0, 9px, 0) scaleX(.955); background: color-mix(in oklab, var(--g-lime) 20%, var(--gc-sheet)); }
+.premium-theme .gm .k-pile > .k-pile-sheet[data-depth='2'] { z-index: -2; transform: translate3d(0, 18px, 0) scaleX(.905); background: color-mix(in oklab, var(--g-lime) 42%, var(--gc-sheet)); }
+.premium-theme .gm .gm-review .gm-session .gm-meter, .premium-theme .gm.gm-review .gm-session .gm-meter { height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--g-ink) 8%, transparent); }
+.premium-theme .gm.gm-review .gm-session .gm-meter > span { border-radius: 999px; background: var(--g-olive); }
+.premium-theme .gm.gm-review .gm-session-count strong { display: inline-block; }
+
+.premium-theme .gm .k-return { padding: var(--gc-pad); }
+.premium-theme .gm .k-return-days { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 22px; }
+.premium-theme .gm .k-return-rail { position: absolute; top: 104px; right: 0; left: 0; height: 2px; border-radius: 2px; background: color-mix(in oklab, var(--g-olive) 34%, transparent); transform-origin: left center; }
+.premium-theme .gm .k-return-day {
+  display: grid; justify-items: center; align-content: start; gap: 0; min-width: 0; padding: 0 2px 12px; border: 0; border-radius: 16px; background: transparent; color: var(--g-ink); box-shadow: none; cursor: pointer;
+}
+.premium-theme .gm .k-return-day:disabled { cursor: default; opacity: 1; }
+.premium-theme .gm .k-return-day[aria-pressed='true'] { background: color-mix(in oklab, var(--gc-sheet) 72%, transparent); }
+.premium-theme .gm .k-return-pile { display: flex; flex-direction: column-reverse; align-items: center; height: 104px; padding-top: 10px; }
+.premium-theme .gm .k-return-card { flex: none; width: clamp(38px, 11vw, 60px); height: 26px; border: 1px solid color-mix(in oklab, var(--g-olive) 34%, transparent); border-radius: 7px; background: var(--gc-sheet); }
+.premium-theme .gm .k-return-card + .k-return-card { margin-bottom: -13px; }
+.premium-theme .gm .k-return-card:last-child { background: var(--g-olive); border-color: var(--g-olive); }
+.premium-theme .gm .k-return-count { margin-top: 14px; font: 400 1.625rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
+.premium-theme .gm .k-return-label { margin-top: 5px; color: var(--g-ink-2); font: 500 .75rem/1.25 var(--g-sans); text-align: center; text-wrap: balance; }
+.premium-theme .gm .k-return-day:disabled :is(.k-return-count, .k-return-label) { color: color-mix(in oklab, var(--g-ink) 42%, transparent); }
+.premium-theme .gm .k-return-phrases { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.premium-theme .gm .k-return-phrases li { max-width: 100%; padding: 7px 12px; overflow: hidden; border-radius: 10px; background: var(--gc-sheet); color: var(--g-ink); font: 400 1rem/1.3 var(--g-serif); text-overflow: ellipsis; white-space: nowrap; }
+.premium-theme .gm .k-return-phrases li[data-more] { background: transparent; color: var(--g-ink-2); font: 500 .875rem/1.5 var(--g-sans); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A card left: the next ones step forward. Behind the exercise, never in front of the answer. */
+  .premium-theme .gm .k-pile > .k-pile-sheet { animation: k-pile-step .5s var(--g-ease) backwards; }
+  .premium-theme .gm .k-pile > .k-pile-sheet[data-depth='2'] { animation-delay: .05s; }
+  .premium-theme .gm.gm-review .gm-session .gm-meter > span { transition: transform .6s var(--g-ease); }
+  .premium-theme .gm.gm-review .gm-session-count strong { animation: k-count .45s var(--g-spring); }
+  .premium-theme .gm .k-return-day { transition: background-color .2s ease, transform .3s var(--g-spring); }
+  .premium-theme .gm .k-return-day:active:not(:disabled) { transform: scale(.96); transition-duration: .1s; }
+  .premium-theme .gm .k-return-phrases li { animation: k-rise .4s var(--g-ease) backwards; }
+  .premium-theme .gm .k-return-phrases li:nth-child(2) { animation-delay: .04s; }
+  .premium-theme .gm .k-return-phrases li:nth-child(3) { animation-delay: .08s; }
+  .premium-theme .gm .k-return-phrases li:nth-child(n + 4) { animation-delay: .12s; }
+}
+@keyframes k-pile-step { from { transform: translate3d(0, 27px, 0) scaleX(.86); opacity: 0; } }
+@keyframes k-count { from { transform: translate3d(0, 9px, 0) scale(.8); opacity: 0; } }

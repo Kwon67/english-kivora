@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
@@ -774,7 +775,7 @@ export default function ReviewClient({
       <div className="gm gm-review gm-guided" data-granola="review">
         <header>
           <p className="gm-eyebrow">Prática guiada</p>
-          <h1 className="gm-display">{isTimeout ? <>Demorou <em>demais.</em></> : <>Não abriu <em>agora.</em></>}</h1>
+          <Display>{isTimeout ? <>Demorou <em>demais.</em></> : <>Não abriu <em>agora.</em></>}</Display>
           <p className="gm-sub">
             {isTimeout
               ? 'A conexão ou o servidor demorou para responder. Tente novamente em alguns segundos.'
@@ -803,7 +804,7 @@ export default function ReviewClient({
       <div className="gm gm-review gm-guided" data-granola="review">
         <header>
           <p className="gm-eyebrow">Sessão concluída</p>
-          <h1 className="gm-display">Revisão <em>concluída.</em></h1>
+          <Display>Revisão <em>concluída.</em></Display>
           <p className="gm-sub">
             Você treinou {completedCount} frase{completedCount === 1 ? '' : 's'}. O restante fica organizado para os próximos dias.
           </p>
@@ -831,7 +832,7 @@ export default function ReviewClient({
       <div className="gm gm-review gm-guided" data-testid="review-page" data-granola="review">
         <header>
           <p className="gm-eyebrow">Revisão em dia</p>
-          <h1 className="gm-display">Tudo <em>em dia.</em></h1>
+          <Display>Tudo <em>em dia.</em></Display>
           <p className="gm-sub">Revisão concluída. Que tal a próxima lição?</p>
           <div className="gm-actions">
             <button
