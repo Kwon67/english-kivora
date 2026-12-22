@@ -1,5 +1,5 @@
 /** The stage of the bamboo on the home. Units are the svg's own; y grows down. */
-export const STAGE = { width: 440, height: 900 } as const
+export const STAGE = { top: 60, width: 440, height: 840 } as const
 export const CULM_X = 206
 export const GROUND_Y = 846
 export const SEGMENTS = 6

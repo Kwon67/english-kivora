@@ -3,7 +3,7 @@ import { capBand, culmBand, culmHalf, leafShape, ringBand, twigPath, twigPoint, 
 import './bamboo.css'
 
 /**
- * The pieces of Kivora's bamboo: one joint of culm, the ring that closes it, the round end above the last ring, a twig
+ * The pieces of Kivora's bamboo: one joint of culm, the ring that closes it, the cut end above the last ring, a twig
  * and its leaves. Any screen that draws bamboo builds it from these, so there is a single bamboo on the site, equally
  * thick from the ground to the tip. Everything goes inside an <svg>.
  *
@@ -60,14 +60,16 @@ export function Culm({ joint = SEGMENT_H, height = joint, layer }: { joint?: num
   )
 }
 
-/** The end of the culm, over its last ring. */
+/** The end of the culm, over its last ring: cut straight, with the pale edge of the cut. Leaves come from the ring below. */
 export function Cap({ height, layer }: { height: number; layer: Layer }) {
   const glint = (CULM_W / 2) * 0.52
   return (
     <>
       <path d={capBand(-1, 1, height)} className={`kb-${layer}-culm`} />
       <path d={capBand(-1, -0.42, height)} className={`kb-${layer}-shade`} />
-      {height > 60 ? <path d={`M${glint} ${-height + 27}V-24`} className={`kb-${layer}-glint`} /> : null}
+      {/* The pale green one is already as light as the sky, so its cut is a shade darker. */}
+      <path d={capBand(-1, 1, height, height - 5)} className={layer === 'lit' ? 'kb-lit-bloom' : 'kb-dim-ridge'} />
+      {height > 50 ? <path d={`M${glint} ${-height + 20}V-22`} className={`kb-${layer}-glint`} /> : null}
     </>
   )
 }

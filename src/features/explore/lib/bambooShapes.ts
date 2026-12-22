@@ -38,12 +38,11 @@ export function culmBand(from: number, to: number, joint = SEGMENT_H, top = join
   return `M${left.join('L')}Q${pt(((from + to) / 2) * half, -top + SAG * (1 - from * to))} ${right.reverse().join('L')}Z`
 }
 
-/** The last piece, above the top node: as wide as the rest and closed by a round end. Cut between two sides like the others. */
-export function capBand(from: number, to: number, height: number) {
-  const half = CULM_W / 2, round = half * 0.86
-  const shoulder = (side: number) => height - round + round * Math.sqrt(1 - side * side)
-  const foot = (side: number) => [0, 3, 7, 13, 22].filter((y) => y < height - round).map((y) => pt(side * half * (1 + FLARE * Math.exp(-y / FLARE_FADE)), -y))
-  return `M${foot(from).join('L')}L${pt(from * half, -shoulder(from))}A${n(half)} ${n(round)} 0 0 1 ${pt(to * half, -shoulder(to))}L${foot(to).reverse().join('L')}Z`
+/** The last piece, above the top node: as wide as the rest and cut straight across. `bottom` leaves out what is below it. */
+export function capBand(from: number, to: number, height: number, bottom = 0) {
+  const stops = [bottom, ...[3, 7, 13, 22].filter((y) => y > bottom && y < height), height]
+  const edge = (side: number) => stops.map((y) => pt((side * CULM_W / 2) * (1 + FLARE * Math.exp(-y / FLARE_FADE)), -y))
+  return `M${edge(from).join('L')}L${edge(to).reverse().join('L')}Z`
 }
 
 /** A ring around the culm: `half` wide, `h` tall, its middle at `y`. `from` and `to` cut it between two sides. */

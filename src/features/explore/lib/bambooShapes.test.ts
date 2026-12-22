@@ -38,12 +38,13 @@ describe('bamboo outlines', () => {
     }
   })
 
-  it('closes round, never wider or thinner than the culm below', () => {
-    for (const height of [34, 74, 120]) {
-      const outline = points(capBand(-1, 1, height)).filter(([, y]) => -y > 0 || y === 0)
-      expect(Math.max(...outline.map(([x]) => x))).toBeCloseTo(culmHalf(0), 1)
-      const shoulder = Math.min(...outline.map(([, y]) => y))
-      for (const [x] of outline.filter(([, y]) => y === shoulder)) expect(Math.abs(2 * x)).toBeCloseTo(CULM_W, 1)
+  it('ends cut straight, as wide as the culm below', () => {
+    for (const height of [32, 58, 120]) {
+      const outline = points(capBand(-1, 1, height))
+      const top = outline.filter(([, y]) => y === -height).map(([x]) => x)
+      expect(top.length).toBe(2)
+      expect(top[1] - top[0]).toBeCloseTo(CULM_W, 0)
+      expect(top[0]).toBe(-top[1])
     }
   })
 

@@ -46,18 +46,19 @@ const pair = (x: number, y: number, up: number, droop: number, len: number, tone
 ]
 
 const [LEFT, RIGHT_LEAF] = pair(3.2, -55, 34, 44, 43, 1)
-/** They come out from behind the round end: one straight up and a pair that falls to the sides. */
-const TIP: LeafSpot[] = [{ y: -64, degrees: -90, droop: 0, len: 34, tone: 3 }, ...pair(0.5, -65, 48, 52, 27, 2)]
+/** They rise from the last node, on each side of the cut end. */
+const TIP = pair(3, -55, 70, 30, 40, 2)
 /** The second pair, lower on the stem. */
 const LOWER = pair(3.2, -29, 30, 40, 31, 3)
 
-/** Joints from the ground up, the same ones of the bamboo on the home, `width` pixels wide from the ground to the round end. */
+/** Joints from the ground up, the same ones of the bamboo on the home, `width` pixels wide from the ground to the straight cut at the top. */
 function culm(parent: Element, width: number, joint: number, joints: number, tip: number) {
   const stem = node('g', {}, parent)
   const unit = width / CULM_W
   const cap = node('g', { transform: `translate(0 ${-joint * joints}) scale(${unit})` }, stem)
   node('path', { d: capBand(-1, 1, tip / unit), class: 'kb-lit-culm' }, cap)
   node('path', { d: capBand(-1, -0.42, tip / unit), class: 'kb-lit-shade' }, cap)
+  node('path', { d: capBand(-1, 1, tip / unit, tip / unit - 6), class: 'kb-lit-bloom' }, cap)
   for (let index = 0; index < joints; index++) {
     const place = node('g', { transform: `translate(0 ${-joint * index}) scale(${unit} ${joint / SEGMENT_H})` }, stem)
     node('path', { d: culmBand(-1, 1), class: 'kb-lit-culm' }, place)
@@ -83,7 +84,7 @@ function unfurl(timeline: gsap.core.Timeline, target: Element, at: number, fold:
 function rise(timeline: gsap.core.Timeline, stage: Element) {
   const plant = node('g', {}, stage)
   gsap.set(plant, { svgOrigin: '0 0' })
-  const stem = culm(plant, 7.6, 27, 2, 17)
+  const stem = culm(plant, 7.6, 27, 2, 14)
   timeline
     .fromTo(stem, { scaleY: 0 }, { scaleY: 1.07, duration: 0.11, ease: 'power3.out' }, 0)
     .to(stem, { scaleY: 1, duration: 0.3, ease: 'sine.out' }, 0.11)
@@ -99,7 +100,7 @@ export function growSignature(stage: Element) {
   LOWER.forEach((spot, side) => unfurl(timeline, leaf(plant, spot), SIGNATURE.ra + 0.05, side ? -62 : 62))
   const tip = node('g', {})
   plant.prepend(tip)
-  TIP.forEach((spot, order) => unfurl(timeline, leaf(tip, spot), SIGNATURE.ra, [-44, 44, -44][order]))
+  TIP.forEach((spot, order) => unfurl(timeline, leaf(tip, spot), SIGNATURE.ra, order ? -44 : 44))
   unfurl(timeline, leaf(plant, LEFT), SIGNATURE.ki + 0.05, 58)
   unfurl(timeline, leaf(plant, RIGHT_LEAF), SIGNATURE.vo, -58)
   timeline

@@ -33,15 +33,15 @@ function Leaves({ y, leaves, part }: { y: number; leaves: Leaf[]; part: 'leaf' |
 }
 
 /**
- * Um bambu da home em miniatura, com as mesmas peças: gomos retos, todos da mesma espessura até a ponta redonda, e toda
- * folha tem o seu par. Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. A frase que não entrou fica só
+ * Um bambu da home em miniatura, com as mesmas peças: gomos retos, todos da mesma espessura até a ponta, cortada reta, e
+ * toda folha tem o seu par e sai de um nó. Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. A frase que não entrou fica só
  * no primeiro gomo.
  */
 function CaneArt({ cane, gap }: { cane: Cane; gap: number }) {
   const { width, height, kind } = cane
   const low = kind === 'low'
   const unit = width / CULM_W
-  const tip = low ? 0 : 8 + width * 0.8
+  const tip = low ? width * 0.9 : 8 + width * 0.8
   const trunk = height - tip + ROOT
   const joints = low ? 1 : Math.min(5, Math.max(2, Math.round(trunk / (9 + width * 1.8))))
   const joint = trunk / joints
@@ -51,13 +51,10 @@ function CaneArt({ cane, gap }: { cane: Cane; gap: number }) {
   const len = 8 + width * 0.95
   return (
     <g transform={`translate(0 ${ROOT})`}>
-      {low ? null : (
-        <g transform={`translate(0 ${-trunk})`}>
-          {/* Saem de trás da ponta. */}
-          <Leaves part="bloom" y={-tip + width * 0.4} leaves={[{ x: 0, y: 0, len, tone: 3, shape: leafShape(len * 1.05, -90, 0, len * 0.16) }, ...pair(0.01, 52, 56, len, 2)]} />
-          <g transform={`scale(${unit})`}><Cap height={tip / unit} layer="lit" /></g>
-        </g>
-      )}
+      <g transform={`translate(0 ${-trunk})`}>
+        {low ? null : <Leaves part="bloom" y={-1} leaves={pair(side, 68, 34, len * 1.1, 2)} />}
+        <g transform={`scale(${unit})`}><Cap height={tip / unit} layer={low ? 'dim' : 'lit'} /></g>
+      </g>
       {Array.from({ length: joints }, (_, at) => (
         <g key={at} transform={`translate(0 ${-joint * at}) scale(${unit} ${joint / SEGMENT_H})`}><Culm layer={layer(at)} /></g>
       ))}
