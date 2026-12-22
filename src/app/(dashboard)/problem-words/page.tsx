@@ -1,7 +1,9 @@
+import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
+import SwipeDeck from '@/components/scenes/SwipeDeck'
 import ProblemWordsList from '@/features/review/components/ProblemWordsList'
 import { createClient } from '@/lib/supabase/server'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
@@ -109,7 +111,7 @@ export default async function ProblemWordsPage() {
     <div className="gm gm-problems" data-granola="problems">
       <header>
         <p className="gm-eyebrow">Dificuldades · últimos 30 dias</p>
-        <h1 className="gm-display">Onde você <em>tropeça.</em></h1>
+        <Display>Onde você <em>tropeça.</em></Display>
         <p className="gm-sub">
           Os termos que você mais errou nas sessões recentes, do mais frequente ao mais raro. Pratique cada um até sair da lista.
         </p>
@@ -121,6 +123,34 @@ export default async function ProblemWordsPage() {
           <a href="#termos" className="gm-link">Ver termos</a>
         </div>
       </header>
+
+      {topProblemWords.length > 0 ? (
+        <section className="k-scene k-scene--split" data-tone="peach" data-own-motion aria-labelledby="tough-title">
+          <div>
+            <h2 id="tough-title" className="k-scene-title">As que mais escapam</h2>
+            <p className="k-scene-note">Lembre o que significa antes de virar o cartão.</p>
+          </div>
+          <SwipeDeck
+            label="Frases que você mais errou"
+            nextLabel={topProblemWords.length > 1 ? 'Próxima' : undefined}
+            cards={topProblemWords.slice(0, 5).map((word) => ({
+              id: word.id,
+              front: <>
+                <span className="k-card-top">
+                  <span className="k-card-tag" data-tone="peach">{word.count} {word.count === 1 ? 'erro' : 'erros'}</span>
+                  <span className="k-card-slips" aria-hidden="true">{Array.from({ length: Math.min(6, word.count) }, (_, index) => <i key={index} />)}</span>
+                </span>
+                <p className="k-card-title" lang="en">{word.en}</p>
+              </>,
+              back: <>
+                <p className="k-card-title k-card-title--top">{word.pt}</p>
+                <p className="k-card-copy" lang="en">{word.en}</p>
+                <span className="k-card-foot"><Link href={`/review?source=problem&cards=${word.id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill g-pill--small" aria-label={`Praticar: ${word.en}`}>Praticar<ArrowRight size={16} aria-hidden="true" /></Link></span>
+              </>,
+            }))}
+          />
+        </section>
+      ) : null}
 
       <dl className="gm-stats gm-stats--four" aria-label="Resumo das dificuldades">
         <div><dt>Em foco</dt><dd>{topProblemWords.length}</dd></div>
