@@ -1,3 +1,4 @@
+import { samePhrase, saysTheSameInPortuguese } from '@/features/cards/lib/meaning/sameMeaning'
 import { shuffleArrayDeterministic } from '../../../lib/utils'
 import type { Card } from '../../../types/database.types'
 
@@ -217,12 +218,16 @@ function uniqueCandidates(candidates: DistractorCandidate[]) {
 }
 
 /** Use at most one limited semantic swap, then existing deck phrases. Never pad a short deck. */
-function pickDistractors(candidates: DistractorCandidate[], count: number) {
+function pickDistractors(candidates: DistractorCandidate[], count: number, isAlsoRight: (text: string) => boolean) {
   const byScore = (left: DistractorCandidate, right: DistractorCandidate) => right.score - left.score
   const micro = candidates.filter((candidate) => candidate.kind === 'micro' && candidate.score >= MICRO_TRAP_SCORE).sort(byScore)
   const deck = candidates.filter((candidate) => candidate.kind === 'deck').sort(byScore)
-  const ordered = uniqueCandidates([...micro.slice(0, 1), ...deck])
-  return ordered.slice(0, count)
+  const picked: DistractorCandidate[] = []
+  for (const candidate of uniqueCandidates([...micro.slice(0, 1), ...deck])) {
+    if (picked.length >= count) break
+    if (!isAlsoRight(candidate.text)) picked.push(candidate)
+  }
+  return picked
 }
 
 export function buildMultipleChoiceOptions(
@@ -236,7 +241,9 @@ export function buildMultipleChoiceOptions(
     normalizeOption(correctTranslation),
     ...(card.accepted_translations || []).map(normalizeOption),
   ])
-  const otherCards = allCards.filter((item) => item.id !== card.id)
+  const english = getEnglishPhrase(card)
+  // A mesma frase em inglês com outra tradução também estaria certa.
+  const otherCards = allCards.filter((item) => item.id !== card.id && !samePhrase(getEnglishPhrase(item), english))
   const candidates: DistractorCandidate[] = []
 
   for (const otherCard of otherCards) {
@@ -253,7 +260,7 @@ export function buildMultipleChoiceOptions(
     ...buildMicroDistractors(correctTranslation, blockedOptions)
   )
 
-  const wrongOptions = pickDistractors(uniqueCandidates(candidates), wrongOptionsCount).map((candidate) => candidate.text)
+  const wrongOptions = pickDistractors(uniqueCandidates(candidates), wrongOptionsCount, (text) => saysTheSameInPortuguese(text, correctTranslation, english)).map((candidate) => candidate.text)
 
   return shuffleArrayDeterministic([correctTranslation, ...wrongOptions], card.id)
 }

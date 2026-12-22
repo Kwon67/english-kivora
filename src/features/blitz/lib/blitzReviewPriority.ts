@@ -1,4 +1,5 @@
-import { editDistance, matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
+import { editDistance } from '@/features/cards/lib/meaning/editDistance'
+import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
 import { evaluateSpeakingAnswer } from '@/features/game/lib/speakingListening'
 import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
 

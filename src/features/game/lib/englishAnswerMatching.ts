@@ -1,3 +1,4 @@
+import { editDistance } from '@/features/cards/lib/meaning/editDistance'
 import { normalizeSpeechPhrase, scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
 
 /**
@@ -32,23 +33,6 @@ const NO_TYPO_WORDS = new Set([
   'in', 'on', 'at', 'to', 'of', 'for', 'from', 'by', 'with', 'up', 'down', 'out', 'off',
 ])
 
-/** Damerau/OSA: transposição de duas letras é UM erro de teclado. */
-export function editDistance(a: string, b: string): number {
-  const d: number[][] = Array.from({ length: a.length + 1 }, () => Array<number>(b.length + 1).fill(0))
-  for (let i = 0; i <= a.length; i++) d[i][0] = i
-  for (let j = 0; j <= b.length; j++) d[0][j] = j
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
-      }
-    }
-  }
-  return d[a.length][b.length]
-}
-
 function maxTypoDistance(word: string): number {
   // A changed digit is a different quantity/date, never a spelling approximation.
   if (/\d/.test(word)) return 0
@@ -58,13 +42,15 @@ function maxTypoDistance(word: string): number {
   return 2
 }
 
-function isTypoOf(typed: string, expected: string): boolean {
+/** Uma palavra que existe não é erro de digitação de outra: "hired" não é "tired" escrito errado. */
+function isTypoOf(typed: string, expected: string, realWords: Set<string> | null): boolean {
+  if (realWords?.has(typed)) return false
   const allowed = Math.min(maxTypoDistance(typed), maxTypoDistance(expected))
   if (allowed === 0) return false
   return editDistance(typed, expected) <= allowed
 }
 
-export function matchEnglishAnswer(input: string, expectedPhrase: string): EnglishAnswerMatchKind {
+export function matchEnglishAnswer(input: string, expectedPhrase: string, realWords: Set<string> | null = null): EnglishAnswerMatchKind {
   const normalizedInput = normalizeSpeechPhrase(input)
   const normalizedExpected = normalizeSpeechPhrase(expectedPhrase)
   if (!normalizedInput || !normalizedExpected) return 'wrong'
@@ -85,7 +71,7 @@ export function matchEnglishAnswer(input: string, expectedPhrase: string): Engli
   if (contentMissing || contentExtra || articleSlips > MAX_ARTICLE_SLIPS) return 'wrong'
 
   const allSubstitutionsAreTypos = result.substitutedWords.every(
-    (pair) => isArticleSwap(pair) || isTypoOf(pair.transcript, pair.expected)
+    (pair) => isArticleSwap(pair) || isTypoOf(pair.transcript, pair.expected, realWords)
   )
   if (!allSubstitutionsAreTypos) return 'wrong'
 
