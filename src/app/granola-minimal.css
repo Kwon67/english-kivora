@@ -746,10 +746,6 @@
 .premium-theme .gm-levels .gm-meter { margin-top: 16px; }
 .premium-theme .gm-charts > article > :last-child { margin-top: 18px; }
 .premium-theme .gm-history details > summary { cursor: pointer; }
-.premium-theme .gm-skill-bars > li { padding-bottom: 4px; }
-.premium-theme .gm-skill-bars strong { font: 400 1.125rem/1 var(--g-serif); }
-.premium-theme .gm-skill-track { height: 2px; border-radius: 2px; background: var(--g-line); }
-.premium-theme .gm-skill-fill { border-radius: 2px; background: var(--g-ink); transform-origin: left center; }
 
 .premium-theme .gm-portfolio > * + * { margin-top: 16px; }
 .premium-theme .gm-portfolio-levels { border-top: 1px solid var(--g-line); }
