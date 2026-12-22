@@ -52,7 +52,7 @@ function tables(state: string) {
   if (state === 'vazio') return { ...base, card_reviews: [], game_sessions: [], study_review_events: [], blitz_runs: [], packs, cards: cards.filter(c => c.packs.is_public), assignments: assignments.map(a => ({ ...a, status: 'completed', assigned_date: day(-3) })) }
   if (state === 'bruce' || state === 'feito') {
     const pk = { ...packs[0], name: 'Seu inglês · Cumprimentos e cortesia', description: 'Entender e usar frases curtas para necessidades imediatas.' }
-    const rv = reviews.slice(0, 7).map((r, i) => ({ ...r, review_date: new Date().toISOString(), next_review_date: iso(2 + i), first_reviewed_at: iso(-4) }))
+    const rv = reviews.slice(0, 7).map((r, i) => ({ ...r, review_date: new Date().toISOString(), next_review_date: iso(2 + i), first_reviewed_at: i < 6 ? new Date().toISOString() : iso(-4) }))
     const as = [{ ...assignments[4], pack_id: pk.id, packs: pk }, assignments[5]].map(a => ({ ...a, status: state === 'feito' ? 'completed' : 'pending' }))
     return { ...base, card_reviews: rv, assignments: [...assignments.slice(0, 4), ...as], user_streaks: [{ ...base.user_streaks[0], current_streak: state === 'feito' ? 6 : 1, longest_streak: state === 'feito' ? 6 : 1 }], study_review_events: state === 'feito' ? events : events.filter((_, i) => i < 7).map((e, i) => ({ ...e, reviewed_at: new Date(Date.now() - i * 1000).toISOString() })), game_sessions: state === 'feito' ? sessions : [] }
   }
