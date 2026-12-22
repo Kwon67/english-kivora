@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   ArrowRight,
   BookOpen,
   Brain,
-  CheckCircle2,
+  ChevronDown,
   MessageCircle,
   Play,
   Target,
@@ -106,11 +106,11 @@ export default function TodaysStudyButton({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="tsp flex max-w-[min(44rem,calc(100%-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(44rem,calc(100%-2rem))]"
+        className="tsp flex max-w-[min(38rem,calc(100%-20px))] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(38rem,calc(100%-2rem))]"
       >
         <header className="tsp-head">
           <DialogTitle className="tsp-heading">
-            Seu estudo <em>de hoje</em>
+            Seu estudo <em>de hoje.</em>
           </DialogTitle>
           <DialogClose className="tsp-close" aria-label="Fechar plano de estudo">
             <X className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.75} />
@@ -118,13 +118,9 @@ export default function TodaysStudyButton({
         </header>
         <div className="tsp-scroll">
           <div className="tsp-body">
-            <section className="tsp-card tsp-card--lead">
-              <div className="tsp-row">
-                <span className="tsp-icon">
-                  <ActionIcon href={primaryAction.href} className="h-5 w-5" strokeWidth={1.5} />
-                </span>
-                <span className="tsp-sticker">Prioridade agora</span>
-              </div>
+            <section className="tsp-lead">
+              <ActionIcon href={primaryAction.href} className="tsp-lead-icon" strokeWidth={1} />
+              <p className="tsp-sticker">Prioridade agora</p>
               <h3 className="tsp-title">{primaryAction.title}</h3>
               <p className="tsp-text">{primaryAction.description}</p>
               <Link
@@ -141,44 +137,29 @@ export default function TodaysStudyButton({
               </Link>
             </section>
 
-            <section className="tsp-pair">
-              <div className="tsp-card">
-                <div className="tsp-row">
-                  <span className="tsp-icon tsp-icon--small">
-                    <ActionIcon
-                      href={plan.primaryAction.href}
-                      id={plan.primaryAction.id}
-                      className="h-4 w-4"
-                      strokeWidth={1.5}
-                    />
-                  </span>
-                  <span className="tsp-sticker">{getLearningFocusLabel(plan.stage)}</span>
-                </div>
-                <h3 className="tsp-title tsp-title--small">{plan.headline}</h3>
-                <p className="tsp-text">{plan.summary}</p>
-                <div className="tsp-tags">
-                  {plan.focusAreas.map((area) => (
-                    <span key={area}>{area}</span>
-                  ))}
-                </div>
-              </div>
+            <section className="tsp-card">
+              <p className="tsp-label">{getLearningFocusLabel(plan.stage)}</p>
+              <h3 className="tsp-title">{plan.headline}</h3>
+              <p className="tsp-text">{plan.summary}</p>
+              <ul className="tsp-tags" aria-label="Foco de hoje">
+                {plan.focusAreas.map((area) => (
+                  <li key={area}>{area}</li>
+                ))}
+              </ul>
+            </section>
 
-              <div className="tsp-card">
-                <p className="tsp-label">Faça nesta ordem</p>
-                <ol className="tsp-steps">
-                  {plan.studySteps.map((step, index) => (
-                    <li key={step}>
-                      <span className="tsp-num">{index + 1}</span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+            <section className="tsp-card">
+              <h3 className="tsp-title">Faça nesta <em>ordem.</em></h3>
+              <ol className="tsp-steps">
+                {plan.studySteps.map((step, index) => (
+                  <li key={step} style={{ '--i': index } as CSSProperties}>{step}</li>
+                ))}
+              </ol>
             </section>
 
             {plan.resources.length > 0 ? (
               <section className="tsp-card">
-                <p className="tsp-label">Conteúdo recomendado</p>
+                <h3 className="tsp-title">Conteúdo <em>recomendado.</em></h3>
                 <div className="tsp-resources">
                   {plan.resources.map((resource) => (
                     <LearningResourceLink
@@ -188,32 +169,29 @@ export default function TodaysStudyButton({
                       level={plan.level}
                       className="tsp-resource"
                     >
-                      <span className="tsp-icon tsp-icon--small">
-                        <ResourceIcon resource={resource} className="h-4 w-4" strokeWidth={1.5} />
-                      </span>
+                      <ResourceIcon resource={resource} className="tsp-resource-icon" strokeWidth={1.5} />
                       <span className="min-w-0 flex-1">
                         <span className="tsp-resource-title">{resource.title}</span>
                         <span className="tsp-resource-text">{resource.description}</span>
                       </span>
-                      <ArrowRight className="tsp-resource-arrow h-4 w-4 shrink-0" />
+                      <ArrowRight className="tsp-resource-arrow" strokeWidth={1.5} aria-hidden="true" />
                     </LearningResourceLink>
                   ))}
                 </div>
               </section>
             ) : null}
 
-            <section className="tsp-why">
-              <p className="tsp-why-title">
-                <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <details className="tsp-why">
+              <summary>
                 Por que essa sugestão?
-              </p>
-              <div className="tsp-tags">
-                {/* Signals are full sentences and wrap on mobile. */}
+                <ChevronDown size={18} strokeWidth={1.6} aria-hidden="true" />
+              </summary>
+              <ul>
                 {plan.signals.map((signal) => (
-                  <span key={signal}>{signal}</span>
+                  <li key={signal}>{signal}</li>
                 ))}
-              </div>
-            </section>
+              </ul>
+            </details>
 
             {/* The footer link repeats the priority CTA whenever the plan resolves to the
                     same place, which is the common case — then "Fechar" is all that is left to do. */}
