@@ -62,10 +62,12 @@
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-status { color: var(--g-ink); font: 400 1.5rem/1.2 var(--g-serif); letter-spacing: -.02em; text-align: center; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice:is([data-speech='ask'], [data-speech='opening'], [data-speech='checking']) .speech-status { color: var(--g-muted); }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-recovery { display: grid; justify-items: center; gap: 8px; max-width: 36ch; color: #8b3a24; font: 400 1rem/1.5 var(--g-sans); text-align: center; text-wrap: pretty; }
+.premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-hint { max-width: 34ch; color: var(--g-ink-2); font: 400 1rem/1.5 var(--g-sans); text-align: center; text-wrap: pretty; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { display: grid; align-content: start; gap: 18px; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-note { color: var(--g-ink-2); font: 400 1.0625rem/1.6 var(--g-sans); text-wrap: pretty; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-actions { display: grid; justify-items: center; gap: 10px; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-actions .g-pill { width: 100%; min-height: 54px; font-size: 1rem; }
+.premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-recovery > div { display: flex; flex-wrap: wrap; justify-content: center; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-recovery .gm-link { min-height: 44px; margin: 0; padding-inline: 12px; }
 /* Answered: "Não posso falar agora" no longer means anything. */
 .premium-theme :is(.gm-exercises, .blitz-round) .speech:is([data-speech='right'], [data-speech='wrong']) + .gm-actions { display: none; }

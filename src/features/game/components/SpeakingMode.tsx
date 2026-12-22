@@ -5,7 +5,9 @@ import { ArrowRight, Mic } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import { AnswerActions, AnswerFrame, isLongPhrase, PhrasePanel } from '@/features/game/components/AnswerPanel'
+import SpeechDiagnostics from '@/features/game/components/SpeechDiagnostics'
 import { useSpeechListener } from '@/features/game/hooks/useSpeechListener'
+import { whenMicrophoneCloses } from '@/features/game/lib/openRecognizer'
 import { isBlockingProblem, type SpeechProblem } from '@/features/game/lib/speechListener'
 import { judgeSpoken, markPhrase, spellLikePhrase, type SpokenResult } from '@/features/game/lib/spokenForm'
 import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
@@ -27,9 +29,11 @@ interface SpeakingModeProps {
     details?: SpeakingWrongDetails
   ) => void
   onRetry?: () => void
+  /** Segue para a próxima frase sem contar acerto nem erro: quem não foi ouvido não errou. */
+  onSkip?: () => void
   /**
    * Disparado UMA vez quando este aparelho não consegue ouvir (sem API, microfone negado ou
-   * ausente). Quem renderiza decide o que fazer — o padrão é trocar para escuta
+   * ausente) ou quando a pessoa prefere digitar. Quem renderiza decide o que fazer — o padrão é trocar para escuta
    * (ver `speechSupport.ts`); sem isto o único caminho era "Pular", que contava como erro.
    */
   onSpeechUnavailable?: (reason: SpeechUnavailableReason) => void
@@ -41,6 +45,7 @@ type Problem = SpeechProblem | 'unsupported'
 function problemText(problem: Problem) {
   switch (problem) {
     case 'silent': return 'Não ouvi nada. Toque no microfone e espere aparecer “Pode falar”.'
+    case 'stuck': return 'O microfone abriu, mas o som não chegou. Feche o navegador por completo e abra de novo, ou siga digitando.'
     case 'blocked': return 'O microfone está bloqueado. Libere o microfone deste site nos ajustes do navegador.'
     case 'no-mic': return 'Não encontrei um microfone neste aparelho.'
     case 'unsupported': return 'Este navegador não reconhece voz. Abra o Kivora no Safari, Chrome ou Edge.'
@@ -67,7 +72,7 @@ function resultCopy({ verdict, marks }: SpokenResult, misses: number) {
   }
 }
 
-export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpeechUnavailable, variant = 'practice' }: SpeakingModeProps) {
+export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSkip, onSpeechUnavailable, variant = 'practice' }: SpeakingModeProps) {
   const isBlitzVariant = variant === 'blitz'
   const englishPhrase = card.english_phrase || card.en || ''
   const [result, setResult] = useState<SpokenResult | null>(null)
@@ -81,8 +86,11 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   /** Repetir a frase é treino: cada card conta no máximo um erro e um acerto, e o acerto não se perde depois. */
   const missed = useRef(false)
   const passed = useRef(false)
+  /** A próxima frase toca sozinha, e tocar por cima de uma escuta que ainda fecha trava o microfone do iPhone. */
+  const [leaving, setLeaving] = useState(false)
+  const moveOn = (next: () => void) => { setLeaving(true); whenMicrophoneCloses(next) }
 
-  const { phase, heard, start, stop } = useSpeechListener({
+  const { phase, heard, quiet, start, stop } = useSpeechListener({
     expectedPhrase: englishPhrase,
     fast: isBlitzVariant,
     onDone(text) {
@@ -90,9 +98,9 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
       // No Blitz a partida é cronometrada: o veredito já leva pra próxima.
       if (isBlitzVariant) {
         const latencyMs = Math.max(0, Date.now() - spokeAt.current)
-        if (next.accepted) { onCorrect(latencyMs, 'move'); return }
+        if (next.accepted) { moveOn(() => onCorrect(latencyMs, 'move')); return }
         const { missingWords, extraWords } = scoreSpeechTranscript(englishPhrase, next.heard)
-        onWrong(latencyMs, 'move', { transcript: text, missingWords, extraWords })
+        moveOn(() => onWrong(latencyMs, 'move', { transcript: text, missingWords, extraWords }))
         return
       }
 
@@ -139,13 +147,17 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   )
   const copy = result ? resultCopy(result, misses) : null
   const status = phase === 'opening' ? 'Abrindo o microfone'
-    : phase === 'checking' ? 'Conferindo'
-      : phase === 'listening' ? (heard ? 'Estou ouvindo' : 'Pode falar')
+    : phase === 'checking' || leaving ? 'Conferindo'
+      : phase === 'listening' ? (heard ? 'Estou ouvindo' : quiet ? 'Ainda não ouvi nada' : 'Pode falar')
         : 'Toque e fale quando quiser'
   const finish = () => {
     const latencyMs = Date.now() - openedAt
-    if (passed.current) onCorrect(latencyMs, 'move')
-    else onWrong(latencyMs, 'move')
+    moveOn(() => { if (passed.current) onCorrect(latencyMs, 'move'); else onWrong(latencyMs, 'move') })
+  }
+  const skip = () => { if (passed.current || missed.current) finish(); else moveOn(() => onSkip?.()) }
+  const typeInstead = () => {
+    unavailableSent.current = true
+    onSpeechUnavailable?.(problem === 'stuck' ? 'stuck' : 'chosen')
   }
   const again = () => { onRetry?.(); speak() }
 
@@ -171,10 +183,10 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
 
       {result && copy ? (
         <AnswerActions note={copy.note}>
-          <button type="button" className="g-pill" onClick={result.accepted ? finish : again}>
+          <button type="button" className="g-pill" disabled={leaving} onClick={result.accepted ? finish : again}>
             {result.accepted ? <>Continuar <ArrowRight size={18} aria-hidden="true" /></> : <><Mic size={18} aria-hidden="true" /> Falar de novo</>}
           </button>
-          <button type="button" className="g-pill g-pill--ghost" onClick={result.accepted ? again : finish}>{result.accepted ? 'Falar de novo' : 'Seguir assim mesmo'}</button>
+          <button type="button" className="g-pill g-pill--ghost" disabled={leaving} onClick={result.accepted ? again : finish}>{result.accepted ? 'Falar de novo' : 'Seguir assim mesmo'}</button>
         </AnswerActions>
       ) : (
         <div className="speech-record">
@@ -182,24 +194,29 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
             <button
               type="button"
               onClick={listening ? stop : speak}
-              aria-label={listening ? 'Terminar de falar' : 'Falar a frase'}
+              aria-label={quiet ? 'Tentar ouvir de novo' : listening ? 'Terminar de falar' : 'Falar a frase'}
               data-state={view === 'ask' ? 'idle' : view}
-              disabled={unusable || phase === 'checking'}
+              disabled={unusable || leaving || phase === 'checking'}
               className="speech-mic"
             >
               {phase === 'checking' ? <span className="speech-dots" aria-hidden="true"><i /><i /><i /></span> : <Mic size={36} strokeWidth={1.6} aria-hidden="true" />}
             </button>
           </div>
-          <p key={status} className="speech-status" role="status">{status}</p>
+          {problem && !busy ? null : <p key={status} className="speech-status" role="status">{status}</p>}
+          {quiet && !heard ? <p className="speech-hint">Se você já falou, toque no microfone e fale outra vez.</p> : null}
           {problem && !busy ? (
             <div className="speech-recovery">
               <p role="alert">{problemText(problem)}</p>
-              {/* Saída obrigatória: sem voz não há resposta, e a pessoa ficava presa neste card. */}
-              <button type="button" className="gm-link" onClick={() => onWrong(Date.now() - openedAt, 'move')}>Pular esta frase</button>
+              {/* Saída obrigatória, e nenhuma das duas conta erro: quem não foi ouvido não errou. */}
+              <div>
+                {onSpeechUnavailable ? <button type="button" className="gm-link" disabled={leaving} onClick={typeInstead}>Digitar esta frase</button> : null}
+                {onSkip ? <button type="button" className="gm-link" disabled={leaving} onClick={skip}>Pular</button> : null}
+              </div>
             </div>
           ) : null}
         </div>
       )}
+      <SpeechDiagnostics />
     </AnswerFrame>
   )
 }

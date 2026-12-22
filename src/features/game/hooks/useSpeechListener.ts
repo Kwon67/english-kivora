@@ -1,10 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createSpeechListener, type Recognizer, type SpeechListener, type SpeechPhase, type SpeechProblem } from '@/features/game/lib/speechListener'
+import { openRecognizer } from '@/features/game/lib/openRecognizer'
+import { createSpeechListener, type SpeechListener, type SpeechPhase, type SpeechProblem } from '@/features/game/lib/speechListener'
 import { releasePrewarmedMicrophone, requestMicrophoneAccess } from '@/lib/microphone'
-
-type SpeechWindow = Window & { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer }
 
 type Options = {
   expectedPhrase: string
@@ -17,24 +16,26 @@ type Options = {
 export function useSpeechListener({ expectedPhrase, fast = false, onDone, onProblem }: Options) {
   const [phase, setPhase] = useState<SpeechPhase>('idle')
   const [heard, setHeard] = useState('')
+  /** Microfone aberto há um tempo sem ouvir nada. */
+  const [quiet, setQuiet] = useState(false)
   const listener = useRef<SpeechListener | null>(null)
   const handlers = useRef({ onDone, onProblem })
   useEffect(() => { handlers.current = { onDone, onProblem } })
 
   useEffect(() => {
-    const { SpeechRecognition, webkitSpeechRecognition } = window as SpeechWindow
-    const Recognition = SpeechRecognition ?? webkitSpeechRecognition
-    if (!Recognition) {
+    const device = openRecognizer()
+    if (!device) {
       const timer = setTimeout(() => handlers.current.onProblem('unsupported'), 0)
       return () => clearTimeout(timer)
     }
 
     const current = createSpeechListener({
-      recognizer: new Recognition(),
+      ...device,
       expectedPhrase,
       fast,
-      onPhase: setPhase,
-      onHeard: setHeard,
+      onPhase: (next) => { setPhase(next); setQuiet(false) },
+      onHeard: (text) => { setHeard(text); setQuiet(false) },
+      onQuiet: () => setQuiet(true),
       onDone: (text) => handlers.current.onDone(text),
       onProblem: (problem) => handlers.current.onProblem(problem),
       askForMicrophone: requestMicrophoneAccess,
@@ -57,5 +58,5 @@ export function useSpeechListener({ expectedPhrase, fast = false, onDone, onProb
   }, [])
   const stop = useCallback(() => listener.current?.stop(), [])
 
-  return { phase, heard, start, stop }
+  return { phase, heard, quiet, start, stop }
 }
