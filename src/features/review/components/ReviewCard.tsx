@@ -181,7 +181,7 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
         <div ref={answerBox} className="rv-answer" data-size={phraseSize(portuguese)}>
           <p className="rv-wait" aria-hidden={revealed || undefined}>{firstSight ? 'É a primeira vez que você vê esta frase. Ouça e tente adivinhar.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
           <span className="rv-sheet" aria-hidden="true" />
-          <p className="rv-words" lang="pt-BR" aria-hidden="true">{pieces.map((piece, index) => piece.trim() ? <span key={index} style={{ '--w': index / Math.max(1, pieces.length - 1) } as CSSProperties}>{piece}</span> : piece)}</p>
+          <p className="rv-words" lang="pt-BR" aria-hidden="true">{pieces.map((piece, index) => piece.trim() ? <span key={index} style={{ '--w': index * Math.min(.15, 1 / Math.max(1, pieces.length - 1)) } as CSSProperties}>{piece}</span> : piece)}</p>
           <p className="sr-only" lang="pt-BR" aria-live="polite">{revealed ? portuguese : ''}</p>
         </div>
       </div>}
