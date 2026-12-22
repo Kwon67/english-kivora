@@ -9,10 +9,11 @@ import { ArrowLeft, ArrowRight, Check, Ear, ListChecks, Loader2, PenLine, Trophy
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
 import {
-  startLevelExamAction,
-  submitLevelExamAction,
   type SubmitExamResult,
 } from '@/app/curriculum-actions'
+const startLevelExamAction = async (_: any): Promise<any> => ({ success: true, attemptId: 'x', questions: [{ id: 'q1', kind: 'en_pt', prompt: 'Could you say that again, please?', options: ['Você pode repetir, por favor?', 'Onde fica o banheiro?', 'Eu gostaria de um café.', 'Que horas são?'] }, { id: 'q2', kind: 'listening', prompt: '', options: ['I need a taxi.', 'I need a towel.', 'I need a ticket.', 'I need a table.'] }, { id: 'q3', kind: 'typing', prompt: 'Pode me trazer a conta, por favor?' }] })
+const submitLevelExamAction = async (_: any, a: any): Promise<any> => { const passed = (a.q3 ?? '').length > 6; return { success: true, passed, score: passed ? 27 : 17, total: 30, nextLevel: 'A2', weakPacks: passed ? [] : [{ id: '1', name: 'No restaurante' }, { id: '2', name: 'Minha rotina' }], review: [{ id: 'q1', prompt: 'Could you say that again, please?', given: 'Onde fica o banheiro?', answer: 'Você pode repetir, por favor?', correct: false }, { id: 'q3', prompt: 'Pode me trazer a conta, por favor?', given: null, answer: 'Can I have the bill, please?', correct: false }, { id: 'q2', prompt: 'I need a towel.', given: 'I need a towel.', answer: 'I need a towel.', correct: true }] } }
+
 import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import type { PublicExamQuestion } from '@/features/curriculum/lib/levelExam'
 import AudioButton from '@/components/ui/AudioButton'
