@@ -47,24 +47,27 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
       const compact = Boolean(conditions.compact)
       const q = gsap.utils.selector(element)
       const intro = gsap.timeline({ defaults: { ease: 'expo.out', duration: 0.9 } })
+      // The page can be on screen before its script (home.css shows it after a moment). What was seen already stays put.
+      const shown = [...q('.kh-hero > .gm-display')].some(title => getComputedStyle(title).opacity === '1')
 
       const [eyebrow] = q('.kh-hero > .gm-eyebrow')
       const [title] = q('.kh-hero > .gm-display')
       const [summary] = q('.kh-hero > .kh-summary')
       const [mate] = q('.kh-hero > .kh-mate')
-      if (eyebrow) intro.from(eyebrow, { y: 12, opacity: 0, duration: 0.6 }, 0)
-      if (title) {
+      if (eyebrow && !shown) intro.from(eyebrow, { y: 12, opacity: 0, duration: 0.6 }, 0)
+      if (title && !shown) {
         const split = SplitText.create(title, { type: 'words', mask: 'words' })
         intro.set(title, { opacity: 1 }, 0)
           .from(split.words, { yPercent: 110, duration: 1, stagger: 0.07, onComplete: () => split.revert() }, 0.05)
       }
-      if (summary) intro.from(summary, { y: 14, opacity: 0, duration: 0.8 }, 0.35)
+      if (summary && !shown) intro.from(summary, { y: 14, opacity: 0, duration: 0.8 }, 0.35)
 
       // The character's frame lands; the character comes up inside it by itself (HomeCompanion).
-      if (mate) intro.from(mate, { scale: 0.7, opacity: 0, transformOrigin: '70% 100%', duration: 0.9, ease: 'back.out(1.5)', clearProps: 'transform,opacity' }, 0.12)
+      if (mate && !shown) intro.from(mate, { scale: 0.7, opacity: 0, transformOrigin: '70% 100%', duration: 0.9, ease: 'back.out(1.5)', clearProps: 'transform,opacity' }, 0.12)
 
       // Everything below the fold waits for the scroll. Blocks already on screen play right after the intro.
       q('[data-kh-block]').forEach((block, index) => {
+        if (shown && block.getBoundingClientRect().top < innerHeight) return
         const reveal = gsap.timeline({
           defaults: { ease: 'expo.out' },
           scrollTrigger: { trigger: block, start: 'top 92%', once: true },
