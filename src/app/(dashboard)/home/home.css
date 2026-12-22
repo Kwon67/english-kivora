@@ -156,7 +156,7 @@
     & .kh-hero--mate { margin-top: -30px; }
     & .kh-hero--mate > :is(.kh-summary, .gm-sub) { margin-top: 12px; line-height: 1.45; }
     & .kh-hero--mate + .kd { margin-top: -12px; }
-    & .kd .kd-ground { padding-top: 0; }
+    & .kd .kd-ground { padding-top: 3px; }
     & .kd .k-next-copy { display: none; }
     & .kd .k-next-title { margin-top: 12px; }
     & .kd .gm-actions { margin-top: 18px; }

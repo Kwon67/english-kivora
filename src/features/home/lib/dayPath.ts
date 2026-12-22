@@ -159,9 +159,9 @@ export function trailShape(size: DaySize): string {
   return `${smooth(sides.map(side => side[0]))}L${smooth(sides.map(side => side[1]).reverse()).slice(1)}Z`
 }
 
-/** A hill as one flat shape. It runs past both sides of the drawing, so wide screens never see where it ends. */
-export function hillShape(top: (x: number, size: DaySize) => number, size: DaySize): string {
+/** A hill as one flat shape. It runs past both sides of the drawing, so wide screens never see where it ends. `base` is where it stops below. */
+export function hillShape(top: (x: number, size: DaySize) => number, size: DaySize, base = size.height): string {
   const from = round(-size.width * size.reach)
   const to = size.width * (1 + size.reach)
-  return `${smooth(spread(from, to, Math.ceil(12 * (1 + 2 * size.reach))).map(x => ({ x, y: top(x, size) })))}V${size.height}H${from}Z`
+  return `${smooth(spread(from, to, Math.ceil(12 * (1 + 2 * size.reach))).map(x => ({ x, y: top(x, size) })))}V${base}H${from}Z`
 }
