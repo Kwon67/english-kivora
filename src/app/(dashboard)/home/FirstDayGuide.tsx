@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Brain, Check, PenLine, type LucideIcon } from 'lucide-react'
@@ -36,7 +37,7 @@ export default function FirstDayGuide({ plan, firstName, companion }: FirstDayGu
   return <>
     <header className="kh-hero--mate" data-testid="first-day-guide">
       <p className="gm-eyebrow">Dia 1 · {doneCount} de {steps.length} passos</p>
-      <h1 className="gm-display">{displayName ? <>{displayName}, seus primeiros <em>{totalMinutes} minutos.</em></> : <>Seus primeiros <em>{totalMinutes} minutos.</em></>}</h1>
+      <Display>{displayName ? <>{displayName}, seus primeiros <em>{totalMinutes} minutos.</em></> : <>Seus primeiros <em>{totalMinutes} minutos.</em></>}</Display>
       <p className="gm-sub">Três passos curtos, um de cada vez. No fim do terceiro você já sentiu o método funcionando, e não precisa decidir mais nada hoje.</p>
       {nextStep && <div className="gm-actions">
         <Link href={nextStep.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill" data-testid="first-day-cta">{nextStep.cta}<ArrowRight size={18} aria-hidden="true" /></Link>
