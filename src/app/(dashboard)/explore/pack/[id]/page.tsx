@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { createClient } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
@@ -8,6 +9,7 @@ import { isPackInRoutine } from '@/features/study/lib/routineAssignments'
 import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate, getPackLockReason } from '@/features/learning/lib/levelGate'
 import { getAppDateString } from '@/lib/timezone'
+import SwipeDeck from '@/components/scenes/SwipeDeck'
 
 export default async function PackDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -51,7 +53,7 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
       <Link href="/explore" className="gm-back"><ArrowLeft size={16} aria-hidden="true" />Explorar</Link>
       <header>
         <p className="gm-eyebrow">{pack.level || 'Básico'} · {folderLabel}</p>
-        <h1 className="gm-display gm-display--md">{pack.name}</h1>
+        <Display className="gm-display--md">{pack.name}</Display>
         {pack.description && <p className="gm-sub">{pack.description}</p>}
         <p className="gm-pack-status" data-state={lockReason ? 'locked' : isSubscribed ? 'current' : 'open'}><StatusIcon size={15} aria-hidden="true" />{status}</p>
         <p className="gm-note">{lockReason ?? (isSubscribed
@@ -63,6 +65,31 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
           </div>
         )}
       </header>
+
+      {!sampleError && cards?.length ? (
+        <section className="k-scene k-scene--split" data-tone="sand" data-own-motion aria-labelledby="pack-try-title">
+          <div>
+            <h2 id="pack-try-title" className="k-scene-title">Experimente antes</h2>
+            <p className="k-scene-note">Leia, tente lembrar em português e vire o cartão.</p>
+          </div>
+          <SwipeDeck
+            label={`Frases de ${pack.name}`}
+            nextLabel="Outra frase"
+            cards={cards.map((card, index) => ({
+              id: String(index),
+              front: <>
+                <span className="k-card-top"><span className="k-card-tag">EN</span></span>
+                <p className="k-card-title" lang="en">{card.english_phrase}</p>
+              </>,
+              back: <>
+                <span className="k-card-top"><span className="k-card-tag">PT</span></span>
+                <p className="k-card-title">{card.portuguese_translation}</p>
+                <p className="k-card-copy" lang="en">{card.english_phrase}</p>
+              </>,
+            }))}
+          />
+        </section>
+      ) : null}
 
       <section aria-labelledby="pack-sample-title">
         <div className="gm-section-head"><h2 id="pack-sample-title">Amostra do conteúdo</h2>{cards?.length ? <span className="gm-head-meta">{cards.length} frases</span> : null}</div>

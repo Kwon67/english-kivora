@@ -1,5 +1,6 @@
 'use client'
 
+import './deck.css'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { RotateCw, Shuffle } from 'lucide-react'
 

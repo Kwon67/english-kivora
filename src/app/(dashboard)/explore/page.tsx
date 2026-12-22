@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
@@ -9,6 +10,10 @@ import { getNextLearnerLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate } from '@/features/learning/lib/levelGate'
 import { getRoutinePackIds } from '@/features/study/lib/routineAssignments'
 import { getAppDateString } from '@/lib/timezone'
+import SwipeDeck from '@/components/scenes/SwipeDeck'
+import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
+import { getDisplayPackDescription } from '@/features/study/lib/packDescription'
+import { topicIcon } from '@/lib/topicIcon'
 import SkillTree from './SkillTree'
 
 type PackRow = {
@@ -52,6 +57,10 @@ export default async function ExplorePage() {
   const subscribedCount = typedPacks.filter((pack) => subscribedPackIds.has(pack.id)).length
   const levelCount = groupPacksByLevel(typedPacks).length
 
+  // A short hand of collections from the learner's own level that they haven't opened yet.
+  const started = new Set((assignments || []).map((assignment) => assignment.pack_id))
+  const suggestions = typedPacks.filter((pack) => normalizePackLevel(pack.level) === curriculumLevel && !started.has(pack.id)).slice(0, 5)
+
   const beginnerCount = typedPacks.filter((pack) => {
     const lvl = (pack.level || '').toUpperCase()
     return lvl.includes('A1') || lvl.includes('A2')
@@ -66,13 +75,37 @@ export default async function ExplorePage() {
     <div className="gm gm-explore" data-granola="explore">
       <header>
         <p className="gm-eyebrow">Explorar · {typedPacks.length} coleções</p>
-        <h1 className="gm-display">Encontre o próximo <em>treino certo.</em></h1>
+        <Display>Encontre o próximo <em>treino certo.</em></Display>
         <p className="gm-sub">Coleções de frases por nível e por tema. As do seu nível ficam abertas; as seguintes liberam conforme você avança.</p>
         <div className="gm-actions">
           <Link href="/home" transitionTypes={navForwardTransitionTypes} className="g-pill">Plano de hoje<ArrowRight size={18} aria-hidden="true" /></Link>
           {!catalogLoadFailed && typedPacks.length > 0 && <a href="#catalog-search" className="gm-link">Ir para busca</a>}
         </div>
       </header>
+
+      {suggestions.length > 0 && (
+        <section className="k-scene k-scene--split" data-tone="sky" data-own-motion aria-labelledby="suggestions-title">
+          <div>
+            <h2 id="suggestions-title" className="k-scene-title">Combina com o seu {curriculumLevel}</h2>
+            <p className="k-scene-note">Coleções do seu nível que você ainda não abriu.{suggestions.length > 1 ? ' Passe os cartões e escolha uma.' : ''}</p>
+          </div>
+          <SwipeDeck
+            label="Coleções sugeridas"
+            cards={suggestions.map((pack) => {
+              const Icon = topicIcon(pack.name, pack.category)
+              return {
+                id: pack.id,
+                front: <>
+                  <span className="k-card-top"><span className="k-card-tag">{curriculumLevel}</span><Icon size={24} strokeWidth={1.5} aria-hidden="true" /></span>
+                  <h3 className="k-card-title">{pack.name}</h3>
+                  <p className="k-card-copy">{getDisplayPackDescription(pack.description, pack.category ?? '')}</p>
+                  <span className="k-card-foot"><Link href={`/explore/pack/${pack.id}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill g-pill--small" aria-label={`Ver coleção: ${pack.name}`}>Ver coleção<ArrowRight size={16} aria-hidden="true" /></Link></span>
+                </>,
+              }
+            })}
+          />
+        </section>
+      )}
 
       {catalogLoadFailed ? (
         <section className="gm-empty-block" role="alert">
