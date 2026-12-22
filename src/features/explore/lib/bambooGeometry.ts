@@ -10,10 +10,6 @@ export const LABEL_X = 344
 /** How much of the bend each segment takes, from the ground up. A culm bends more where it is thin. Adds up to 1. */
 export const BEND_SHARE = [0.08, 0.12, 0.15, 0.18, 0.22, 0.25] as const
 
-/** Where the panda holds on, measured along the culm from the ground. */
-export const PANDA_REST = SEGMENT_H * 3.7
-export const PANDA_START = 78
-
 /** The culm is one straight, even taper from the ground to the last node, so no segment steps in or out. */
 const FOOT_W = 46
 const TOP_W = 28

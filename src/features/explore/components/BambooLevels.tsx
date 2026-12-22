@@ -2,13 +2,12 @@ import type { CSSProperties, ReactNode } from 'react'
 import { BAMBOO_LEVELS, type BambooProgress } from '@/features/explore/lib/bambooProgress'
 import { CULM_X, GROUND_Y, LABEL_X, SEGMENT_H, STAGE } from '@/features/explore/lib/bambooGeometry'
 import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
-import BambooPanda from './BambooPanda'
 import { Culm, LeafBlade, Ring, sprig, type Layer, type Leaf, type Sprig, type SprigPlan } from './BambooParts'
 import './bamboo.css'
 
 /**
  * O bambu do membro: um gomo por nível, do A1 (embaixo) ao C2 (em cima). Ele começa apagado e o verde sobe com as
- * frases estudadas. O Bambu, o panda do Kivora, sobe nele e se segura quando o bambu leva um tapa (BambooPlay.tsx).
+ * frases estudadas. A cada toque ele balança e solta folhas (BambooPlay.tsx).
  *
  * Os gomos são aninhados: cada um nasce no topo do anterior, com a origem no centro da sua base. Girar um pouquinho
  * cada gomo entorta o bambu inteiro numa curva, sem peça solta: folha, nó e verde andam junto com o gomo.
@@ -22,11 +21,11 @@ const SEG_DUR = 0.46
 const LEAF_STEP = 0.07
 export const FALLING_LEAVES = 22
 
-/** The sprigs climb the culm on alternate sides, one node each. The panda's node has none on its side. */
+/** The sprigs climb the culm on alternate sides, one node each. */
 const PLANS: SprigPlan[][] = [
   [{ side: -1, bend: [22, -30], to: [52, -38], leaves: [[0.62, -52, 46, 58, 3], [0.8, 34, 34, 56, 3], [1, -34, 52, 74, 2], [1, 6, 44, 84, 1]] }],
   [{ side: 1, bend: [16, -26], to: [40, -34], leaves: [[0.66, 40, 30, 50, 3], [0.72, -56, 48, 52, 2], [1, 8, 46, 68, 1]] }],
-  [],
+  [{ side: -1, bend: [19, -29], to: [47, -37], leaves: [[0.64, -56, 46, 55, 3], [0.8, 38, 32, 54, 3], [1, -30, 52, 68, 2], [1, 10, 44, 80, 1]] }],
   [{ side: 1, bend: [16, -28], to: [40, -38], leaves: [[0.62, -58, 44, 50, 3], [0.8, 36, 32, 52, 3], [1, -28, 52, 62, 2], [1, 12, 44, 70, 1]] }],
   [{ side: -1, bend: [18, -30], to: [44, -42], leaves: [[0.66, 38, 30, 54, 3], [0.7, -54, 46, 56, 3], [1, -26, 54, 70, 2], [1, 14, 42, 78, 1]] }],
   [],
@@ -91,8 +90,8 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
 
   const percent = Math.round(progress.total * 100)
   const summary = complete
-    ? 'Seu bambu está todo verde, do A1 ao C2. O panda Bambu sobe nele.'
-    : `Seu bambu: nível ${progress.currentLevel}, ${percent}% do caminho até o topo. O panda Bambu sobe nele.`
+    ? 'Seu bambu está todo verde, do A1 ao C2.'
+    : `Seu bambu: nível ${progress.currentLevel}, ${percent}% do caminho até o topo.`
 
   const tipLayer: Layer = complete ? 'lit' : 'dim'
   const crown = (
@@ -171,14 +170,12 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
           })}
         </g>
 
-        {/* Folhas que caem quando o bambu leva um tapa. Passam por trás do panda, para não cobrir o rosto dele. */}
+        {/* Folhas que caem quando o bambu leva um tapa. */}
         <g aria-hidden="true">
           {Array.from({ length: FALLING_LEAVES }, (_, i) => (
             <g key={i} data-k="fall" opacity="0"><g transform="translate(-17 0)"><path d={FALL_SHAPES[i % 3].full} className={`kb-lit-leaf${(i % 3) + 1}`} /><path d={FALL_SHAPES[i % 3].shade} className={`kb-lit-fold${(i % 3) + 1}`} /></g></g>
           ))}
         </g>
-
-        <BambooPanda />
       </svg>
     </figure>
   )
