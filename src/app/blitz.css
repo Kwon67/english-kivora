@@ -149,7 +149,7 @@
 .premium-theme .blitz-arena .blitz-round .speech--practice .speech-title { font-size: clamp(28px, 7.4vw, 38px); }
 .premium-theme .blitz-arena .blitz-round .speech--practice .speech-listen { margin-top: 14px; padding: 18px 20px; }
 .premium-theme .blitz-arena .blitz-round .speech-phrase-en { font-size: clamp(1.625rem, 7vw, 2.25rem); }
-.premium-theme .blitz-arena .blitz-round .speech--practice .speech-record { gap: 12px; padding-top: 10px; }
+.premium-theme .blitz-arena .blitz-round .speech--practice .speech-record { gap: 22px; padding-top: 18px; }
 .premium-theme .blitz-arena .blitz-round .speech--practice :is(.speech-record, .speech-result) { min-height: 132px; }
 .premium-theme .blitz-arena .blitz-round .speech-mic { width: 76px; height: 76px; }
 .premium-theme .blitz-arena .blitz-round .speech--practice .speech-status { font-size: 1.25rem; }
