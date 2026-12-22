@@ -132,6 +132,26 @@
 .premium-theme .blitz-round .kx-stage [data-audio-play] { width: 52px; height: 52px; }
 .premium-theme .blitz-round .kx-answer { min-height: 56px; padding-block: 11px; font-size: 1.125rem; }
 
+/* On a phone the button that moves on is always in reach: when an exercise is taller than the screen it waits at the
+   bottom of it, on a strip of the page's own colour. */
+@media (max-width: 767px) {
+  .premium-theme .kx > .kx-go, .premium-theme .kx > .kx-grades, .premium-theme .kx > .kx-actions,
+  .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { position: sticky; z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+  .premium-theme .kx > .kx-go { box-shadow: 0 10px 0 10px var(--g-paper); }
+  .premium-theme .kx > :is(.kx-grades, .kx-actions), .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { background: var(--g-paper); box-shadow: 0 10px 0 6px var(--g-paper); }
+  .premium-theme .kx-passage { padding: 18px 20px; font-size: 1.125rem; line-height: 1.5; }
+
+  /* All the pairs at once, without scrolling: a tile is the phrase and, on the English side, its sound. */
+  .premium-theme .kx:has(> .kx-pairs) { gap: 14px; }
+  .premium-theme .kx:has(> .kx-pairs) .kx-top { min-height: 32px; }
+  .premium-theme .kx:has(> .kx-pairs) .kx-prompt { max-width: none; font-size: clamp(22px, 6vw, 26px); line-height: 1.14; }
+  .premium-theme .kx-pairs { gap: 8px; }
+  .premium-theme .kx .kx-pair { flex-direction: row-reverse; align-items: center; gap: 4px; min-height: max(66px, min(84px, 11svh)); padding: 9px 12px 9px 14px; border-radius: 16px; }
+  .premium-theme .kx .kx-pair > p { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.2; }
+  .premium-theme .kx-pair-top { flex: none; min-height: 0; }
+  .premium-theme .kx-pair-top > span { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .kx-go, .premium-theme .kx-quiet, .premium-theme .kx-word, .premium-theme .kx-pair { transition: transform .22s var(--g-ease); }
   .premium-theme .kx-go > svg { transition: transform .35s var(--g-spring); }
@@ -142,10 +162,11 @@
   .premium-theme .kx-answer:nth-child(n + 4) { animation-delay: .15s; }
   .premium-theme .kx-answer:active:not(:disabled) { transform: scale(.985); }
   .premium-theme .kx-answer > svg, .premium-theme .kx-line .kx-word, .premium-theme .kx-pair-top > svg { animation: kx-pop .4s var(--g-spring); }
-  .premium-theme .kx-pair[data-match-state='error'] { animation: kx-no .42s ease-in-out; }
   .premium-theme .kx-note { animation: kx-rise .5s var(--g-ease) .1s backwards; }
-  .premium-theme .kx-card-body > * { animation: kx-rise .45s var(--g-ease) backwards; }
-  .premium-theme .kx-grades > * { animation: kx-rise .45s var(--g-ease) backwards; }
+  /* Turned over: the words are readable on the first frame and settle into place; the two answers follow. */
+  .premium-theme .kx-card-body > * { animation: k-show .1s linear backwards, k-drop .42s var(--g-spring) backwards; }
+  .premium-theme .kx-grades > * { animation: k-show .12s linear .05s backwards, k-lift .46s var(--g-spring) .05s backwards; }
+  .premium-theme .kx-grades > :nth-child(2) { animation-delay: .1s; }
   @media (hover: hover) {
     .premium-theme .kx-go:hover:not(:disabled) > svg { transform: translate3d(3px, 0, 0); }
     .premium-theme :is(.kx-answer, .kx-word, .kx-quiet, .kx-pair):hover:not(:disabled, [data-result], [data-match-state]) { border-color: var(--g-ink); }
@@ -153,4 +174,3 @@
 }
 @keyframes kx-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
 @keyframes kx-pop { from { opacity: 0; transform: scale(.7); } }
-@keyframes kx-no { 20%, 60% { transform: translate3d(-5px, 0, 0); } 40%, 80% { transform: translate3d(5px, 0, 0); } }

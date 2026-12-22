@@ -144,11 +144,26 @@ describe('quando não dá certo', () => {
     expect(phases.at(-1)).toBe('idle')
   })
 
-  it('tocar de novo sem ter falado só volta ao começo', () => {
-    const { listener, open, end, done, problems, phases } = setup('Goodbye')
-    listener.start(); open(); listener.stop(); end()
-    expect([done, problems]).toEqual([[], []])
+  it('tocar de novo sem nada ouvido abre outra escuta, e o que se fala nela vale', () => {
+    const { listener, recognizer, open, hear, end, wait, done, problems, phases } = setup('Goodbye')
+    listener.start(); open(); listener.stop(); end(); wait(60)
+    expect(recognizer.start).toHaveBeenCalledTimes(2)
+    expect(phases.at(-1)).toBe('opening')
+    open(); hear(['Goodbye'])
+    expect([done, problems]).toEqual([['Goodbye'], []])
+  })
+
+  it('na segunda vez sem ouvir nada, diz que travou em vez de repetir pra sempre', () => {
+    const { listener, open, end, wait, problems, phases } = setup('Goodbye')
+    listener.start(); open(); listener.stop(); end(); wait(60); open(); listener.stop()
+    expect(problems).toEqual(['stuck'])
     expect(phases.at(-1)).toBe('idle')
+  })
+
+  it('o primeiro toque de novo com a tela ainda abrindo não atrapalha', () => {
+    const { listener, recognizer, wait } = setup('Goodbye')
+    listener.start(); wait(500); listener.stop()
+    expect(recognizer.stop).not.toHaveBeenCalled()
   })
 
   it('o que sobrou da tentativa anterior não entra na próxima', () => {

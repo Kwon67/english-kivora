@@ -59,7 +59,6 @@ const nextConfig: NextConfig = {
     // Already optimized packages (auto-enabled for these):
     // lucide-react, recharts
     optimizePackageImports: [
-      'canvas-confetti',
       'recharts',
     ],
   },

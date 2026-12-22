@@ -22,10 +22,22 @@ import {
   getMicrophonePermissionHelpMessage,
   requestMicrophoneAccess,
 } from '@/lib/microphone'
+import { openRecognizer } from '@/features/game/lib/openRecognizer'
 import { createTranscriptKeeper } from '@/features/game/lib/speechTranscript'
+import SpeechDiagnostics from '@/features/game/components/SpeechDiagnostics'
 import { tutorVoice } from '@/lib/audioRoles'
 import { attachProgressiveAudio } from '../lib/progressiveAudio'
 import { resolvePublishedAudio } from '@/lib/usePublishedAudio'
+
+const NOTHING_HEARD = 'Não ouvi nada. Toque no microfone pra tentar de novo ou escreva sua resposta.'
+const MICROPHONE_STUCK = 'O microfone abriu, mas o som não está chegando. Escreva sua resposta ou feche o navegador por completo e abra de novo.'
+const QUIET_HINT_MS = 6_000
+const OPENING_HINT_MS = 12_000
+const LISTEN_LIMIT_MS = 40_000
+const FINAL_TEXT_WAIT_MS = 1_200
+
+/** Uma escuta da conversa. `listen` abre, `tap` é o toque no microfone com ela aberta, `drop` larga sem mandar nada. */
+type TutorEar = { closesItself: boolean; listen: () => void; tap: () => void; drop: () => void }
 
 export default function TutorSession({ userId, scenarioId, premiumSpeech = false }: { userId: string; scenarioId: string; premiumSpeech?: boolean }) {
   const scenario = getTutorScenario(scenarioId)
@@ -36,6 +48,8 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   const [isListening, setIsListening] = useState(false)
   /** O navegador diz que começou antes de o microfone abrir; "Ouvindo" só vale quando o som entra. */
   const [micOpen, setMicOpen] = useState(false)
+  /** O microfone está aberto há um tempo e nada chegou. */
+  const [quiet, setQuiet] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,8 +62,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   const followLatest = useRef(true)
   const scrollAnchor = useRef<{ turn: HTMLElement; top: number } | null>(null)
   const [firstMessageOffset, setFirstMessageOffset] = useState(0)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null)
+  const earRef = useRef<TutorEar | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   const messagesRef = useRef<Message[]>(messages)
@@ -221,74 +234,116 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   }, [])
 
   useEffect(() => {
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-    if (SpeechRecognition) {
-      const recognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)()
-      recognition.continuous = false
-      // O iPhone às vezes recomeça o texto depois de uma pausa e entrega só o fim da frase: por isso o rascunho é
-      // guardado pedaço a pedaço e a mensagem sai quando a escuta fecha.
-      recognition.interimResults = true
-      recognition.lang = 'en-US'
-      const keeper = createTranscriptKeeper()
-      let said = ''
+    const device = openRecognizer()
+    if (!device) return
+    const { recognizer, closesItself } = device
+    recognizer.continuous = false
+    // O iPhone às vezes recomeça o texto depois de uma pausa e entrega só o fim da frase: por isso o rascunho é
+    // guardado pedaço a pedaço e a mensagem sai quando a escuta fecha.
+    recognizer.interimResults = true
+    recognizer.lang = 'en-US'
+    const keeper = createTranscriptKeeper()
+    let said = ''
+    let open = false
+    let restarts = 0
+    /** Ficou aberto um bom tempo sem ouvir nada, e não só um toque a mais. */
+    let waited = false
+    /** Nos outros aparelhos a escuta nova só abre depois do `end` da anterior. */
+    let reopening = false
+    let hint: ReturnType<typeof setTimeout> | undefined
+    let limit: ReturnType<typeof setTimeout> | undefined
 
-      recognition.onstart = () => { keeper.reset(); said = '' }
-      recognition.onaudiostart = () => setMicOpen(true)
-      recognition.onresult = (event: any) => {
-        setMicOpen(true)
-        said = keeper.take(Array.from(event.results, (result: any) => ({ text: result[0]?.transcript ?? '', isFinal: result.isFinal })), Date.now())
-      }
-
-      recognition.onerror = (event: any) => {
-        console.error('Speech recognition error:', event.error)
-        setIsListening(false)
-        setMicOpen(false)
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setError(`Microfone bloqueado. ${getMicrophonePermissionHelpMessage()}`)
-        } else if (event.error === 'audio-capture') {
-          setError('Não consegui capturar áudio. Verifique se outro app está usando o microfone.')
-        }
-      }
-
-      recognition.onend = () => {
-        setIsListening(false)
-        setMicOpen(false)
-        const message = said
-        said = ''
-        if (message) handleUserMessage(message)
-      }
-
-      recognitionRef.current = recognition
+    /** Fecha a tentativa. Com algo dito, vira mensagem; sem nada, a tela diz por quê em vez de só apagar. */
+    const close = (problem: string | null = NOTHING_HEARD) => {
+      if (!open) return
+      open = reopening = false
+      clearTimeout(hint); clearTimeout(limit)
+      setIsListening(false); setMicOpen(false); setQuiet(false)
+      const message = said
+      said = ''
+      if (message) { restarts = 0; void handleUserMessage(message) }
+      else if (problem) setError(problem)
     }
-    /* eslint-enable @typescript-eslint/no-explicit-any */
+    const hintAfter = (delay: number) => {
+      clearTimeout(hint)
+      hint = setTimeout(() => { waited = true; setQuiet(true) }, delay)
+    }
+    const finishListening = () => { if (said && closesItself) recognizer.release?.(); else recognizer.stop() }
+    const listen = () => {
+      keeper.reset(); said = ''; open = true
+      setIsListening(true); setMicOpen(false); setQuiet(false); setError(null)
+      reopening = false
+      clearTimeout(limit)
+      hintAfter(OPENING_HINT_MS)
+      limit = setTimeout(() => { finishListening(); close() }, LISTEN_LIMIT_MS)
+      try { recognizer.start() } catch { close('O microfone não abriu. Toque de novo ou escreva sua resposta.') }
+    }
+
+    recognizer.onaudiostart = () => { if (open) { setMicOpen(true); hintAfter(QUIET_HINT_MS) } }
+    recognizer.onresult = (event) => {
+      if (!open) return
+      clearTimeout(hint)
+      setMicOpen(true); setQuiet(false)
+      said = keeper.take(Array.from(event.results, (result) => ({ text: result[0]?.transcript ?? '', isFinal: result.isFinal })), Date.now())
+    }
+    recognizer.onerror = ({ error: reason }) => {
+      if (reason === 'not-allowed' || reason === 'service-not-allowed') close(`Microfone bloqueado. ${getMicrophonePermissionHelpMessage()}`)
+      else if (reason === 'audio-capture') close('Não consegui capturar áudio. Verifique se outro app está usando o microfone.')
+      else if (reason === 'start-failed' || reason === 'network') close('O reconhecimento de voz não respondeu. Toque no microfone pra tentar de novo ou escreva sua resposta.')
+      else if (!reopening) close()
+    }
+    recognizer.onend = () => { if (reopening) listen(); else close() }
+
+    earRef.current = {
+      closesItself,
+      listen() { restarts = 0; waited = false; listen() },
+      tap() {
+        if (!open) return
+        if (said) {
+          // No iPhone cortar a escuta deixa a próxima surda: manda o que já chegou e deixa fechar sozinha.
+          if (closesItself) { clearTimeout(limit); limit = setTimeout(() => { finishListening(); close() }, FINAL_TEXT_WAIT_MS) }
+          else recognizer.stop()
+          return
+        }
+        if (restarts > 0) { recognizer.stop(); close(waited ? MICROPHONE_STUCK : NOTHING_HEARD); return }
+        restarts += 1
+        if (closesItself) { recognizer.stop(); listen(); return }
+        reopening = true
+        setMicOpen(false); setQuiet(false)
+        recognizer.stop()
+      },
+      drop() { said = ''; close(null); recognizer.abort?.() },
+    }
 
     return () => {
-      if (recognitionRef.current) { recognitionRef.current.onstart = null; recognitionRef.current.onaudiostart = null; recognitionRef.current.onresult = null; recognitionRef.current.onend = null; recognitionRef.current.onerror = null; recognitionRef.current.abort() }
+      open = false
+      clearTimeout(hint); clearTimeout(limit)
+      earRef.current = null
+      recognizer.abort?.()
+      recognizer.onstart = recognizer.onaudiostart = recognizer.onresult = recognizer.onend = recognizer.onerror = null
     }
   }, [handleUserMessage])
 
   const toggleListening = async () => {
-    if (!recognitionRef.current) {
+    const ear = earRef.current
+    if (!ear) {
       setError('Reconhecimento de voz indisponível neste navegador.')
       return
     }
 
-    if (isListening) {
-      recognitionRef.current?.stop()
-      return
-    }
+    if (isListening) { ear.tap(); return }
 
     stopAudio()
     setError(null)
 
+    // No iPhone o próprio reconhecimento pede o microfone, e abrir outro antes atrapalha a escuta.
+    if (ear.closesItself) { ear.listen(); return }
+
     const token = generation.current
-    const recognition = recognitionRef.current
     try {
       await requestMicrophoneAccess()
-      if (generation.current !== token || recognitionRef.current !== recognition) return
-      recognition.start()
-      setIsListening(true)
+      if (generation.current !== token || earRef.current !== ear) return
+      ear.listen()
     } catch (err) {
       if (generation.current !== token) return
       console.error('Microphone permission error:', err)
@@ -312,18 +367,19 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
 
   const activeScenario = scenario
   const pendingReply = messages.at(-1)?.role === 'user'
-  const sessionState = !ready ? 'Carregando conversa…' : isSpeaking ? 'Reproduzindo áudio…' : isProcessing ? 'Aguardando resposta…' : isListening ? (micOpen ? 'Ouvindo…' : 'Abrindo o microfone…') : 'Sua vez'
+  const sessionState = !ready ? 'Carregando conversa…' : isSpeaking ? 'Reproduzindo áudio…' : isProcessing ? 'Aguardando resposta…' : isListening ? (quiet ? 'Ainda não ouvi nada. Se já falou, toque no microfone.' : micOpen ? 'Ouvindo…' : 'Abrindo o microfone…') : 'Sua vez'
 
   function restartConversation() {
     followLatest.current = true
     scrollAnchor.current = null
     stopAudio()
-    generation.current++; requestLock.current=false; recognitionRef.current?.abort()
+    generation.current++; requestLock.current=false; earRef.current?.drop()
     setIsProcessing(false); setIsListening(false); setError(null); setTextInput('')
     updateMessages([{role:'assistant',content:activeScenario.initialMessage}])
   }
 
   return (
+    <>
     <section ref={roomRef} className="tutor-room gm-room" data-granola="tutor" aria-labelledby="tutor-room-title">
       <header className="tutor-room-header">
         <Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="tutor-back">
@@ -419,10 +475,10 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
                 disabled={!ready || isProcessing || pendingReply}
                 className="tutor-icon-button"
                 data-recording={isListening || undefined}
-                aria-label={isListening ? 'Parar gravação' : 'Iniciar gravação'}
-                title={isListening ? 'Parar gravação' : 'Iniciar gravação'}
+                aria-label={quiet ? 'Tentar ouvir de novo' : isListening ? 'Parar gravação' : 'Iniciar gravação'}
+                title={quiet ? 'Tentar ouvir de novo' : isListening ? 'Parar gravação' : 'Iniciar gravação'}
               >
-                {isListening ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+                {isListening && !quiet ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
               </button>
             )}
             <input
@@ -450,5 +506,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
         </div>
       </div>
     </section>
+    <SpeechDiagnostics />
+    </>
   )
 }

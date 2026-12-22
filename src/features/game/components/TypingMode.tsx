@@ -1,7 +1,5 @@
 'use client'
 
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect } from 'react'
 import { ArrowRight, PenLine } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
@@ -9,7 +7,6 @@ import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
 import { matchTypingAnswer, type TypingAnswerMatchKind } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
-import { feedback } from '@/lib/feedback'
 import { judgeSpoken, markPhrase } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
@@ -67,18 +64,6 @@ export default function TypingMode({
 
   const submitted = answerResult !== null
 
-  const triggerConfetti = useCallback(async () => {
-    const { default: confetti } = await import('canvas-confetti')
-    confetti({
-      disableForReducedMotion: true,
-      particleCount: 80,
-      spread: 60,
-      origin: { y: 0.7 },
-      colors: CELEBRATION_COLORS,
-    })
-    burstFollowThrough({ origin: { y: 0.7 } })
-  }, [])
-
   const handleSubmit = useCallback(
     (event?: React.FormEvent) => {
       event?.preventDefault()
@@ -94,10 +79,8 @@ export default function TypingMode({
 
       if (isBlitzVariant) {
         if (result === 'exact') {
-          feedback.success()
           onCorrect(latencyMs, 'move')
         } else {
-          feedback.error()
           if (isProduction && result === 'wrong') onWrongAnswer?.(input)
           onWrong(latencyMs, 'move')
         }
@@ -105,14 +88,8 @@ export default function TypingMode({
       }
 
       if (result === 'exact') {
-        triggerConfetti()
-        feedback.success()
         onCorrect(undefined, 'report')
-      } else if (result === 'partial') {
-        feedback.click()
-        onWrong(undefined, 'report')
       } else {
-        feedback.error()
         onWrong(undefined, 'report')
       }
     },
@@ -124,7 +101,6 @@ export default function TypingMode({
       input,
       card,
       startTime,
-      triggerConfetti,
       onCorrect,
       onWrong,
       onResult,
@@ -165,6 +141,7 @@ export default function TypingMode({
         tone="writing"
         right={right}
         verdict={right ? 'right' : judged?.verdict === 'other' ? 'other' : 'almost'}
+        cue={answerResult === 'partial' ? 'almost' : 'wrong'}
         title={right ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
         text={referenceAnswer}
         marks={judged?.marks}

@@ -31,11 +31,16 @@ export function withoutSpeaking<Mode extends GameMode>(modes: readonly Mode[]): 
   return modes.filter((mode) => mode !== 'speaking')
 }
 
-export type SpeechUnavailableReason = 'unsupported' | 'blocked' | 'no-mic'
+export type SpeechUnavailableReason = 'unsupported' | 'blocked' | 'no-mic' | 'stuck' | 'chosen'
 
 /** Por que a fala virou escuta. Quem só bloqueou o microfone precisa saber que dá pra voltar atrás. */
 export const SPEECH_FALLBACK_NOTICES: Record<SpeechUnavailableReason, string> = {
   unsupported: 'Este navegador não reconhece voz. Por enquanto, ouça e digite a frase.',
   blocked: 'O microfone está bloqueado. Por enquanto, ouça e digite a frase. Pra voltar a falar, libere o microfone deste site nos ajustes do navegador.',
+  chosen: 'Sem problema: ouça e digite a frase.',
+  stuck: 'O microfone parou de responder. Por enquanto, ouça e digite a frase. Pra voltar a falar, feche o navegador por completo e abra de novo.',
   'no-mic': 'Não encontrei um microfone neste aparelho. Por enquanto, ouça e digite a frase.',
 }
+
+/** Só o endereço de prévia de uma branch: o site no ar nunca responde por um destes. */
+export const isPreviewHost = (host: string) => host === 'localhost' || /-git-(?!main-)[a-z0-9-]+\.vercel\.app$/.test(host)
