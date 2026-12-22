@@ -664,7 +664,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px 0 12px; border: 1px solid var(--g-line); border-radius: 16px;
     background: var(--gc-sheet); color: var(--g-ink); font: 500 1.0625rem/1.2 var(--g-sans); text-align: left; opacity: 1;
   }
-  & .gc-chips button:hover:not(:disabled) { border-color: var(--g-ink); }
+  @media (hover: hover) { & .gc-chips button:hover:not(:disabled) { border-color: color-mix(in oklab, var(--g-olive) 45%, transparent); } }
   & .gc-key { display: grid; place-items: center; flex: none; color: var(--g-muted); line-height: 0; }
   & .gc-chips button[aria-pressed='true'] { border-color: transparent; background: color-mix(in oklab, var(--gc-sheet) 55%, transparent); color: var(--g-muted); }
   & .gc-chips button[aria-pressed='true'] .gc-key { color: var(--g-olive); }

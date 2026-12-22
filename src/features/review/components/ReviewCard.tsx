@@ -91,10 +91,10 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
   function confirmCloze() {
     if (!active || !challenge || !allGapsFilled || !ready || revealed) return
     const right = challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer)
-    const sheet = root.current?.querySelector('.gm-review-card')
-    if (right) feedback.success(sheet)
-    else if (fellForTrap) feedback.error(sheet)
-    else feedback.almost(sheet)
+    const phrase = root.current?.querySelector('.gm-cloze')
+    if (right) feedback.success(phrase)
+    else if (fellForTrap) feedback.error(phrase)
+    else feedback.almost(phrase)
     setOutcome(right ? 'correct' : 'wrong')
     setRevealed(true)
   }
