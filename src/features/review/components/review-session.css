@@ -133,7 +133,7 @@
 @media (max-width: 767px), (max-height: 900px) {
   /* Completing a phrase: the sentence, its words and the button on one screen. The sound comes with the answer, beside the label. */
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] {
-    & .gm-review-meta { position: absolute; z-index: 3; top: 54px; right: 18px; min-height: 0; margin: 0; }
+    & .gm-review-meta { position: absolute; z-index: 3; top: 68px; right: 18px; min-height: 0; margin: 0; }
     & .gm-review-meta .gm-tag { display: none; }
     & .gm-prompt-label { display: flex; align-items: center; min-height: 44px; margin: 0; padding-right: 100px; }
     & .gm-review-hint { margin-top: 4px; font-size: 1.125rem; }
@@ -152,5 +152,5 @@
 @media (min-width: 768px) and (max-height: 900px) {
   .premium-theme .gm .rv-screen { gap: 14px; }
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] { min-height: 0; }
-  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] .gm-review-meta { top: 62px; right: var(--gc-pad); }
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] .gm-review-meta { top: 70px; right: var(--gc-pad); }
 }
