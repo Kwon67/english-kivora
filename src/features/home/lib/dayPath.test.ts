@@ -65,6 +65,16 @@ describe('the day as a path', () => {
     expect(describeDay({ ...base, due: 5, streak: 6, streakStatus: 'risk' })).toBe('Estude hoje e chegue a 7 dias seguidos.')
   })
 
+  it('never asks to remember what was never seen', () => {
+    const base = { streakStatus: 'normal' as const, hasPendingReviews: true, nextAssignment: undefined, showBlitzCta: false, blitzBestScore: 0, incompleteBlitzQuestCount: 0 }
+    const say = (reviewDue: number, reviewNew: number) => resolvePrimaryHomeAction({ ...base, reviewDue, reviewNew }).action
+    expect(say(5, 0).title).toBe('Hora de lembrar 5 frases.')
+    expect(say(5, 5)).toMatchObject({ title: 'Conheça 5 frases novas.', label: 'Começar' })
+    expect(say(1, 1).title).toBe('Conheça 1 frase nova.')
+    expect(say(8, 5)).toMatchObject({ title: 'Hora de estudar 8 frases.', description: '3 que você já viu e 5 novas.' })
+    expect(buildDayPath({ reviewed: 0, due: 5, fresh: 5, lessons: [], actionHref: '/review' }).stops[0].name).toBe('5 frases novas')
+  })
+
   it('drops the folder from personal lesson names', () => {
     expect(lessonName('Seu inglês · Cumprimentos e cortesia')).toBe('Cumprimentos e cortesia')
     expect(lessonName('Pela cidade')).toBe('Pela cidade')
