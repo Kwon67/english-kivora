@@ -262,6 +262,10 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
  * ------------------------------------------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: calc(112px + var(--app-rest-bottom)); }
+  /* While an exercise or a Blitz round is on, the tab bar is gone: the space kept for it goes too, or a page that fits would still scroll.
+     34px is the room the iPhone's home indicator takes. */
+  html[data-zen-mode='1'] .premium-theme .premium-app #main-content:has(.gm-play[data-phase='playing'], .blitz-match) { padding-bottom: 34px; }
+  html[data-zen-mode='1'] .premium-theme .premium-app :is(.gm-play[data-phase='playing'], .blitz-arena:has(.blitz-match)) { padding-bottom: 0; }
 }
 
 /* The sticker already names the session, so the line keeps only the count and the pause. */

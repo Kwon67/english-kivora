@@ -157,7 +157,8 @@ async function fetchHomeDashboardData(
       .select('id,pack_id,assigned_date,created_at,status,game_mode,assigned_by,reward_badge_id,packs(name,description,level),badges(name,icon_name)')
       .eq('user_id', userId)
       .order('assigned_date', { ascending: true })
-      .order('created_at', { ascending: true }),
+      .order('created_at', { ascending: true })
+      .order('id'),
     supabase
       .from('user_streaks')
       .select('current_streak,longest_streak,last_activity_date,streak_frozen_until')

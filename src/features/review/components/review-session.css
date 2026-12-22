@@ -51,6 +51,8 @@
 
 /* Buttons: always at the bottom of the card and, when a phrase is longer than the screen, at the bottom of the screen. */
 .premium-theme .gm .rv-card .rv-foot { position: sticky; z-index: 1; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); margin-top: 0 !important; padding-top: 10px; background: var(--gc-sheet); }
+/* The card waiting behind clips its own content, so there the buttons just rest: they must not follow the browser's bar. */
+.premium-theme .gm .rv-card[data-state='next'] .rv-foot { position: relative; bottom: auto; }
 .premium-theme .gm .rv-tip { margin-bottom: 10px; color: var(--g-ink-2); font: 400 .9375rem/1.4 var(--g-sans); }
 .premium-theme .gm .rv-card:not([data-revealed]) .rv-tip { opacity: 0; }
 .premium-theme .gm .rv-slot { display: grid; align-items: end; }
