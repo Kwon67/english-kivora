@@ -68,7 +68,7 @@
   .premium-theme .gm .k-ghost:nth-child(4) { animation-delay: .86s; }
   .premium-theme .gm .k-ghost:nth-child(n + 5) { animation-delay: .98s; }
 
-  .k-wait { --k-wait: .5s; --k-day: 8.4s; --k-now: -.7s; }
+  .k-wait { --k-wait: .5s; --k-day: 8.4s; --k-now: -.3s; }
   .premium-theme .k-wait-mate { animation: k-wait-rise .8s cubic-bezier(.22, 1.3, .36, 1) var(--k-wait) backwards; }
   .premium-theme .k-wait-wheel { animation: k-wait-turn var(--k-day) linear var(--k-now) infinite backwards; }
   .premium-theme .k-wait-night { animation: k-wait-night var(--k-day) linear var(--k-now) infinite; }
@@ -86,7 +86,11 @@
 @keyframes k-wait-in { from { opacity: 0; } }
 @keyframes k-wait-breathe { to { opacity: .45; } }
 @keyframes k-wait-rise { from { transform: translate3d(0, 104%, 0); } }
-@keyframes k-wait-turn { from { transform: rotate(-104deg); } to { transform: rotate(256deg); } }
+/* Quick under the horizon, unhurried across the sky, so on a phone there is nearly always something to watch. */
+@keyframes k-wait-turn {
+  0% { transform: rotate(-104deg); } 7% { transform: rotate(-58deg); } 43% { transform: rotate(58deg); } 50% { transform: rotate(76deg); }
+  57% { transform: rotate(122deg); } 93% { transform: rotate(238deg); } 100% { transform: rotate(256deg); }
+}
 @keyframes k-wait-night { 0%, 46% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes k-wait-drift { from { transform: translate3d(-10px, 0, 0); } to { transform: translate3d(14px, 0, 0); } }
 @keyframes k-wait-breath { to { transform: scale(1.008, 1.018); } }
@@ -94,8 +98,8 @@
   0% { transform: rotate(-4deg); } 50% { transform: translateY(-.8px); } 90% { transform: rotate(4deg); } 100% { transform: rotate(-4deg); }
 }
 @keyframes k-wait-look {
-  0% { transform: translate(-3px, .5px); } 24% { transform: translate(-1.9px, -1.5px); } 46% { transform: translate(0, -2.3px); }
-  68% { transform: translate(1.9px, -1.5px); } 91% { transform: translate(3px, .5px); } 97%, 100% { transform: translate(-3px, .5px); }
+  0%, 14% { transform: translate(-3px, .3px); } 32% { transform: translate(-1.9px, -1.6px); } 50% { transform: translate(0, -2.3px); }
+  68% { transform: translate(1.9px, -1.6px); } 87%, 93% { transform: translate(3px, .3px); } 98%, 100% { transform: translate(-3px, .3px); }
 }
 @keyframes k-wait-blink { 0%, 40% { transform: none; } 42% { transform: scaleY(.1); } 45%, 91% { transform: none; } 94% { transform: scaleY(.1); } 98%, 100% { transform: none; } }
 @keyframes k-wait-ear { 0%, 30% { transform: none; } 32% { transform: rotate(-11deg); } 34.5% { transform: rotate(5deg); } 37%, 78% { transform: none; } 80% { transform: rotate(-9deg); } 83%, 100% { transform: none; } }
