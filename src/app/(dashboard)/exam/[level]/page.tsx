@@ -27,15 +27,14 @@ export default async function LevelExamPage({ params }: { params: Promise<{ leve
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const state = await getCurriculumState(user.id)
-
-  // Prova de um nível à frente do atual não existe: o caminho é passar na do nível atual primeiro.
-  if (getCefrLevelWeight(level) > getCefrLevelWeight(state.currentLevel)) redirect('/courses#trilha')
-
-  const [{ data: packs }, { data: assignments }] = await Promise.all([
+  const [state, { data: packs }, { data: assignments }] = await Promise.all([
+    getCurriculumState(user.id),
     supabase.from('packs').select('id').eq('is_public', true).eq('level', level),
     supabase.from('assignments').select('pack_id,status').eq('user_id', user.id),
   ])
+
+  // Prova de um nível à frente do atual não existe: o caminho é passar na do nível atual primeiro.
+  if (getCefrLevelWeight(level) > getCefrLevelWeight(state.currentLevel)) redirect('/courses#trilha')
 
   const levelPackIds = new Set((packs || []).map((pack) => pack.id))
   const donePackIds = new Set(

@@ -307,6 +307,9 @@ export async function getReviewQueueForUser(
     learnAheadMinutes?: number
   }
 ) {
+  // Starts now and is only needed further down: it does not depend on the cards.
+  const goalRead = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : loadDailyGoalMinutes(supabase, userId)
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
   const dailyReviewLimit = Math.max(options?.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT, sessionLimit)
   const today = getAppDateString()
@@ -351,8 +354,7 @@ export async function getReviewQueueForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
-    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const dailyGoalMinutes = await goalRead
   const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
@@ -477,6 +479,9 @@ export async function getReviewQueueSummaryForUser(
   userId: string,
   options?: { newCardsLimit?: number; sessionLimit?: number; dailyReviewLimit?: number; dailyGoalMinutes?: number | null }
 ): Promise<ReviewQueueSummary> {
+  // Starts now and is only needed further down: it does not depend on the cards.
+  const goalRead = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : loadDailyGoalMinutes(supabase, userId)
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
   const dailyReviewLimit = Math.max(options?.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT, sessionLimit)
   const today = getAppDateString()
@@ -519,8 +524,7 @@ export async function getReviewQueueSummaryForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewSummaryRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
-    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const dailyGoalMinutes = await goalRead
   const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)

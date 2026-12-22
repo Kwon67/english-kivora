@@ -205,13 +205,11 @@ export default async function HomePage({
   })
 
   /**
-   * Monta o plano do dia antes de ler o painel, para o aluno nunca cair numa
-   * home vazia esperando o cron. Awaited de propósito: se rodasse solto, a
-   * primeira visita do dia renderizaria sem o plano que acabou de ser criado.
-   * Nas visitas seguintes isso é uma consulta indexada que sai por "já
-   * planejado", então o custo real é só o do primeiro acesso.
+   * Confere o plano do dia ao mesmo tempo em que lê o painel. Quase sempre ele já existe, e esperar um
+   * para começar o outro só somava tempo de tela parada. Se foi esta visita que criou o plano, o painel
+   * é lido de novo logo abaixo, para o aluno nunca cair numa home vazia esperando o cron.
    */
-  const dailyPlan = await withTimeout(
+  const dailyPlanPromise = withTimeout(
     ensureDailyPlanForUser(user.id, user.user_metadata).catch((error) => {
       logger.error('Failed to ensure daily plan', { userId: user.id, error })
       return null
@@ -222,7 +220,7 @@ export default async function HomePage({
 
   // Both batches are independent of each other, so they run as a single round trip
   // instead of two sequential awaits.
-  const [dashboardData, reviewQueryResults, curriculumResults] = await Promise.all([
+  const loadDashboard = () => Promise.all([
     withTimeout(fetchHomeDashboardData(supabase, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
     Promise.all([
       withTimeout(getReviewStats(user.id, supabase), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
@@ -272,6 +270,14 @@ export default async function HomePage({
       ).catch(() => [] as CurriculumPackRow[]),
     ]),
   ])
+  const learningPlanMemoryPromise = withTimeout(
+    getLearningPlanMemory(supabase, user.id),
+    QUERY_TIMEOUT_MS,
+    { recentPlans: [], recentOpenedResourceIds: [] }
+  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadDashboard()])
+  const [dashboardData, reviewQueryResults, curriculumResults] =
+    dailyPlan?.created ? await loadDashboard() : firstRead
   const [curriculumState, curriculumPacks] = curriculumResults
   const [profileResult, assignmentsResult, streakResult] = dashboardData
   const [reviewStats, problemWordsCount, blitzBest, cefrProfile, onboardingStatus] =
@@ -383,11 +389,7 @@ export default async function HomePage({
     onboardingRow?.daily_goal_minutes === 15
       ? onboardingRow.daily_goal_minutes
       : null
-  const learningPlanMemory = await withTimeout(
-    getLearningPlanMemory(supabase, user.id),
-    QUERY_TIMEOUT_MS,
-    { recentPlans: [], recentOpenedResourceIds: [] }
-  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const learningPlanMemory = await learningPlanMemoryPromise
   const learningProfileInput: LearningProfileInput = {
     cefrProfile,
     reviewStats,

@@ -44,6 +44,8 @@ export type EnsureDailyPlanResult = {
    */
   gate: LevelGate
   activities: PlannedActivity[]
+  /** O pedido de prática pessoal que esta checagem já leu, para quem chama não ler de novo. */
+  personalJob?: { id: string; status: string }
 }
 
 type AssignmentHistoryRow = {
@@ -93,17 +95,28 @@ export async function ensureDailyPlan(
 ): Promise<EnsureDailyPlanResult> {
   const today = getAppDateString()
   // Keep the curriculum ceiling, but lower the practice level when performance calls for it.
-  const [curriculum, profile] = await Promise.all([
+  // Whether today already has a plan does not depend on the level, so both are asked for together.
+  const [curriculum, profile, { data: plannedToday, error: plannedError }] = await Promise.all([
     getCurriculumState(userId),
     getLearnerCefrProfile(supabase, userId, options?.metadata),
+    supabase
+      .from('assignments')
+      .select('id,packs!inner(owner_id,is_public)')
+      .eq('user_id', userId)
+      .eq('assigned_by', 'auto')
+      .eq('assigned_date', today)
+      .is('packs.owner_id', null)
+      .eq('packs.is_public', true)
+      .limit(1),
   ])
   const gate = getCurriculumGate(resolveAdaptiveStudyLevel(curriculum.currentLevel, profile.level))
   async function finish(result: EnsureDailyPlanResult): Promise<EnsureDailyPlanResult> {
     if (!isPersonalLearningEnabled()) return result
     try {
       const job = await enqueuePersonalLearning(supabase, userId)
-      if (['queued', 'generating', 'audio'].includes(job.status)) return { ...result, reason: 'personalizing' }
-      return result
+      const withJob = { ...result, personalJob: { id: job.id, status: job.status } }
+      if (['queued', 'generating', 'audio'].includes(job.status)) return { ...withJob, reason: 'personalizing' }
+      return withJob
     } catch {
       // The ordered curriculum remains usable when the personalization provider is unavailable.
       return result
@@ -113,36 +126,27 @@ export async function ensureDailyPlan(
   // Reserve a curriculum lesson before personal generation fills the daily capacity.
   // Personal practice then reinforces that lesson within the same difficulty stage.
 
-  const { data: plannedToday, error: plannedError } = await supabase
-    .from('assignments')
-    .select('id,packs!inner(owner_id,is_public)')
-    .eq('user_id', userId)
-    .eq('assigned_by', 'auto')
-    .eq('assigned_date', today)
-    .is('packs.owner_id', null)
-    .eq('packs.is_public', true)
-    .limit(1)
-
   if (plannedError) throw new Error('Não foi possível consultar o plano atual.')
   if (plannedToday && plannedToday.length > 0) {
     return finish({ created: false, reason: 'already-planned', level: gate.current, gate, activities: [] })
   }
 
-  const { data: catalog, error: catalogError } = await supabase
-    .from('packs')
-    .select('id, level, curriculum_position, cards!inner(id)')
-    .limit(1, { referencedTable: 'cards' })
-    .eq('is_public', true).is('owner_id', null)
-
-  const { data: history, error: historyError } = await supabase
-    .from('assignments')
-    .select('pack_id, status, assigned_date, assigned_by')
-    .eq('user_id', userId)
-    .gte('assigned_date', shiftAppDate(today, -COOLDOWN_WINDOW_DAYS))
+  const [{ data: catalog, error: catalogError }, { data: history, error: historyError }, evidence, curriculumProgress] = await Promise.all([
+    supabase
+      .from('packs')
+      .select('id, level, curriculum_position, cards!inner(id)')
+      .limit(1, { referencedTable: 'cards' })
+      .eq('is_public', true).is('owner_id', null),
+    supabase
+      .from('assignments')
+      .select('pack_id, status, assigned_date, assigned_by')
+      .eq('user_id', userId)
+      .gte('assigned_date', shiftAppDate(today, -COOLDOWN_WINDOW_DAYS)),
+    loadStudyEvidence(supabase, userId, getAppDayStartUtcIso(shiftAppDate(today, -13))),
+    loadCurriculumProgressState(supabase, userId, gate.current),
+  ])
 
   if (catalogError || historyError) throw new Error('Não foi possível consultar o catálogo e as atribuições.')
-  const evidence = await loadStudyEvidence(supabase, userId, getAppDayStartUtcIso(shiftAppDate(today, -13)))
-  const curriculumProgress = await loadCurriculumProgressState(supabase, userId, gate.current)
   const historyRows = (history || []) as AssignmentHistoryRow[]
   const lastAssigned = lastAssignedByPack(historyRows)
 
@@ -226,13 +230,10 @@ export async function ensureDailyPlanForUser(
   if (!adminSupabase) return null
 
   const result = await ensureDailyPlan(adminSupabase as unknown as SupabaseClient, userId, { metadata })
-  if (isPersonalLearningEnabled()) {
-    try {
-      const job = await enqueuePersonalLearning(adminSupabase as unknown as SupabaseClient, userId)
-      if (['queued', 'generating', 'audio', 'failed', 'deferred'].includes(job.status)) {
-        after(async () => { await processPersonalLearningJob(job.id) })
-      }
-    } catch { /* The usable catalog fallback was already prepared above. */ }
+  // Without a job the queue was unavailable: the usable catalog fallback was already prepared above.
+  const job = result.personalJob
+  if (job && ['queued', 'generating', 'audio', 'failed', 'deferred'].includes(job.status)) {
+    after(async () => { await processPersonalLearningJob(job.id) })
   }
   return result
 }
