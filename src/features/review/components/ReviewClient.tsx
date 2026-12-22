@@ -116,7 +116,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   // Every phrase starts from the same place. The whole card fits the screen, so this only acts after a phrase so long that
   // it had to be scrolled: the next one is placed at its beginning in the very frame it appears.
   useLayoutEffect(() => {
-    if (!completed || !screen.current) return
+    if (!lastRated.current || !screen.current) return
     const top = screen.current.getBoundingClientRect().top - (parseFloat(getComputedStyle(screen.current).scrollMarginTop) || 0)
     if (top < -1) window.scrollTo({ top: window.scrollY + top, behavior: 'instant' })
     // Focus moves with the phrase, without scrolling.
