@@ -29,3 +29,9 @@
 }
 @keyframes k-bubble { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.82); } }
 @keyframes k-typing { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translate3d(0, -6px, 0); opacity: 1; } }
+@media (max-width: 26rem) {
+  /* The three situations stay on one line on a phone. */
+  .premium-theme .gm .k-talk-tabs { gap: 4px; }
+  .premium-theme .gm .k-talk-tabs button { padding: 0 13px; font-size: .875rem; }
+  .premium-theme .gm .k-talk-tabs svg { display: none; }
+}
