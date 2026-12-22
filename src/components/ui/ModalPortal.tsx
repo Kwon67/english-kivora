@@ -1,8 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
 import { createPortal } from 'react-dom'
 
 export const MODAL_OVERLAY_CLASS =
@@ -45,17 +43,6 @@ export default function ModalPortal({
       document.body.style.overflow = previousOverflow
     }
   }, [lockScroll, mounted])
-
-  useGSAP(() => {
-    if (!mounted || !overlay.current) return
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from(overlay.current, { opacity: 0, duration: .3, clearProps: 'opacity' })
-      const panel = content.current?.firstElementChild
-      if (panel) gsap.from(panel, { y: 38, scale: .94, opacity: 0, duration: .52, ease: 'power3.out', clearProps: 'transform,opacity' })
-    })
-    return () => media.revert()
-  }, { scope: overlay, dependencies: [mounted], revertOnUpdate: true })
 
   if (!mounted) return null
 

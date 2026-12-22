@@ -183,9 +183,11 @@ export default function OnboardingPlacementStep({
     if (!area || !displayItem) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      // The answers carry a CSS transition for their press. Left on, it drags every frame of the entrance.
+      gsap.set(area.querySelectorAll('.gm-ob-answer'), { transition: 'none' })
       const tl = gsap.timeline({ defaults: { ease: ease.reveal } })
       tl.from(area.querySelectorAll('.gm-ob-instruction, .gm-ob-prompt'), { opacity: 0, x: 18, duration: duration.question, stagger: 0.04 })
-        .from(area.querySelectorAll('.gm-ob-answer'), { opacity: 0, y: 12, duration: duration.question, stagger: 0.045, clearProps: 'opacity,transform' }, 0.08)
+        .from(area.querySelectorAll('.gm-ob-answer'), { opacity: 0, y: 12, duration: duration.question, stagger: 0.045, clearProps: 'opacity,transform,transition' }, 0.08)
     })
     return () => media.revert()
   }, { dependencies: [displayItem?.cardId], revertOnUpdate: true })

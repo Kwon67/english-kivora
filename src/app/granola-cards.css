@@ -31,6 +31,11 @@
   .premium-theme [data-kivora-workspace='learning'] .workspace-navigation:not([data-workspace='admin']) .workspace-navigation-menu { display: none; }
 }
 
+/* The menu floats: what scrolls past goes behind a strip of the page's own colour instead of showing above the pill. */
+.premium-theme [data-kivora-workspace='learning'] .workspace-navigation:not([data-workspace='admin'])::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 calc(50% - 8px); background: var(--g-paper); pointer-events: none;
+}
+
 /* Both nav bars are full pills with an even inset, so the current item is a full pill too: the curves stay concentric
  * at rest, on press and while the item switches. */
 .premium-theme [data-kivora-workspace='learning'] :is(.workspace-dock-items, .workspace-desktop-navigation)

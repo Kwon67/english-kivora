@@ -1,0 +1,122 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The review session (/review). One phrase fills the screen: where it is in the session, the phrase, the place of the
+ * answer and the buttons, all in reach of the thumb, so nobody scrolls between one phrase and the next.
+ *
+ * - The card has one size. The answer has its place from the start, and the four grades stand where the button was.
+ * - Everything that moves was already drawn before the tap and moves by transform and opacity only, with cubic-bezier
+ *   curves (Safari takes linear() springs off the compositor). One owner per element: never a script on top of these.
+ * - The instants come from lib/reviewMoments.ts.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme .gm.gm-review { --rv-spring: cubic-bezier(.2, 1.3, .36, 1); --rv-lime: color-mix(in oklab, var(--g-lime) 34%, var(--gc-sheet)); }
+.premium-theme .gm .rv-screen { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 20px; scroll-margin-top: 96px; }
+.premium-theme .gm .rv-pile { position: relative; display: grid; isolation: isolate; margin-bottom: 18px; }
+.premium-theme .gm .rv-pile > * { grid-area: 1 / 1; min-width: 0; }
+.premium-theme .gm .rv-far { z-index: 0; align-self: end; height: 80px; border: 1px solid var(--g-line); border-radius: var(--gc-r); background: color-mix(in oklab, var(--g-lime) 42%, var(--gc-sheet)); transform: translate3d(0, 18px, 0) scaleX(.905); }
+
+/* The card -------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card {
+  position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 31rem; padding: 60px var(--gc-pad) var(--gc-pad); transform-origin: 50% 100%;
+}
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card > * + * { margin-top: 0; }
+.premium-theme .gm .rv-card[data-state='next'] { z-index: 1; transform: translate3d(0, 9px, 0) scale(.955); }
+.premium-theme .gm .rv-card[data-state='leaving'] { z-index: 3; pointer-events: none; }
+/* The cards still to come are a little greener; the colour lifts as one comes up. */
+.premium-theme .gm .rv-card > .gm-review-card::before { content: ''; position: absolute; z-index: 4; inset: -1px; border-radius: inherit; background: color-mix(in oklab, var(--g-lime) 22%, var(--gc-sheet)); opacity: 0; pointer-events: none; }
+.premium-theme .gm .rv-card[data-state='next'] > .gm-review-card::before { opacity: 1; }
+.premium-theme .gm .rv-card > .gm-review-card { position: static; display: flex; flex-direction: column; border-radius: calc(var(--gc-r) - 1px); }
+.premium-theme .gm .rv-card .gm-review-meta { position: relative; min-height: 48px; margin-top: 4px; }
+
+/* Phrase and answer, one block in the middle of the free space. */
+.premium-theme .gm .rv-face { position: relative; z-index: 2; display: grid; gap: 10px; margin-block: auto; padding-block: 18px; }
+.premium-theme .gm .rv-card .rv-face .gm-prompt-label { margin-top: 0; }
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card .rv-face .gm-prompt { max-width: 18ch; margin-top: 0; font-size: clamp(38px, 10.4vw, 58px); line-height: 1.04; overflow-wrap: break-word; }
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card .rv-face .gm-prompt[data-size='medium'] { max-width: 24ch; font-size: clamp(31px, 8.2vw, 46px); line-height: 1.08; }
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card .rv-face .gm-prompt[data-size='long'] { max-width: 32ch; font-size: clamp(24px, 6.4vw, 34px); line-height: 1.16; letter-spacing: -.02em; }
+
+.premium-theme .gm .rv-answer { position: relative; display: grid; align-items: center; min-height: 78px; margin-top: 12px; }
+.premium-theme .gm .rv-answer > :is(.rv-wait, .rv-words) { grid-area: 1 / 1; padding: 16px 20px; }
+.premium-theme .gm .rv-wait { align-self: stretch; display: flex; align-items: center; border: 1px dashed var(--g-line-strong); border-radius: 18px; corner-shape: round; color: var(--g-muted); font: 400 .9375rem/1.45 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm .rv-sheet { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; corner-shape: round; background: var(--rv-lime); transform-origin: 50% 0; will-change: transform, opacity; }
+.premium-theme .gm .rv-sheet::after { content: ''; position: absolute; inset: 0; background: var(--g-olive-cta); opacity: 0; }
+.premium-theme .gm .rv-words { position: relative; color: var(--g-olive); font: italic 400 clamp(29px, 7.8vw, 40px)/1.14 var(--g-serif); letter-spacing: -.022em; text-wrap: balance; will-change: transform, opacity; }
+.premium-theme .gm .rv-answer[data-size='medium'] .rv-words { font-size: clamp(24px, 6.4vw, 32px); }
+.premium-theme .gm .rv-answer[data-size='long'] .rv-words { font-size: clamp(20px, 5.2vw, 25px); line-height: 1.22; letter-spacing: -.012em; }
+.premium-theme .gm .rv-words > span { display: inline-block; }
+.premium-theme .gm .rv-card:not([data-revealed]) :is(.rv-sheet, .rv-words) { opacity: 0; }
+.premium-theme .gm .rv-card:not([data-revealed]) .rv-words { user-select: none; -webkit-user-select: none; }
+
+/* Buttons: always at the bottom of the card and, when a phrase is longer than the screen, at the bottom of the screen. */
+.premium-theme .gm .rv-card .rv-foot { position: sticky; z-index: 1; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); margin-top: 0 !important; padding-top: 10px; background: var(--gc-sheet); }
+.premium-theme .gm .rv-tip { margin-bottom: 10px; color: var(--g-ink-2); font: 400 .9375rem/1.4 var(--g-sans); }
+.premium-theme .gm .rv-card:not([data-revealed]) .rv-tip { opacity: 0; }
+.premium-theme .gm .rv-slot { display: grid; align-items: end; }
+.premium-theme .gm .rv-slot > * { grid-area: 1 / 1; min-width: 0; }
+.premium-theme .gm .rv-slot > .gm-review-reveal { width: 100%; min-height: 56px; margin-top: 0; }
+.premium-theme .gm .rv-card[data-revealed] .rv-slot > .gm-review-reveal { opacity: 0; pointer-events: none; }
+.premium-theme .gm .rv-slot > .gm-grades[inert] { opacity: 0; pointer-events: none; }
+.premium-theme [data-kivora-workspace='learning'] .gm .rv-card .gm-grades > button { min-height: 76px; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (max-width: 560px) {
+  /* Two by two, name and interval on one line: big enough for the thumb, short enough for the screen. */
+  .premium-theme [data-kivora-workspace='learning'] .gm .gm-grades > button,
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card .gm-grades > button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 8px 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Show the answer. The button itself goes up and opens into the answer: the sheet starts on the button, in its colour. */
+  .premium-theme .gm .rv-card[data-revealed] .rv-sheet { animation: rv-lift .6s var(--rv-spring) backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-sheet::after { animation: rv-fade-out .13s linear backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: rv-ink .06s linear backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-words > span { animation: rv-word .6s var(--rv-spring) calc(min(var(--w), 7) * 22ms) backwards; }
+  /* The answer arrives under the phrase and the phrase feels it. */
+  .premium-theme .gm .rv-card[data-revealed] .rv-face > .gm-prompt { animation: rv-nudge .46s var(--g-ease) .13s; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-tip { animation: k-show .3s linear .25s backwards; }
+  /* The four grades come out of the place it left. */
+  .premium-theme .gm .rv-card[data-revealed] .gm-grades > button { --gx: 0px; --gy: 0px; --at: var(--rv-grade-0, 70ms); animation: k-show .1s linear var(--at) backwards, rv-grade .5s cubic-bezier(.26, 1.42, .44, 1) var(--at) backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(1) { --gx: 58%; }
+  .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(2) { --gx: 20%; --at: var(--rv-grade-1, 110ms); }
+  .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(3) { --gx: -20%; --at: var(--rv-grade-2, 150ms); }
+  .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(4) { --gx: -58%; --at: var(--rv-grade-3, 190ms); }
+  @media (max-width: 560px) {
+    .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(1) { --gx: 14%; --gy: calc(100% + 8px); }
+    .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(2) { --gx: -14%; --gy: calc(100% + 8px); }
+    .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(3) { --gx: 14%; --gy: 0px; }
+    .premium-theme .gm .rv-card[data-revealed] .gm-grades > button:nth-child(4) { --gx: -14%; --gy: 0px; }
+  }
+  .premium-theme .gm .rv-card[data-cloze][data-revealed] .gm-grades > button { --gx: 0px; --gy: 24px; }
+
+  /* 2. A grade. It answers the finger, the card leaves with it, and the one under it comes up already usable. */
+  .premium-theme .gm .rv-card .gm-grades > button { transition: transform .32s cubic-bezier(.26, 1.42, .44, 1); }
+  .premium-theme .gm .rv-card .gm-grades > button:active:not(:disabled) { transform: scale(.94); transition-duration: .07s; }
+  .premium-theme .gm .rv-card[data-state='leaving'] { animation: rv-leave-left .4s cubic-bezier(.45, .02, .75, .4) var(--rv-leaves, 50ms) both; }
+  .premium-theme .gm .rv-card[data-state='leaving'][data-side='right'] { animation-name: rv-leave-right; }
+  .premium-theme .gm .rv-card[data-state='leaving'] .gm-grades > button[data-chosen] { animation: rv-chosen .24s cubic-bezier(.26, 1.42, .44, 1) both; }
+  .premium-theme .gm .rv-card[data-state='active'][data-risen] { animation: rv-rise .46s cubic-bezier(.24, 1.3, .42, 1) var(--rv-rises, 40ms) backwards; }
+  .premium-theme .gm .rv-card[data-state='active'][data-risen] > .gm-review-card::before { animation: rv-fade-out .28s linear var(--rv-rises, 40ms) backwards; }
+  .premium-theme .gm .rv-card[data-state='next'][data-risen] { animation: rv-queue .46s var(--g-ease) .08s backwards; }
+  .premium-theme .gm .rv-far { animation: k-show .3s linear .16s backwards; }
+  :root:active-view-transition .premium-theme .gm .rv-card { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .premium-theme .gm .rv-card[data-state='leaving'] { display: none; } }
+@keyframes rv-lift { from { transform: translate3d(0, var(--rv-dy, 190px), 0) scaleY(var(--rv-sy, .72)); } }
+@keyframes rv-word { from { transform: translate3d(0, calc(var(--rv-dy, 190px) - 8px), 0); } }
+@keyframes rv-ink { from { opacity: .4; } }
+@keyframes rv-nudge { 35% { transform: translate3d(0, -5px, 0); } }
+@keyframes rv-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rv-grade { from { transform: translate3d(var(--gx), var(--gy), 0) scale(.84); } }
+@keyframes rv-chosen { 0% { transform: scale(.94); } 60% { transform: scale(1.05); } 100% { transform: scale(1.03); } }
+@keyframes rv-leave-left { to { transform: translate3d(-118%, -2%, 0) rotate(-8deg); } }
+@keyframes rv-leave-right { to { transform: translate3d(118%, -2%, 0) rotate(8deg); } }
+@keyframes rv-rise { from { transform: translate3d(0, 9px, 0) scale(.955); } }
+@keyframes rv-queue { from { transform: translate3d(0, 18px, 0) scale(.905); } }
+
+/* On a phone the session is the whole screen: the menu and the tab bar step aside until the X. ----------------- */
+.premium-theme .gm.gm-review:has(.rv-screen) { overflow-x: clip; overflow-clip-margin: 0; }
+@media (max-width: 767px) {
+  html:has([data-study-focus]) :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
+  html:has([data-study-focus]) .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .premium-theme .gm.gm-review[data-study-focus] { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); margin-inline: calc(-1 * var(--workspace-gutter, 1rem)); padding-inline: var(--workspace-gutter, 1rem); width: auto; }
+  .premium-theme .gm .rv-screen { gap: 12px; min-height: calc(100svh - env(safe-area-inset-top, 0px) - 18px); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  .premium-theme .gm .rv-screen .gm-session { gap: 8px; }
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card { min-height: 0; padding: 50px 18px 18px; }
+  .premium-theme .gm .rv-pile { margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); }
+}
