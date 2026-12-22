@@ -167,7 +167,9 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   useEffect(() => {
     if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let disposed = false
-    void import('canvas-confetti').then(({ default: confetti }) => {
+    // The title's words are still rising when the last card leaves; the burst waits for them.
+    const risen = new Promise(resolve => setTimeout(resolve, 850))
+    void Promise.all([import('canvas-confetti'), risen]).then(([{ default: confetti }]) => {
       const word = document.querySelector('.gm .gm-display em')
       if (disposed || !word) return
       const box = word.getBoundingClientRect()
