@@ -1,10 +1,12 @@
 'use client'
+import Display from '@/components/ui/Display'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Plus } from 'lucide-react'
 import { addQuickWord } from '@/app/quick-word-actions'
 import { QuickWordSchema, type QuickWordInput } from './quickWord'
 import { wordId } from './wordId'
+import WordPreview from './WordPreview'
 export default function QuickAdd({ userId, packs, loadError = false }: { userId: string; packs: { id: string; name: string }[]; loadError?: boolean }) {
   const STORAGE = `kivora-word-draft-v2:${userId}`
   const [storageFailed, setStorageFailed] = useState(false)
@@ -53,7 +55,7 @@ export default function QuickAdd({ userId, packs, loadError = false }: { userId:
     <div className="gm gm-add" data-granola="add">
       <header>
         <p className="gm-eyebrow">Coleção · nova palavra</p>
-        <h1 className="gm-display gm-display--md">Adicionar <em>palavra.</em></h1>
+        <Display className="gm-display--md">Adicionar <em>palavra.</em></Display>
         <p className="gm-sub">Escreva em inglês do jeito que você encontrou e o sentido em português. Ela fica guardada na coleção que você escolher.</p>
       </header>
 
@@ -97,6 +99,8 @@ export default function QuickAdd({ userId, packs, loadError = false }: { userId:
         </div>
         <noscript>Ative o JavaScript para adicionar palavras.</noscript>
       </form>
+
+      <WordPreview en={en} pt={pt} collection={packs.find(pack => pack.id === target)?.name || 'Minhas palavras'} saved={saved} />
     </div>
   )
 }

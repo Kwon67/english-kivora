@@ -1,9 +1,11 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { ArrowRight, Plus, Search } from 'lucide-react'
+import SwipeDeck from '@/components/scenes/SwipeDeck'
 import type { UserPackSummary } from '@/features/profile/components/UserPacksManager'
 
 const Tools = dynamic(() => import('@/features/profile/components/UserPacksManager'), {
@@ -43,7 +45,7 @@ export default function LibraryWorkspace({
     <div className="gm gm-collection" data-granola="collection">
       <header>
         <p className="gm-eyebrow">Coleção{!loadError && ` · ${wordCount(totalCards)}`}</p>
-        <h1 className="gm-display">Minha <em>coleção.</em></h1>
+        <Display>Minha <em>coleção.</em></Display>
         <p className="gm-sub">As palavras que você guardou, em grupos. Busque em inglês ou em português e pratique cada grupo quando quiser.</p>
         <div className="gm-actions">
           <Link className="g-pill" href="/add">Adicionar palavra<Plus size={18} aria-hidden="true" /></Link>
@@ -59,6 +61,24 @@ export default function LibraryWorkspace({
           </button>
         </div>
       </header>
+
+      {!loadError && !query && words.length > 0 && (
+        <section className="k-scene k-scene--split" data-tone="sand" data-own-motion aria-labelledby="peek-title">
+          <div>
+            <h2 id="peek-title" className="k-scene-title">Ainda lembra destas?</h2>
+            <p className="k-scene-note">Um punhado das suas palavras. Vire o cartão para conferir.</p>
+          </div>
+          <SwipeDeck
+            label="Palavras da sua coleção"
+            nextLabel="Outra"
+            cards={words.slice(0, 6).map(word => ({
+              id: word.id,
+              front: <><span className="k-card-top"><span className="k-word-pack">{packs.find(pack => pack.id === word.packId)?.name}</span></span><p className="k-card-title" lang="en">{word.en}</p></>,
+              back: <><p className="k-card-copy" lang="en">{word.en}</p><p className="k-card-title">{word.pt}</p></>,
+            }))}
+          />
+        </section>
+      )}
 
       {!loadError && (
         <dl className="gm-stats" aria-label="Resumo da coleção">
