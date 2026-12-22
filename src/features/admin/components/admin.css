@@ -189,6 +189,19 @@
   & .ka-session > .gm-row-index { margin-top: 3px; color: var(--g-olive); }
   & .ka-session > .gm-row-end { align-self: start; margin-top: 2px; }
   & .ka-session-errors { grid-column: 2 / -1; min-width: 0; }
+  /* The phrases a member missed: the phrase, its sound at the far end, the translation and the hour. */
+  & .ka-session-errors .gm-errors { margin: 4px 0 0; overflow: visible; }
+  & .gm-errors-toggle:focus-visible { border-radius: 999px; outline-offset: 5px; }
+  & :is(.gm-errors-intro, .gm-error-index) { display: none; }
+  & .gm-errors-body { padding: 0; }
+  & .gm-errors-list { display: block; margin-top: 8px; border-top: 1px solid var(--g-line); }
+  & .gm-errors-list > .gm-error { padding: 12px 0; border: 0; border-radius: 0; background: none; }
+  & .gm-errors-list > .gm-error + .gm-error { border-top: 1px solid var(--g-line); }
+  & .gm-errors-list > .gm-error > div { gap: 6px; }
+  & .gm-error .flex-1 > div { align-items: center; justify-content: space-between; }
+  & .gm-error .gm-error-en { font-size: 1.125rem; line-height: 1.35; }
+  & .gm-error .gm-error-en + div { margin: 0; }
+  & .gm-error .flex-1 > p:last-child { margin-top: 2px; font-size: .9375rem; }
   & .ka-reasons { display: grid; gap: 14px; margin-top: 20px; }
   & .ka-reasons > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; color: var(--g-ink); font: 400 1.0625rem/1.5 var(--g-sans); }
   & .ka-reasons svg { margin-top: 3px; color: var(--g-olive); }
