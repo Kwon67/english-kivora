@@ -1,0 +1,35 @@
+/* Seu progresso (/history): every block straight on the paper, a hairline between one and the next. */
+.premium-theme [data-kivora-workspace='learning'] .gm.gm-history {
+  & .gm-blocks { gap: 0; }
+  & .gm-blocks > :not(.gm-blocks), & .gm-blocks > :first-child:not(.gm-blocks) { padding: 34px 0; border: 0; border-radius: 0; background: none; }
+  & .gm-blocks > :first-child:not(.gm-blocks) { padding-top: 6px; }
+  & .gm-blocks > * + *, & .gm-charts { border-top: 1px solid var(--g-line); }
+  & .gm-blocks > .gm-charts > :first-child { padding-top: 34px; }
+  & .workspace-section-description:empty { display: none; }
+
+  & .gm-fold { border-radius: 0; padding-inline: 0; background: none; }
+
+  & .gm-levels { gap: 34px; }
+  & .kr-levels { display: flex; justify-content: space-between; max-width: 340px; margin-top: 4px; color: var(--g-muted); font: 500 .875rem/1 var(--g-sans); }
+  & .kr-levels > [data-now] { color: var(--g-ink); }
+
+  & .gm-skill-bars { gap: 0; border-block: 1px solid var(--g-line); }
+  & .gm-skill-bars > li { padding: 18px 0; }
+  & .gm-skill-bars > li + li { border-top: 1px solid var(--g-line); }
+  & .gm-skill-bars > li > div:first-child { font-size: 1.0625rem; }
+  & .gm-skill-bars strong { font-size: 1.75rem; }
+  & .gm-skill-bars .kw-ten { max-width: 300px; margin-top: 10px; }
+
+  & .study-heatmap-heading { margin-bottom: 18px; padding-bottom: 0; border: 0; }
+  & .study-heatmap-month button { background: none; }
+  & .study-heatmap [data-tone='initial'] { background: var(--g-sky); }
+  & .study-heatmap-detail { padding: 22px 0 0; border-top: 1px solid var(--g-line); border-radius: 0; background: none; }
+  & .study-heatmap-detail .workspace-eyebrow { padding: 7px 10px 6px; border-radius: 3px; background: var(--g-lime); font: 500 .75rem/1 var(--g-mono); letter-spacing: .04em; transform: rotate(-1.5deg); }
+  & .study-heatmap-detail .workspace-eyebrow::before { content: none; }
+  & .study-heatmap-results { gap: 0; border-block: 1px solid var(--g-line); }
+  & .study-heatmap-results > div { padding: 14px 0; border-radius: 0; background: none; }
+  & .study-heatmap-method { margin-top: 20px; padding: 0; border-block: 1px solid var(--g-line); border-radius: 0; background: none; }
+}
+@media (min-width: 768px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.gm-history .study-heatmap-detail { padding: 0 0 0 28px; border: 0; }
+}

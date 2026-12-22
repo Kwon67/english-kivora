@@ -92,9 +92,6 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
 
     <section aria-labelledby="practice-sequence-title">
       <div className="gm-section-head"><h2 id="practice-sequence-title">Situações da faixa {level}</h2><span className="gm-head-meta">{completed} de {units.length} registradas</span></div>
-      <div className="gm-meter" role="progressbar" aria-label={`Práticas registradas na faixa ${level}`} aria-valuenow={ready ? completed : undefined} aria-valuemin={0} aria-valuemax={units.length}>
-        <span style={{ transform: `scaleX(${units.length ? completed / units.length : 0})` }} />
-      </div>
       {!ready && <p role="status" className="gm-note">Abrindo seu progresso…</p>}
       <ol className="gm-rows gm-rows--flush" role="list">
         {units.map(item => {

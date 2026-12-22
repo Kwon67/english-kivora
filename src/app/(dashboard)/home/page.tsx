@@ -411,7 +411,7 @@ export default async function HomePage({
           <p className="k-line">
             {path.totalCount > 0 ? `${path.doneCount} de ${path.totalCount} lições feitas. ` : ''}
             {cefrProfile.assessing || !cefrProfile.level ? 'Cada frase que você estuda faz ele crescer.'
-              : cefrProfile.nextLevel ? `Pelas suas respostas, seu nível é ${cefrProfile.level}, com ${cefrPercent}% do caminho até o ${cefrProfile.nextLevel}.` : `Pelas suas respostas, seu nível é ${cefrProfile.level}, o mais alto.`}
+              : cefrProfile.nextLevel ? `Pelas suas respostas, seu nível é ${cefrProfile.level}${cefrPercent > 0 ? `, com ${cefrPercent}% do caminho até o ${cefrProfile.nextLevel}` : ` e o próximo é o ${cefrProfile.nextLevel}`}.` : `Pelas suas respostas, seu nível é ${cefrProfile.level}, o mais alto.`}
           </p>
           <div className="gm-inline-links">
             <Link href="/courses" prefetch={false} className="gm-link">{pendingAssignments.length > 0 ? 'Continuar a trilha' : 'Ver trilha'}</Link>

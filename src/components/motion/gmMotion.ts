@@ -18,7 +18,7 @@ import { staggerDelay, type StaggerVariant } from '@/lib/stagger'
 const EASE = 'cubic-bezier(.16, 1, .3, 1)'
 const RISE = '.gm :is(.gm-row, .gm-word, .gm-session-row, .gm-mypack, .gm-fold, .gm-empty, .gm-figures > div, .gm-stats > div, .gm-blocks > *, .gm-portfolio-levels > li, .gm-error, .gm-sense, .gm-preview > li, .gm-choice, .gm-level-value, .gm-setting, .gc-grid > *, .gc-mode, .gm-unit-head, .gm-exam, .gm-plan, .gc-assign-step)'
 const COUNT = '.gm :is(.gm-stats dd, .gm-figures dd, .gm-level-value, .gm-tally strong)'
-const DRAW = '.gm :is(.gm-meter > span, .gm-skill-fill, .gm-split > span)'
+const DRAW = '.gm :is(.gm-meter > span)'
 const VIEW = '[data-stagger="view"] > *'
 const ALL = `${RISE}, ${COUNT}, ${DRAW}, ${VIEW}`
 const FROM: Record<StaggerVariant, Keyframe> = {
