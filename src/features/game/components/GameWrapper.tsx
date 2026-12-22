@@ -1,6 +1,7 @@
 'use client'
 
 import ScoreScene from '@/components/scenes/ScoreScene'
+import LessonSong from '@/components/song/LessonSong'
 import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -52,6 +53,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
+import { lessonSong } from '@/lib/sound/song'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
 import type { GameMode } from '@/types/database.types'
@@ -285,6 +287,20 @@ export default function GameWrapper({
     return () => window.clearInterval(interval)
   }, [hasTimer, timerStarted])
 
+  // Cada acerto toca a próxima nota da mesma melodia, também depois de sair no meio e voltar.
+  useEffect(() => { feedback.tune(correct) }, [correct])
+  const song = useMemo(
+    () => lessonSong({ correctIds: correctLog, missedIds: errorLog.map((entry) => entry.cardId), correct }),
+    [correctLog, errorLog, correct],
+  )
+  // Os dois reforços do fim fecham com o motivo do Kivora, na palavra marcada do título.
+  const extraRoundDone = isErrorReviewComplete || isAdaptiveComplete
+  useEffect(() => {
+    if (!extraRoundDone) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-play .gm-display em')), 450)
+    return () => window.clearTimeout(timer)
+  }, [extraRoundDone])
+
   function formatRemaining(ms: number) {
     const totalSeconds = Math.ceil(ms / 1000)
     const minutes = Math.floor(totalSeconds / 60)
@@ -307,7 +323,6 @@ export default function GameWrapper({
   }
 
   function handleWrong(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
-    feedback.error()
     answerWrong(currentCard?.id, latencyMs, mode)
   }
 
@@ -634,6 +649,7 @@ export default function GameWrapper({
   if (phase === 'result') {
     return (
       <GameShell>
+        <LessonSong steps={song} />
         <header aria-busy={saving}>
           <p className="gm-eyebrow">{saving ? 'Salvando resultado' : saveError ? 'Resultado pendente' : 'Rodada concluída'} · {packName}</p>
           <Display className="gm-display--md" ref={resultHeading} tabIndex={-1}>

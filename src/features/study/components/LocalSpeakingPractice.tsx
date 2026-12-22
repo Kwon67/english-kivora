@@ -1,6 +1,7 @@
 'use client'
 
 import { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
+import { hushSounds } from '@/lib/sound/player'
 import { useEffect, useRef, useState } from 'react'
 
 /** Local playback for self-review only. No upload, speech recognition or automatic oral score. */
@@ -44,6 +45,7 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
     lock.current = true; setRequesting(true); setError('')
     const request = ++permissionRequest.current
     try {
+      hushSounds()
       const microphone = await navigator.mediaDevices.getUserMedia({ audio: true })
       if (!mounted.current || !panel.current?.open || request !== permissionRequest.current) { microphone.getTracks().forEach(track => track.stop()); return }
       stream.current = microphone

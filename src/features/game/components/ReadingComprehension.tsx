@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Check, X } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
@@ -25,6 +25,7 @@ export default function ReadingComprehension({
 }: ReadingComprehensionProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const [isValidated, setIsValidated] = useState(false)
+  const answers = useRef<HTMLDivElement>(null)
   const [startTime] = useState(() => Date.now())
 
   const acceptedAnswers = useMemo(() => getCardTypingTranslations(card), [card])
@@ -40,14 +41,16 @@ export default function ReadingComprehension({
       (answer) => answer.trim().toLowerCase() === normalizedSelected
     )
 
+    const buttons = answers.current?.querySelectorAll('.kx-answer') ?? []
+    const chosen = buttons[options.indexOf(selected)]
     if (isCorrect) {
-      feedback.success()
+      feedback.success(chosen)
       onCorrect(latencyMs)
     } else {
-      feedback.error()
+      feedback.error(chosen, { answer: buttons[options.findIndex((option) => acceptedAnswers.some((answer) => answer.trim().toLowerCase() === option.trim().toLowerCase()))] })
       onWrong(latencyMs)
     }
-  }, [acceptedAnswers, isValidated, onCorrect, onWrong, selected, startTime])
+  }, [acceptedAnswers, isValidated, onCorrect, onWrong, options, selected, startTime])
 
   const accepted = acceptedAnswers.map((answer) => answer.trim().toLowerCase())
 
@@ -56,7 +59,7 @@ export default function ReadingComprehension({
       <p className="kx-instruction"><BookOpen aria-hidden="true" />Leia e responda</p>
       <article className="kx-passage" lang="en">{passageText}</article>
       <h2 className="kx-prompt kx-prompt--long" lang="en">{card.english_phrase}</h2>
-      <div className="kx-answers" role="group" aria-label="Alternativas">
+      <div ref={answers} className="kx-answers" role="group" aria-label="Alternativas">
         {options.map((option, index) => {
           const right = accepted.includes(option.trim().toLowerCase())
           const result = isValidated ? right ? 'correct' : option === selected ? 'wrong' : 'muted' : undefined

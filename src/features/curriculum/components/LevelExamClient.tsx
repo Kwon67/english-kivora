@@ -1,10 +1,12 @@
 'use client'
 
 import ScoreScene from '@/components/scenes/ScoreScene'
+import LessonSong from '@/components/song/LessonSong'
+import { examSong } from '@/lib/sound/song'
 import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ArrowLeft, ArrowRight, Check, Ear, ListChecks, Loader2, PenLine, Trophy, X } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
@@ -385,9 +387,11 @@ function ExamResult({
   const percent = Math.round((result.score / result.total) * 100)
   const passPercent = Math.round((passMark / questionCount) * 100)
   const mistakes = result.review.filter((item) => !item.correct)
+  const song = useMemo(() => examSong(result.review.map((item) => item.correct)), [result.review])
 
   return (
     <div className="gm gm-exam-page gm-exam-result" data-granola="exam" data-passed={result.passed}>
+      <LessonSong steps={song} ending={result.passed ? 'signature' : 'rest'} />
       <header>
         <p className="gm-eyebrow">Resultado da prova · {level}</p>
         <Display className="gm-display--md" ref={headingRef} tabIndex={-1}>

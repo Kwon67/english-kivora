@@ -1,8 +1,7 @@
 'use client'
 
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
-import { useMemo, useState } from 'react'
+import { feedback } from '@/lib/feedback'
+import { useMemo, useRef, useState } from 'react'
 import { Check, Puzzle } from 'lucide-react'
 import { shuffleArrayDeterministic } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
@@ -66,17 +65,8 @@ export default function MatchingGame({
     )
   }, [gameCards])
 
-  async function triggerConfetti() {
-    const { default: confetti } = await import('canvas-confetti')
-    confetti({
-      disableForReducedMotion: true,
-      particleCount: 60,
-      spread: 80,
-      origin: { y: 0.5 },
-      colors: CELEBRATION_COLORS,
-    })
-    burstFollowThrough({ origin: { y: 0.5 } })
-  }
+  const board = useRef<HTMLDivElement>(null)
+  const tile = (item: MatchItem) => board.current?.children[items.indexOf(item)]
 
   function handleSelect(item: MatchItem) {
     if (matchedIds.has(item.id) || errorIds.size > 0) return
@@ -101,28 +91,16 @@ export default function MatchingGame({
       nextMatched.add(item.id)
       setMatchedIds(nextMatched)
       setSelected(null)
-      if (celebration) triggerConfetti()
+      if (celebration) feedback.success(tile(item), { hold: 0.9, size: 0.8, inset: 34 })
       onCorrect()
 
       if (nextMatched.size === gameCards.length) {
-        setTimeout(async () => {
-          if (celebration) {
-            const { default: confetti } = await import('canvas-confetti')
-            confetti({
-              disableForReducedMotion: true,
-              particleCount: 150,
-              spread: 100,
-              origin: { y: 0.6 },
-              colors: CELEBRATION_COLORS,
-            })
-            burstFollowThrough({ origin: { y: 0.6 } })
-          }
-          onFinish()
-        }, 1000)
+        setTimeout(onFinish, 1000)
       }
     } else {
       const nextError = new Set([selected.id, item.id])
       setErrorIds(nextError)
+      if (celebration) feedback.error(tile(item), { hold: 0.9, size: 0.8, inset: 34 })
       const english =
         selected.type === 'en'
           ? selected.text
@@ -154,7 +132,7 @@ export default function MatchingGame({
         <p className="kx-count" role="status" aria-label={`${matchedIds.size} de ${gameCards.length} pares encontrados`}>{matchedIds.size} / {gameCards.length}</p>
       </div>
       <h2 className={`kx-prompt${isCompact ? ' kx-prompt--long' : ''}`}>Cada frase com o seu sentido.</h2>
-      <div className="kx-pairs">
+      <div ref={board} className="kx-pairs">
         {items.map((item) => {
           const isMatched = matchedIds.has(item.id)
           const isSelected = selected?.id === item.id && selected?.type === item.type

@@ -1,0 +1,184 @@
+import { AUDIO_STOP_EVENT } from '@/lib/audioEvents'
+import { leafAir, room, strike } from './bamboo'
+import { lengthOf, type Hit } from './score'
+import { soundOn } from './soundPreference'
+
+/**
+ * Toca a partitura no navegador.
+ *
+ * - A frase em inglês manda: quando ela começa, estes sons baixam na hora; se ela já estava tocando, eles nascem baixos.
+ * - O iPhone no silencioso cala o Web Audio, e é assim que tem que ser: ninguém pediu para furar o silencioso. Por isso a
+ *   sessão de áudio da página não é trocada, e toda animação funciona inteira sem som.
+ * - O microfone manda mais ainda: enquanto ele está aberto nada toca (ver hushSounds).
+ * - Trocar de app deixa o contexto do Safari parado ou "tocando" mudo (WebKit 276016). Na volta ele é refeito.
+ */
+
+/** Medido contra as frases gravadas: o acerto fica uns 5 dB abaixo da voz, a conclusão empata com ela. */
+export const MASTER = 0.2
+export const WET = 0.32
+const DUCKED = 0.22
+
+type Rig = { context: AudioContext; bus: GainNode; notes: Map<string, AudioBuffer> }
+let rig: Rig | null = null
+let stale = false
+/** O microfone está aberto, ou acabou de fechar: o áudio só volta quando houver o que tocar. */
+let hushed = false
+let resting: number | undefined
+let voice: HTMLMediaElement | null = null
+let wanted: Hit[] = []
+
+function build(): Rig | null {
+  const Context = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!Context) return null
+  const context = new Context()
+  const bus = context.createGain()
+  const out = context.createGain()
+  const wet = context.createGain()
+  const space = context.createConvolver()
+  const [left, right] = room(context.sampleRate)
+  const echo = context.createBuffer(2, left.length, context.sampleRate)
+  echo.copyToChannel(left, 0)
+  echo.copyToChannel(right, 1)
+  space.normalize = false
+  space.buffer = echo
+  wet.gain.value = WET
+  out.gain.value = MASTER
+  bus.gain.value = voicePlaying() ? DUCKED : 1
+  bus.connect(out)
+  bus.connect(wet).connect(space).connect(out)
+  out.connect(context.destination)
+  return { context, bus, notes: new Map() }
+}
+
+function ready(): Rig | null {
+  if (typeof window === 'undefined') return null
+  if (rig && (stale || rig.context.state === 'closed')) {
+    void rig.context.close().catch(() => undefined)
+    rig = null
+  }
+  stale = false
+  if (!rig) {
+    try { rig = build() } catch { rig = null }
+    if (rig) warm(rig, wanted)
+  }
+  return rig
+}
+
+function buffer({ context, notes }: Rig, hit: Hit) {
+  const key = hit.leaf ? `leaf${hit.leaf}` : [hit.freq, hit.force, hit.damp, hit.breath, hit.hold].join()
+  let made = notes.get(key)
+  if (!made) {
+    const samples = hit.leaf ? leafAir(hit.leaf, context.sampleRate) : strike(hit, context.sampleRate)
+    made = context.createBuffer(1, samples.length, context.sampleRate)
+    made.copyToChannel(samples, 0)
+    notes.set(key, made)
+  }
+  return made
+}
+
+const voicePlaying = () => Boolean(voice && !voice.paused && !voice.ended)
+
+function duck(down: boolean) {
+  if (!rig) return
+  const { bus, context } = rig
+  const now = context.currentTime
+  bus.gain.cancelScheduledValues(now)
+  bus.gain.setTargetAtTime(down ? DUCKED : 1, now, down ? 0.035 : 0.12)
+}
+
+/** O AudioButton avisa quando uma frase vai tocar, com o elemento dela. O som só cede quando a voz sai de verdade. */
+function onVoice(event: Event) {
+  const element = (event as CustomEvent).detail
+  if (!(element instanceof HTMLMediaElement)) return
+  voice = element
+  const lift = () => { if (voice === element) duck(false) }
+  element.addEventListener('playing', () => { if (voice === element) duck(true) }, { once: true })
+  element.addEventListener('pause', lift, { once: true })
+  element.addEventListener('ended', lift, { once: true })
+}
+
+/** O toque acorda o áudio antes de o clique chegar, para a resposta sair na hora. */
+function unlock() {
+  if (!soundOn() || hushed) return
+  const current = ready()
+  if (!current || current.context.state === 'running') return
+  void current.context.resume().catch(() => undefined)
+  rest(0)
+}
+
+/** Os avisos do navegador, ligados uma vez, quando a primeira tela com som carrega. */
+function listen() {
+  const passive = { passive: true, capture: true }
+  // No iOS quem libera o áudio é o fim do toque; o começo só adianta o que já foi liberado.
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(type, unlock, passive)
+  window.addEventListener(AUDIO_STOP_EVENT, onVoice)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stale = Boolean(rig) })
+}
+if (typeof window !== 'undefined') listen()
+
+/**
+ * Toca agora. `delay` empurra a partitura inteira, em segundos, junto com a animação que ela acompanha.
+ * Devolve quem cala o que ainda não soou.
+ */
+export function playHits(hits: Hit[], delay = 0): () => void {
+  if (typeof window === 'undefined' || !soundOn() || document.hidden) return () => undefined
+  hushed = false
+  const current = ready()
+  if (!current) return () => undefined
+  const { context, bus } = current
+  const sources: AudioBufferSourceNode[] = []
+  let cancelled = false
+  const asked = performance.now()
+
+  const schedule = () => {
+    if (cancelled) return
+    // Se o áudio demorou para acordar, as notas que já passaram ficam para trás: atrasar tudo soaria fora da tela.
+    const late = (performance.now() - asked) / 1000
+    const start = context.currentTime + 0.004 - late
+    for (const hit of hits) {
+      const at = start + delay + hit.at
+      if (at < context.currentTime - 0.06) continue
+      const source = context.createBufferSource()
+      source.buffer = buffer(current, hit)
+      if (hit.pan && context.createStereoPanner) {
+        const pan = context.createStereoPanner()
+        pan.pan.value = hit.pan * 0.5
+        source.connect(pan).connect(bus)
+      } else source.connect(bus)
+      source.start(Math.max(context.currentTime, at))
+      sources.push(source)
+    }
+    rest(delay + lengthOf(hits))
+  }
+  if (context.state === 'running') schedule()
+  else void context.resume().then(schedule).catch(() => undefined)
+
+  return () => {
+    cancelled = true
+    for (const source of sources) try { source.stop() } catch { /* Já tinha terminado. */ }
+  }
+}
+
+/** Parado há um tempo, o áudio se desliga: não gasta bateria nem disputa o aparelho com o microfone ou com outra música. */
+function rest(seconds: number) {
+  window.clearTimeout(resting)
+  resting = window.setTimeout(() => { if (rig?.context.state === 'running') void rig.context.suspend().catch(() => undefined) }, (seconds + 12) * 1000)
+}
+
+function warm(current: Rig, hits: Hit[]) {
+  const wait = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60))
+  for (const hit of hits) wait(() => { if (rig === current) buffer(current, hit) })
+}
+
+/** Calcula as notas antes da hora, nas folgas do aparelho. Antes do primeiro toque não há onde guardar: fica o pedido. */
+export function warmHits(hits: Hit[]) {
+  if (!soundOn()) return
+  wanted = hits
+  if (rig) warm(rig, hits)
+}
+
+/** O microfone vai abrir: tudo se cala e o áudio devolve o aparelho para ele. */
+export function hushSounds() {
+  hushed = true
+  if (rig?.context.state === 'running') void rig.context.suspend().catch(() => undefined)
+}

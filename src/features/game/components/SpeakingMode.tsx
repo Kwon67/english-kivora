@@ -10,8 +10,6 @@ import { isBlockingProblem, type SpeechProblem } from '@/features/game/lib/speec
 import { judgeSpoken, markPhrase, spellLikePhrase, type SpokenResult } from '@/features/game/lib/spokenForm'
 import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
 import type { SpeechUnavailableReason } from '@/features/game/lib/speechSupport'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import { feedback } from '@/lib/feedback'
 
 export type SpeakingWrongDetails = {
@@ -83,7 +81,6 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   /** Repetir a frase é treino: cada card conta no máximo um erro e um acerto, e o acerto não se perde depois. */
   const missed = useRef(false)
   const passed = useRef(false)
-  const phraseRef = useRef<HTMLDivElement>(null)
 
   const { phase, heard, start, stop } = useSpeechListener({
     expectedPhrase: englishPhrase,
@@ -93,9 +90,8 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
       // No Blitz a partida é cronometrada: o veredito já leva pra próxima.
       if (isBlitzVariant) {
         const latencyMs = Math.max(0, Date.now() - spokeAt.current)
-        if (next.accepted) { feedback.success(); onCorrect(latencyMs, 'move'); return }
+        if (next.accepted) { onCorrect(latencyMs, 'move'); return }
         const { missingWords, extraWords } = scoreSpeechTranscript(englishPhrase, next.heard)
-        feedback.error()
         onWrong(latencyMs, 'move', { transcript: text, missingWords, extraWords })
         return
       }
@@ -104,20 +100,12 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
       setResult(next)
       if (!next.accepted) {
         setMisses((count) => count + 1)
-        feedback.error()
         if (!missed.current && !passed.current) onWrong(undefined, 'report')
         missed.current = true
         return
       }
-      feedback.success()
       if (!passed.current) onCorrect(undefined, 'report')
       passed.current = true
-      const box = phraseRef.current?.getBoundingClientRect()
-      const origin = box ? { x: (box.left + box.width / 2) / window.innerWidth, y: Math.min(0.8, Math.max(0.2, (box.top + box.height / 2) / window.innerHeight)) } : { y: 0.5 }
-      burstFollowThrough({ origin })
-      void import('canvas-confetti').then(({ default: confetti }) => confetti({
-        disableForReducedMotion: true, particleCount: 70, spread: 70, startVelocity: 32, scalar: 0.9, origin, colors: CELEBRATION_COLORS,
-      })).catch(() => undefined)
     },
     onProblem(next) {
       setProblem(next)
@@ -128,6 +116,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   })
 
   const speak = useCallback(() => {
+    feedback.hush()
     window.dispatchEvent(new Event(AUDIO_STOP_EVENT))
     setAudioStopSignal((value) => value + 1)
     setProblem(null)
@@ -163,7 +152,6 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   return (
     <AnswerFrame tone="speaking" view={view} verdict={result?.verdict}>
       <PhrasePanel
-        ref={phraseRef}
         titleKey={result ? result.verdict + misses : 'ask'}
         title={copy ? copy.title : <>Ouça e <em>repita.</em></>}
         text={englishPhrase}

@@ -8,6 +8,7 @@ import { buildClozeChallenge } from '../lib/clozeChallenge'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
 import { isGradeAllowedAfterPractice, type PracticeOutcome } from '../lib/practiceOutcome'
+import { feedback } from '@/lib/feedback'
 import type { DueCard } from './GuidedReviewClient'
 import './review-session.css'
 
@@ -89,7 +90,12 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
   }
   function confirmCloze() {
     if (!active || !challenge || !allGapsFilled || !ready || revealed) return
-    setOutcome(challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer) ? 'correct' : 'wrong')
+    const right = challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer)
+    const sheet = root.current?.querySelector('.gm-review-card')
+    if (right) feedback.success(sheet, { hold: 1.4 })
+    else if (fellForTrap) feedback.error(sheet, { hold: 1.4 })
+    else feedback.almost(sheet, { hold: 1.4 })
+    setOutcome(right ? 'correct' : 'wrong')
     setRevealed(true)
   }
   function rate(quality: number) {
