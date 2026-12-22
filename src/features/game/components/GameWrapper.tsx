@@ -1,5 +1,7 @@
 'use client'
 
+import ScoreScene from '@/components/scenes/ScoreScene'
+import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -402,7 +404,7 @@ export default function GameWrapper({
       <GameShell>
         <header>
           <p className="gm-eyebrow">{modeConfig.label} · Lição</p>
-          <h1 id="practice-intro-title" className="gm-display gm-display--md">{packName}</h1>
+          <Display className="gm-display--md" id="practice-intro-title">{packName}</Display>
           <p className="gm-sub">{modeNote}</p>
           <div className="gm-actions">
             <button
@@ -528,7 +530,7 @@ export default function GameWrapper({
         ) : (
           <header>
             <p className="gm-eyebrow">Reforço concluído</p>
-            <h1 className="gm-display gm-display--md">Reforço <em>feito.</em></h1>
+            <Display className="gm-display--md">Reforço <em>feito.</em></Display>
             <p className="gm-sub">
               Você fez uma rodada curta de {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} com {adaptiveInitialCount} {adaptiveInitialCount === 1 ? 'card' : 'cards'} mais sensíveis desta sessão.
             </p>
@@ -574,7 +576,7 @@ export default function GameWrapper({
         ) : (
           <header>
             <p className="gm-eyebrow">Revisão de erros concluída</p>
-            <h1 className="gm-display gm-display--md">Erros <em>revisados.</em></h1>
+            <Display className="gm-display--md">Erros <em>revisados.</em></Display>
             <p className="gm-sub">
               Você revisou {errorReviewInitialCount} {errorReviewInitialCount === 1 ? 'card' : 'cards'} com erro e precisou de {errorReviewRetries} {errorReviewRetries === 1 ? 'repetição' : 'repetições'} adicionais.
             </p>
@@ -595,9 +597,9 @@ export default function GameWrapper({
       <GameShell>
         <header aria-busy={saving}>
           <p className="gm-eyebrow">{saving ? 'Salvando resultado' : saveError ? 'Resultado pendente' : 'Rodada concluída'} · {packName}</p>
-          <h1 ref={resultHeading} tabIndex={-1} className="gm-display gm-display--md">
+          <Display className="gm-display--md" ref={resultHeading} tabIndex={-1}>
             {accuracy >= 80 ? <>Muito <em>bem.</em></> : accuracy >= 60 ? <>Bom <em>caminho.</em></> : <>Rodada <em>concluída.</em></>}
-          </h1>
+          </Display>
           <p className="gm-sub">
             {accuracy >= 80
               ? 'Você respondeu com consistência.'
@@ -635,17 +637,17 @@ export default function GameWrapper({
           </div>
         </header>
 
-        <section aria-label="Placar da rodada">
-          <dl className="gm-stats gm-stats--four">
-            <div><dt>Acertos</dt><dd>{correct}</dd></div>
-            <div><dt>Erros</dt><dd>{wrong}</dd></div>
-            <div><dt>Precisão</dt><dd>{accuracy}<small>%</small></dd></div>
-            <div><dt>Melhor sequência</dt><dd>{maxStreak}</dd></div>
-          </dl>
-          <div className="gm-score-line" aria-hidden="true">
-            <div className="gm-meter"><span style={{ transform: `scaleX(${accuracy / 100})` }} /></div>
-          </div>
-        </section>
+        <ScoreScene
+          value={accuracy}
+          title="Precisão da rodada"
+          note={`${correct} ${correct === 1 ? 'acerto' : 'acertos'} em ${correct + wrong} ${correct + wrong === 1 ? 'resposta' : 'respostas'}.`}
+          celebrate={accuracy >= 80}
+          facts={[
+            { label: 'Acertos', value: correct },
+            { label: 'Erros', value: wrong },
+            { label: 'Melhor sequência', value: maxStreak },
+          ]}
+        />
 
         {shouldSuggestAdaptive ? (
           <section aria-labelledby="practice-boost">

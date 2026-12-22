@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -53,10 +54,10 @@ export default function AdminSectionHeader({
         <p className="gm-eyebrow">{['Admin', accentLabel].filter(Boolean).join(' · ')}</p>
         {metadata}
       </div>
-      <h1 className="gm-display gm-display--md">
+      <Display className="gm-display--md">
         {lead ? <>{lead} </> : null}
         <em>{accent.replace(/[.!?]$/, '')}.</em>
-      </h1>
+      </Display>
       <p className="gm-sub">{description}</p>
       {hasActions ? (
         <div className="gm-actions">

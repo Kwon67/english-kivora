@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -47,7 +48,7 @@ export default async function SettingsPage({
     <div className="gm gm-settings" data-granola="settings">
       <header>
         <p className="gm-eyebrow">Conta</p>
-        <h1 className="gm-display">Suas <em>configurações.</em></h1>
+        <Display>Suas <em>configurações.</em></Display>
         <p className="gm-sub">Notificações, segurança, assinatura e seus dados, num lugar só.</p>
         <div className="gm-inline-links">
           <a href="#preferences" className="gm-link">Notificações</a>
