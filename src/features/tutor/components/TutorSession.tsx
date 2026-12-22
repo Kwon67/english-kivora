@@ -22,6 +22,7 @@ import {
   getMicrophonePermissionHelpMessage,
   requestMicrophoneAccess,
 } from '@/lib/microphone'
+import { createTranscriptKeeper } from '@/features/game/lib/speechTranscript'
 import { tutorVoice } from '@/lib/audioRoles'
 import { attachProgressiveAudio } from '../lib/progressiveAudio'
 import { resolvePublishedAudio } from '@/lib/usePublishedAudio'
@@ -33,6 +34,8 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   const [storageFailed, setStorageFailed] = useState(false)
   const [messages, setMessages] = useState<Message[]>(scenario ? [{role:'assistant',content:scenario.initialMessage}] : [])
   const [isListening, setIsListening] = useState(false)
+  /** O navegador diz que começou antes de o microfone abrir; "Ouvindo" só vale quando o som entra. */
+  const [micOpen, setMicOpen] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -223,17 +226,24 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
     if (SpeechRecognition) {
       const recognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)()
       recognition.continuous = false
-      recognition.interimResults = false
+      // O iPhone às vezes recomeça o texto depois de uma pausa e entrega só o fim da frase: por isso o rascunho é
+      // guardado pedaço a pedaço e a mensagem sai quando a escuta fecha.
+      recognition.interimResults = true
       recognition.lang = 'en-US'
+      const keeper = createTranscriptKeeper()
+      let said = ''
 
+      recognition.onstart = () => { keeper.reset(); said = '' }
+      recognition.onaudiostart = () => setMicOpen(true)
       recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript
-        handleUserMessage(transcript)
+        setMicOpen(true)
+        said = keeper.take(Array.from(event.results, (result: any) => ({ text: result[0]?.transcript ?? '', isFinal: result.isFinal })), Date.now())
       }
 
       recognition.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error)
         setIsListening(false)
+        setMicOpen(false)
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setError(`Microfone bloqueado. ${getMicrophonePermissionHelpMessage()}`)
         } else if (event.error === 'audio-capture') {
@@ -243,6 +253,10 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
 
       recognition.onend = () => {
         setIsListening(false)
+        setMicOpen(false)
+        const message = said
+        said = ''
+        if (message) handleUserMessage(message)
       }
 
       recognitionRef.current = recognition
@@ -250,7 +264,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
     /* eslint-enable @typescript-eslint/no-explicit-any */
 
     return () => {
-      if (recognitionRef.current) { recognitionRef.current.onresult = null; recognitionRef.current.onend = null; recognitionRef.current.onerror = null; recognitionRef.current.abort() }
+      if (recognitionRef.current) { recognitionRef.current.onstart = null; recognitionRef.current.onaudiostart = null; recognitionRef.current.onresult = null; recognitionRef.current.onend = null; recognitionRef.current.onerror = null; recognitionRef.current.abort() }
     }
   }, [handleUserMessage])
 
@@ -298,7 +312,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
 
   const activeScenario = scenario
   const pendingReply = messages.at(-1)?.role === 'user'
-  const sessionState = !ready ? 'Carregando conversa…' : isSpeaking ? 'Reproduzindo áudio…' : isProcessing ? 'Aguardando resposta…' : isListening ? 'Ouvindo…' : 'Sua vez'
+  const sessionState = !ready ? 'Carregando conversa…' : isSpeaking ? 'Reproduzindo áudio…' : isProcessing ? 'Aguardando resposta…' : isListening ? (micOpen ? 'Ouvindo…' : 'Abrindo o microfone…') : 'Sua vez'
 
   function restartConversation() {
     followLatest.current = true
