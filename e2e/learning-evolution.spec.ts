@@ -393,8 +393,8 @@ test('travel account: another browser resumes next episode with saved comprehens
     const restored=await secondDevice.newPage()
     await restored.route('**/*',route=>['localhost','127.0.0.1'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort())
     await restored.goto('http://127.0.0.1:3210/travel-account')
-    await expect(restored.getByTestId('travel-unit-status')).toContainText('2/3 episódios')
-    await expect(restored.getByRole('heading',{name:/2\./})).toBeVisible()
+    await expect(restored.getByTestId('travel-unit-status')).toContainText('2 de 3')
+    await expect(restored.getByRole('heading',{name:'Uma alternativa no hotel'})).toBeVisible()
   } finally {await secondDevice.close()}
   expect((await (await request.get('http://127.0.0.1:3211/__fixture')).json()).count).toBe(1)
 })

@@ -16,7 +16,7 @@
     .gm-grades span, .gm-bands > a, .gm-today-save, .gm-room-eyebrow, .tutor-message-heading > span, .tutor-composer-meta, .tutor-retry, .gm-filter-chips > button small,
     .gm-generate-summary, .gm-portfolio-levels strong, .gm-error-index, .gm-error-time, .gm-score-mark > span, .gm-choice-key, .gm-ipa,
     .gc-tray-label, .gc-tray-count, .gc-levels-legend, .gc-level small, .gc-practice-steps-count, .gc-practice-next-tag, .gc-day, .gc-tool-tag, .gc-tool-or,
-    .gc-tool-progress small, .gc-pack-facts li, .gc-pack-facts li:first-child, .gc-folder-copy em, .gc-card-num, .gc-card-noaudio, .gc-card-edit-field > span, .blitz-standing-place,
+    .gc-tool-progress small, .gc-pack-facts li, .gc-pack-facts li:first-child, .gc-folder-copy em, .gc-card-num, .gc-card-noaudio, .gc-card-edit-field > span,
     .k-card-tag, .gm-tts-count, .gm-tts-label, .study-heatmap-detail .workspace-eyebrow
   ) { font-family: var(--g-sans); font-size: .875rem; font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 
@@ -34,8 +34,16 @@
   /* Figures side by side stand on one line even when a label takes two. */
   & .gm-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
   & .gm-stats:not(.gm-stats--two) dt { font-size: .875rem; }
+  @media (max-width: 480px) { & .gm-stats:not(.gm-stats--two) > div { padding-inline: 12px; } & .gm-stats:not(.gm-stats--two) dd small { font-size: .8125rem; } }
   /* The three dots of the guided review's window. */
   & .gm-review-exercise.gm-guided-stage::before { opacity: 1; }
+
+  /* A label that takes two lines keeps its air. */
+  & .gm-row-tags > * { padding-block: 3px; line-height: 1.25; }
+  & [data-severity='critical'] .gm-severity { background: var(--g-peach); }
+  & [data-severity='medium'] .gm-severity { background: var(--g-lime-soft); }
+  /* Links inside fine print sit in the line. */
+  & .gm-note > a.gm-link:not(.g-pill) { display: inline; min-height: 0; font-size: inherit; line-height: inherit; }
 
   /* The study calendar. */
   & .study-heatmap p, & .study-heatmap-skills, & .study-heatmap-method p { font: 400 .9375rem/1.55 var(--g-sans); }
@@ -43,6 +51,18 @@
   & .study-heatmap-grid button { font: 500 .9375rem/1 var(--g-sans); }
   & .study-heatmap-results dt { color: var(--g-muted); font: 400 .9375rem/1.4 var(--g-sans); }
   & .study-heatmap-month h3 { font: 400 1.375rem/1.1 var(--g-serif); letter-spacing: -.02em; }
+
+  & .study-heatmap-detail h3 { margin: 14px 0 0; }
+  & .study-heatmap-results { margin: 16px 0; }
+  & .study-heatmap-detail p + p { margin-top: 8px; }
+
+  /* Twelve weeks at a glance. */
+  & .gm-volume-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; padding-block: 16px; border-block: 1px solid var(--g-line); }
+  & .gm-volume-facts dt { color: var(--g-muted); font: 400 .9375rem/1.4 var(--g-sans); }
+  & .gm-volume-facts dd { margin-top: 4px; color: var(--g-ink); font: 400 1.75rem/1 var(--g-serif); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+  & .gm-volume-label { color: var(--g-muted); font: 400 .8125rem/1.2 var(--g-sans); }
+  & .gm-volume-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--g-line); color: var(--g-muted); font: 400 .9375rem/1.5 var(--g-sans); }
+  & .gm-volume-foot p > span { color: var(--g-ink); }
 
   /* Right answers by kind of practice. */
   & .gm-skill-bars { display: grid; gap: 20px; margin-top: 18px; }
@@ -86,8 +106,15 @@
 .premium-theme .learning-path-popover p { color: var(--g-muted); font: 400 .9375rem/1.5 var(--g-sans); letter-spacing: 0; text-transform: none; }
 .premium-theme .learning-path-popover h3 { color: var(--g-ink); font: 400 1.5rem/1.15 var(--g-serif); letter-spacing: -.02em; }
 
+/* On a phone the action of a long practice goes under its name, so the name keeps the whole line. */
+@media (max-width: 479px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm.gm-practice .gm-row { grid-template-columns: 34px minmax(0, 1fr); row-gap: 12px; padding-block: 18px; }
+  .premium-theme [data-kivora-workspace='learning'] .gm.gm-practice .gm-row > :nth-child(3) { grid-column: 2; justify-self: start; }
+}
+
 /* Blitz titles and leads, as on every other page. */
 .premium-theme .blitz-arena .blitz-display em, .premium-theme .blitz-result h1 em { position: relative; z-index: 0; display: inline-block; color: var(--g-olive); font-style: italic; letter-spacing: -.03em; }
 .premium-theme .blitz-arena .blitz-display em::after { content: ''; position: absolute; z-index: -1; left: -.05em; right: -.02em; bottom: .1em; height: .3em; border-radius: 2px; background: var(--g-lime); transform-origin: left center; }
 .premium-theme .blitz-arena .blitz-sub { color: var(--g-ink-2); line-height: 1.6; }
 @media (prefers-reduced-motion: no-preference) { .premium-theme .blitz-arena .blitz-display em::after { animation: gm-mark 1s var(--g-ease) .55s backwards; } }
+.premium-theme [data-kivora-workspace='learning'] .blitz-arena .blitz-standing-place { font: 500 .9375rem/1.4 var(--g-sans); }
