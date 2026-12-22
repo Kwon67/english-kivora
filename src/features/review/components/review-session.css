@@ -65,7 +65,7 @@
   /* 1. Show the answer. The button itself goes up and opens into the answer: the sheet starts on the button, in its colour. */
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet { animation: rv-lift .52s cubic-bezier(.2, 1.12, .32, 1) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet::after { animation: rv-fade-out .2s ease-out backwards; }
-  .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: k-show .1s linear .02s backwards; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: k-show .07s linear backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-words > span { animation: rv-word .54s cubic-bezier(.2, 1.12, .32, 1) calc(min(var(--w), 7) * 18ms) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-tip { animation: k-show .3s linear .25s backwards; }
   /* The four grades come out of the place it left. */
