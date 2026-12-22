@@ -1,27 +1,13 @@
+import './first-steps.css'
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
-import { Brain, Compass, Route, Zap } from 'lucide-react'
-import SectionBadge from '@/components/ui/SectionBadge'
+import { ArrowRight, Compass, Play, Route } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import {
-  homeCardClass,
-  homePrimaryButton,
-  homeSecondaryButton,
-  homeSectionTitleClass,
-} from '@/lib/homeStyles'
 
 export const ONBOARDING_STEPS = [
-  {
-    title: 'Explore o catálogo',
-    description: 'Escolha um pack.',
-  },
-  {
-    title: 'Siga sua trilha',
-    description: 'Cada lição vira uma bolinha no Início.',
-  },
-  {
-    title: 'Pratique',
-    description: 'Comece a sessão.',
-  },
+  { title: 'Escolha um pack', description: 'Um assunto que você quer usar logo.', icon: Compass },
+  { title: 'Siga sua trilha', description: 'Cada lição vira uma parada no seu caminho.', icon: Route },
+  { title: 'Pratique', description: 'Ouça, fale e escreva as frases do pack.', icon: Play },
 ] as const
 
 type OnboardingChecklistProps = {
@@ -36,79 +22,30 @@ export default function OnboardingChecklist({
   secondaryLabel = 'Ver minha trilha',
   showTertiary = false,
 }: OnboardingChecklistProps) {
-  const containerClass = `${homeCardClass} p-6 sm:p-8`
-
   return (
-    <article data-testid="onboarding-checklist" className={containerClass}>
-      <div>
-        <SectionBadge label="Primeiros passos" />
-        <h2 className={`mt-4 ${homeSectionTitleClass}`}>
-          Comece sua trilha em 3 passos
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-brand-secondary sm:text-base">
-          Escolha um pack e comece sua primeira sessão.
-        </p>
-
-        <ol className="mt-6 space-y-4 text-sm text-brand-secondary">
-          {ONBOARDING_STEPS.map((step, index) => (
-            <li key={step.title} className="flex gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brand-dark bg-bg-primary font-heading text-xs font-bold text-brand-dark">
-                {index + 1}
-              </span>
-              <span>
-                <strong className="font-semibold text-brand-dark">{step.title}</strong>
-                {' — '}
-                {step.description}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/explore"
-            transitionTypes={navForwardTransitionTypes}
-            prefetch={false}
-            className={homePrimaryButton}
-          >
-            <Compass className="h-4 w-4" />
-            Explorar packs
-          </Link>
-          {secondaryHref ? (
-            <Link
-              href={secondaryHref}
-              transitionTypes={navForwardTransitionTypes}
-              prefetch={false}
-              className={homeSecondaryButton}
-            >
-              <Route className="h-4 w-4" />
-              {secondaryLabel}
-            </Link>
-          ) : null}
-          {showTertiary ? (
-            <>
-              <Link
-                href="/review"
-                transitionTypes={navForwardTransitionTypes}
-                prefetch={false}
-                className={homeSecondaryButton}
-              >
-                <Brain className="h-4 w-4" />
-                Revisar
-              </Link>
-              <Link
-                href="/blitz"
-                transitionTypes={navForwardTransitionTypes}
-                prefetch={false}
-                className={homeSecondaryButton}
-              >
-                <Zap className="h-4 w-4" />
-                Blitz
-              </Link>
-            </>
-          ) : null}
-        </div>
+    <section data-testid="onboarding-checklist" className="k-start" aria-labelledby="first-steps-title">
+      <h2 id="first-steps-title">Comece sua trilha em <em>3 passos</em></h2>
+      <ol className="k-start-steps">
+        {ONBOARDING_STEPS.map(({ title, description, icon: Icon }, index) => (
+          <li key={title} style={{ '--i': index } as CSSProperties}>
+            <Icon aria-hidden="true" />
+            <div><strong>{title}</strong><span>{description}</span></div>
+          </li>
+        ))}
+      </ol>
+      <div className="gm-actions">
+        <Link href="/explore" transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill">
+          Explorar packs
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        {secondaryHref ? <Link href={secondaryHref} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">{secondaryLabel}</Link> : null}
+        {showTertiary ? (
+          <>
+            <Link href="/review" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Revisar</Link>
+            <Link href="/blitz" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Blitz</Link>
+          </>
+        ) : null}
       </div>
-    </article>
+    </section>
   )
 }

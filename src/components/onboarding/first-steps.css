@@ -1,0 +1,34 @@
+/* What a new student meets on the path: three steps on one line, the map of the app, the routine that was just set. */
+.premium-theme .gm .k-start { position: relative; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-lime-soft); }
+.premium-theme .gm .k-start--sheet { border: 1px solid var(--g-line); background: var(--gc-sheet); }
+.premium-theme .gm .k-start h2 { color: var(--g-ink); font: 400 clamp(26px, 6.4vw, 34px)/1.12 var(--g-serif); letter-spacing: -.026em; text-wrap: balance; }
+.premium-theme .gm .k-start h2 em { font-style: italic; color: var(--g-olive); }
+.premium-theme .gm .k-start-lead { max-width: 34rem; margin-top: 10px; color: var(--g-ink-2); font: 400 1.0625rem/1.55 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm .k-start-close {
+  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--g-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.premium-theme .gm .k-start-close ~ h2 { padding-right: 44px; }
+
+/* The steps hang on one line, each with its own dry icon. */
+.premium-theme .gm .k-start-steps { display: grid; margin-top: 22px; }
+.premium-theme .gm .k-start-steps > li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 16px; padding-bottom: 24px; }
+.premium-theme .gm .k-start-steps > li:last-child { padding-bottom: 0; }
+.premium-theme .gm .k-start-steps svg { width: 24px; height: 24px; color: var(--g-olive); stroke-width: 1.5; }
+.premium-theme .gm .k-start-steps > li:not(:last-child)::after { content: ''; position: absolute; top: 32px; bottom: 8px; left: 11px; width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--g-olive) 26%, transparent); transform-origin: center top; }
+.premium-theme .gm .k-start-steps strong { display: block; color: var(--g-ink); font: 400 1.25rem/1.2 var(--g-serif); letter-spacing: -.014em; }
+.premium-theme .gm .k-start-steps span { display: block; margin-top: 4px; color: var(--g-ink-2); font: 400 1rem/1.5 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm .k-start--map .k-start-steps > li:not(:last-child)::after { content: none; }
+@media (min-width: 48rem) { .premium-theme .gm .k-start--map .k-start-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .premium-theme .gm .k-start--map .k-start-steps > li { padding-bottom: 0; } }
+
+.premium-theme .gm .k-start-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.premium-theme .gm .k-start-facts > li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 14px; border-radius: 999px; background: var(--gc-sheet); color: var(--g-ink); font: 400 .9375rem/1.35 var(--g-sans); }
+.premium-theme .gm .k-start-facts svg { flex: none; width: 17px; height: 17px; color: var(--g-olive); stroke-width: 1.6; }
+.premium-theme .gm .k-start .gm-actions { margin-top: 24px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-start-steps > li { animation: k-rise .6s var(--g-ease) calc(.16s + var(--i, 0) * .11s) backwards; }
+  .premium-theme .gm .k-start-steps > li:not(:last-child)::after { animation: k-start-line .5s var(--g-ease) calc(.42s + var(--i, 0) * .14s) backwards; }
+  .premium-theme .gm .k-start-close { transition: transform .22s var(--g-ease); }
+  .premium-theme .gm .k-start-close:active { transform: scale(.9); }
+}
+@keyframes k-start-line { from { transform: scaleY(0); } }
