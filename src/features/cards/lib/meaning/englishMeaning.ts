@@ -39,7 +39,7 @@ const FUTURE: Array<[string, string]> = [
 ]
 
 /** Só o que muda a gramática da frase; as trocas de palavra ficam nos grupos. */
-function grammarVariants(phrase: string): string[] {
+function grammarVariants(phrase: string, portuguese: string): string[] {
   const out = new Set<string>()
   const text = ` ${phrase} `
   for (const pair of FUTURE) for (const [from, to] of [pair, [pair[1], pair[0]]]) if (text.includes(` ${from} `)) out.add(text.replace(` ${from} `, ` ${to} `).trim())
@@ -49,6 +49,14 @@ function grammarVariants(phrase: string): string[] {
     const subject = { i: 'i am', you: 'you are', he: 'he is', she: 'she is', we: 'we are', they: 'they are' }[planned[1]] ?? planned[1]
     for (const ing of ingOf(planned[2])) out.add(text.replace(planned[0], ` ${subject} ${ing} `).trim())
   }
+  // "Vou encontrar meu amigo amanhã" ensinado como "I'm meeting my friend tomorrow": "will" e "going to" também dizem.
+  const agreed = /(?:^|[^\p{L}])(?:vou|vai|vamos|vão)(?![\p{L}])/iu.test(portuguese) && text.match(/ (i am|you are|he is|she is|we are|they are) (?!going to)([a-z]+)ing /)
+  if (agreed) for (const base of [agreed[2], `${agreed[2]}e`, agreed[2].replace(/(.)\1$/, '$1')]) {
+    out.add(text.replace(agreed[0], ` ${agreed[1]} going to ${base} `).trim())
+    out.add(text.replace(agreed[0], ` ${agreed[1].split(' ')[0]} will ${base} `).trim())
+  }
+  const trying = text.match(/ (try|tries|tried|trying) ([a-z]+)ing /)
+  if (trying) for (const base of [trying[2], `${trying[2]}e`, trying[2].replace(/(.)\1$/, '$1')]) out.add(text.replace(trying[0], ` ${trying[1]} to ${base} `).trim())
   const liking = text.match(/ (like|likes|love|loves|hate|hates|prefer|prefers|start|starts|started|begin|begins|began) to ([a-z]+) /)
   if (liking) for (const ing of ingOf(liking[2])) out.add(text.replace(liking[0], ` ${liking[1]} ${ing} `).trim())
   const doing = text.match(/ (like|likes|love|loves|hate|hates|prefer|prefers|started|starts) ([a-z]+)ing /)
@@ -96,7 +104,7 @@ const participlesOf = (base: string) => {
   return irregular.length ? irregular : [past]
 }
 
-const MOVABLE = '(?:please|(?:tomorrow|yesterday) (?:morning|afternoon|evening|night)|often|frequently|today|tomorrow|yesterday|now|right now|tonight|later|again|usually|sometimes|normally|generally|here|outside|unfortunately|finally|maybe|last (?:night|week|month|year|summer|winter|spring|fall)|next (?:week|month|year|summer|winter|spring|fall)|every (?:day|morning|night|week|year)|this (?:morning|week|weekend|month|year|afternoon|evening)|in the (?:morning|afternoon|evening)|at night|at \\d+(?::\\d+)?|(?:next |last |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)days?(?: (?:morning|afternoon|evening|night))?|on weekends|yesterday night|yesterday evening)'
+const MOVABLE = '(?:please|(?:tomorrow|yesterday) (?:morning|afternoon|evening|night)|often|frequently|today|tomorrow|yesterday|now|right now|tonight|later|again|usually|sometimes|normally|generally|here|outside|unfortunately|finally|maybe|last (?:night|week|month|year|summer|winter|spring|fall)|next (?:week|month|year|summer|winter|spring|fall)|every (?:day|morning|night|week|year)|(?:once|twice|\\d+ times) (?:a|per) (?:day|week|month|year)|this (?:morning|week|weekend|month|year|afternoon|evening)|in the (?:morning|afternoon|evening)|at night|at \\d+(?::\\d+)?|(?:next |last |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)days?(?: (?:morning|afternoon|evening|night))?|on weekends|yesterday night|yesterday evening)'
 const AT_START = new RegExp(`^(${MOVABLE}) (.+)$`)
 const AT_END = new RegExp(`^(.+) (${MOVABLE})$`)
 
@@ -124,6 +132,7 @@ const AMERICAN: Array<[RegExp, string]> = [
   [/\bgrey/g, 'gray'], [/\bpractise/g, 'practice'], [/\blicence/g, 'license'], [/\bcheque/g, 'check'], [/\bpyjamas\b/g, 'pajamas'], [/\bprogramme(s?)\b/g, 'program$1'],
   // Não é grafia, mas também não muda nada: "on Saturday" e "Saturday", "Rio de Janeiro" e "Rio".
   [/\bon ((?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b/g, '$1'], [/\brio de janeiro\b/g, 'rio'],
+  [/\b(\d+) (?:o clock|oclock)\b/g, '$1'],
   [/\bjewellery\b/g, 'jewelry'], [/\btyre(s?)\b/g, 'tire$1'], [/\blearnt\b/g, 'learned'], [/\bdreamt\b/g, 'dreamed'],
 ]
 
@@ -145,7 +154,7 @@ export function sameEnglishMeaning(input: string, taught: string, portuguese: st
   const polite = !has(expected, 'please') && /^(?:can|could|may|would|will|i would like|i want|do not|[a-z]+ (?:me|the|your|this|that|it)\b)/.test(expected)
   const given = polite ? readPhrase(input).replace(/^please | please$/g, '').trim() : readPhrase(input)
   if (!given || !expected) return false
-  const targets = [expected, ...grammarVariants(expected)]
+  const targets = [expected, ...grammarVariants(expected, portuguese)]
   const settled = new Set(targets.map(settleOrder))
   if (settled.has(settleOrder(given))) return true
 

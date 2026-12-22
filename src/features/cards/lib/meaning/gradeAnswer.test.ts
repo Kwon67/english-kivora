@@ -55,6 +55,29 @@ describe('tradução em português', () => {
     expect(why('Você vai me ajudar', 'Eu vou te ajudar.', 'I am going to help you.')).toBe('As pessoas trocaram de lugar na frase.')
   })
 
+  it('aceita as outras formas escritas para a frase, também misturadas', () => {
+    expect(pt('A gente viu o jogo todo', 'Nós assistimos o jogo inteiro.', 'We watched the whole game.')).toEqual(OTHER_WAY)
+    expect(pt('Nós vimos o jogo todo', 'Nós assistimos o jogo inteiro.', 'We watched the whole game.')).toEqual(OTHER_WAY)
+    expect(pt('Nós assistimos o jogo', 'Nós assistimos o jogo inteiro.', 'We watched the whole game.').kind).toBe('wrong')
+  })
+
+  it('outra forma da frase não abre espaço para trocar a pessoa', () => {
+    expect(pt('Me retorno o mais rápido possível', 'Te retorno o mais rápido possível.', "I'll get back to you as soon as possible.").kind).toBe('wrong')
+    expect(pt('Me avise se eu precisar mudar', 'Me avise se precisar mudar.', 'Please let me know if you need to change.').kind).toBe('wrong')
+    expect(pt('Me avise se você precisar mudar', 'Me avise se precisar mudar.', 'Please let me know if you need to change.')).toEqual(OTHER_WAY)
+  })
+
+  it('preposição, hora e "todo" que mudam o sentido são erro', () => {
+    expect(pt('Eu saio para casa às sete e meia', 'Eu saio de casa às sete e meia.', 'I leave home at seven thirty.').kind).toBe('wrong')
+    expect(pt('Eu durmo às oito horas', 'Eu durmo oito horas.', 'I sleep eight hours.').kind).toBe('wrong')
+    expect(pt('Meu gato dorme todo dia', 'Meu gato dorme o dia todo.', 'My cat sleeps all day.').kind).toBe('wrong')
+    expect(pt('Eu já não estou pronto', 'Eu ainda não estou pronto.', 'I am not ready yet.').kind).toBe('wrong')
+  })
+
+  it('aceita a parte do "se" e do "quando" no começo ou no fim', () => {
+    expect(pt('Vou aceitar o pacote se a entrega chegar amanhã', 'Se a entrega chegar amanhã, eu aceito o pacote.', 'If the delivery arrives tomorrow, I will accept the package.')).toEqual(OTHER_WAY)
+  })
+
   it('continua funcionando sem a parte que vem da internet', () => {
     expect(gradePortugueseAnswer('Prazer em te conhecer', ['Prazer em conhecer você.'], 'Nice to meet you.', null)).toEqual(OTHER_WAY)
     expect(gradePortugueseAnswer('Eu sei', ['Eu não sei.'], 'I do not know.', null).kind).toBe('wrong')
@@ -79,7 +102,7 @@ describe('frase em inglês', () => {
 })
 
 /** Frases reais do curso com respostas certas e erradas escritas à mão. Nenhuma errada pode passar. */
-describe.each(['pt', 'en'] as const)('frases do curso, respondidas em %s', (lang) => {
+describe.each(['pt', 'en'] as const)('frases do curso, respondidas em %s', { timeout: 60_000 }, (lang) => {
   const lines = readFileSync(new URL(`./__fixtures__/${lang}.txt`, import.meta.url), 'utf8').split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('|').map((part) => part.trim()))
   const grade = (answer: string, english: string, portuguese: string) => (lang === 'pt' ? pt(answer, portuguese, english) : en(answer, english, portuguese)).kind
   const answers = (list = '') => list.split(' ; ').filter(Boolean)

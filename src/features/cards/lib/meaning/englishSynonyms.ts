@@ -229,9 +229,12 @@ esqueci | forgot, left
 | use, utilize
 | explain, clarify
 | cancel, call off
-| arrive, get here, get there
-| arrives, gets here, gets there, comes
-| arrived, got here, got there, came
+| arrive, get here
+| arrive, get there
+| arrives, gets here, comes
+| arrives, gets there
+| arrived, got here, came
+| arrived, got there
 | arrived late, was late, got here late, came late
 | leaves, departs
 | leave home, leave the house, leave my house
@@ -632,6 +635,89 @@ custa | costs, is
 | i prefer, i would prefer
 | living room, lounge, sitting room
 | eat, have our meals, have meals
+| at noon, at midday
++ | raise, bring up
+| topic, subject, matter
+| pile, stack
+| piles, stacks
+| on top of, on
+| necessary, required, needed
+| yet, but
+| many sign, many people sign, a lot of people sign
+| the terms, terms
+| major, big, large
++ | restart, reboot
+| launch, rollout, release
+| timeline, schedule
++ | mitigate, ease, reduce, relieve
++ | concede, admit, acknowledge
++ | exchange, change, swap
+| hold on, hold the line, stay on the line
++ | clean, clean up
++ | try, try out
+| no point regretting, no point in regretting, no use regretting, no use in regretting
+| who i should ask, who to ask, who i should turn to, who i should go to
+| you are doing well, you have been doing well, you are well
+está ao lado,está ao meu lado | sits, is, is sitting
+| cart, trolley, shopping cart, shopping trolley
++ | review, look over, go over
+| can you tell me, could you tell me
+| face the problem, bite the bullet, face it
+| catch your name, get your name, hear your name
++ | track, follow, keep track of
+| your habits, habits
+| take a look at, have a look at, look at, check out
++ | have a look, take a look
+| all he, everything he
+| all she, everything she
+| all you, everything you
+| at university, at college, in college, at the university, in university
+| aisle, section
+| a coffee, one coffee, a cup of coffee
+| medicines, medications, medicine
+| some medicines, certain medicines, some medications, some medicine
+um pouco de,um pouquinho de | a little, a bit of, a little bit of, some
+encaminhar,encaminho | escalate, forward, send, pass on
+encaminhar,encaminho | escalate this, forward this, send this, pass this on
+programação | schedule, program
++ | switch, change
++ | transform, turn, translate, convert
+| it was already so late, it was so late, it was already this late, it was this late
+| had no idea, did not know
+| greatest, biggest
+| dishes, plates
+| how much does, what does
+| is this your, is it your
+| perhaps, maybe
+| teamwork, team work
+| charisma, flair
+| can you tell me the time, can you tell me what time it is, do you know what time it is, can you tell me what the time is
+| any further assistance, any further help, any more help, more help, any help, any other help, anything else
+| let me know, tell me
+| just about to, about to, just going to, going to
+trabalha,funciona,serve | work for you, suit you, good for you, okay for you, ok for you
+| lowers its prices, brings down its prices, brings down the prices, lowers the prices, reduces the prices, reduces its prices, cuts its prices, drops its prices
+| buy there, shop there
+| money, some money
+| when you leave, when you go out, when you go
+| immediately, right away, at once, right now
+| colleague, coworker, co-worker
+| twice, two times
+| are you from, do you come from
+| students, pupils
+| happened to, happened with
+| would call, was going to call
+| point, argument
+| any chance we could change, any chance we can change, any chance of changing, any possibility of changing, any possibility to change
+| i have not made up my mind, i have not decided, i have not made a decision, i have not decided yet, i still have not decided, i have not made up my mind yet, i have not made a decision yet
+| waited so long, waited that long, waited so much
+| could support, might support
+| by leveraging, by using, using, leveraging
+| role, position, job
+| negotiated for, negotiated
+| constraints, restrictions, limitations
+| may, might
+| booking, reservation
 `
 
 export type EnglishGroup = { trigger: RegExp | null; members: string[] }

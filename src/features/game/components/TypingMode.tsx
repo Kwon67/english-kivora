@@ -65,7 +65,7 @@ export default function TypingMode({
   const answerResult = grade?.kind ?? null
   const submitted = grade !== null
 
-  useEffect(() => prepareGrading(), [])
+  useEffect(() => prepareGrading(englishPhrase), [englishPhrase])
 
   const handleSubmit = useCallback(
     (event?: React.FormEvent) => {

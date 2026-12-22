@@ -124,9 +124,11 @@ export function rawWords(value: string): string[] {
     .toLowerCase()
     .replace(/[’´`]/g, "'")
     .replace(/\(([^)]*)\)/g, ' $1 ')
-    .replace(/(\d)\s*(?:horas|hrs|hs)\b/g, '$1')
+    .replace(/(\d)\s*(?:horas|hrs|hs)\b/g, '$1 horas')
     .replace(/(\d+):(\d{2})\s*h?\b/g, '$1h$2')
     .replace(/\ba gente\b/g, 'agente')
+    // Sem os artigos, "todo o dia" (o dia inteiro) viraria "todo dia" (cada dia).
+    .replace(/(^|[^\p{L}])tod([oa]) [oa] (dia|noite|semana|manhã|tarde|mês|ano)(?![\p{L}])/gu, '$1$3 inteir$2')
     .replace(/(^|[^\p{L}])é(?=[^\p{L}]|$)/gu, '$1e#')
     .replace(/(^|[^\p{L}])nós(?=[^\p{L}]|$)/gu, '$1nohs')
     .replace(/(^|[^\p{L}])dá(?=[^\p{L}]|$)/gu, '$1dah')
@@ -138,6 +140,8 @@ export function rawWords(value: string): string[] {
     .replace(/([,;.!?])/g, ' , ')
     .replace(/[^\p{L}\p{N}#,\s'@-]/gu, ' ')
     .replace(/'/g, '')
+    // "Vai dizer (que) não": aqui o "não" é o que a pessoa diz, e não a negação do verbo.
+    .replace(/((?:^|\s)(?:diz|dizer|diga|dirá|dira|diria|disse|disseram|fala|falar|fale|falou|falará|responder|respondeu|responde)) (?:que )?não(?=\s*(?:,|$))/gu, '$1 negativa')
   const words = text.split(/\s+/).filter(Boolean)
     .flatMap((word) => (word === ',' ? word : (SHORTHAND[word] ?? word).split(' ')))
     .flatMap((word) => (word.includes('-') ? splitHyphens(word) : word))
@@ -204,7 +208,7 @@ export function activeGroups(english: EnglishClues): number[] {
 const isClitic = (word: string) => word.replace('@', '') in CLITICS && word !== 'nos'
 
 /** Forma de dicionário de um nome ou adjetivo: singular, masculino, sem diminutivo. */
-const INVARIANT = new Set('onibus lapis oculos tres mais menos mas depois atras mes pais ingles frances portugues antes apenas tenis simples demais as nos vezes deus gas'.split(' '))
+const INVARIANT = new Set('onibus lapis oculos tres mais menos mas depois atras mes pais ingles frances portugues antes apenas pois reves gratis tenis simples demais as nos vezes deus gas'.split(' '))
 export function singulars(word: string): string[] {
   if (!word.endsWith('s') || word.length < 3 || INVARIANT.has(word)) return [word]
   const out = [word.slice(0, -1)]
@@ -516,7 +520,7 @@ function mergeChains(items: Item[], adverbs: Item[], english: EnglishClues) {
       const gerunds = only(next.verbs, 'ger')
       const participles = next.text.endsWith('o') ? only(next.verbs, 'part') : []
       let joined: Item | null = null
-      if (infinitives.length && !next.prep && of('ir').some((reading) => ['pres', 'impf'].includes(reading.tense)) && !item.progressive) joined = main(infinitives, only(of('ir'), 'pres', 'impf'), (reading) => (reading.tense === 'pres' ? 'fut' : 'cond'))
+      if (infinitives.length && !next.prep && of('ir').some((reading) => ['pres', 'impf', 'fut', 'cond'].includes(reading.tense)) && !item.progressive) joined = main(infinitives, only(of('ir'), 'pres', 'impf', 'fut', 'cond'), (reading) => (reading.tense === 'pres' || reading.tense === 'fut' ? 'fut' : 'cond'))
       else if (infinitives.length && of('estar').length && (!next.prep || next.prep === 'a')) joined = main(infinitives, of('estar'), (reading) => reading.tense, { progressive: true })
       else if (gerunds.length && of('estar').length) joined = main(gerunds, of('estar'), (reading) => reading.tense, { progressive: true })
       else if (participles.length && (of('ter').length || of('haver').length) && !next.prep) {

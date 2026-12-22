@@ -37,7 +37,7 @@ const OWNER_NAMES: Record<Person, string> = { '1': 'meu', '2': 'seu', '2p': 'de 
 const LOOSE_NUMBER = new Set('calca oculos sapato cabelo noticia conselho informacao bagagem ferias tenis movel dever licao tarefa fim final aula cartao duvida pergunta roupa costa chave luz legume verdura fruta detalhe dado louca prato desculpa parabem saudade gente pessoa mala'.split(' '))
 /** O gênero é a informação: "filhos" são "children", "filhas" são só as meninas. */
 const GENDER_IS_MEANING = new Set('filho menino garoto tio neto sogro namorado cunhado sobrinho noivo'.split(' '))
-const STATES = new Set('funcionar sentir doer morar viver usar ouvir ver escutar ir vir esperar residir procurar'.split(' '))
+const STATES = new Set('funcionar sentir doer morar viver usar ouvir ver escutar ir vir esperar residir procurar precisar necessitar querer desejar'.split(' '))
 const MODALS = new Set(['poder', 'dever', 'querer', 'conseguir', 'ter', 'precisar', 'desejar', '§ter que', '§ter de'])
 
 const words = (list: string) => new RegExp(`\\b(?:${list})\\b`)
@@ -83,6 +83,8 @@ function tenseFits(expected: VerbReading, given: VerbReading, item: Item, other:
   if (pair('fut', 'pres') && MODALS.has(expected.lemma) && MODALS.has(given.lemma) && expected.lemma === 'dever') return true
   if (pair('fut', 'pres') && expected.lemma === 'ser' && given.lemma === 'ser') return english.has(EN.monthOrDay)
   if (pair('fut', 'pres')) return english.has(EN.future) && (context.dated || expected.person === '1s' || expected.person === '1p')
+  // "Explicar por que" solto não é "vou explicar por que": "let me" pede o verbo que oferece.
+  if (pair('fut', 'subjf') && english.has(/^(?:please,? )?let me\b/)) return false
   if (pair('fut', 'subjp') || pair('fut', 'subjf')) return english.has(EN.whenIf) || english.has(/\bmight\b|\bmay\b/)
   if (pair('cond', 'impf')) return english.has(EN.conditional)
   if (pair('cond', 'pres') || (pair('impf', 'pres') && MODALS.has(expected.lemma))) {
@@ -97,8 +99,20 @@ function tenseFits(expected: VerbReading, given: VerbReading, item: Item, other:
   if (pair('plup', 'pret') || pair('plup', 'impf')) return english.has(/\bhad\b|'d\b|\bbefore\b|\bafter\b|\b(?:that|which|who|realized|knew|thought|said|sworn) (?:i|you|he|she|we|they)\b|\bsworn\b/)
   if (pair('subji', 'impf') || pair('subji', 'cond')) return english.has(EN.conditional)
   if (pair('inf', 'ger')) return true
+  // "Depois que eu caí" / "depois de cair", "embora eu goste" / "apesar de gostar".
+  if (pair('inf', 'pret') || pair('inf', 'subjp') || pair('inf', 'subjf')) return english.has(/\b(?:after|before|although|though|despite)\b/)
   if (IMPERATIVE_FORMS.has(a) && IMPERATIVE_FORMS.has(b)) return !item.subject && !other.subject
   return false
+}
+
+/** Quem o inglês põe fazendo a ação: "let me know if you need" fala de "me", mas quem precisa é "you". */
+const SUBJECTS: Partial<Record<Person, RegExp>> = { '1': /\bi\b|\blet me (?!know\b)|\b(?:help|for|to) me\b|\bmy\b|\bmine\b/, '3m': words('he|him|his'), '3f': words('she|her|hers') }
+const IT_DOES = /(?:^|[,;.] ?|\b(?:if|when|that|because|but|and|where|how|what|is|does|did|will|was|think|hope|believe|say|says|said|sure) )(?:it|this|these|those|that)\b/
+
+function namesDoer(subject: Person, english: EnglishClues): boolean {
+  const doer = SUBJECTS[subject]
+  if (subject === '3m' || subject === '3f') return english.has(doer!) || english.has(IT_DOES)
+  return english.persons.has(subject) && (!doer || english.has(doer))
 }
 
 const SINGULAR_YOU: Person[] = ['2', '3m', '3f', 'it']
@@ -118,7 +132,7 @@ function personsOf(item: Item, reading: VerbReading): Set<Person> | null {
 
 function personFits(expected: Item, expectedReading: VerbReading, given: Item, givenReading: VerbReading, context: Context): boolean {
   const { persons } = context.english
-  if (!expectedReading.person && !givenReading.person) return !given.subject || !expected.subject || given.subject === expected.subject
+  if (!expectedReading.person && !givenReading.person) return !given.subject || (expected.subject ? given.subject === expected.subject : namesDoer(given.subject, context.english))
   const left = personsOf(expected, expectedReading)
   const right = personsOf(given, givenReading)
   if (!left || !right) return true
@@ -132,8 +146,8 @@ function personFits(expected: Item, expectedReading: VerbReading, given: Item, g
     if (!expected.subject && given.subject === '1' && expectedReading.lemma === 'poder' && /\b(?:could|can|would|will) you\b/.test(context.english.text) && !/\b(?:could|can|may) i\b/.test(context.english.text)) return false
     if (!expected.subject && (given.subject === '3m' || given.subject === '3f') && context.english.has(/\b(?:jeans|pants|glasses|shorts|scissors|trousers)\b/)) return true
     if (!expected.subject) {
-      if (given.subject === '3m' || given.subject === '3f') { if (!persons.has(given.subject) && !persons.has('it')) return false }
-      else if (!persons.has(given.subject)) return false
+      // "Se precisar mudar" deixa a pessoa no ar; quem diz "se eu precisar" ou "ela estava" precisa ter o inglês do lado.
+      if (!namesDoer(given.subject, context.english)) return false
       if (given.subject === '1p' && left.has('1p')) return true
     }
   }
@@ -270,13 +284,23 @@ const PREP_FIELDS: Array<[string[], RegExp]> = [
 function prepositionsClash(expected: Item, given: Item, english: EnglishClues): boolean {
   const [a, b] = [expected.prep, given.prep]
   if (a === b) return false
+  // Duas vezes a mesma expressão ("com fome", "de ônibus") já chegou aqui reduzida, sem preposição.
   const field = (prep: string | undefined) => PREP_FIELDS.findIndex(([preps]) => prep !== undefined && preps.includes(prep))
   const [one, two] = [field(a), field(b)]
-  if ((a === 'com' && (one !== -1 && two !== -1)) || (b === 'com' && one !== -1)) return english.has(words('with'))
   if (a === 'com' && expected.text.startsWith('@')) return english.has(words('with'))
-  if (one === -1 || two === -1) return false
-  return english.has(PREP_FIELDS[one][1])
+  // "Perderam por dois pontos" é a diferença do placar; "perderam dois pontos" é outra coisa.
+  if ((a === 'por' || b === 'por') && (!a || !b)) return english.has(/\bby (?:\w+ )?(?:points?|goals?|votes?|percent|\d+%?)\b/)
+  if (!a || !b) return false
+  if (one !== -1 && two !== -1 && english.has(PREP_FIELDS[one][1])) return true
+  const pair = [a, b].sort().join(' ')
+  if (pair === 'com em') return !english.has(/\bpay(?:ing)?\b/)
+  if (pair === 'de em') return english.has(/\bfrom\b(?! home)/)
+  if (pair === 'em para') return !english.has(words('to|for|into|by|until|toward|towards'))
+  return !INTERCHANGEABLE.has(pair)
 }
+
+/** Preposições que o português troca sem mudar a ideia: "ir a/para", "chegar em/a", "por/em dois dias". */
+const INTERCHANGEABLE = new Set(['com por', 'a para', 'a em', 'em por', 'a por', 'a de', 'de por', 'para por'])
 
 function matchItem(expected: Item, given: Item, context: Context): Match {
   const { english } = context
@@ -375,31 +399,36 @@ function looseAdverb(item: Item, context: Context, added: boolean) {
   const { english } = context
   const like = (list: string) => list.split(' ').some((word) => item.text === word || synonymShared(item.text, word, context.groups))
   if (item.text === 'ai') return added
+  // "Já não estou pronto" é ter deixado de estar: não serve para "not … yet" nem para "still".
+  if (item.text === 'ja' && english.has(/\bstill\b|(?:\bnot\b|n't\b|\bnobody\b|\bno one\b|\bnever\b).*\byet\b/)) return false
   if (item.text === 'ja') return english.has(/\bever\b|\balready\b|\byet\b|\bright back\b/) || (english.has(EN.perfect) && !added)
   if (['aqui', 'ali', 'la'].includes(item.text)) return english.has(EN.thereIs) || english.has(/\bthere\b/) && !english.has(/\bover there\b/) && added === false && english.has(/\bthere (?:is|are)\b/)
   if (like('favor')) return english.has(/\bcan\b|\bcould\b|\bwould\b|\bmay\b|\bplease\b|\bthank/) && added
-  if (like('ainda')) return english.has(/\byet\b|\bleft\b|\bstill\b/)
+  if (like('ainda')) return english.has(/\byet\b|\bstill\b|\b(?:is|are|was|were|any|there's)\b.*\bleft\b/)
   if (like('normalmente')) return !added && english.has(/\bused to\b/)
   return false
 }
 
 function droppable(item: Item, context: Context): boolean {
   const { english } = context
-  if (item.negated) return false
+  if (item.negated || (item.subject && item.verbs.length)) return false
   if (item.text === 'como') return english.has(/\bhow to\b/)
   if (item.verbs.some((reading) => ['ter', 'haver', 'existir'].includes(reading.lemma) && reading.tense === 'pres' && reading.person)) return english.has(/^(?:are|is) there\b/)
   if (['algum', 'alguma', 'alguns', 'algumas', 'pouco', 'umpouco'].includes(item.text)) return english.has(/\bsome\b|\bany\b|\bis there an?\b/)
+  // "Faz sentido?", "se não funcionar": o "that" que faz a ação some em português.
+  if (item.text === '@isso' && !item.prep && english.has(/\b(?:that|this|it)(?:'s| (?:is|was|does|did|will|would|makes?|sounds?|looks?|helps?|works?|seems?|takes?|costs?|hurts?|means?|happen(?:s|ed)|has|had|can|could|should|might|may))\b/)) return true
   if (item.text === '@isso' && english.has(/^(?:no, |yes, )?(?:(?:that|this|it)\b|(?:he|she)(?: is|'s) (?:my|your|his|her|our|their)\b)/)) return true
   if (item.text === '@isso' || item.text === '@3m' || item.text === '@3f') return english.has(EN.it) || (english.persons.has('it') && english.has(/\bit\b/))
   if (['hora', 'horas', 'dia', 'numero', 'rua'].includes(item.text)) return !english.has(/\bhours?\b|\bdays?\b/) && english.has(/\bat\b|\bon\b|\bnumber\b|\buntil\b|\bby\b|\bam\b|\bpm\b|\bo'clock\b|\d/)
-  if (item.text === 'nenhum' || item.text === 'feira') return true
+  if (item.text === 'nenhum' || item.text === 'nenhuma') return english.has(/\bno\b|\bnot\b|n't\b|\bany\b|\bnever\b|\bwithout\b|\bnothing\b|\bnobody\b/)
+  if (item.text === 'feira') return true
   // Palavras que o português acrescenta sem dizer nada novo: "cinco anos de idade", "da cor azul", "Rio de Janeiro".
   if (item.text === 'idade') return english.has(/\byears? old\b/)
   if (item.text === 'cor' && item.prep === 'de') return !english.has(/\bcolou?r/)
   if (item.text === 'janeiro' && item.prep === 'de') return english.has(/\brio\b/)
   if (item.text === 'quem' && item.prep) return !english.has(/^who|\bwho\b/)
   if (item.text === 'sobre' || item.text === 'respeito') return english.has(/\babout (?:it|that|this)\b/)
-  if (item.text === 'todo' || item.text === 'proprio') return english.has(/\ball\b|\bwhole\b|\bown\b/)
+  if (item.text === 'todo' || item.text === 'proprio') return english.has(/\ball\b|\bown\b/)
   return false
 }
 
@@ -608,9 +637,25 @@ function rebuild(words: string[], english: string): string[] | null {
   return built === before ? null : built.split(' ').flatMap((word) => (word === 'deele' ? 'dele' : word === 'deela' ? 'dela' : word)).filter(Boolean)
 }
 
+/** "Durmo oito horas" é quanto; "durmo às oito horas" é quando. */
+const AT_CLOCK = /(?:^|\s)(?:às\s+(?:\d|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|vinte)|as\s+[\p{L}\d]+\s+horas)(?![\p{L}])/iu
+const HAS_CLOCK = /\b(?:at|by|until|till|from|to|around|about|before|after|since|between|o'clock|am|pm|noon|midnight)\b|[ap]\.m|\d:\d\d/
+
+const CLAUSE = /(?:se|quando|enquanto|depois que|depois de|antes que|antes de|embora|apesar de|assim que|caso|sempre que|toda vez que)(?![\p{L}])/u
+const CLAUSE_FIRST = new RegExp(`^(${CLAUSE.source}[^,;]+), ([^,;]+?)([.!?]*)$`, 'iu')
+
+/** "Se a entrega chegar amanhã, eu aceito" = "eu aceito se a entrega chegar amanhã". */
+const clauseLast = (phrase: string) => phrase.trim().replace(CLAUSE_FIRST, '$2 $1$3')
+
 export function comparePortuguese(input: string, taught: string, englishPhrase: string, realWords: Set<string> | null = null): MeaningVerdict {
+  if (AT_CLOCK.test(input) && !AT_CLOCK.test(taught) && !HAS_CLOCK.test(englishPhrase.toLowerCase())) return { kind: 'different', changes: [{ kind: 'extra', given: 'às' }] }
   const verdict = compareWritten(input, taught, englishPhrase, realWords)
   if (verdict.kind !== 'different') return verdict
+  const [movedInput, movedTaught] = [clauseLast(input), clauseLast(taught)]
+  if ((movedInput !== input.trim()) !== (movedTaught !== taught.trim())) {
+    const moved = compareWritten(movedInput, movedTaught, englishPhrase, realWords)
+    if (moved.kind !== 'different') return moved
+  }
   const english = readEnglish(englishPhrase).text
   const [given, expected] = [rebuild(rawWords(input), english), rebuild(rawWords(taught), english)]
   if (!given && !expected) return verdict
@@ -659,7 +704,7 @@ function compareWords(givenWords: string[], expectedWords: string[], englishPhra
     if (context.collective) context.looseNumber = true
     // "Estes sapatos custam" e "este sapato custa": o verbo acompanha o nome que muda de número.
     const [subjectHere, subjectThere] = [expected.items[0], given.items[0]]
-    if (context.looseNumber && subjectHere && subjectThere && !subjectHere.verbs.length && !subjectThere.verbs.length && !subjectHere.prep && [...baseForms(subjectHere.text)].some((form) => LOOSE_NUMBER.has(form)) && subjectHere.text.endsWith('s') !== subjectThere.text.endsWith('s')) context.collective = true
+    if (context.looseNumber && subjectHere && subjectThere && !subjectHere.verbs.length && !subjectThere.verbs.length && !subjectHere.prep && [...baseForms(subjectHere.text)].some((form) => LOOSE_NUMBER.has(form)) && (subjectHere.text.endsWith('s') !== subjectThere.text.endsWith('s') || [subjectHere.text, subjectThere.text].some((name) => name === 'tenis' || name === 'oculos'))) context.collective = true
     const verdict = compare(expected, given, context)
     if (better(verdict, best)) best = verdict
     if (best!.kind === 'same') break

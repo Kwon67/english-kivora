@@ -223,7 +223,7 @@ want to,wanted to | querer, ter vontade de, estar querendo
 would like,'d like,would love | gostar, querer, adorar, desejar
 like,likes,liked,enjoy,enjoys,enjoyed | gostar, curtir, apreciar
 love,loves,loved | amar, adorar, gostar muito
-hate,hates | odiar, detestar
+hate,hates | odiar, detestar, não suportar, não aguentar
 prefer,prefers,would rather | preferir, gostar mais
 need,needs,needed | precisar, necessitar
 think,thinks,thought,believe,guess | achar, pensar, acreditar, crer, imaginar
@@ -253,6 +253,7 @@ look,looks,looking | olhar, ver, dar uma olhada, observar
 look for,looking for,looks for | procurar, buscar, estar à procura de, estar em busca de, estar atrás de
 looks,look,seems,seem,sounds | parecer, aparentar
 find,found,finds | achar, encontrar, localizar
+find,found,finds | achar, considerar
 search,searching | procurar, buscar, pesquisar
 start,starts,started,begin,begins,began | começar, iniciar, principiar
 finish,finishes,finished,end,ends | terminar, acabar, finalizar, concluir, encerrar
@@ -336,7 +337,7 @@ ride my bike,ride a bike | andar de bicicleta, pedalar, andar de bike
 travel,travels,traveled,traveling | viajar, fazer uma viagem
 visit,visits,visited | visitar, fazer uma visita a, ir ver
 meet,meets,met | encontrar, conhecer, se reunir com
-happen,happened,happens | acontecer, ocorrer, passar
+happen,happened,happens | acontecer, ocorrer, passar, rolar
 hurts,hurt,sore,ache | doer, estar doendo, estar dolorido
 hurt | machucar, ferir, magoar
 feel,feels,felt | sentir, estar, estar se sentindo
@@ -433,7 +434,8 @@ pharmacy,drugstore | farmácia, drogaria
 bathroom,restroom,toilet | banheiro, toalete, sanitário
 kitchen | cozinha
 bedroom,room | quarto, dormitório, cômodo
-room | sala, quarto, aposento
+room | quarto, aposento, dormitório
+room | sala, aposento
 house,home | casa, lar, residência
 apartment | apartamento, apê, ap
 street,road | rua, estrada
@@ -843,6 +845,7 @@ complex | complexo, complicado
 argue,argued | argumentar, discutir, defender, alegar
 condition,conditions | condição, estado
 rise,rises,rose | subir, aumentar, crescer
+rise,increase,growth | aumento, alta, crescimento, subida, elevação
 surface | superfície
 entire | inteiro, todo, completo
 effective | eficaz, efetivo, eficiente
@@ -1006,6 +1009,678 @@ swimming | nadar, nadando, natação
 painful | doloroso, dolorido
 useful | útil
 favor | favor
+therefore,thus | portanto, por isso, logo, assim, sendo assim, por conseguinte
+nevertheless,nonetheless | no entanto, contudo, mesmo assim, ainda assim, porém, todavia, entretanto, apesar disso
+despite | apesar de, mesmo com, a despeito de
+whereas | enquanto, ao passo que, já
+in fact | na verdade, de fato, aliás, na realidade
+in short | em resumo, resumindo, em suma, em poucas palavras
+in conclusion,to wrap,in closing | em conclusão, para concluir, concluindo, para finalizar, para encerrar, para fechar, finalizando
+finally,ultimately | por fim, finalmente, no fim das contas, em última análise
+according to | de acordo com, segundo, conforme
+due to | devido a, por causa de, em razão de, por conta de, em função de
+given | dado, considerando, tendo em vista, levando em conta
+otherwise | caso contrário, senão, do contrário
+rather than | em vez de, ao invés de, e não
+apparently | aparentemente, pelo visto, ao que parece, pelo jeito
+throughout | ao longo de, durante todo, durante
+as soon as possible | o quanto antes, o mais rápido possível, assim que possível, o mais cedo possível, logo que possível
+regarding,about | sobre, a respeito de, quanto a, em relação a
+approximately | aproximadamente, cerca de
+mostly | principalmente, na maior parte
+especially,particularly | especialmente, principalmente, sobretudo, em especial, particularmente
+unsurprisingly | como era de se esperar, sem surpresa, como esperado
+as usual | como sempre, como de costume, para variar
+long-term,long term | a longo prazo, de longo prazo, no longo prazo
+short-term | a curto prazo, de curto prazo, no curto prazo
+modest,marginal | modesto, pequeno, discreto, leve
+robust | robusto, sólido
+compelling | convincente, envolvente, cativante
+harsh | duro, severo, rígido, grosseiro
+overly | demais, excessivamente, muito
+prudent | prudente, sensato
+wise | sábio, sensato
+overwhelming,excessive | excessivo, demais, exagerado
+persistent | persistente, constante
+constantly | constantemente, o tempo todo, sempre
+automatically | automaticamente, de forma automática
+rapidly,quickly,fast | rapidamente, rápido, depressa, com rapidez
+closely | de perto, atentamente
+carefully,thoughtfully | com cuidado, cuidadosamente, com cautela
+subtly | sutilmente, de forma sutil, de leve
+openly | abertamente, de forma aberta
+transparent,transparently | transparente, com transparência, de forma transparente
+drastically,dramatically | drasticamente, dramaticamente, radicalmente, de forma drástica
+genuine | genuíno, verdadeiro, sincero, real
+mutual | mútuo, recíproco
+common goal | objetivo comum, meta em comum, objetivo em comum
+healthy,healthier | saudável, sadio
+chronic | crônico
+growing | crescente
+emerging | emergente, em ascensão
+upcoming,next | próximo, que vem, seguinte
+quarterly | trimestral
+quarter | trimestre
+yearly,annual | anual
+monthly | mensal
+paycheck | salário, pagamento, contracheque
+expense,expenses | despesa, gasto, custo
+savings | economias, poupança
+debt | dívida
+investment | investimento, aplicação
+invest,investing | investir, aplicar
+profit | lucro
+revenue | receita, faturamento
+budget | orçamento, verba
+fee | taxa, tarifa
+funding,financing | financiamento, verba
+mortgage | hipoteca, financiamento
+retirement | aposentadoria
+portfolio | carteira, portfólio
+stocks | ações, bolsa
+consumer,consumers | consumidor, cliente
+brand,brands | marca
+competitor,competitors | concorrente, concorrência
+stakeholder,stakeholders | stakeholder, partes interessadas, envolvidos, interessados
+board | conselho, diretoria
+committee | comitê, comissão
+citizen,citizens | cidadão
+voter,voters | eleitor
+policy,policies | política, norma
+law | lei
+strategy | estratégia, plano
+framework | modelo, estrutura, arcabouço, framework
+findings | resultado, descoberta, achado, conclusão
+evidence | evidência, prova
+hypothesis | hipótese
+sample | amostra
+survey | pesquisa, enquete, levantamento
+chart | gráfico
+figures,numbers | número, dado, valor
+trend | tendência
+method | método
+author,authors | autor
+study | estudo, pesquisa
+paper | artigo, trabalho
+field | área, campo, ramo
+environment | ambiente
+environmental | ambiental
+climate | clima
+waste | lixo, resíduo, desperdício
+renewable | renovável
+reduce,cut down,cut back | reduzir, diminuir, cortar
+drought | seca, estiagem
+crisis | crise
+flaw,flaws | falha, defeito, problema
+constraint,constraints,restrictions | restrição, limitação
+hurdle,hurdles | obstáculo, barreira
+setback,setbacks | contratempo, imprevisto, revés, problema
+discrepancies | discrepância, divergência, inconsistência
+bug,bugs | bug, erro, falha
+crashed,crash | travar, cair, parar de funcionar
+logs | registro, log
+device,devices | aparelho, dispositivo
+screen | tela
+link | link, endereço
+file,attached | arquivo, documento
+attached | anexado, anexo, em anexo
+backup,backed up | backup, cópia de segurança
+storage | armazenamento
+user,users | usuário
+privacy | privacidade
+tool,tools | ferramenta
+feature,features | funcionalidade, recurso, função
+developer,developers | desenvolvedor, programador
+intern | estagiário
+leader | líder, chefe
+leadership | liderança
+role | cargo, função, papel, vaga
+career | carreira, vida profissional
+interview | entrevista
+interviewer | entrevistador, recrutador
+hiring | contratação
+training | treinamento, capacitação
+workload | carga de trabalho, volume de trabalho
+overtime | hora extra
+minutes | ata
+agenda | pauta, agenda
+clause | cláusula
+contract | contrato
+partnership | parceria, sociedade
+negotiation | negociação
+compromise | meio-termo, acordo, concessão
+disagreement | discordância, desacordo, desentendimento
+misunderstanding,misunderstandings | mal-entendido, desentendimento
+boundary,boundaries | limite, fronteira
+balance | equilíbrio
+balance,balancing | equilibrar, conciliar
+priority,priorities | prioridade
+prioritize,prioritise | priorizar, dar prioridade a
+allocate,reallocating | destinar, alocar, direcionar, realocar, remanejar
+streamline | simplificar, agilizar, otimizar
+foster,fosters,encourage | promover, estimular, fomentar, incentivar, encorajar
+foster,fosters | gerar, criar, promover, desenvolver, fomentar
+enhance | melhorar, aprimorar
+accelerate | acelerar, agilizar
+contribute | contribuir, colaborar
+achieve | alcançar, atingir, conquistar, conseguir
+achievement,achievements | conquista, realização, resultado
+exceed,exceeded | superar, ultrapassar, exceder, passar de
+fulfill,meet | cumprir, atender
+meet the deadline,meet the original deadline,meet the project deadline | cumprir o prazo, respeitar o prazo, entregar no prazo
+assume,assumed | assumir, presumir, supor
+claim,claimed | alegar, afirmar, dizer, garantir
+insist | insistir
+point out,pointed out | apontar, mostrar, destacar
+address | abordar, tratar de, resolver, lidar com
+identify | identificar, reconhecer
+detect | detectar, identificar
+predict,predicts | prever, projetar
+suggests,suggest | sugerir, indicar, apontar, mostrar
+influence,influences,influencing | influenciar, afetar
+replace | substituir, trocar
+remove | remover, tirar, retirar
+restore | restaurar, recuperar, restabelecer
+maintain,maintaining | manter, conservar
+strengthen | fortalecer, reforçar
+weaken,weakens | enfraquecer
+erode | enfraquecer, corroer, desgastar
+expand | expandir, crescer, ampliar
+explore | explorar, conhecer
+discover,discovered | descobrir, encontrar
+hide | esconder, ocultar
+steal | roubar
+escape | escapar, fugir
+ignore,ignoring | ignorar, não ligar para
+lack of | falta de, ausência de, carência de
+abandoned | abandonado
+wooden | de madeira
+stairs,staircase | escada
+neighborhood,community | bairro, comunidade
+student engagement,engagement | engajamento, envolvimento, participação
+curriculum | currículo, grade curricular
+grade | nota
+textbook | livro didático, livro
+learn best | aprender melhor
+creativity | criatividade
+stress | estresse, stress
+exhaustion,burnout | exaustão, esgotamento, burnout
+anxiety | ansiedade
+mood | humor
+mental health,mental wellbeing | saúde mental, bem-estar mental
+diet | dieta, alimentação
+exercise | exercício, atividade física
+soundtrack | trilha sonora
+plot | história, enredo, trama
+novel | romance, livro
+actor | ator
+album | álbum, disco
+episode | episódio, capítulo
+documentary | documentário
+overrated | superestimado, supervalorizado
+hilarious | hilário, muito engraçado, engraçadíssimo
+awesome | incrível, demais, massa, irado
+embarrassing,awkward | constrangedor, embaraçoso, vergonhoso, desconfortável
+interruption | interrupção
+patience | paciência
+silence | silêncio
+freedom | liberdade
+courage | coragem
+rumor | boato, rumor
+clue | pista
+trouble | problema, encrenca
+attention | atenção
+effort | esforço, dedicação
+hard work | trabalho duro, esforço, trabalho árduo, dedicação
+thoughts | opinião, pensamento, ideia
+insight,insights | percepção, insight, ideia
+expectation,expectations | expectativa
+assumption,assumptions | premissa, suposição, hipótese
+requirement | requisito, exigência
+advantage | vantagem, benefício
+benefit,benefits | benefício, vantagem
+drawback | desvantagem
+decision | decisão, escolha
+choice,choices | escolha, decisão, opção
+make decisions | tomar decisões, decidir
+option,options | opção, alternativa
+sign of | sinal de, indício de
+kind of,type of | tipo de, espécie de
+number of | número de, quantidade de
+amount of | quantidade de
+a couple of | alguns, uns
+most people | a maioria das pessoas, a maior parte das pessoas, a maioria
+each other | um ao outro, uns aos outros
+both | os dois, ambos, as duas, ambas
+kind words | palavras gentis
+honest,frank | honesto, sincero, franco
+skeptical | cético, desconfiado
+ambitious | ambicioso, ousado
+promising | promissor
+satisfactory | satisfatório
+insignificant,minor | insignificante, pequeno, menor
+glaring | evidente, gritante, óbvio
+inevitable | inevitável
+vague | vago
+subtle | sutil
+rigorous | rigoroso
+thorough | completo, detalhado, minucioso
+concise | conciso, breve
+valid | válido
+flexible | flexível
+realistic | realista
+optimistic | otimista
+constant | constante, contínuo
+genuinely,truly | realmente, verdadeiramente, de verdade
+originally | originalmente, inicialmente
+gradually | gradualmente, aos poucos, pouco a pouco
+simply | simplesmente, só
+occasionally | às vezes, de vez em quando, ocasionalmente ~
+once in a while,once in a blue moon | de vez em quando, raramente, muito de vez em quando, de vez em nunca, uma vez na vida ~
+over time | com o tempo, ao longo do tempo, com o passar do tempo, a longo prazo ~
+in the future | no futuro, futuramente ~
+last weekend | fim de semana passado, no fim de semana passado, no último fim de semana, final de semana passado, no final de semana passado ~
+next quarter | próximo trimestre, no próximo trimestre, trimestre que vem, no trimestre que vem ~
+last week | semana passada, na semana passada, na última semana ~
+this week | esta semana, nesta semana, essa semana, nessa semana ~
+this month | este mês, neste mês, esse mês, nesse mês ~
+this quarter | este trimestre, neste trimestre, nesse trimestre ~
+during | durante, ao longo de
+within | em até, dentro de, em
+without | sem
+compliance | conformidade, cumprimento das normas, compliance
+resources | recurso
+metrics | métrica, indicador
+strategic | estratégico
+model | modelo
+situation | situação
+rollout | lançamento, implantação, implementação
+phased rollout | lançamento em fases, implantação em etapas, lançamento gradual, implantação gradual, implantação em fases, implementação gradual
+audit | auditoria
+align,aligning,aligned,aligns | alinhar, se alinhar, estar alinhado
+shift | mudança
+shifting,shift | mudar
+interest | interesse, juros
+brief,quick | rápido, breve, curto
+conference | conferência, congresso, evento
+presentation,presentations | apresentação
+quality | qualidade
+factor | fator
+innovation | inovação
+regular,regularly | regular, constante, frequente
+vision | visão
+caution | cautela, cuidado
+potential,possible | potencial, possível
+acknowledging,recognizing | reconhecer, admitir
+choosing | escolher, optar por
+implementation | implementação, implantação
+process,processes | processo
+management | gestão, administração, gerência, gerenciamento
+debate | debate, discussão
+initial | inicial, primeiro
+personal | pessoal
+delegate,delegating | delegar, passar
+responsibility | responsabilidade
+analytics | análise, análise de dados
+outweigh | superar, compensar, ser maiores que, pesar mais que
+uncertainty | incerteza, insegurança
+size | tamanho
+limited | limitado, restrito
+collective | coletivo, em conjunto
+anticipated,anticipate | prever, antecipar, esperar
+executive | executivo
+deploy | implantar, implementar, lançar, colocar em prática
+squad | equipe, time
+underlying | subjacente, por trás
+morale | moral, ânimo, motivação
+actively | ativamente, de forma ativa
+appropriate | adequado, apropriado, certo
+department,departments | departamento, setor, área
+communicated | comunicar, informar
+flickered,flicker,flickers | piscar, tremeluzir
+allocation | alocação, distribuição, destinação
+organization | organização, empresa
+onboarding | integração, onboarding
+dedicated | dedicado, exclusivo
+around the clock | 24 horas por dia, dia e noite, o dia todo, vinte e quatro horas por dia
+ethical | ético
+favorable | favorável, positivo
+energy | energia
+input | contribuição, opinião, sugestão
+remote | remoto, à distância
+firm | firme, claro
+beyond | além de, depois de
+convinced | convencido, certo
+interdisciplinary | interdisciplinar
+diverse | diversificado, diverso, variado
+communication | comunicação
+program | programa
+professional,professionals | profissional
+natural | natural
+settings | configuração, ajuste
+action | ação
+flag,flagged | apontar, sinalizar, marcar
+stable | estável
+promotion | promoção
+innovative | inovador
+praised | elogiar
+industry | setor, indústria, área
+limiting | limitar, restringir
+session | sessão
+urgency | urgência
+regional | regional
+accommodate | atender, acomodar
+continuous | contínuo, constante
+topic | assunto, tema, tópico
+yield,yields,yielded | gerar, produzir, trazer, dar, render
+collaborative | colaborativo, em conjunto
+external | externo, de fora
+sales | venda
+structure | estrutura
+scales,scale | escalar, crescer
+phase | fase, etapa
+context,contexts | contexto
+responses,answers | resposta
+initiatives,initiative | iniciativa
+regulatory | regulatório
+forecast | previsão
+scope | escopo
+grand | grandioso, grande
+constructive | construtivo
+formal | formal, oficial
+authority | autoridade
+reform | reforma
+dive into | mergulhar em, ver, entrar em, ir para
+steps | passo, etapa
+consultancy | consultoria, empresa de consultoria
+infrastructure | infraestrutura
+monitor | monitorar, acompanhar, ficar de olho em, observar
+contribution | contribuição, aporte
+routine | rotina
+darkness | escuridão, breu
+compiled | reunir, compilar, juntar
+apologies | desculpe, desculpa, perdão, peço desculpas
+collection | coleta
+industries,fields | setor, área, ramo
+idle | parado
+products | produto
+plastic | plástico
+oceans | oceano, mar
+garden,gardens | horta, jardim
+problematic | problemático
+reset | redefinir, resetar, trocar
+submitting | entregar, enviar, mandar
+nearest,closest | mais próximo, mais perto
+aware | ciente, consciente
+refuge | refúgio
+weak | fraco
+encryption | criptografia
+transparency | transparência
+costly | caro, custoso
+unfair | injusto
+accident | acidente
+combine | combinar, juntar, unir
+incorporate | incorporar, incluir, adicionar
+blend | combinar, misturar, juntar
+retain | reter, guardar, lembrar
+material | material, conteúdo
+awareness | visibilidade, reconhecimento, conscientização
+pile | pilha, monte
+newspapers | jornal
+period | período, prazo
+warranty | garantia
+restaurant | restaurante
+bold | ousado, corajoso
+gain | ganhar, adquirir, obter
+satisfying | satisfatório
+rushed | apressado, corrido
+member | membro, integrante
+production | produção
+sustainable | sustentável
+fashion | moda
+forced | forçar, obrigar
+subjects | disciplina, matéria
+isolated | isolado, separado
+problem-solving | resolução de problemas, solução de problemas
+schools | escola
+leveraging,leverages | usar, aproveitar, utilizar
+path | caminho
+connection | conexão, ligação, internet
+inflation | inflação
+trees | árvore
+areas | área, região
+seeking,seek | buscar, procurar
+negative | negativo
+flexibility | flexibilidade
+treasure | tesouro
+funds | fundo
+shortcut | atalho, rota alternativa
+commitments,commitment | compromisso, promessa
+innocent | inocente
+activity | atividade
+physical | físico
+emotional | emocional
+residents | morador, residente
+assess | avaliar, analisar
+milestones,milestone | marco, meta, etapa, conquista
+aspirations | aspiração, objetivo, sonho
+recognized | reconhecer
+heart | coração
+employer | empregador, patrão, chefe, empresa
+translate | traduzir, transformar
+adapt | se adaptar, se ajustar
+usage | uso, utilização
+battery | bateria
+pricing | preço, precificação
+targets | meta, objetivo
+services | serviço
+reinforce | reforçar, fortalecer
+reflecting | refletir, pensar
+portion | parte, porção
+return to school | voltar à faculdade, voltar a estudar, voltar para a faculdade, voltar aos estudos, voltar para a escola
+transition | transição, mudança
+fingers crossed | cruzar os dedos, torcer
+misunderstood | entender errado, entender mal, interpretar mal, não entender
+instructions | instrução, orientação
+initiate | iniciar, começar, criar
+validate | validar, confirmar
+enable,enables,empowers | permitir, possibilitar, capacitar, ajudar
+typical | típico, comum
+seasonal | sazonal
+approve | aprovar
+smell of | cheiro de, aroma de
+electricity bills | conta de energia, conta de luz
+agricultural | agrícola, da agricultura
+translated | traduzir
+ahead of schedule | antes do prazo, antes do previsto, adiantado
+outstanding | excelente, excepcional, incrível, ótimo, extraordinário
+prank | pegadinha, brincadeira, trote
+consent | consentimento, autorização
+contractor | empreiteiro, prestador de serviço
+inform | informar, comunicar, avisar
+unsuccessful | não ser aceito, não ser aprovado, ser recusado, ser rejeitado
+tonight | hoje à noite, esta noite, essa noite ~
+gaps | lacuna, falha, buraco
+rate,rates | taxa, juros
+noticeably | visivelmente, notavelmente, de forma perceptível
+separate | separado
+cautious | cauteloso, cuidadoso
+mediator | mediador
+receipts | comprovante, recibo, nota
+poverty | pobreza
+economic | econômico
+social | social
+immigration | imigração
+statistically | estatisticamente
+proactive | proativo
+chaos | caos
+signals | indicar, sinalizar, mostrar
+involved | envolvido
+recovery | recuperação
+openness | abertura
+urge | instar, pedir a, pedir que
+defer | adiar, deixar para depois
+diverting | desviar
+expertise | conhecimento, experiência, expertise
+verdict | decisão, veredito, palavra
+efficiently,efficiency | eficientemente, com eficiência, de forma eficiente, eficiência
+objection | objeção, ressalva
+jargon | jargão, termo técnico
+anticipating | antecipar, prever
+rehearsing | ensaiar, praticar, treinar
+suppose | supor, imaginar, achar
+creative | criativo
+unrealistic | irreal, irrealista, fora da realidade
+treat | tratar, considerar
+enthusiasm | entusiasmo, empolgação
+disaster | desastre
+printer | impressora
+flawed | errado, falho, com falhas
+resilience | resiliência
+hesitate | hesitar, deixar de
+clarification | esclarecimento, explicação
+drawing conclusions,drawing firm conclusions | tirar conclusões, chegar a conclusões
+underestimate | subestimar
+satisfaction | satisfação
+revise | revisar, rever, atualizar
+narrative | narrativa, história
+absence | ausência, falta
+analyst,analysts | analista
+integrity | integridade
+education | educação
+concept | conceito
+mandate | obrigação, imposição, ordem
+authorize | autorizar, liberar
+actions | ação, atitude
+improvement | melhoria, aprimoramento, melhora, avanço
+adjustment,adjustments | ajuste
+momentum | ritmo, ímpeto, embalo
+employed | utilizar, usar, empregar
+relationship | relação, relacionamento
+initiative | iniciativa
+evident | evidente, claro, óbvio
+simplify | simplificar, facilitar
+procedures | procedimento, processo
+moderate | moderado
+impede | impedir, atrapalhar, dificultar
+revision | revisão
+collaboration | colaboração, cooperação
+importance | importância
+scientific | científico
+confidential | confidencial, sigiloso
+disclosed | divulgar, revelar
+under no circumstances | em nenhuma circunstância, em hipótese alguma, sob nenhuma circunstância, de jeito nenhum
+financial,fiscal | financeiro, fiscal
+transactions,transaction | transação, operação, compra
+surveillance | vigilância
+tensions | tensão
+platform | plataforma
+movements | movimento
+dialogue | diálogo, conversa
+secure | garantir, assegurar, fechar
+cultures | cultura
+masterpiece | obra-prima
+generosity | generosidade
+burden | peso, carga, fardo
+outline | explicar, descrever, delinear
+taken | tomar, adotar
+failure | fracasso, falha
+objectively | objetivamente, de forma objetiva
+constructively | construtivamente, de forma construtiva
+willingness | disposição, vontade
+gadget | aparelho, dispositivo
+exaggerating | exagerar
+technology | tecnologia
+timeless | atemporal
+thrilling | emocionante, eletrizante, empolgante
+description | descrição
+traditional | tradicional
+embraces,embrace,embracing | abraçar, adotar, aceitar, assumir
+diversity | diversidade
+consensus | consenso
+keen | querer, estar disposto a, ter vontade de
+politely | educadamente, com educação
+refuse | recusar, negar
+release | lançamento, versão
+penetration | penetração
+persuasive | persuasivo, convincente
+difference | diferença
+distinction | distinção, diferença
+spelling,spellings | grafia, ortografia, escrita
+silver lining | lado positivo, lado bom
+duties | função, tarefa
+classic | clássico
+illustrate | ilustrar, mostrar
+shrug | encolher de ombros, dar de ombros
+bestseller | best-seller, livro de sucesso, sucesso de vendas
+startup | startup, empresa iniciante
+argument | discussão, briga
+defined | definir, delimitar
+visionary | visionário
+dreamer | sonhador
+volatility | volatilidade
+confusion | confusão
+lies,lie | mentira
+truths | verdade
+extraordinary | extraordinário
+ordinary | comum, ordinário
+false lead,red herring | pista falsa, distração
+reviewed | revisar, avaliar
+possibility | possibilidade, chance
+dream | sonhar
+dare | ousar, ter coragem de, se atrever a
+proceed | prosseguir, continuar, seguir em frente, seguir, avançar
+eliminate,eliminating | eliminar, acabar com
+gift | presente, dom
+weak link | elo fraco, ponto fraco
+power,electricity | energia, luz, eletricidade, força
+went out,go out | acabar, cair, faltar
+power went | acabar, cair, faltar
+train has gone,train has left,train left,bus left,flight left | sair, partir, ir, ir embora
+a lot of,lots of | muito, demais, bastante, um monte de ~
+guidelines | diretriz, orientação, norma, recomendação
+released | divulgar, lançar, publicar, liberar, soltar
+relieve,ease,reduce,mitigate,alleviate | aliviar, reduzir, diminuir, amenizar, atenuar
+sense of | senso, sentimento, sensação
+would you mind,do you mind | se importar, se incomodar
+hypothesis,theory | sustentar, apoiar, confirmar, corroborar, respaldar
+scan | escanear, passar
+should definitely,definitely should,definitely try | dever, ter que
+try | experimentar, provar
+can't believe,cannot believe | não acreditar, não conseguir acreditar, mal acreditar
+hates waiting,hate waiting | esperar, ficar esperando
+finished,done,completed | pronto, concluído, terminado, finalizado
+genuine | verdadeiro, genuíno, real, sincero
+opening the floor,open the floor | abrir a discussão, abrir para discussão, abrir para perguntas
+downside | desvantagem, ponto negativo, lado ruim, parte ruim, lado negativo
+how far | a que distância, qual a distância, que distância
+works as,is a | ser, trabalhar como, trabalhar de
+team members | membros da equipe, membros do time, integrantes da equipe, integrantes do time, pessoal da equipe, equipe
+sample size | amostra, tamanho da amostra
+where | onde, em que, no qual, na qual
+chicken | frango, galinha
+no idea | não ter ideia, não fazer ideia, não ter noção, não imaginar
+so i can,so that | para, para que
+expected | esperar, imaginar, pensar
+focus | focar, se concentrar, concentrar
+disagreement | desentendimento, discordância, desacordo, divergência
+selected | escolhido, selecionado, aprovado
+initiate,start | iniciar, começar
+within | em até, em, dentro de
+learn | saber, descobrir, ficar sabendo
+follow | acompanhar, seguir, entender
+often | costumar, frequentemente, muitas vezes, com frequência
+chicken soup | sopa de frango, sopa de galinha, canja, canja de galinha
+so far | até aqui, até agora, até o momento, por enquanto ~
+sweater | suéter, blusa de frio, casaco, agasalho, blusa, malha, pulôver
+routed,forwarded | encaminhar, direcionar, enviar, mandar
+appropriate | adequado, apropriado, correto, certo
+over-analyze,overanalyze | analisar demais, analisar em excesso
+refund | devolver, reembolsar, estornar, ressarcir
+promptly,quickly | logo, rapidamente, rapidinho, rápido, prontamente
+claim | afirmação, alegação, argumento
+account for,take into account | considerar, levar em conta, levar em consideração
+hesitate | hesitar, deixar
 `
 
 export type SynonymGroup = { trigger: RegExp | null; members: string[]; movable: boolean }
