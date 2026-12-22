@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
@@ -18,6 +19,10 @@ import type { Card } from '@/types/database.types'
 import { parseReviewRecovery, reconcileReviewRecovery, type PendingReview } from '../lib/reviewRecovery'
 import { nextLapseCount } from '../lib/leech'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
+import { recordReturn, type ReviewReturn } from '../lib/returnBuckets'
+import ReturnTimeline from './ReturnTimeline'
+import { CELEBRATION_COLORS } from '@/lib/brandColors'
+import { burstFollowThrough } from '@/lib/celebrate'
 export type { DueCard } from './GuidedReviewClient'
 const STORAGE = 'kivora-focused-review-v2'
 const grades = [{ value: REVIEW_GRADE.AGAIN, label: 'De novo' }, { value: REVIEW_GRADE.HARD, label: 'Difícil' }, { value: REVIEW_GRADE.GOOD, label: 'Lembrei' }, { value: REVIEW_GRADE.EASY, label: 'Fácil' }]
@@ -37,6 +42,8 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const [selected, setSelected] = useState<Array<string | null>>([])
   const [activeGap, setActiveGap] = useState(0)
   const [outcome, setOutcome] = useState<PracticeOutcome | null>(null)
+  // When each answered phrase comes back, for the picture at the end of the session.
+  const [returns, setReturns] = useState<ReviewReturn[]>([])
   const reviewRoot = useRef<HTMLDivElement>(null)
   const restored = useRef(false)
   const lock = useRef(false), revealButton = useRef<HTMLButtonElement>(null)
@@ -143,6 +150,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
         selectionTag: 'Hora de relembrar', selectionReason: 'Esta frase voltou para consolidar o que você acabou de praticar.' }
       setPending(current => [...current.filter(item => item.card.card_id !== card.card_id), { card, dueAt: Date.now() + scheduled.intervalMinutes * 60_000 }])
     }
+    setReturns(current => recordReturn(current, { cardId: answered.card_id, phrase: answered.cards.english_phrase || '', minutes: scheduled.intervalMinutes }))
     const next = queue.slice(1), count = completed + 1
     setQueue(next); setCompleted(count); setRevealed(false); setSelected([]); setActiveGap(0); setOutcome(null)
     if (!next.length) void saves.current?.flush().then(() => fetch('/api/streak/update', { method: 'POST' })).catch(() => undefined)
@@ -154,6 +162,20 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       lock.current = false
     })
   }
+  // The session ended with answers given: one short burst from the marked word, once.
+  const finished = !active && !pending.length && completed > 0
+  useEffect(() => {
+    if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let disposed = false
+    void import('canvas-confetti').then(({ default: confetti }) => {
+      const word = document.querySelector('.gm .gm-display em')
+      if (disposed || !word) return
+      const box = word.getBoundingClientRect()
+      burstFollowThrough({ target: word })
+      void confetti({ particleCount: 46, spread: 74, startVelocity: 26, ticks: 90, scalar: .85, disableForReducedMotion: true, colors: CELEBRATION_COLORS, origin: { x: (box.left + box.width / 2) / window.innerWidth, y: (box.top + box.height / 2) / window.innerHeight } })
+    }).catch(() => undefined)
+    return () => { disposed = true }
+  }, [finished])
   // Key events share the same synchronous lock as clicks.
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -168,7 +190,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   if (initialLoadStatus !== 'ok' && !active) return <div className="gm" data-granola="review">
     <header>
       <p className="gm-eyebrow">Revisão</p>
-      <h1 className="gm-display">Não abriu <em>agora.</em></h1>
+      <Display>Não abriu <em>agora.</em></Display>
       <p className="gm-sub">Não foi possível carregar sua fila. Tente de novo em instantes.</p>
       <div className="gm-actions"><button type="button" className="g-pill" onClick={() => window.location.reload()}>Tentar novamente <RotateCcw size={16} aria-hidden="true" /></button><Link href="/library" className="gm-link">Abrir coleção</Link></div>
     </header>
@@ -176,7 +198,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   if (!active && pending.length) return <div className="gm" data-granola="review">
     <header role="status">
       <p className="gm-eyebrow">Pausa para fixar</p>
-      <h1 className="gm-display">Mais uma chance <em>em instantes.</em></h1>
+      <Display>Mais uma chance <em>em instantes.</em></Display>
       <p className="gm-sub">A próxima volta às {new Date(Math.min(...pending.map(item => item.dueAt))).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, sozinha, enquanto esta página estiver aberta.</p>
       <div className="gm-actions"><Link href="/library" className="gm-link">Abrir coleção <ArrowRight size={16} aria-hidden="true" /></Link></div>
     </header>
@@ -185,13 +207,14 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   if (!active) return <div className="gm" data-granola="review">
     <header>
       <p className="gm-eyebrow">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
-      <h1 className="gm-display">{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</h1>
+      <Display>{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</Display>
       <p className="gm-sub">{completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}. As próximas voltam no momento certo.` : 'Nada esperando por você agora. Que tal usar o inglês numa situação nova?'}</p>
       <div className="gm-actions">
         <Link href="/today" className="g-pill">Praticar em contexto <ArrowUpRight size={17} aria-hidden="true" /></Link>
         {completed > 0 ? <button type="button" className="gm-link" onClick={() => window.location.reload()}>Ver próximas revisões</button> : <Link href="/library" className="gm-link">Abrir coleção</Link>}
       </div>
     </header>
+    {returns.length > 0 ? <ReturnTimeline returns={returns} /> : null}
     <PracticeRoutes />
   </div>
   const tag = active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'
@@ -200,12 +223,15 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       <div className="gm-session-top">
         <p className="gm-eyebrow">{sessionTitle || 'Revisão de hoje'}</p>
         <div className="gm-session-tools">
-          <span className="gm-session-count" aria-live="polite"><strong>{completed}</strong> de {total}</span>
+          <span className="gm-session-count" aria-live="polite"><strong key={completed}>{completed}</strong> de {total}</span>
           <Link href="/library" className="gm-icon-button" aria-label="Pausar revisão"><X size={18} aria-hidden="true" /></Link>
         </div>
       </div>
       <div className="gm-meter" role="progressbar" aria-label="Revisão diária" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={total}><span style={{ transform: `scaleX(${total ? completed / total : 0})` }} /></div>
     </div>
+    <div className="k-pile">
+    {queue.length > 1 ? <span key={`near-${completed}`} className="k-pile-sheet" data-depth="1" aria-hidden="true" /> : null}
+    {queue.length > 2 ? <span key={`far-${completed}`} className="k-pile-sheet" data-depth="2" aria-hidden="true" /> : null}
     <section ref={exercise} className="gm-review-exercise" aria-label="Exercício de revisão" style={heldHeight ? { minHeight: heldHeight } : undefined}>
       {challenge && <div className="gm-tabs" role="group" aria-label="Formato da revisão">
         <button type="button" aria-pressed={!isCloze} disabled={revealed} onClick={() => setMode('flashcard')}>Flashcard</button>
@@ -252,6 +278,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
         {error && <div className="gm-review-error" role="alert"><p>{error}</p><button type="button" className="gm-link" onClick={() => window.location.reload()}>Recarregar</button></div>}
       </div>
     </section>
+    </div>
     <div className="gm-folds">
       <details className="gm-fold"><summary>Por que esta frase?</summary><p className="gm-fold-body">{active.selectionReason || 'Ela faz parte da sua fila de hoje. A repetição espaçada combina seu histórico com a dificuldade que você informa para calcular o próximo intervalo.'}</p></details>
       <PracticeRoutes collapsible />

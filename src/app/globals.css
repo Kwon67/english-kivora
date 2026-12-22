@@ -16,6 +16,7 @@
 @import "./elastic.css";
 @import "./burst.css";
 @import "./plan-dialog.css";
+@import "./refined-motion.css";
 @import "./focus-ring.css"; /* last: focus look for the whole site */
 
 @source "../";
