@@ -74,25 +74,6 @@ const JOURNEY = [
   },
 ] as const
 
-/** Confetti for the last tap: a short burst, then the home screen. Nothing at all under reduced motion. */
-function celebrateFinish(target: Element | null) {
-  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  void Promise.all([import('canvas-confetti'), import('@/lib/celebrate')]).then(([{ default: confetti }, { burstFollowThrough }]) => {
-    const fire = confetti.create(undefined, { resize: true, useWorker: false })
-    void fire({
-      disableForReducedMotion: true,
-      particleCount: 46,
-      spread: 70,
-      startVelocity: 32,
-      ticks: 170,
-      scalar: 0.9,
-      origin: { y: 0.72 },
-      colors: ['#d6ee7c', '#40552f', '#1d2019', '#eef6cf'],
-    })
-    burstFollowThrough({ origin: { y: 0.72 }, target })
-  }).catch(() => undefined)
-}
-
 type OnboardingClientProps = {
   initialStep: OnboardingWizardStep
   initialInterests?: OnboardingInterestId[]
@@ -131,7 +112,6 @@ export default function OnboardingClient({
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null)
 
   const finishAndRedirect = useCallback(() => {
-    celebrateFinish(document.querySelector('[data-testid="onboarding-starter-pack-assign"]'))
     notify.success('Tudo pronto', {
       description: 'Sua jornada no Kivora começa agora.',
     })

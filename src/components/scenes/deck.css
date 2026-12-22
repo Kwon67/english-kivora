@@ -42,4 +42,4 @@
     .premium-theme .gm .k-deck:hover .k-deck-card[data-depth='2'] { transform: translate3d(-14px, 14px, 0) rotate(-4.4deg) scale(.97); }
   }
 }
-@keyframes k-deal { from { opacity: 0; transform: translate3d(0, 46px, 0) rotate(0deg) scale(.94); } }
+@keyframes k-deal { from { transform: translate3d(0, 46px, 0) rotate(0deg) scale(.94); } }
