@@ -26,6 +26,11 @@
 .premium-theme .gm .k-card-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 6px; background: var(--g-lime); color: var(--g-ink); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .04em; }
 .premium-theme .gm .k-card-tag[data-tone='peach'] { background: var(--g-peach); }
 .premium-theme .gm .k-card-title { margin-top: auto; padding-top: 22px; color: inherit; font: 400 clamp(23px, 5.6vw, 28px)/1.12 var(--g-serif); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.premium-theme .gm .k-card-title--top { margin-top: 0; padding-top: 0; }
+.premium-theme .gm .k-card-slips { display: inline-flex; gap: 5px; }
+.premium-theme .gm .k-card-slips i { width: 9px; height: 9px; border-radius: 50%; background: var(--g-peach); }
+.premium-theme .gm .k-deck-back .k-card-foot { margin-top: auto; padding-top: 16px; }
+.premium-theme .gm .k-deck-back .k-card-foot .g-pill { background: var(--g-paper); color: var(--g-ink); border-color: var(--g-paper); }
 .premium-theme .gm .k-card-copy { margin-top: 6px; color: var(--g-muted); font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
 .premium-theme .gm .k-deck-back .k-card-copy { color: color-mix(in oklab, var(--g-paper) 76%, transparent); }
 .premium-theme .gm .k-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }

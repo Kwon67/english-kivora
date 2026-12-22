@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { restoreTutorDraft, type TutorMessage as Message } from '@/features/tutor/lib/tutorDraft'
 import {
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { generateTutorResponse } from '@/app/actions'
 import { getTutorScenario } from '@/features/tutor/lib/scenarios'
+import './talk.css'
 import Link from 'next/link'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import {
@@ -286,7 +288,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
       <div className="gm" data-granola="tutor">
         <header>
           <p className="gm-eyebrow">Tutor de conversação</p>
-          <h1 className="gm-display gm-display--md">Cenário <em>não encontrado.</em></h1>
+          <Display className="gm-display--md">Cenário <em>não encontrado.</em></Display>
           <p className="gm-sub">Esse cenário de conversa não existe ou foi removido. Escolha outro no catálogo do tutor.</p>
           <div className="gm-actions"><Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="g-pill">Ver cenários</Link></div>
         </header>
@@ -358,6 +360,14 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
               )}
             </li>
           ))}
+          {isProcessing && (
+            <li className="tutor-turn" data-speaker="assistant" aria-hidden="true">
+              <div className="tutor-message">
+                <div className="tutor-message-heading"><span lang="en">{scenario.assistantRole}</span></div>
+                <span className="tutor-typing"><i /><i /><i /></span>
+              </div>
+            </li>
+          )}
         </ol>
       </div>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { publicFonts } from '@/components/public/publicFonts'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
@@ -224,7 +225,7 @@ export default function BlitzResult({
       <header className="blitz-result-header">
         <div>
           <p className={blitzKicker}>Fim de jogo</p>
-          <h1 id="blitz-result-title">{isNewRecord ? 'Novo recorde!' : 'Boa partida!'}</h1>
+          <Display base="" id="blitz-result-title">{isNewRecord ? 'Novo recorde!' : 'Boa partida!'}</Display>
           <p className="blitz-result-count">
             {cardsAnswered} {cardsAnswered === 1 ? 'desafio respondido' : 'desafios respondidos'}
           </p>

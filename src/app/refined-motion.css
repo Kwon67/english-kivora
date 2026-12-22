@@ -32,6 +32,9 @@
 .premium-theme .gm .k-scene-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .premium-theme .gm .k-scene-title { color: var(--g-ink); font: 400 clamp(22px, 4.4vw, 28px)/1.12 var(--g-serif); letter-spacing: -.022em; text-wrap: balance; }
 .premium-theme .gm .k-scene-note { margin-top: 6px; color: var(--g-ink-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+/* Words on one side, the thing to touch on the other; one under the other on a phone. */
+.premium-theme .gm .k-scene--split { display: grid; gap: 22px; padding: var(--gc-pad); }
+@media (min-width: 40rem) { .premium-theme .gm .k-scene--split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 32px; } }
 /* On a coloured panel the count badge sits on white. */
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .k-scene .gm-head-meta { flex: none; background: var(--gc-sheet); color: var(--g-olive); }
 .premium-theme .gm .k-scene button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }

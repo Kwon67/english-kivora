@@ -1,8 +1,10 @@
+import Display from '@/components/ui/Display'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { appDateRange, formatAppDate, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { readReportPages } from '@/features/admin/lib/reportPagination'
+import AccuracyDial from '@/features/review/components/AccuracyDial'
 import HistoryChart from '@/features/review/components/HistoryChart'
 import RetentionChart from '@/features/review/components/RetentionChart'
 import ActivityHeatmap from '@/features/review/components/ActivityHeatmap'
@@ -17,6 +19,7 @@ import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import ProgressReportPanel from './ProgressReportPanel'
 import { buildProgressReport } from '@/features/review/lib/progressReport'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import PracticePortfolioHistory from '@/features/curriculum/components/PracticePortfolioHistory'
 import ContextPracticeHistory from '@/features/study/components/ContextPracticeHistory'
 
@@ -198,8 +201,10 @@ export default async function HistoryPage({
   const cefrProgress = cefrProfile.assessing ? 0 : (cefrProfile.progressToNext ?? 0)
   const b2Progress = b2Path.b2Total > 0 ? Math.round((b2Path.b2Completed / b2Path.b2Total) * 100) : 0
 
+  const hasAnswers = totalCorrect + totalWrong > 0
   const headline = [
-    { label: 'Precisão', value: totalCorrect + totalWrong > 0 ? averageAccuracy : '—', unit: totalCorrect + totalWrong > 0 ? '%' : '' },
+    // With answers on record the dial above already says how accurate they were.
+    ...(hasAnswers ? [] : [{ label: 'Precisão', value: '—', unit: '' }]),
     { label: 'Sessões', value: totalSessions, unit: '' },
     { label: 'Melhor sequência', value: bestStreak, unit: '' },
   ]
@@ -214,7 +219,7 @@ export default async function HistoryPage({
     <div className="gm gm--wide gm-history" data-granola="history">
       <header>
         <p className="gm-eyebrow">Histórico{dateLabel ? ` · ${dateLabel}` : ''}</p>
-        <h1 className="gm-display">Seu <em>progresso.</em></h1>
+        <Display>Seu <em>progresso.</em></Display>
         <p className="gm-sub">{dateLabel ? `Sessões de ${dateLabel}.` : 'Sessões, revisões e evolução de nível, num lugar só. Os números vêm do que você registrou.'}</p>
         <form action="/history#sessoes" className="gm-date-filter">
           <label className="gm-label" htmlFor="history-date">Data da sessão</label>
@@ -224,7 +229,15 @@ export default async function HistoryPage({
         </form>
       </header>
 
-      <dl className="gm-stats" aria-label={filterDate ? 'Indicadores do dia' : 'Sessões recentes'}>
+      {hasAnswers ? (
+        <AccuracyDial
+          accuracy={averageAccuracy}
+          sessions={chartData.map(({ date, acerto, pack }) => ({ date, accuracy: acerto, pack }))}
+          note={`${totalCorrect} ${totalCorrect === 1 ? 'acerto' : 'acertos'} em ${totalCorrect + totalWrong} ${totalCorrect + totalWrong === 1 ? 'resposta' : 'respostas'}${dateLabel ? ` em ${dateLabel}` : ' nas sessões recentes'}.`}
+        />
+      ) : null}
+
+      <dl className="gm-stats" style={{ '--gm-cols': headline.length } as CSSProperties} aria-label={filterDate ? 'Indicadores do dia' : 'Sessões recentes'}>
         {headline.map(({ label, value, unit }) => (
           <div key={label}><dt>{label}</dt><dd>{value}{unit && <small>{unit}</small>}</dd></div>
         ))}

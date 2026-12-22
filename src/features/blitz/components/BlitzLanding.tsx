@@ -10,6 +10,8 @@ import { getCefrLevelLabel, type LearnerCefrLevel } from '@/features/cefr/lib/ce
 import { blitzLevelsInScope } from '@/features/blitz/lib/blitzLevelScope'
 import { PRO_PLAN } from '@/features/billing/lib/proPlan'
 import { stagger } from '@/lib/stagger'
+import Display from '@/components/ui/Display'
+import ComboLadder from './ComboLadder'
 
 interface BlitzLandingProps {
   personalBest: number
@@ -83,7 +85,7 @@ export default function BlitzLanding({
 
       <header className="blitz-intro">
         <p className="blitz-eyebrow">Blitz · Faixa {faixaLabel}</p>
-        <h1 className="blitz-display" id="blitz-entry-title">Rodadas rápidas de inglês.</h1>
+        <Display base="blitz-display" id="blitz-entry-title">Rodadas rápidas de inglês.</Display>
         <p className="blitz-sub">Três vidas, combos até 5x e frases no seu nível.</p>
       </header>
 
@@ -111,6 +113,8 @@ export default function BlitzLanding({
             Limite diário de 10 gerações atingido. Novas gerações em <span className="tabular-nums">{formatCountdown(secondsLeft)}</span>.
           </p>
         )}
+
+        <ComboLadder />
 
         <Link href={playHref} data-testid="blitz-play-link" className="g-pill blitz-play-cta" transitionTypes={navForwardTransitionTypes}>
           {aiLocked ? 'Conhecer o Pro' : isAiMode ? `Jogar com IA (${teto})` : 'Começar partida'}
