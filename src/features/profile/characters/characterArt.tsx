@@ -105,7 +105,6 @@ function Nose({ y, w = 5.4, tall = 5.2, fill = INK }: { y: number; w?: number; t
   )
 }
 
-/** Shared with the panda that climbs the bamboo (BambooPanda.tsx), so both are the same animal. */
 export const PANDA_HEAD: ReactNode = (
   <g data-p="head" data-o="50 80">
     <Both><g data-p="ear" data-o="31 37"><circle cx="26" cy="29" r="10.5" fill={INK} /></g></Both>

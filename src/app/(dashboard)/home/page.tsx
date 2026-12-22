@@ -458,7 +458,7 @@ export default async function HomePage({
               <h2 id="kh-bamboo-title">Seu bambu</h2>
               <span className="gm-head-meta">{bamboo.complete ? 'Topo' : `Nível ${bamboo.currentLevel}`}</span>
             </div>
-            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. O Bambu já subiu para te esperar: toque para balançar.</p>
+            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. Toque nele para balançar.</p>
           </div>
           <BambooPlay><BambooLevels progress={bamboo} /></BambooPlay>
         </section>

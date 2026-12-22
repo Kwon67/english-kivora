@@ -21,7 +21,7 @@ export default function ScoreScene({ value, title, note, facts, mark, celebrate 
 
   useScene(root, (timeline, select) => {
     timeline
-      .from(select('.k-percent-fill'), { xPercent: -100, x: 0, duration: 1.1, ease: 'power3.out' }, 0.1)
+      .from(select('.k-percent-fill'), { xPercent: -100, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0.1)
       .from(select('.k-score-fact'), { y: 14, opacity: 0, duration: 0.6, stagger: 0.08, clearProps: 'transform,opacity' }, 0.35)
     if (mark !== undefined) timeline.from(select('.k-percent-mark'), { scaleY: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 0.8)
     countIn(timeline, select('.k-percent-value')[0] as Element | undefined, value, 0.1)

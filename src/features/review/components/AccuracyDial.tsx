@@ -18,7 +18,7 @@ export default function AccuracyDial({ accuracy, sessions, note }: { accuracy: n
 
   useScene(root, (timeline, select) => {
     timeline
-      .from(select('.k-percent-fill'), { xPercent: -100, x: 0, duration: 1.1, ease: 'power3.out' }, 0.1)
+      .from(select('.k-percent-fill'), { xPercent: -100, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0.1)
       .from(select('.k-bar > i'), { scaleY: 0, duration: 0.75, ease: 'back.out(1.3)', stagger: 0.045, clearProps: 'transform' }, 0.25)
     countIn(timeline, select('.k-percent-value')[0] as Element | undefined, accuracy, 0.1)
   })
