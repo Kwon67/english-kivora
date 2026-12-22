@@ -39,6 +39,8 @@
   & .workspace-pagination { padding: 16px 0 0; border: 0; color: var(--g-muted); font: 400 .9375rem/1.3 var(--g-sans); }
   & .workspace-pagination button { width: 44px; height: 44px; border-color: var(--g-line-strong); border-radius: 50%; corner-shape: round; background: var(--g-sheet); color: var(--g-ink); }
   & .workspace-section-description:empty { display: none; }
+  /* The last leaf reaches past the twig: leave it room before the edge of the screen. */
+  & .kr-branch { width: calc(100% - 20px); }
   & .ka-anchor { scroll-margin-top: 96px; }
   & .ka-stack > * + * { margin-top: clamp(48px, 9vw, 64px); }
   & .ka-stack > .kr:first-child { margin-top: 6px; }
