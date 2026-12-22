@@ -11,6 +11,8 @@ type PageLoadingProps = {
   /** The page's root classes and area, so the header sits exactly where the real one lands. */
   className?: string
   area?: string
+  /** A session on screen (review, lesson) has a progress line where other pages have a title. */
+  session?: boolean
   /** Lines under the title. */
   lines?: number
   /** Off where the wait is part of a form (account, settings): the header alone is enough there. */
@@ -22,16 +24,20 @@ type PageLoadingProps = {
  * character waiting (WaitingScene). It fits above the dock and never holds anything back: the page replaces it as soon
  * as it is ready.
  */
-export default async function PageLoading({ label, eyebrow, className = '', area, lines = 2, mate = true }: PageLoadingProps) {
+export default async function PageLoading({ label, eyebrow, className = '', area, session = false, lines = 2, mate = true }: PageLoadingProps) {
   const character = mate ? readMate((await cookies()).get(MATE_COOKIE)?.value) : null
   return (
-    <div className={`gm k-loading ${className}`.trim()} data-granola={area} role="status" aria-busy="true">
+    <div className={`gm k-loading ${session ? 'k-loading--session ' : ''}${className}`.trim()} data-granola={area} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <header aria-hidden="true">
-        {eyebrow ? <p className="gm-eyebrow">{eyebrow}</p> : <p className="k-bar k-bar--badge" />}
-        <p className="k-bar k-bar--title" />
-        <p className="k-bar k-bar--title k-bar--mark" />
-        {Array.from({ length: lines }, (_, index) => <p key={index} className="k-bar k-bar--line" />)}
+        {eyebrow ? <p className="gm-eyebrow">{eyebrow}</p> : <p className="k-ghost k-ghost--badge" />}
+        {session ? <p className="k-ghost k-ghost--progress" /> : (
+          <>
+            <p className="k-ghost k-ghost--title" />
+            <p className="k-ghost k-ghost--title k-ghost--mark" />
+            {Array.from({ length: lines }, (_, index) => <p key={index} className="k-ghost k-ghost--line" />)}
+          </>
+        )}
       </header>
       {character ? <WaitingScene character={character} /> : null}
     </div>

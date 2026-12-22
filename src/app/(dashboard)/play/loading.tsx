@@ -1,5 +1,5 @@
 import PageLoading from '@/components/loading/PageLoading'
 
 export default function Loading() {
-  return <PageLoading label="Preparando sua lição" />
+  return <PageLoading label="Preparando sua lição" session />
 }
