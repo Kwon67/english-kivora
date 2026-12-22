@@ -46,7 +46,7 @@
 .premium-theme .gm .rv-answer[data-size='medium'] .rv-words { font-size: clamp(24px, 6.4vw, 32px); }
 .premium-theme .gm .rv-answer[data-size='long'] .rv-words { font-size: clamp(20px, 5.2vw, 25px); line-height: 1.22; letter-spacing: -.012em; }
 .premium-theme .gm .rv-words > span { display: inline-block; }
-.premium-theme .gm .rv-card:not([data-revealed]) :is(.rv-sheet, .rv-words) { opacity: 0; }
+.premium-theme .gm .rv-card:not([data-revealed]) :is(.rv-sheet, .rv-words), .premium-theme .gm .rv-card[data-revealed] .rv-wait { opacity: 0; }
 .premium-theme .gm .rv-card:not([data-revealed]) .rv-words { user-select: none; -webkit-user-select: none; }
 
 /* Buttons: always at the bottom of the card and, when a phrase is longer than the screen, at the bottom of the screen. */
@@ -73,6 +73,7 @@
   /* --w goes from 0, the first word, to 1, the last: they are written in reading order as the sheet opens over them. */
   .premium-theme .gm .rv-card[data-revealed] .rv-words > span { --at: calc(var(--w) * 120ms); animation: k-show .07s linear var(--at) backwards, rv-word .52s var(--rv-spring) var(--at) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-words > span:first-child { animation-name: rv-ink, rv-word; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-wait { animation: rv-fade-out .16s linear .08s backwards; }
   /* The answer arrives under the phrase and the phrase feels it. */
   .premium-theme .gm .rv-card[data-revealed] .rv-face > .gm-prompt { animation: rv-nudge .46s var(--g-ease) .13s; }
   .premium-theme .gm .rv-card[data-revealed] .rv-tip { animation: k-show .3s linear .25s backwards; }
