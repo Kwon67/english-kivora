@@ -21,6 +21,7 @@ import AudioButton from '@/components/ui/AudioButton'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { stagger } from '@/lib/stagger'
 import { placeAtStart } from '@/lib/placeAtStart'
+import { useOpenAtTop } from '@/lib/useOpenAtTop'
 
 type LevelExamClientProps = {
   level: LearnerCefrLevel
@@ -71,8 +72,9 @@ export default function LevelExamClient(props: LevelExamClientProps) {
       questionHeading.current?.focus({ preventScroll: true })
     }
     if (phase.name === 'running') placeAtStart(document.querySelector('.gm-quiz'))
-    if (phase.name === 'result') resultHeading.current?.focus()
+    if (phase.name === 'result') resultHeading.current?.focus({ preventScroll: true })
   }, [phase])
+  useOpenAtTop(phase.name === 'result' ? 'result' : null)
 
   function start() {
     setError('')
@@ -96,7 +98,6 @@ export default function LevelExamClient(props: LevelExamClientProps) {
         return
       }
       setPhase({ name: 'result', result })
-      window.scrollTo({ top: 0, behavior: 'instant' })
       router.refresh()
     })
   }
@@ -404,14 +405,20 @@ function ExamResult({
             ? result.nextLevel
               ? `O ${result.nextLevel} está liberado. Sua trilha já começa nele.`
               : 'Você concluiu o último nível do currículo.'
-            : `Para passar são ${passMark} acertos de ${questionCount} e pelo menos 60% em cada formato, incluindo escuta e escrita. Revise os assuntos abaixo e tente de novo em 30 minutos.`}
+            : 'Revise os assuntos abaixo e tente de novo em 30 minutos.'}
         </p>
+        <div className="gm-actions">
+          <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="g-pill">
+            {result.passed ? 'Ir para a trilha' : 'Voltar e revisar'}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
       </header>
 
       <ScoreScene
         value={percent}
         title={result.passed ? 'Passou' : 'Seu resultado'}
-        note={`Para passar: ${passPercent}% no total e 60% em cada formato.`}
+        note={result.passed ? `Para passar: ${passPercent}% no total e 60% em cada formato.` : `Para passar: ${passMark} acertos de ${questionCount} e 60% em cada formato, incluindo escuta e escrita.`}
         mark={passPercent}
         celebrate={result.passed}
         facts={[
@@ -458,12 +465,12 @@ function ExamResult({
         </details>
       ) : null}
 
-      <div className="gm-actions">
-        <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="g-pill">
-          {result.passed ? 'Ir para a trilha' : 'Voltar e revisar'}
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+      {/* Quem leu os erros até o fim não precisa subir para sair. */}
+      {result.passed ? null : (
+        <div className="gm-actions">
+          <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="gm-link">Voltar e revisar <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+      )}
     </div>
   )
 }
