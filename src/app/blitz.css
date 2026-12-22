@@ -285,9 +285,10 @@
 /* Numbers: label above, serif figure below, a hairline on top. Nothing else. */
 .blitz-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 20px; border-top: 1px solid var(--g-line); }
 .blitz-stats--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.blitz-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
 .blitz-stats dt { color: var(--g-muted); font-size: .875rem; }
 .blitz-stats dd { margin-top: 6px; font: 400 clamp(30px, 7vw, 40px)/1 var(--g-serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.blitz-stats small { color: var(--g-muted); font: 500 .4em var(--g-sans); letter-spacing: 0; }
+.blitz-stats small { margin-left: 4px; color: var(--g-muted); font: 400 .875rem/1 var(--g-sans); letter-spacing: 0; }
 
 .blitz-notice { margin: 16px 0 0; color: var(--g-ink-2); font-size: .9375rem; line-height: 1.5; }
 .blitz-overview > .blitz-notice { padding-bottom: 12px; border-bottom: 1px solid var(--g-line); }

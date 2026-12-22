@@ -25,10 +25,10 @@ export default function ActivityHeatmap({ activityData }: ActivityHeatmapProps) 
 
   return (
     <div className="mt-3 min-w-0">
-      <dl className="mb-4 grid grid-cols-3 gap-3 border-y border-brand-dark/15 py-3">
-        <div><dt className="text-xs text-brand-secondary">Dias ativos</dt><dd className="text-lg font-semibold">{stats.activeDays}</dd></div>
-        <div><dt className="text-xs text-brand-secondary">Interações</dt><dd className="text-lg font-semibold">{stats.totalInteractions}</dd></div>
-        <div><dt className="text-xs text-brand-secondary">Pico</dt><dd className="text-lg font-semibold">{stats.bestCount || '—'}</dd></div>
+      <dl className="gm-volume-facts">
+        <div><dt>Dias ativos</dt><dd>{stats.activeDays}</dd></div>
+        <div><dt>Interações</dt><dd>{stats.totalInteractions}</dd></div>
+        <div><dt>Pico</dt><dd>{stats.bestCount || '—'}</dd></div>
       </dl>
 
       <HeatmapGrid
@@ -38,13 +38,13 @@ export default function ActivityHeatmap({ activityData }: ActivityHeatmapProps) 
         label={`Heatmap de atividade: ${stats.activeDays} dias ativos e ${stats.totalInteractions} interações nas últimas ${HEATMAP_WEEKS_FULL} semanas.`}
       />
 
-      <div className="mt-3 flex flex-col gap-2 border-t border-brand-dark/15 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-brand-secondary">
+      <div className="gm-volume-foot">
+        <p>
           Últimas {HEATMAP_WEEKS_FULL} semanas
           {stats.bestDate ? (
             <>
               {' '}
-              · melhor dia: <span className="font-semibold text-brand-dark">{formatHeatmapDisplayDate(stats.bestDate)}</span>
+              · melhor dia: <span>{formatHeatmapDisplayDate(stats.bestDate)}</span>
             </>
           ) : null}
         </p>
@@ -77,7 +77,7 @@ export function HeatmapGrid({ weeks, grid, monthLabels, label, compact = false }
           {monthLabels.map((monthLabel, index) => (
             <div
               key={`month-${index}`}
-              className="truncate text-center font-heading text-[8px] font-bold uppercase tracking-wide text-brand-secondary sm:text-2xs"
+              className="truncate text-center gm-volume-label"
             >
               {monthLabel}
             </div>
@@ -90,7 +90,7 @@ export function HeatmapGrid({ weeks, grid, monthLabels, label, compact = false }
         >
           {Array.from({ length: 7 }, (_, weekday) => (
             <div key={`row-${weekday}`} className="contents">
-              <div className="flex items-center whitespace-nowrap font-heading text-[8px] font-bold uppercase text-brand-secondary sm:text-2xs">
+              <div className="flex items-center whitespace-nowrap gm-volume-label">
                 {HEATMAP_WEEKDAY_ROW_LABELS[weekday] ?? ''}
               </div>
 
@@ -121,7 +121,7 @@ export function HeatmapGrid({ weeks, grid, monthLabels, label, compact = false }
 export function HeatmapLegend({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`flex items-center gap-2 ${compact ? 'justify-center' : 'justify-between sm:justify-end sm:gap-3'}`}>
-      <span className="font-heading text-[9px] font-bold uppercase tracking-widest text-brand-secondary sm:text-2xs">
+      <span className="gm-volume-label">
         Menos
       </span>
       <div className="flex gap-1">
@@ -133,7 +133,7 @@ export function HeatmapLegend({ compact = false }: { compact?: boolean }) {
           />
         ))}
       </div>
-      <span className="font-heading text-[9px] font-bold uppercase tracking-widest text-brand-secondary sm:text-2xs">
+      <span className="gm-volume-label">
         Mais
       </span>
     </div>
