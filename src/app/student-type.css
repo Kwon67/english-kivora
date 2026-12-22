@@ -15,7 +15,7 @@
     .gm-head-meta, .gm-row-index, .gm-row-tags > *, .gm-tag, .gm-severity, .gm-row-end--stack small, .gm-row-count small, .gm-row-score small, .gm-setting-mark,
     .gm-grades span, .gm-bands > a, .gm-today-save, .gm-room-eyebrow, .tutor-message-heading > span, .tutor-composer-meta, .tutor-retry, .gm-filter-chips > button small,
     .gm-generate-summary, .gm-portfolio-levels strong, .gm-error-index, .gm-error-time, .gm-score-mark > span, .gm-choice-key, .gm-ipa,
-    .gc-tray-label, .gc-tray-count, .gc-levels-legend, .gc-level small, .gc-practice-steps-count, .gc-practice-next-tag, .gc-day, .gc-tool-tag, .gc-tool-or,
+    .gc-tray-label, .gc-tray-count, .gc-levels-legend, .gc-level small, .gc-practice-steps-count, .gc-day, .gc-tool-tag, .gc-tool-or,
     .gc-tool-progress small, .gc-pack-facts li, .gc-pack-facts li:first-child, .gc-folder-copy em, .gc-card-num, .gc-card-noaudio, .gc-card-edit-field > span,
     .k-card-tag, .gm-tts-count, .gm-tts-label, .study-heatmap-detail .workspace-eyebrow
   ) { font-family: var(--g-sans); font-size: .875rem; font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }

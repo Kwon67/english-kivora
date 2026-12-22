@@ -87,25 +87,24 @@ export function buildBehavior(days: StudyDay[], today: string): HomeBehavior {
   return { activeDays7, activeDaysPrev7, interactions7, interactionsPrev7, activeDays30, accuracy30, answers30, trend }
 }
 
-/** One plain sentence on how the student is doing, built only from the numbers above. */
-export function describeBehavior(behavior: HomeBehavior, streak: number): string {
-  if (behavior.trend === 'idle') {
-    return behavior.activeDays30 > 0
-      ? 'Nenhum estudo nos últimos 7 dias. Uma revisão curta já retoma o ritmo.'
-      : 'Seu resumo começa no primeiro estudo. Uma revisão curta já conta.'
+/** The week's headline (its end carries the highlighter) and the line under it, built only from the numbers above. */
+export function describeWeek(behavior: HomeBehavior, streak: number, longest: number): { title: string; mark: string; note: string } {
+  if (streak >= 2) {
+    return { title: `${streak} dias sem parar.`, mark: 'sem parar.', note: streak >= longest ? 'É o seu recorde. Continue assim.' : `Seu recorde é de ${longest} dias.` }
   }
-  const days = `${behavior.activeDays7} ${behavior.activeDays7 === 1 ? 'dia' : 'dias'}`
-  const first = streak >= 2
-    ? `${streak} dias seguidos, e você estudou em ${days} desta semana.`
-    : `Você estudou em ${days} dos últimos 7.`
-  const accuracy = behavior.accuracy30 !== null && behavior.answers30 >= 10
-    ? ` Acertou ${behavior.accuracy30}% nos últimos 30 dias.`
-    : ''
-  const pace = behavior.trend === 'up' ? ' Ritmo acima da semana passada.'
-    : behavior.trend === 'down' ? ' Ritmo abaixo da semana passada.'
-      : behavior.trend === 'steady' ? ' Ritmo igual ao da semana passada.'
-        : ''
-  return `${first}${accuracy}${pace}`
+  if (streak === 1) return { title: 'Primeiro dia da sequência.', mark: 'sequência.', note: longest > 1 ? `Volte amanhã. Seu recorde é de ${longest} dias.` : 'Volte amanhã e ela cresce.' }
+  if (behavior.activeDays7 > 0) return { title: 'Sua semana até aqui.', mark: 'até aqui.', note: 'Estude hoje e comece uma sequência nova.' }
+  return { title: 'Sua semana começa hoje.', mark: 'hoje.', note: 'Uma revisão curta já conta.' }
+}
+
+/** This week's answers next to the week before, in one sentence. Null when there is nothing to say. */
+export function describePace({ interactions7, interactionsPrev7 }: Pick<HomeBehavior, 'interactions7' | 'interactionsPrev7'>): string | null {
+  if (interactions7 === 0) return null
+  const count = `${interactions7.toLocaleString('pt-BR')} ${interactions7 === 1 ? 'resposta' : 'respostas'} em 7 dias`
+  if (interactionsPrev7 === 0) return `${count}.`
+  const change = interactions7 - interactionsPrev7
+  if (change === 0) return `${count}, igual à semana passada.`
+  return `${count}, ${Math.abs(change).toLocaleString('pt-BR')} a ${change > 0 ? 'mais' : 'menos'} que na semana passada.`
 }
 
 /** "Bom dia" until noon, "Boa tarde" until 18h, then "Boa noite", in the app's time zone. */
@@ -113,6 +112,11 @@ export function greetingFor(hour: number) {
   if (hour >= 5 && hour < 12) return 'Bom dia'
   if (hour >= 12 && hour < 18) return 'Boa tarde'
   return 'Boa noite'
+}
+
+/** The light over the day's hill, at the same hours. */
+export function dayTimeFor(hour: number): 'morning' | 'afternoon' | 'night' {
+  return hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'night'
 }
 
 /** Heatmap level 0-4 from a day's interactions, same thresholds as the Progresso heatmap. */

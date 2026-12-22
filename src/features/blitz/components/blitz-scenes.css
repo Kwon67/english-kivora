@@ -1,26 +1,26 @@
-/* Blitz: the combo that climbs inside the dark card, and the week's podium. Flat colours, transform and opacity only. */
+/* Blitz: the combo that climbs on its white sheet, and the week's podium. Flat colours, transform and opacity only. */
 .premium-theme .blitz-overview .k-combo {
-  display: block; width: 100%; margin-top: 20px; padding: 16px 16px 14px; border: 0; border-radius: 16px; background: color-mix(in oklab, var(--g-paper) 8%, transparent); color: var(--g-paper);
+  display: block; width: 100%; margin-top: 20px; padding: 16px 16px 14px; border: 0; border-radius: 16px; background: var(--g-sheet); color: var(--g-ink);
   box-shadow: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.premium-theme .blitz-overview .k-combo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; font-size: .9375rem; color: color-mix(in oklab, var(--g-paper) 78%, transparent); }
-.premium-theme .blitz-overview .k-combo-head strong { display: inline-block; min-width: 1.1em; color: var(--g-paper); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
-.premium-theme .blitz-overview .k-combo-times { display: inline-flex; align-items: center; gap: 5px; color: color-mix(in oklab, var(--g-paper) 62%, transparent); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
-.premium-theme .blitz-overview .k-combo-times[data-level='2'] { color: var(--g-yellow); }
-.premium-theme .blitz-overview .k-combo-times[data-level='3'] { color: var(--g-peach); }
-.premium-theme .blitz-overview .k-combo-times[data-level='5'] { color: var(--g-lime); }
+.premium-theme .blitz-overview .k-combo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; font-size: .9375rem; color: var(--g-ink-2); }
+.premium-theme .blitz-overview .k-combo-head strong { display: inline-block; min-width: 1.1em; color: var(--g-ink); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
+.premium-theme .blitz-overview .k-combo-times { display: inline-flex; align-items: center; gap: 5px; color: var(--g-muted); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
+.premium-theme .blitz-overview .k-combo-times[data-level='2'] { color: #8a6a10; }
+.premium-theme .blitz-overview .k-combo-times[data-level='3'] { color: #a2482f; }
+.premium-theme .blitz-overview .k-combo-times[data-level='5'] { color: var(--g-olive); }
 .premium-theme .blitz-overview .k-combo-pips { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 5px; height: 44px; margin-top: 12px; }
-.premium-theme .blitz-overview .k-combo-pips i { position: relative; height: 16px; overflow: hidden; border-radius: 6px; background: color-mix(in oklab, var(--g-paper) 14%, transparent); }
+.premium-theme .blitz-overview .k-combo-pips i { position: relative; height: 16px; overflow: hidden; border-radius: 6px; background: var(--gc-wash); }
 .premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 3) { height: 24px; }
 .premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 5) { height: 33px; }
 .premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 10) { height: 44px; }
-.premium-theme .blitz-overview .k-combo-pips i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--g-paper); transform: translate3d(0, 101%, 0); }
+.premium-theme .blitz-overview .k-combo-pips i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--g-lime); transform: translate3d(0, 101%, 0); }
 .premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 3)::after { background: var(--g-yellow); }
 .premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 5)::after { background: var(--g-peach); }
-.premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 10)::after { background: var(--g-lime); }
+.premium-theme .blitz-overview .k-combo-pips i:nth-child(n + 10)::after { background: var(--g-olive); }
 .premium-theme .blitz-overview .k-combo-pips i[data-on]::after { transform: none; }
-.premium-theme .blitz-overview .k-combo-note { display: block; margin-top: 12px; color: color-mix(in oklab, var(--g-paper) 72%, transparent); font-size: .875rem; }
-.premium-theme .blitz-overview .k-combo-note b { color: var(--g-paper); font-weight: 600; font-variant-numeric: tabular-nums; }
+.premium-theme .blitz-overview .k-combo-note { display: block; margin-top: 12px; color: var(--g-muted); font-size: .875rem; }
+.premium-theme .blitz-overview .k-combo-note b { color: var(--g-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .premium-theme .blitz-overview .k-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 6px 0 14px; padding: 20px 14px 0; overflow: hidden; border-radius: 22px; background: var(--g-lime-soft); list-style: none; }
 .premium-theme .blitz-overview .k-podium li { display: grid; justify-items: center; min-width: 0; text-align: center; }

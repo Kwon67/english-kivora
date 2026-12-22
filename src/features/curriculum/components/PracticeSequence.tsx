@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { ArrowRight, Check, Download, LockKeyhole, RotateCcw, Sprout } from 'lucide-react'
+import { ArrowRight, Check, Download, LockKeyhole, RotateCcw } from 'lucide-react'
+import NextStep from '@/components/ui/NextStep'
+import StopLine from '@/components/ui/StopLine'
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
 import { CEFR_LEVELS, type CefrLevel } from '@/features/cefr/lib/cefrLevels'
@@ -67,28 +69,26 @@ export default function PracticeSequence({ level, records, ready, onLevelChange,
       <p id="practice-level-note" className="gm-note">Esta faixa vale apenas para a sequência de prática.</p>
     </fieldset>
 
-    <section className="gc-next gc-practice-next" aria-labelledby="practice-next-title" aria-busy={!ready} key={level}>
-      <div className="gc-practice-next-top">
-        <span className="gc-next-label">{next ? 'Próximo passo' : 'Sequência registrada'} · Faixa {level}</span>
-        {nextTag && <span className="gc-practice-next-tag">{nextTag}</span>}
-      </div>
-      <h2 id="practice-next-title">{next ? next.lesson.title : <>Você registrou <em>todas as práticas.</em></>}</h2>
-      {next && <p className="gc-practice-next-copy">{next.lesson.preparation}</p>}
-      <div className="gc-practice-steps" role="img" aria-label={next ? `Situação ${nextIndex + 1} de ${units.length}` : `${units.length} de ${units.length} situações registradas`}>
-        <span className="gc-practice-steps-count" aria-hidden="true">{next ? `Situação ${nextIndex + 1} de ${units.length}` : `${units.length} de ${units.length} registradas`}</span>
-        <span className="gc-practice-steps-bar" aria-hidden="true">
-          {units.map((item, index) => <i key={item.lesson.id} data-state={ready && practiceStatus(item, records[item.lesson.id]) === 'completed' ? 'done' : index === nextIndex ? 'current' : undefined} />)}
-        </span>
-      </div>
-      <div className="gm-actions">
+    <div aria-busy={!ready} key={level}>
+      <NextStep
+        id="practice-next-title"
+        tag={next ? nextTag ?? 'Próximo passo' : 'Sequência registrada'}
+        title={next ? next.lesson.title : 'Você registrou todas as práticas.'}
+        mark={next ? undefined : 'todas as práticas.'}
+        copy={next?.lesson.preparation}
+        aside={<div className="gc-practice-steps">
+          <StopLine states={units.map((item, index) => ready && practiceStatus(item, records[item.lesson.id]) === 'completed' ? 'done' : index === nextIndex ? 'now' : 'next')}
+            label={next ? `Situação ${nextIndex + 1} de ${units.length}` : `${units.length} de ${units.length} situações registradas`} />
+          <span className="gc-practice-steps-count" aria-hidden="true">{next ? `Situação ${nextIndex + 1} de ${units.length} no ${level}` : `${units.length} de ${units.length} no ${level}`}</span>
+        </div>}
+      >
         {next
           ? <button type="button" className="g-pill" disabled={!ready} onClick={() => onOpen(next.lesson.id)}>
               Continuar sequência {level}<ArrowRight size={18} aria-hidden="true" />
             </button>
           : <Link href="/history" className="g-pill">Ver no portfólio<ArrowRight size={18} aria-hidden="true" /></Link>}
-      </div>
-      <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-    </section>
+      </NextStep>
+    </div>
 
     <section aria-labelledby="practice-sequence-title">
       <div className="gm-section-head"><h2 id="practice-sequence-title">Situações da faixa {level}</h2><span className="gm-head-meta">{completed} de {units.length} registradas</span></div>

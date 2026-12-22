@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------------------------------------------
  * "Seu estudo de hoje" (TodaysStudyButton). The dialog renders in a portal outside the page's workspace, so it
- * carries its own copy of the look: paper window, the olive card with what comes first, white sheets, serif titles.
+ * carries its own copy of the look: paper window, a light lime stage with what comes first, white sheets, serif titles.
  * The steps hang on one line; no numbers, no coloured squares.
  * ------------------------------------------------------------------------------------------------------------- */
 .premium-theme .tsp[data-slot='dialog-content'] {
@@ -29,8 +29,7 @@
   & .tsp-body { display: grid; gap: 12px; padding: 6px 14px 18px; }
   @media (min-width: 640px) { & .tsp-head { padding: 24px 22px 16px 30px; } & .tsp-body { padding: 6px 20px 22px; } }
 
-  & .tsp-lead { position: relative; isolation: isolate; overflow: hidden; padding: 24px 22px 22px; border-radius: 22px; background: var(--g-olive); color: var(--g-paper); }
-  & .tsp-lead-icon { position: absolute; z-index: -1; top: 20px; right: 20px; width: 68px; height: 68px; color: var(--g-lime); opacity: .26; }
+  & .tsp-lead { position: relative; isolation: isolate; overflow: hidden; padding: 24px 22px 22px; border-radius: 22px; background: var(--g-lime-soft); color: var(--g-ink); }
   & .tsp-sticker { display: inline-flex; padding: 7px 10px; border-radius: 6px; background: var(--g-lime); color: var(--g-ink); font: 600 .6875rem/1 var(--g-mono); letter-spacing: .07em; text-transform: uppercase; transform: rotate(-1.5deg); }
 
   & .tsp-card { padding: 22px; border: 1px solid var(--g-line); border-radius: 22px; background: var(--g-sheet); }
@@ -38,14 +37,14 @@
   & .tsp-title em { font-style: italic; color: var(--g-olive); }
   & .tsp-sticker + .tsp-title { margin-top: 16px; max-width: 15ch; }
   & .tsp-text { margin-top: 10px; color: var(--g-ink-2); font: 400 1rem/1.55 var(--g-sans); text-wrap: pretty; }
-  & .tsp-lead .tsp-text { margin-top: 8px; color: color-mix(in oklab, var(--g-paper) 84%, transparent); }
+  & .tsp-lead .tsp-text { margin-top: 8px; }
   & .tsp-label { margin-bottom: 8px; color: var(--g-muted); font: 400 .9375rem/1.4 var(--g-sans); }
 
   & .tsp-pill {
     display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 22px; border: 1px solid var(--g-line);
     border-radius: 999px; background: var(--g-sheet); color: var(--g-ink); font: 600 1rem/1 var(--g-sans); text-decoration: none; cursor: pointer;
   }
-  & .tsp-lead .tsp-pill { justify-content: space-between; width: 100%; min-height: 54px; margin-top: 22px; padding: 0 9px 0 24px; border: 0; background: var(--g-paper); }
+  & .tsp-lead .tsp-pill { justify-content: space-between; width: 100%; min-height: 54px; margin-top: 22px; padding: 0 9px 0 24px; border: 0; background: var(--g-olive-cta); color: #fff; }
   & .tsp-pill-arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--g-lime); color: var(--g-ink); }
 
   & .tsp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }

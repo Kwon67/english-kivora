@@ -119,8 +119,7 @@ export default function TodaysStudyButton({
         <div className="tsp-scroll">
           <div className="tsp-body">
             <section className="tsp-lead">
-              <ActionIcon href={primaryAction.href} className="tsp-lead-icon" strokeWidth={1} />
-              <p className="tsp-sticker">Prioridade agora</p>
+              <p className="tsp-sticker">Comece por aqui</p>
               <h3 className="tsp-title">{primaryAction.title}</h3>
               <p className="tsp-text">{primaryAction.description}</p>
               <Link

@@ -19,6 +19,8 @@
 @import "./refined-motion.css";
 @import "./notice.css";
 @import "./student-type.css"; /* the type scale of every student screen */
+@import "./student-paper.css"; /* headings and figures without boxes */
+@import "./chrome-veil.css"; /* nothing shows behind the clock or under the dock */
 @import "./focus-ring.css"; /* last: focus look for the whole site */
 
 @source "../";
