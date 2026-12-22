@@ -22,10 +22,10 @@ const CLIMB_SECONDS = 2.7
 const DEG = 180 / Math.PI
 type Falling = { node: SVGGElement; on: boolean; x: number; y: number; vx: number; vy: number; turn: number; spin: number; phase: number; age: number; ground: number }
 
-/** Something that hangs from the culm. The longer it is, the slower it answers and the longer it takes to rest. */
-type Sway = { node: SVGGElement; pivot: string; pace: number; damping: number; drag: number; turn: number; speed: number; drawn: number }
-const sway = (node: SVGGElement, pace: number, damping: number, drag: number): Sway => (
-  { node, pivot: `${node.dataset.x ?? 0} ${node.dataset.y ?? 0}`, pace, damping, drag, turn: 0, speed: 0, drawn: 0 }
+/** Something that hangs from the culm. The longer it is, the slower it answers. `reach` is as far as it ever turns. */
+type Sway = { node: SVGGElement; pivot: string; pace: number; damping: number; drag: number; reach: number; turn: number; speed: number; drawn: number }
+const sway = (node: SVGGElement, pace: number, damping: number, drag: number, reach: number): Sway => (
+  { node, pivot: `${node.dataset.x ?? 0} ${node.dataset.y ?? 0}`, pace, damping, drag, reach, turn: 0, speed: 0, drawn: 0 }
 )
 const swayStep = (part: Sway, push: number, dt: number) => {
   part.speed += (-part.pace * part.pace * (part.turn + push * part.drag) - 2 * part.damping * part.pace * part.speed) * dt
@@ -34,7 +34,7 @@ const swayStep = (part: Sway, push: number, dt: number) => {
 const swayDraw = (part: Sway) => {
   if (Math.abs(part.turn - part.drawn) < 0.0008) return
   part.drawn = part.turn
-  part.node.setAttribute('transform', `rotate(${(part.turn * DEG).toFixed(2)} ${part.pivot})`)
+  part.node.setAttribute('transform', `rotate(${(Math.tanh(part.turn / part.reach) * part.reach * DEG).toFixed(2)} ${part.pivot})`)
 }
 
 /**
@@ -64,8 +64,8 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
     const one = (name: string) => element.querySelector<SVGGElement>(`[data-k='${name}']`)
     const segments = all('segment')
     // Each twig and each leaf is a spring of its own, so they trail behind the culm and settle one after the other.
-    const sprigs = all('sprig').map((node, i) => sway(node, 12.5 + (i % 3) * 1.5, 0.3, 0.15))
-    const leaves = all('leaf').map((node, i) => sway(node, 720 / (Number(node.dataset.l) + (i % 4) * 5), 0.17, 0.2))
+    const sprigs = all('sprig').map((node, i) => sway(node, 12.5 + (i % 3) * 1.5, 0.3, 0.13, 0.3))
+    const leaves = all('leaf').map((node, i) => sway(node, 720 / (Number(node.dataset.l) + (i % 4) * 5), 0.17, 0.2, 0.5))
     const panda = one('panda'), swing = one('swing'), head = one('head'), gasp = one('gasp'), sweat = one('sweat')
     const armLow = one('arm-low'), armTop = one('arm-top'), legFar = one('leg-far'), legNear = one('leg-near')
     const eyes = panda?.querySelector<SVGGElement>("[data-c='eyes']")
@@ -141,7 +141,7 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
         }
         // It tumbles: seen flat, then almost on its edge.
         const tilt = leaf.y < leaf.ground ? Math.cos(leaf.age * 3.4 + leaf.phase) ** 2 : 1
-        leaf.node.setAttribute('transform', `translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.turn.toFixed(1)}) scale(1 ${(0.3 + 0.7 * tilt).toFixed(2)})`)
+        leaf.node.setAttribute('transform', `translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.turn.toFixed(1)}) scale(1 ${(0.45 + 0.55 * tilt).toFixed(2)})`)
       }
       return any
     }

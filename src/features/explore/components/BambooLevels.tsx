@@ -228,14 +228,14 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
           })}
         </g>
 
-        <BambooPanda />
-
-        {/* Folhas que caem quando o bambu leva um tapa. */}
+        {/* Folhas que caem quando o bambu leva um tapa. Passam por trás do panda, para não cobrir o rosto dele. */}
         <g aria-hidden="true">
           {Array.from({ length: FALLING_LEAVES }, (_, i) => (
             <g key={i} data-k="fall" opacity="0"><g transform="translate(-17 0)"><path d={FALL_SHAPES[i % 3].full} className={`kb-lit-leaf${(i % 3) + 1}`} /><path d={FALL_SHAPES[i % 3].shade} className={`kb-lit-fold${(i % 3) + 1}`} /></g></g>
           ))}
         </g>
+
+        <BambooPanda />
       </svg>
     </figure>
   )

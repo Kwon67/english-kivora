@@ -21,7 +21,8 @@
   pointer-events: none;
 }
 @media (max-width: 47.99rem) {
-  .kb-svg { height: clamp(460px, 66svh, 600px); }
+  /* A folga em cima é da fala do panda, que fica no canto e não pode cobrir a ponta do bambu. */
+  .kb-svg { height: clamp(460px, 66svh, 600px); margin-top: 44px; }
 }
 
 /* A área de toque cobre a cena inteira. O dedo ainda rola a página; toque duplo não dá zoom nem seleciona nada. */
