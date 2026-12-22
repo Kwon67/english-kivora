@@ -44,6 +44,9 @@ import HomeNotice from './HomeNotice'
 import NavWayfindingHint from '@/components/navigation/NavWayfindingHint'
 import PacksHubCard from './PacksHubCard'
 import LearningPath from '@/features/study/components/LearningPath'
+import TrailMap from '@/features/study/components/TrailMap'
+import { trailStops } from '@/features/study/lib/trailStops'
+import Display from '@/components/ui/Display'
 import {
   buildLearningPath,
   summarizePackProgress,
@@ -103,7 +106,7 @@ function OnboardingHome() {
     <div className="gm" data-granola="courses">
       <header>
         <p className="gm-eyebrow">Início</p>
-        <h1 className="gm-display">Bem-vindo ao <em>Kivora.</em></h1>
+        <Display>Bem-vindo ao <em>Kivora.</em></Display>
         <p className="gm-sub">Veja por onde começar sua jornada no inglês.</p>
       </header>
       <NavWayfindingHint />
@@ -333,6 +336,7 @@ export default async function HomePage({
     passedLevels: curriculumState.passed,
     currentLevel: curriculumState.currentLevel,
   })
+  const trail = trailStops(learningPath)
   const completedCount = totalAssignments - pendingCount
   const completedReviewsToday = reviewStats.dailyCardsReviewed
   const totalReviewWork = completedReviewsToday + reviewStats.totalDue
@@ -446,15 +450,12 @@ export default async function HomePage({
       <DashboardOverview
         username={profile?.username ?? null}
         level={learningPath.currentLevel}
-        estimatedLevel={cefrProfile.level}
-        completed={learningPath.doneCount}
-        total={learningPath.totalCount}
         completionRate={completionRate}
         streak={streak}
         due={reviewStats.totalDue}
         reviewed={completedReviewsToday}
-        pending={pendingCount}
         kicker={heroKicker}
+        trail={trail ? <TrailMap trail={trail} level={learningPath.currentLevel} done={learningPath.doneCount} total={learningPath.totalCount} estimatedLevel={cefrProfile.level} /> : null}
         action={primaryAction}
         secondary={secondaryAction && secondaryAction.href !== primaryAction.href ? <Link href={secondaryAction.href} prefetch={false} className="gm-link">{secondaryAction.label}</Link> : null}
         plan={<TodaysStudyButton primaryAction={{ href: primaryAction.href, label: primaryAction.label, title: primaryAction.title, description: primaryAction.description }} plan={learningProfilePlan} />}
