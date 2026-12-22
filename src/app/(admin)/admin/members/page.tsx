@@ -1,9 +1,10 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import AddMemberModal from '../dashboard/AddMemberModal'
-import MembersHeader from './MembersHeader'
+import AdminHeader from '@/features/admin/components/AdminHeader'
+import { adminWhen } from '@/features/admin/lib/adminWhen'
 import MembersTable, { type MemberDirectoryRow } from './MembersTable'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
-import { formatAppDateTime, getAppDateString, shiftAppDate } from '@/lib/timezone'
+import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 import Link from 'next/link'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { redirect } from 'next/navigation'
@@ -100,37 +101,36 @@ export default async function MembersPage() {
     .slice(0, 3)
 
   return (
-    <div className="gm gm--wide gm-admin gm-admin-members" data-granola="admin">
-      <MembersHeader totalMembers={totalMembers} action={<AddMemberModal triggerClassName="g-pill" />} />
+    <div className="gm gm--wide ka" data-granola="admin">
+      <AdminHeader
+        area={`Membros · ${studentCount} ${studentCount === 1 ? 'aluno' : 'alunos'} e ${adminCount} admin`}
+        title="Quem estuda" mark="com você." description="Cada aluno, a sequência dele e quando ele apareceu por aqui."
+      >
+        <AddMemberModal />
+      </AdminHeader>
 
-      <dl className="gm-stats gm-admin-stats" aria-label="Resumo dos membros">
-        <div><dt>Total</dt><dd>{totalMembers}</dd></div>
-        <div><dt>Alunos</dt><dd>{studentCount}</dd></div>
-        <div><dt>Admins</dt><dd>{adminCount}</dd></div>
+      <dl className="gm-stats ka-stats" aria-label="Resumo dos membros">
+        <div><dt>Cadastrados</dt><dd>{totalMembers}</dd></div>
         <div><dt>Ativos em 7 dias</dt><dd>{activeRecently}</dd></div>
-        <div><dt>Com sequência</dt><dd>{withStreak}</dd></div>
-        <div><dt>Presença</dt><dd>{totalMembers > 0 ? <>{Math.round((activeRecently / totalMembers) * 100)}<small>%</small></> : '—'}</dd></div>
+        <div><dt>Presença na semana</dt><dd>{totalMembers > 0 ? <>{Math.round((activeRecently / totalMembers) * 100)}<small>%</small></> : '—'}</dd></div>
+        <div><dt>Já fizeram sequência</dt><dd>{withStreak}</dd></div>
       </dl>
 
       <MembersTable members={directoryRows} />
 
       {newestMembers.length > 0 ? (
         <section aria-labelledby="newest-title">
-          <div className="gm-section-head">
-            <h2 id="newest-title" className="gm-h2">Chegaram <em>agora.</em></h2>
-            <span className="gm-head-meta">Últimos cadastros</span>
-          </div>
-          <ol className="gm-rows">
+          <h2 id="newest-title" className="k-title k-title--sm">Chegaram <em>agora.</em></h2>
+          <p className="k-line">Os últimos cadastros.</p>
+          <ol className="gm-rows gm-rows--paper ka-list">
             {newestMembers.map(member => (
               <li key={member.id}>
                 <Link href={`/admin/members/${member.id}`} transitionTypes={navForwardTransitionTypes} className="gm-row gm-row--plain">
                   <span className="gm-row-copy">
                     <span className="gm-row-title">{member.username}</span>
-                    <span className="gm-row-meta">
-                      {member.role === 'admin' ? 'Admin' : 'Aluno'} · desde {formatAppDateTime(member.created_at, { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </span>
+                    <span className="gm-row-meta">{member.role === 'admin' ? 'Admin' : 'Aluno'} · entrou {adminWhen(member.created_at)}</span>
                   </span>
-                  <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
+                  <ArrowRight size={16} className="gm-row-arrow" aria-hidden="true" />
                 </Link>
               </li>
             ))}

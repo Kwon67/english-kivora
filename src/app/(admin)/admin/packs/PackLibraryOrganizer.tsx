@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
-import { Check, ChevronDown, ChevronRight, Folder, FolderOpen, Loader2, Package, Pencil, Plus, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Folder, FolderInput, FolderOpen, Loader2, Pencil, Search, X } from 'lucide-react'
 import { setPacksFolderAction } from '@/app/actions'
 import { groupPacksByFolder, MISC_PACK_FOLDER_LABEL } from '@/features/cards/lib/packFolders'
-import SectionBadge from '@/components/ui/SectionBadge'
-import { homeIconGlyphSm } from '@/lib/homeStyles'
-import { adminPacksSectionTitle, fieldClass, ghostBtn, iconClass, nestedCardClass, neutralBadge, primaryBtn, sectionDivider } from '@/features/admin/lib/adminPacksUi'
+import TopicMark from '@/components/ui/TopicMark'
+import { topicIcon } from '@/lib/topicIcon'
 import { notify } from '@/lib/toast'
 import type { Card, Pack } from '@/types/database.types'
 
@@ -19,43 +18,21 @@ type PackFolder = {
   totalCards: number
 }
 
-const difficultyConfig: Record<string, { label: string; className: string }> = {
-  easy: {
-    label: 'Fácil',
-    className: 'border border-brand-dark/20 bg-bg-primary text-brand-dark',
-  },
-  medium: {
-    label: 'Médio',
-    className: 'border border-brand-dark/20 bg-brand-accent/30 text-brand-dark',
-  },
-  hard: {
-    label: 'Difícil',
-    className: 'border border-brand-dark/30 bg-bg-primary text-brand-dark',
-  },
-  A1: {
-    label: 'A1',
-    className: 'border border-brand-dark/20 bg-bg-primary text-brand-dark',
-  },
-  A2: {
-    label: 'A2',
-    className: 'border border-brand-dark/20 bg-bg-primary text-brand-dark',
-  },
-  B1: {
-    label: 'B1',
-    className: 'border border-brand-dark/20 bg-brand-accent/30 text-brand-dark',
-  },
-  B2: {
-    label: 'B2',
-    className: 'border border-brand-dark/20 bg-brand-accent/30 text-brand-dark',
-  },
-  C1: {
-    label: 'C1',
-    className: 'border border-brand-dark/30 bg-bg-primary text-brand-dark',
-  },
-  C2: {
-    label: 'C2',
-    className: 'border border-brand-dark/30 bg-bg-primary text-brand-dark',
-  },
+const LEVEL_NAMES: Record<string, string> = {
+  A1: 'Iniciante', A2: 'Básico', B1: 'Intermediário', B2: 'Intermediário superior', C1: 'Avançado', C2: 'Proficiente',
+}
+const LEVELS = Object.keys(LEVEL_NAMES)
+
+/** The packs the site writes for a student come with a technical folder name. */
+const folderTitle = (label: string) => label === 'personalized' ? 'Personalizados' : label
+const countOf = (count: number, one: string, many: string) => `${count.toLocaleString('pt-BR')} ${count === 1 ? one : many}`
+
+/** A folder reads from A1 to C2; packs without a level come last. */
+function byLevel(packs: PackWithCards[]) {
+  return [...LEVELS, ''].map((level) => ({
+    level,
+    packs: packs.filter((pack) => level ? pack.level === level : !LEVELS.includes(pack.level || '')),
+  })).filter((group) => group.packs.length > 0)
 }
 
 function folderNameToStorage(label: string) {
@@ -202,9 +179,14 @@ export default function PackLibraryOrganizer({
     })
   }
 
+  const closeNewFolder = () => {
+    setNewFolderPackId(null)
+    setNewFolderName('')
+  }
+
   const startRenameFolder = (folder: PackFolder) => {
     setRenamingFolderId(folder.id)
-    setRenameValue(folder.label)
+    setRenameValue(folderTitle(folder.label))
   }
 
   const cancelRenameFolder = () => {
@@ -219,7 +201,7 @@ export default function PackLibraryOrganizer({
       return
     }
 
-    if (nextName === folder.label) {
+    if (nextName === folder.label || nextName === folderTitle(folder.label)) {
       cancelRenameFolder()
       return
     }
@@ -245,7 +227,7 @@ export default function PackLibraryOrganizer({
       return
     }
 
-    persistFolderChange([packId], normalizedTarget, `Pack movido para "${normalizedTarget}".`)
+    persistFolderChange([packId], normalizedTarget, `Pack movido para "${folderTitle(normalizedTarget)}".`)
   }
 
   const confirmNewFolderMove = () => {
@@ -265,90 +247,26 @@ export default function PackLibraryOrganizer({
     movePackToFolder(newFolderPackId, nextName)
   }
 
-  const renderPackRow = (pack: PackWithCards, currentFolderLabel: string) => {
-    const isSelected = selectedPackId === pack.id
-    const difficulty =
-      difficultyConfig[pack.level || ''] || {
-        label: 'Nível —',
-        className: 'border border-brand-dark/20 bg-bg-primary text-brand-secondary',
-      }
+  const allOpen = filteredFolders.length > 0 && filteredFolders.every((folder) => expandedFolders[folder.id])
 
+  const renderPackRow = (pack: PackWithCards, currentFolderLabel: string) => {
     const moveTargets = folderLabels.filter((label) => label !== currentFolderLabel)
+    const meta = [
+      isSearching ? pack.level : null,
+      countOf(pack.cards?.length || 0, 'frase', 'frases'),
+      pack.is_public ? null : 'privado',
+    ].filter(Boolean).join(' · ')
 
     return (
-      <div
-        key={pack.id}
-        className="gm-admin-pack-row flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
-        data-selected={isSelected || undefined}
-      >
-        <button
-          type="button"
-          onClick={() => onSelectPack(pack.id)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
-          aria-pressed={isSelected}
-        >
-          <span
-            className={`${iconClass} ${isSelected ? '' : 'border-brand-dark/30 bg-bg-primary text-brand-secondary'}`}
-          >
-            <Package className={homeIconGlyphSm} strokeWidth={1.5} />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-body text-sm font-bold text-brand-dark">{pack.name}</p>
-            {pack.description && (
-              <p className="mt-0.5 truncate font-body text-xs text-brand-secondary">{pack.description}</p>
-            )}
-          </div>
-
-          <div className="hidden shrink-0 items-center gap-2 sm:flex">
-            <span className={`rounded-lg px-2 py-0.5 font-heading text-2xs font-bold uppercase tracking-wide ${difficulty.className}`}>
-              {difficulty.label}
-            </span>
-            <span className="font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary">
-              {pack.cards?.length || 0} cards
-            </span>
-          </div>
-
-          <ChevronRight
-            className={`h-4 w-4 shrink-0 transition-colors sm:hidden ${
-              isSelected ? 'text-brand-dark' : 'text-brand-secondary'
-            }`}
-          />
-        </button>
-
-        <div className="flex items-center gap-2 sm:w-48 sm:shrink-0">
-          {newFolderPackId === pack.id ? (
-            <>
-              <input
-                value={newFolderName}
-                onChange={(event) => setNewFolderName(event.target.value)}
-                placeholder="Nome da pasta"
-                className={`${fieldClass} flex-1 py-2 text-xs`}
-                disabled={isPending}
-              />
-              <button
-                type="button"
-                onClick={confirmNewFolderMove}
-                disabled={isPending}
-                className={`${primaryBtn} px-2.5 py-2`}
-                aria-label="Criar pasta e mover pack"
-              >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewFolderPackId(null)
-                  setNewFolderName('')
-                }}
-                disabled={isPending}
-                className={`${ghostBtn} px-2.5 py-2`}
-                aria-label="Cancelar nova pasta"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </>
-          ) : (
+      <li key={pack.id} className="gm-row ka-pack-row">
+        <TopicMark icon={topicIcon(pack.name, pack.category)} />
+        <span className="gm-row-copy">
+          <button type="button" onClick={() => onSelectPack(pack.id)} className="gm-row-cover gm-row-title">{pack.name}</button>
+          <span className="gm-row-meta">{meta}</span>
+        </span>
+        <span className="gm-row-end">
+          <label className="ka-icon ka-move" title="Mover para outra pasta">
+            <FolderInput size={18} strokeWidth={1.7} aria-hidden="true" />
             <select
               defaultValue=""
               disabled={isPending}
@@ -370,194 +288,136 @@ export default function PackLibraryOrganizer({
 
                 movePackToFolder(pack.id, value)
               }}
-              className={`${fieldClass} w-full py-2 text-xs`}
               aria-label={`Mover ${pack.name} para outra pasta`}
             >
-              <option value="" disabled>
-                Mover para...
-              </option>
-              {moveTargets.map((label) => (
-                <option key={label} value={label}>
-                  {label}
-                </option>
-              ))}
-              {currentFolderLabel !== MISC_PACK_FOLDER_LABEL && (
-                <option value="__misc__">{MISC_PACK_FOLDER_LABEL}</option>
-              )}
-              <option value="__new__">+ Nova pasta...</option>
+              <option value="" disabled>Mover para…</option>
+              {moveTargets.filter((label) => label !== MISC_PACK_FOLDER_LABEL).map((label) => <option key={label} value={label}>{folderTitle(label)}</option>)}
+              {currentFolderLabel !== MISC_PACK_FOLDER_LABEL && <option value="__misc__">{MISC_PACK_FOLDER_LABEL}</option>}
+              <option value="__new__">Nova pasta…</option>
             </select>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  const renderFolderHeader = (folder: PackFolder, isExpanded: boolean) => {
-    const FolderIcon = isExpanded ? FolderOpen : Folder
-    const Chevron = isExpanded ? ChevronDown : ChevronRight
-    const headerClass = 'gm-admin-folder-head flex items-center gap-2'
-
-    if (renamingFolderId === folder.id) {
-      return (
-        <form
-          className={`${headerClass} flex-wrap`}
-          onSubmit={(event) => {
-            event.preventDefault()
-            saveRenameFolder(folder)
-          }}
-        >
-          <input
-            value={renameValue}
-            onChange={(event) => setRenameValue(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                cancelRenameFolder()
-              }
-            }}
-            className={`${fieldClass} min-w-0 flex-[1_1_9rem] py-2 text-sm font-bold`}
-            aria-label="Nome da pasta"
-            autoFocus
-            disabled={isPending}
-          />
-          <div className="flex shrink-0 items-center gap-1">
-            <button type="submit" disabled={isPending} className={`${primaryBtn} px-2.5 py-2`} aria-label="Salvar nome da pasta">
-              {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+          </label>
+          <ArrowRight size={16} className="gm-row-arrow" aria-hidden="true" />
+        </span>
+        {newFolderPackId === pack.id ? (
+          <form className="ka-inline ka-reveal" onSubmit={(event) => { event.preventDefault(); confirmNewFolderMove() }}>
+            <input
+              value={newFolderName}
+              onChange={(event) => setNewFolderName(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Escape') closeNewFolder() }}
+              placeholder="Nome da pasta nova"
+              aria-label="Nome da pasta nova"
+              className="gm-field"
+              disabled={isPending}
+              autoFocus
+            />
+            <button type="submit" disabled={isPending} className="g-pill g-pill--small" aria-label="Criar pasta e mover pack">
+              {isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}Mover
             </button>
-            <button type="button" onClick={cancelRenameFolder} disabled={isPending} className={`${ghostBtn} px-2.5 py-2`} aria-label="Cancelar renomear pasta">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </form>
-      )
-    }
-
-    return (
-      <div className={headerClass}>
-        <button
-          type="button"
-          onClick={() => toggleFolder(folder.id)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left transition-colors hover:text-primary sm:gap-3"
-          aria-expanded={isExpanded}
-        >
-          <span className={`${iconClass} shrink-0`} aria-hidden="true">
-            <FolderIcon className={homeIconGlyphSm} strokeWidth={1.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <strong className="min-w-0 font-heading text-sm font-semibold text-brand-dark [overflow-wrap:anywhere] sm:text-base">
-                {folder.label}
-              </strong>
-              <span className={neutralBadge}>
-                {folder.packs.length} {folder.packs.length === 1 ? 'pack' : 'packs'}
-              </span>
-            </span>
-            <small className="mt-0.5 block font-body text-xs text-brand-secondary">
-              {folder.totalCards} cards no total
-            </small>
-          </span>
-          <Chevron className="h-4 w-4 shrink-0 text-brand-secondary" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => startRenameFolder(folder)}
-          disabled={isPending}
-          className={`${ghostBtn} min-w-11 shrink-0 px-2.5 py-2`}
-          aria-label={`Renomear pasta ${folder.label}`}
-          title="Renomear pasta"
-        >
-          <Pencil className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+            <button type="button" onClick={closeNewFolder} disabled={isPending} className="ka-icon" aria-label="Cancelar nova pasta"><X size={18} aria-hidden="true" /></button>
+          </form>
+        ) : null}
+      </li>
     )
   }
 
   return (
-    <section id="biblioteca" className="gm-admin-library scroll-mt-4 space-y-5">
-      <div className="flex flex-col gap-4">
-        <div>
-          <SectionBadge label="Catálogo" animate={false} />
-          <h2 className={`${adminPacksSectionTitle} mt-3 text-xl sm:text-2xl`}>Biblioteca de packs</h2>
-          <p className="mt-2 font-body text-sm text-brand-secondary">
-            {packs.length} {packs.length === 1 ? 'pack' : 'packs'} em {folders.length}{' '}
-            {folders.length === 1 ? 'pasta' : 'pastas'}. Renomeie pastas ou mova packs pelo menu ao lado de cada item.
-          </p>
-        </div>
+    <section id="biblioteca" className="ka-library ka-anchor" aria-labelledby="library-title">
+      <h2 id="library-title" className="k-title k-title--sm">A <em>biblioteca.</em></h2>
+      <p className="k-line" aria-live="polite">{isSearching
+        ? `${countOf(visiblePackCount, 'pack encontrado', 'packs encontrados')}.`
+        : `${countOf(packs.length, 'pack', 'packs')} em ${countOf(folders.length, 'pasta', 'pastas')}. Abra um para editar as frases dele.`}</p>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:max-w-sm sm:flex-1">
-            <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--g-muted)]" />
+      {packs.length > 0 && (
+        <div className="ka-toolbar">
+          <label className="ka-search">
+            <Search size={18} strokeWidth={1.75} aria-hidden="true" />
             <input
+              type="search"
               value={searchQuery}
               aria-label="Buscar pack, série ou categoria"
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Buscar pack, série ou categoria"
-              className={`${fieldClass} gm-admin-field--icon w-full text-sm`}
+              placeholder="Buscar pack ou pasta"
             />
-          </div>
-          {filteredFolders.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={expandAll} className={`${ghostBtn} px-3 py-2 text-xs`}>
-                Abrir todas
-              </button>
-              <button type="button" onClick={collapseAll} className={`${ghostBtn} px-3 py-2 text-xs`}>
-                Fechar todas
-              </button>
-            </div>
+          </label>
+          {!isSearching && filteredFolders.length > 1 && (
+            <button type="button" onClick={allOpen ? collapseAll : expandAll} className="gm-link">{allOpen ? 'Fechar todas' : 'Abrir todas'}</button>
           )}
         </div>
-      </div>
+      )}
 
       {packs.length === 0 ? (
-        <div className="rounded-control border border-dashed border-brand-dark/30 px-4 py-10 text-center">
-          <p className="font-body text-sm font-medium text-brand-secondary">Nenhum pack criado ainda.</p>
+        <div className="gm-empty">
+          <h3 className="gm-h2">Nenhum pack <em>ainda.</em></h3>
+          <p className="gm-note">Crie o primeiro na aba Criar pack ou traga frases prontas em Importar.</p>
         </div>
       ) : visiblePackCount === 0 ? (
-        <div className="rounded-control border border-dashed border-brand-dark/30 px-4 py-10 text-center">
-          <p className="font-body text-sm font-medium text-brand-secondary">Nenhum pack corresponde à busca.</p>
+        <div className="gm-empty">
+          <h3 className="gm-h2">Nada com <em>esse nome.</em></h3>
+          <p className="gm-note">Tente outra palavra do nome, da descrição ou da pasta.</p>
         </div>
       ) : isSearching ? (
-        <div className={`${nestedCardClass} overflow-hidden`}>
-          <div className={`home-frosted-subtle px-4 py-3 ${sectionDivider}`}>
-            <p className="font-body text-sm font-bold text-brand-dark">Resultados da busca</p>
-            <p className="mt-0.5 font-body text-xs text-brand-secondary">
-              {visiblePackCount} {visiblePackCount === 1 ? 'pack encontrado' : 'packs encontrados'}
-            </p>
-          </div>
-          <div>
-            {filteredFolders.flatMap((folder) =>
-              folder.packs.map((pack) => renderPackRow(pack, folder.label))
-            )}
-          </div>
-        </div>
+        <ul className="gm-rows gm-rows--paper">
+          {filteredFolders.flatMap((folder) => folder.packs.map((pack) => renderPackRow(pack, folder.label)))}
+        </ul>
       ) : (
-        <div className="gm-admin-folders">
+        <div className="ka-folders">
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
-            const hasSelectedPack = folder.packs.some((pack) => pack.id === selectedPackId)
+            const FolderIcon = isExpanded ? FolderOpen : Folder
+            const groups = isExpanded ? byLevel(folder.packs) : []
 
             return (
-              <section
-                key={folder.id}
-                className="gm-admin-folder"
-                data-selected={hasSelectedPack || undefined}
-                data-open={isExpanded || undefined}
-              >
-                {renderFolderHeader(folder, isExpanded)}
+              <section key={folder.id} className="ka-folder" data-open={isExpanded || undefined}>
+                {renamingFolderId === folder.id ? (
+                  <form className="ka-inline" onSubmit={(event) => { event.preventDefault(); saveRenameFolder(folder) }}>
+                    <input
+                      value={renameValue}
+                      onChange={(event) => setRenameValue(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          event.preventDefault()
+                          cancelRenameFolder()
+                        }
+                      }}
+                      className="gm-field"
+                      aria-label="Nome da pasta"
+                      autoFocus
+                      disabled={isPending}
+                    />
+                    <button type="submit" disabled={isPending} className="g-pill g-pill--small" aria-label="Salvar nome da pasta">
+                      {isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}Salvar
+                    </button>
+                    <button type="button" onClick={cancelRenameFolder} disabled={isPending} className="ka-icon" aria-label="Cancelar renomear pasta"><X size={18} aria-hidden="true" /></button>
+                  </form>
+                ) : (
+                  <div className="ka-folder-head">
+                    <button type="button" onClick={() => toggleFolder(folder.id)} className="ka-folder-toggle" aria-expanded={isExpanded}>
+                      <FolderIcon size={22} strokeWidth={1.6} aria-hidden="true" />
+                      <span>
+                        <strong>{folderTitle(folder.label)}</strong>
+                        <small>{countOf(folder.packs.length, 'pack', 'packs')} · {countOf(folder.totalCards, 'frase', 'frases')}</small>
+                      </span>
+                      <ChevronDown className="ka-chevron" size={18} aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => startRenameFolder(folder)} disabled={isPending} className="ka-icon" aria-label={`Renomear pasta ${folderTitle(folder.label)}`} title="Renomear pasta">
+                      <Pencil size={17} strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
                 {isExpanded && (
-                  <div className="gm-admin-folder-body">{folder.packs.map((pack) => renderPackRow(pack, folder.label))}</div>
+                  <div className="ka-folder-body">
+                    {groups.map((group) => (
+                      <section key={group.level || 'none'} aria-label={group.level ? `Nível ${group.level}` : 'Sem nível'}>
+                        <h3 className="ka-level-head">{group.level ? <><strong>{group.level}</strong> {LEVEL_NAMES[group.level]}</> : 'Sem nível'}</h3>
+                        <ul className="ka-pack-rows">{group.packs.map((pack) => renderPackRow(pack, folder.label))}</ul>
+                      </section>
+                    ))}
+                  </div>
                 )}
               </section>
             )
           })}
         </div>
-      )}
-
-      {newFolderPackId && !isSearching && (
-        <p className="flex items-center gap-2 px-1 font-body text-xs text-brand-secondary">
-          <Plus className="h-3.5 w-3.5 text-brand-dark" />
-          Digite o nome da nova pasta e confirme com o botão verde.
-        </p>
       )}
     </section>
   )

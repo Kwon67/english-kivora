@@ -47,8 +47,8 @@
 .workspace-onboarding-brand { padding: 16px; text-align: center; border-bottom: 1px solid var(--kivora-line); }
 @media (min-width: 768px) {
   .workspace-navigation-dock { display: none; }
-  .workspace-navigation[data-workspace='learning'] .workspace-desktop-navigation { display: flex; align-items: center; gap: 2px; }
-  .workspace-navigation[data-workspace='learning'] .workspace-navigation-menu { display: none; }
+  .workspace-navigation .workspace-desktop-navigation { display: flex; align-items: center; gap: 2px; }
+  .workspace-navigation .workspace-navigation-menu { display: none; }
 }
 @media (min-width: 1024px) {
   .workspace-desktop-navigation { display: flex; align-items: center; gap: 2px; }

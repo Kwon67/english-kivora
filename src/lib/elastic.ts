@@ -8,14 +8,14 @@
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Thumbs and knobs of on/off switches. The thumb's own transform keeps carrying it across. */
-export const SWITCH_THUMBS = '.gm-switch-thumb, .gc-switch-knob, [data-elastic-thumb]'
+export const SWITCH_THUMBS = '.gm-switch-thumb, [data-elastic-thumb]'
 
 /** Segmented controls whose current option is a filled pill: tabs, mode and role switchers, quick picks. */
 export const PILL_GROUPS = [
   '.workspace-section-tabs',
   '.gm-tabs:not(.gm-account-nav)',
   '.gm-filter-chips',
-  '.gc-assign-quick',
+  '.ka-quick',
   '.blitz-entry-modes',
   '[data-elastic-pill]',
 ].join(', ')
@@ -38,8 +38,8 @@ export function playElastic(thumb: Element | null | undefined) {
   )
 }
 
-/** Choice cards (a mode, a weekday) give a soft rubber press when picked. Uses `scale`, like the thumbs. */
-export const CHOICE_CARDS = '.gc-assign-mode, .gc-day, [data-elastic-choice]'
+/** Choice cards (who can use a pack, a voice, a level) give a soft rubber press when picked. Uses `scale`, like the thumbs. */
+export const CHOICE_CARDS = '[data-elastic-choice]'
 
 export function playPress(card: Element | null | undefined) {
   if (!card || typeof (card as HTMLElement).animate !== 'function' || reduced()) return

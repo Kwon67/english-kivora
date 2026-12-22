@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import WorkspaceNavigationSkeleton from '@/components/navigation/WorkspaceNavigationSkeleton'
+import { readLearnerProfile } from '@/features/profile/lib/learnerProfile'
 import AdminSidebarClient from './AdminSidebarClient'
 
 export async function AdminSidebar() {
@@ -19,7 +20,7 @@ export async function AdminSidebar() {
 
   if (!profile || profile.role !== 'admin') redirect('/home')
 
-  return <AdminSidebarClient username={profile.username || 'Administrador'} />
+  return <AdminSidebarClient username={profile.username || 'Administrador'} character={readLearnerProfile(user.user_metadata).character} />
 }
 
 export function AdminSidebarFallback() {

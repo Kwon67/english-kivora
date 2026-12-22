@@ -16,7 +16,7 @@ import { stagger } from '@/lib/stagger'
 
 export default function WorkspaceNavigation({ username, character, isAdmin, workspace = 'learning' }: {
   username: string
-  /** The learner's Kivora character; without one the initial stands in. */
+  /** The person's Kivora character; without one the initial stands in. */
   character?: KivoraCharacterId | null
   isAdmin: boolean
   workspace?: 'learning' | 'admin'
@@ -104,13 +104,13 @@ export default function WorkspaceNavigation({ username, character, isAdmin, work
       </div>
 
     </header>
-    {!admin && <nav className="stitch-mobile-nav workspace-navigation-dock" aria-label="Navegação rápida">
+    <nav className="stitch-mobile-nav workspace-navigation-dock" aria-label="Navegação rápida">
       <span className="workspace-veil" aria-hidden="true" />
       <div className="workspace-dock-items" {...stagger({ variant: 'pop', delay: 120, step: 45 })}>
         {primary.map(item => <div key={item.href}>{destination(item, true)}</div>)}
         {overflow.length > 0 && <SheetTrigger asChild><button onClick={event => { drawerTrigger.current = event.currentTarget }} className="workspace-dock-link" aria-label="Abrir mais opções" data-current={moreActive || undefined}><MoreHorizontal size={21} strokeWidth={1.5} /><span>Mais</span></button></SheetTrigger>}
       </div>
-    </nav>}
+    </nav>
     <SheetContent side="right" data-workspace={workspace} className="workspace-navigation-sheet"
       showCloseButton={false}
       onCloseAutoFocus={event => { event.preventDefault(); drawerTrigger.current?.focus() }}>

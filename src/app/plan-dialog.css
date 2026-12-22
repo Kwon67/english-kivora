@@ -95,9 +95,3 @@
 @keyframes tsp-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
 @keyframes tsp-stop { from { transform: scale(0); } }
 @keyframes tsp-line { from { transform: scaleY(0); } }
-
-/* Janelas do admin: o título segue a serifa do visual novo, não o título sem serifa do painel antigo. */
-.premium-theme [data-granola='dialog'].admin-premium-shell .gm-dialog-title {
-  font: 400 1.75rem/1.1 var(--g-serif);
-  letter-spacing: -.025em;
-}
