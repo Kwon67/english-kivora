@@ -1,0 +1,47 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The finish of the new home, for every other signed-in page. Loaded last.
+ *
+ * - A page opens once, top to bottom: the badge pops, the title's words rise out of a mask (components/ui/Display.tsx),
+ *   the sentence and the actions follow, then the page's scene.
+ * - A scene (.k-scene) is one flat panel per area that shows, with the learner's own data, what that area is about.
+ * - Only transform and opacity move. No gradients, no shadows, no outlines. Under prefers-reduced-motion it is all there,
+ *   still.
+ * ------------------------------------------------------------------------------------------------------------- */
+.k-word { display: inline-block; clip-path: inset(-.16em -.22em -.26em); }
+.k-word > span { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The header's own block entrance would blur the words' rise, so its parts arrive one by one instead. */
+  .premium-theme .gm > :is(header, section):has(> .k-display) { animation: none; }
+  .k-display .k-word > span { animation: k-word-rise .95s cubic-bezier(.16, 1, .3, 1) calc(60ms + min(var(--w), 9) * 58ms) backwards; }
+  .premium-theme .gm > :is(header, section) > .k-display ~ :is(p, .gm-actions, .gm-inline-links, .gm-date-filter, .gm-pro-manage) { animation: k-rise .8s var(--g-ease) .3s backwards; }
+  .premium-theme .gm > :is(header, section) > .k-display ~ :is(.gm-actions, .gm-inline-links, .gm-date-filter, .gm-pro-manage) { animation-delay: .4s; }
+  :root:active-view-transition :is(.k-display .k-word > span, .k-display ~ *, .k-scene) { animation-play-state: paused; }
+}
+@keyframes k-word-rise { from { transform: translate3d(0, 118%, 0) rotate(2deg); } }
+@keyframes k-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+
+/* Scenes ---------------------------------------------------------------------------------------------------- */
+.premium-theme .gm .k-scene {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--gc-r, 22px); background: var(--k-tone, var(--g-sky)); color: var(--g-ink);
+}
+.premium-theme .gm .k-scene[data-tone='sky'] { --k-tone: var(--g-sky); }
+.premium-theme .gm .k-scene[data-tone='lime'] { --k-tone: var(--g-lime-soft); }
+.premium-theme .gm .k-scene[data-tone='sand'] { --k-tone: #f3ead0; }
+.premium-theme .gm .k-scene[data-tone='peach'] { --k-tone: #f9e2d6; }
+.premium-theme .gm .k-scene-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.premium-theme .gm .k-scene-title { color: var(--g-ink); font: 400 clamp(22px, 4.4vw, 28px)/1.12 var(--g-serif); letter-spacing: -.022em; text-wrap: balance; }
+.premium-theme .gm .k-scene-note { margin-top: 6px; color: var(--g-ink-2); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+/* On a coloured panel the count badge sits on white. */
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .k-scene .gm-head-meta { flex: none; background: var(--gc-sheet); color: var(--g-olive); }
+.premium-theme .gm .k-scene button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm > .k-scene { animation: k-land .9s var(--g-ease) .34s backwards; }
+}
+@keyframes k-land { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.975); } }
+
+/* Until its script is ready, what a scene animates waits; without the script it shows by itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-scene[data-live]:not([data-scene-ready]) [data-enter] { opacity: 0; animation: k-failsafe .01s linear 1.8s forwards; }
+}
+@keyframes k-failsafe { to { opacity: 1; } }
