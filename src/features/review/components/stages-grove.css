@@ -1,7 +1,7 @@
 /* The stages of review as three shoots on one ground (RetentionChart.tsx). */
 .premium-theme .gm .ks { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 480px; }
-.premium-theme .gm .ks::before { content: ''; position: absolute; left: 0; right: 0; top: 122px; height: 2px; border-radius: 2px; background: #c6dc7a; }
-.premium-theme .gm .ks > li { display: grid; grid-template-rows: 122px auto auto; justify-items: center; color: var(--g-ink-2); font: 400 .9375rem/1.3 var(--g-sans); text-align: center; text-wrap: balance; }
+.premium-theme .gm .ks::before { content: ''; position: absolute; left: 0; right: 0; top: var(--ks-plot); height: 2px; border-radius: 2px; background: #c6dc7a; }
+.premium-theme .gm .ks > li { display: grid; grid-template-rows: var(--ks-plot) auto auto; justify-items: center; color: var(--g-ink-2); font: 400 .9375rem/1.3 var(--g-sans); text-align: center; text-wrap: balance; }
 .premium-theme .gm .ks-plot { position: relative; display: block; width: 100%; }
 .premium-theme .gm .ks strong { margin: 16px 0 6px; color: var(--g-ink); font: 400 2rem/1 var(--g-serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .premium-theme .gm .ks > li[data-empty] strong { color: var(--g-muted); }
