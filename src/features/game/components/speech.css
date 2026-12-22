@@ -1,0 +1,104 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Fala: one flat panel holds the phrase from the first look to the verdict, and the phrase itself is the result.
+ * While the learner speaks, each word that arrives gets a lime marker; afterwards what is missing keeps a coral one,
+ * down to the piece of a word ("good" in "goodbye"). The panel's colour spreads from the microphone's side.
+ * Nothing here pretends to measure sound: the browser gives words, so words are what is shown.
+ * Only transform and opacity move. No gradients, shadows or outlines.
+ * ------------------------------------------------------------------------------------------------------------- */
+.speech { --speech-panel: var(--g-sky); --speech-fill: var(--g-sky); }
+.speech-title { text-wrap: balance; }
+.speech-word { display: inline-block; white-space: nowrap; }
+.speech-bit { position: relative; z-index: 0; display: inline-block; }
+.speech-bit::before {
+  content: ''; position: absolute; inset: .12em -.09em .02em; z-index: -1; border-radius: .16em;
+  background: var(--g-lime); transform: scaleX(0); transform-origin: 0 50%;
+}
+.speech:is([data-speech='opening'], [data-speech='listening'], [data-speech='checking']) .speech-bit:not([data-heard]) { color: var(--g-muted); }
+.speech:is([data-speech='listening'], [data-speech='checking'], [data-speech='right']) .speech-bit[data-heard]::before { transform: none; }
+.speech[data-speech='wrong'] .speech-bit:not([data-heard]) { color: #8b3a24; }
+.speech[data-speech='wrong'] .speech-bit:not([data-heard])::before { background: var(--g-peach); transform: none; }
+
+/* Lições e revisão ------------------------------------------------------------------------------------------- */
+.premium-theme .gm-exercises .speech--practice { display: grid; gap: 22px; padding: 0; }
+.premium-theme .gm-exercises .speech--practice .speech-title { margin-top: 10px; }
+.premium-theme .gm-exercises .speech--practice .speech-title em { font-style: italic; }
+.premium-theme .gm-exercises .speech--practice .speech-listen {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: start; gap: 20px; margin-top: 20px;
+  padding: clamp(22px, 6vw, 32px) clamp(20px, 5.4vw, 30px); border-radius: 22px; background: var(--speech-panel); color: var(--g-ink);
+}
+/* The verdict's colour: a disc that grows from the bottom until it covers the panel. */
+.premium-theme .gm-exercises .speech--practice .speech-listen::before {
+  content: ''; position: absolute; left: 50%; top: 100%; z-index: -1; width: 250%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--speech-fill); transform: translate(-50%, -50%) scale(0);
+}
+.speech[data-speech='right'] { --speech-fill: #e3f2ae; }
+.speech[data-speech='wrong'] { --speech-fill: #f9e2d6; }
+.premium-theme .gm-exercises .speech--practice:is([data-speech='right'], [data-speech='wrong']) .speech-listen::before { transform: translate(-50%, -50%); }
+
+.premium-theme .gm-exercises .speech-phrase-en {
+  color: var(--g-ink); font: 400 clamp(2rem, 8.8vw, 3rem)/1.2 var(--g-serif); letter-spacing: -.028em; text-wrap: balance; overflow-wrap: anywhere;
+}
+.premium-theme .gm-exercises .speech-phrase-pt { margin-top: 8px; color: var(--g-ink-2); font: 400 1.0625rem/1.45 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm.gm-exercises .speech-player { border-color: color-mix(in oklab, var(--g-ink) 18%, transparent) !important; }
+.premium-theme .gm-exercises .speech-heard {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; padding-top: 16px;
+  border-top: 1px solid color-mix(in oklab, var(--g-ink) 12%, transparent); color: var(--g-ink-2); font: 400 .9375rem/1.4 var(--g-sans);
+}
+.premium-theme .gm-exercises .speech-heard q { min-width: 0; color: var(--g-ink); font: italic 400 1.375rem/1.25 var(--g-serif); letter-spacing: -.015em; quotes: none; overflow-wrap: anywhere; }
+
+/* The two halves below the panel share a height, so the answer never pushes the page. */
+.premium-theme .gm-exercises .speech--practice :is(.speech-record, .speech-result) { min-height: 176px; }
+.premium-theme .gm-exercises .speech--practice .speech-record { display: grid; justify-items: center; align-content: start; gap: 18px; padding-top: 14px; }
+.premium-theme .gm-exercises .speech--practice .speech-status { color: var(--g-ink); font: 400 1.5rem/1.2 var(--g-serif); letter-spacing: -.02em; text-align: center; }
+.premium-theme .gm-exercises .speech--practice:is([data-speech='ask'], [data-speech='opening'], [data-speech='checking']) .speech-status { color: var(--g-muted); }
+.premium-theme .gm-exercises .speech--practice .speech-recovery { display: grid; justify-items: center; gap: 8px; max-width: 36ch; color: #8b3a24; font: 400 1rem/1.5 var(--g-sans); text-align: center; text-wrap: pretty; }
+.premium-theme .gm-exercises .speech--practice .speech-result { display: grid; align-content: start; gap: 18px; }
+.premium-theme .gm-exercises .speech--practice .speech-note { color: var(--g-ink-2); font: 400 1.0625rem/1.5 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm-exercises .speech--practice .speech-actions { display: grid; justify-items: center; gap: 6px; }
+.premium-theme .gm-exercises .speech--practice .speech-actions .btn-primary { width: 100%; }
+.premium-theme .gm-exercises .speech--practice :is(.speech-actions, .speech-recovery) .gm-link { min-height: 44px; margin: 0; padding-inline: 12px; }
+/* Answered: "Não posso falar agora" no longer means anything. */
+.premium-theme .gm-exercises .speech:is([data-speech='right'], [data-speech='wrong']) + .gm-actions { display: none; }
+
+/* Microfone --------------------------------------------------------------------------------------------------- */
+.premium-theme .gm-exercises .speech-mic {
+  position: relative; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--g-ink); color: var(--g-paper);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.premium-theme .gm-exercises .speech-mic::before, .premium-theme .gm-exercises .speech-mic::after {
+  content: ''; position: absolute; inset: -7px; border: 2px solid var(--g-lime); border-radius: 50%; opacity: 0; pointer-events: none;
+}
+.premium-theme .gm-exercises .speech-mic[data-state='opening'] { background: var(--g-line); color: var(--g-muted); transform: scale(.92); }
+.premium-theme .gm-exercises .speech-mic[data-state='listening'] { background: var(--g-lime); color: var(--g-ink); transform: scale(1.06); }
+.premium-theme .gm-exercises .speech-mic[data-state='listening']::before, .premium-theme .gm-exercises .speech-mic[data-state='listening']::after { border-color: var(--g-olive); }
+.premium-theme .gm-exercises .speech-mic[data-state='checking'] { background: var(--g-line); color: var(--g-ink); }
+.premium-theme .gm-exercises .speech-mic:disabled:not([data-state='checking']) { background: var(--g-line); color: var(--g-muted); }
+.speech-dots { display: inline-flex; gap: 7px; }
+.speech-dots i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .speech-bit { transition: color .3s ease; }
+  .speech-bit::before { transition: transform .42s cubic-bezier(.16, 1, .3, 1); }
+  .speech[data-speech='wrong'] .speech-bit:not([data-heard])::before { transition-delay: calc(.28s + min(var(--w), 8) * 45ms); }
+  .premium-theme .gm-exercises .speech--practice .speech-listen::before { transition: transform .2s ease-out; }
+  .premium-theme .gm-exercises .speech--practice:is([data-speech='right'], [data-speech='wrong']) .speech-listen::before { transition: transform .85s cubic-bezier(.16, 1, .3, 1); }
+  .speech[data-speech='right'] .speech-word { animation: speech-hop .6s cubic-bezier(.34, 1.56, .64, 1) calc(.1s + min(var(--w), 9) * 45ms) backwards; }
+  .speech[data-speech='wrong'] .speech-phrase-en { animation: speech-nudge .5s cubic-bezier(.36, .07, .19, .97) .08s; }
+  .premium-theme .gm-exercises .speech-heard { animation: k-rise .6s var(--g-ease) .3s backwards; }
+  .premium-theme .gm-exercises .speech-result > * { animation: k-rise .6s var(--g-ease) .18s backwards; }
+  .premium-theme .gm-exercises .speech-result > :nth-child(2) { animation-delay: .26s; }
+  .speech-status { animation: k-rise .35s var(--g-ease) backwards; }
+  .premium-theme .gm-exercises .speech-mic { transition: transform .45s var(--g-spring), background-color .2s ease, color .2s ease; }
+  .premium-theme .gm-exercises .speech-mic:active:not(:disabled) { transform: scale(.94); }
+  .premium-theme .gm-exercises .speech-mic[data-state='idle']:enabled::before { animation: speech-breathe 2.6s var(--g-ease) infinite; }
+  .premium-theme .gm-exercises .speech-mic[data-state='listening']::before { animation: speech-wave 1.6s cubic-bezier(.2, .7, .3, 1) infinite; }
+  .premium-theme .gm-exercises .speech-mic[data-state='listening']::after { animation: speech-wave 1.6s cubic-bezier(.2, .7, .3, 1) .8s infinite; }
+  .speech-dots i { animation: speech-dot .9s ease-in-out infinite alternate; }
+  .speech-dots i:nth-child(2) { animation-delay: .15s; }
+  .speech-dots i:nth-child(3) { animation-delay: .3s; }
+}
+@keyframes speech-hop { 0% { transform: none; } 45% { transform: translate3d(0, -7px, 0); } 100% { transform: none; } }
+@keyframes speech-nudge { 0%, 100% { transform: none; } 25% { transform: translate3d(-5px, 0, 0); } 60% { transform: translate3d(4px, 0, 0); } }
+@keyframes speech-breathe { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes speech-wave { from { opacity: .7; transform: scale(.94); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes speech-dot { from { opacity: .25; } to { opacity: 1; transform: translate3d(0, -3px, 0); } }

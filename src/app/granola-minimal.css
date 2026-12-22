@@ -1442,39 +1442,6 @@
 @keyframes gm-char-float { to { transform: translate3d(0, -8px, 0); } }
 @keyframes gm-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }
 
-/* ---------------------------------------------------------------------------------------------------------------
- * Speaking (Fala) inside lessons and guided review: the phrase is the page, set in serif with no box; the mic is an
- * ink disc that breathes a lime ring while idle and pulses while it listens. Transform and opacity only.
- * ------------------------------------------------------------------------------------------------------------- */
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions { text-align: left; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions h2 { margin-top: 10px; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-instructions h2 em { font-style: italic; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-listen { align-items: flex-start; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase { padding: 18px 0 0 !important; border: 0 !important; border-top: 1px solid var(--g-line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase-en { margin-bottom: 6px; color: var(--g-ink); font: 400 clamp(1.625rem, 6vw, 2.25rem)/1.18 var(--g-serif) !important; letter-spacing: -.02em; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-phrase-en + p { color: var(--g-muted); font-size: 1rem; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-listen > p { color: var(--g-muted); font-weight: 400; }
-.premium-theme .gm-exercises [data-tone='speaking'] .speech-record { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--g-line); }
-.premium-theme .gm-exercises .speech-mic {
-  width: 96px; height: 96px; background: var(--g-ink) !important; color: var(--g-paper) !important; box-shadow: none !important;
-  transform: none; transition: transform .45s var(--g-spring, cubic-bezier(.34, 1.56, .64, 1)), opacity .2s var(--g-ease);
-}
-.premium-theme .gm-exercises .speech-mic > span { display: none; }
-.premium-theme .gm-exercises .speech-mic::before, .premium-theme .gm-exercises .speech-mic::after {
-  content: ''; position: absolute; inset: -6px; border: 2px solid var(--g-lime); border-radius: 50%; opacity: 0; pointer-events: none;
-}
-.premium-theme .gm-exercises .speech-mic[data-state='listening'] { background: var(--g-olive) !important; transform: scale(1.06); }
-.premium-theme .gm-exercises .speech-mic[data-state='arming'] { transform: scale(.96); }
-.premium-theme .gm-exercises .speech-mic[data-state='done'] { background: var(--g-sheet) !important; color: var(--g-muted) !important; }
-.premium-theme .gm-exercises .speech-mic:active:not(:disabled) { transform: scale(.94); }
-@media (prefers-reduced-motion: no-preference) {
-  .premium-theme .gm-exercises .speech-mic[data-state='idle']::before { animation: gm-mic-breathe 2.6s var(--g-ease) infinite; }
-  .premium-theme .gm-exercises .speech-mic[data-state='listening']::before { animation: gm-mic-wave 1.4s cubic-bezier(.2, .7, .3, 1) infinite; }
-  .premium-theme .gm-exercises .speech-mic[data-state='listening']::after { animation: gm-mic-wave 1.4s cubic-bezier(.2, .7, .3, 1) .7s infinite; }
-}
-@keyframes gm-mic-breathe { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes gm-mic-wave { from { opacity: 1; transform: scale(.94); } to { opacity: 0; transform: scale(1.55); } }
-
 /* Áudio do exercício: pílula de papel com fio, sem o azul do tema antigo. */
 .premium-theme .gm.gm-exercises div:has(> [data-audio-play]):has(> [data-audio-speed]) {
   border: 1px solid var(--g-line-strong) !important;

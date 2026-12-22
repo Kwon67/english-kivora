@@ -39,7 +39,8 @@ import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ReadingComprehension from '@/features/game/components/ReadingComprehension'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
 import {
-  SPEECH_FALLBACK_NOTICE,
+  SPEECH_FALLBACK_NOTICES,
+  type SpeechUnavailableReason,
   hasSpeechRecognitionSupport,
   resolvePlayableMode,
 } from '@/features/game/lib/speechSupport'
@@ -193,6 +194,7 @@ export default function GameWrapper({
   // Começa otimista e cai para escuta assim que o aparelho prova que não ouve: sem API na
   // montagem, ou microfone negado/ausente no meio da sessão (SpeakingMode avisa).
   const [speechAvailable, setSpeechAvailable] = useState(true)
+  const [speechReason, setSpeechReason] = useState<SpeechUnavailableReason>('unsupported')
   // Na primeira rodada quem não pode falar agora troca para escuta e segue; a lição não trava.
   const [choseToListen, setChoseToListen] = useState(false)
   useEffect(() => {
@@ -824,7 +826,7 @@ export default function GameWrapper({
 
           {currentCard && playedMode === 'listening' && (
             <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICE}</p> : null}
+              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICES[speechReason]}</p> : null}
               <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
@@ -835,7 +837,7 @@ export default function GameWrapper({
                 card={currentCard}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                onSpeechUnavailable={() => setSpeechAvailable(false)}
+                onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />
               {isFirstRound ? (
                 <div className="gm-actions">
