@@ -45,9 +45,6 @@
 .workspace-dock-link .workspace-link-pending { position: absolute; top: 7px; right: 12px; }
 @keyframes workspace-pending { to { opacity: 0.35; } }
 .workspace-onboarding-brand { padding: 16px; text-align: center; border-bottom: 1px solid var(--kivora-line); }
-.workspace-route-loading { display: grid; gap: 16px; padding: 24px 0; max-width: 780px; margin-inline: auto; }
-.workspace-route-loading p { font-size: 14px; }
-.workspace-route-loading-block { height: 150px; border: 1px solid var(--kivora-line); border-radius: var(--workspace-radius); }
 @media (min-width: 768px) {
   .workspace-navigation-dock { display: none; }
   .workspace-navigation[data-workspace='learning'] .workspace-desktop-navigation { display: flex; align-items: center; gap: 2px; }

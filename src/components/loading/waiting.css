@@ -1,0 +1,79 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Loading screens of the learning space (PageLoading, WaitingScene).
+ *
+ * Timing: nothing for the first instant, so a fast page never flickers; then the header's outline; the character only
+ * comes up after half a second. One turn of the wheel is a day: sun on the first half, moon on the second, and the eyes
+ * cross the sky with them. Only transform and opacity move. Under prefers-reduced-motion it is a still picture.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme .gm.k-loading > * + * { margin-top: 28px; }
+.premium-theme .gm .k-bar { height: 13px; border-radius: 999px; corner-shape: round; background: #ebe9df; }
+.premium-theme .gm .k-bar--badge { width: 128px; height: 28px; }
+.premium-theme .gm .k-bar--title { width: min(62%, 21rem); height: clamp(32px, 6.6vw, 54px); margin-top: 20px; border-radius: 12px; }
+.premium-theme .gm .k-bar--title + .k-bar--title { width: min(42%, 14rem); margin-top: 10px; }
+.premium-theme .gm .k-bar--mark { background: var(--g-lime-soft); }
+.premium-theme .gm .k-bar--line { width: min(88%, 32rem); margin-top: 11px; }
+.premium-theme .gm .k-bar--title + .k-bar--line { margin-top: 24px; }
+.premium-theme .gm .k-bar--line:last-child:not(:nth-child(4)) { width: min(58%, 21rem); }
+
+.premium-theme .k-wait-sky {
+  position: relative; isolation: isolate; height: clamp(216px, calc(100svh - 500px), 320px); overflow: hidden;
+  border-radius: 22px; background: var(--g-sky);
+}
+.premium-theme .k-wait-night { position: absolute; inset: 0; background: #c6d0e4; opacity: 0; }
+.premium-theme .k-wait-night > i { position: absolute; top: 22%; left: 16%; width: 5px; height: 5px; border-radius: 50%; corner-shape: round; background: #fbfaf5; }
+.premium-theme .k-wait-night > i:nth-child(2) { top: 44%; left: 9%; width: 4px; height: 4px; }
+.premium-theme .k-wait-night > i:nth-child(3) { top: 17%; left: 79%; width: 4px; height: 4px; }
+.premium-theme .k-wait-night > i:nth-child(4) { top: 40%; left: 90%; }
+/* The wheel's hub is behind the character, on the bottom edge; what rides on it goes over its head. */
+.premium-theme .k-wait-wheel { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.premium-theme .k-wait-wheel > svg { position: absolute; bottom: 0; left: 50%; width: 60px; height: 60px; margin: 0 0 -30px -30px; }
+.premium-theme .k-wait-sun { transform: translateY(calc(-1 * var(--k-orbit))); }
+.premium-theme .k-wait-moon { transform: translateY(var(--k-orbit)); }
+.premium-theme .k-wait-sky { --k-orbit: clamp(172px, calc(100svh - 546px), 262px); }
+.premium-theme .k-wait-mate { position: absolute; bottom: 0; left: 50%; width: 148px; margin-left: -74px; }
+
+.premium-theme .k-wait-lines { display: grid; justify-items: center; margin-top: 16px; text-align: center; }
+.premium-theme .k-wait-lines > span { grid-area: 1 / 1; }
+.premium-theme .k-wait-lines > span:not(:first-child) { opacity: 0; }
+.premium-theme .k-wait-lines strong { display: block; color: var(--g-ink); font: italic 400 1.1875rem/1.2 var(--g-serif); letter-spacing: -.012em; }
+.premium-theme .k-wait-lines small { display: block; margin-top: 3px; color: var(--g-muted); font: 400 .8125rem/1.3 var(--g-sans); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm.k-loading > * { animation: none; }
+  .premium-theme .gm.k-loading { animation: k-wait-in .3s ease-out .14s backwards; }
+  .premium-theme .gm .k-bar { animation: k-wait-breathe 1.1s ease-in-out .5s infinite alternate; }
+  .premium-theme .gm .k-bar:nth-child(2) { animation-delay: .62s; }
+  .premium-theme .gm .k-bar:nth-child(3) { animation-delay: .74s; }
+  .premium-theme .gm .k-bar:nth-child(4) { animation-delay: .86s; }
+  .premium-theme .gm .k-bar:nth-child(n + 5) { animation-delay: .98s; }
+
+  .k-wait { --k-wait: .5s; --k-day: 8.4s; }
+  .premium-theme .k-wait-mate { animation: k-wait-rise .8s cubic-bezier(.22, 1.3, .36, 1) var(--k-wait) backwards; }
+  .premium-theme .k-wait-wheel { animation: k-wait-turn var(--k-day) linear var(--k-wait) infinite backwards; }
+  .premium-theme .k-wait-night { animation: k-wait-night var(--k-day) linear var(--k-wait) infinite; }
+  .k-wait-mate [data-p='figure'] { transform-origin: 50px 100px; animation: k-wait-breath 2.1s ease-in-out var(--k-wait) infinite alternate; }
+  .k-wait-mate [data-p='head'] { transform-origin: 50px 82px; animation: k-wait-head calc(var(--k-day) / 2) linear var(--k-wait) infinite both; }
+  .k-wait-mate [data-p='look'] { animation: k-wait-look calc(var(--k-day) / 2) linear var(--k-wait) infinite both; }
+  .k-wait-mate [data-c='eyes'] { transform-box: fill-box; transform-origin: 50% 50%; animation: k-wait-blink calc(var(--k-day) / 2) linear var(--k-wait) infinite; }
+  .k-wait-mate [data-p='ear'] { transform-box: fill-box; transform-origin: 60% 90%; animation: k-wait-ear var(--k-day) ease-in-out var(--k-wait) infinite; }
+  .premium-theme .k-wait-lines > span:first-child { animation: k-wait-line 4.6s ease-in-out 1.5s both; }
+  .premium-theme .k-wait-lines > span:nth-child(2) { animation: k-wait-line 5.4s ease-in-out 6.2s both; }
+  .premium-theme .k-wait-lines > span:nth-child(3) { animation: k-wait-last .6s var(--g-ease) 11.8s both; }
+}
+@keyframes k-wait-in { from { opacity: 0; } }
+@keyframes k-wait-breathe { to { opacity: .45; } }
+@keyframes k-wait-rise { from { transform: translate3d(0, 104%, 0); } }
+@keyframes k-wait-turn { from { transform: rotate(-104deg); } to { transform: rotate(256deg); } }
+@keyframes k-wait-night { 0%, 46% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-wait-breath { to { transform: scale(1.008, 1.018); } }
+@keyframes k-wait-head {
+  0% { transform: rotate(-4deg); } 50% { transform: translateY(-.8px); } 90% { transform: rotate(4deg); } 100% { transform: rotate(-4deg); }
+}
+@keyframes k-wait-look {
+  0% { transform: translate(-2.6px, .5px); } 24% { transform: translate(-1.9px, -1.5px); } 46% { transform: translate(0, -2.3px); }
+  68% { transform: translate(1.9px, -1.5px); } 91% { transform: translate(2.6px, .5px); } 97%, 100% { transform: translate(-2.6px, .5px); }
+}
+@keyframes k-wait-blink { 0%, 40% { transform: none; } 42% { transform: scaleY(.1); } 45%, 91% { transform: none; } 94% { transform: scaleY(.1); } 98%, 100% { transform: none; } }
+@keyframes k-wait-ear { 0%, 30% { transform: none; } 32% { transform: rotate(-11deg); } 34.5% { transform: rotate(5deg); } 37%, 78% { transform: none; } 80% { transform: rotate(-9deg); } 83%, 100% { transform: none; } }
+@keyframes k-wait-line { 0% { opacity: 0; transform: translate3d(0, 8px, 0); } 10%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate3d(0, -6px, 0); } }
+@keyframes k-wait-last { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
