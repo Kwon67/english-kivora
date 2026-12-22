@@ -55,7 +55,7 @@ import {
 import { getCurriculumState, type CurriculumState } from '@/features/curriculum/lib/curriculumState'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import FirstDayGuide from './FirstDayGuide'
-import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+import { firstDayInputFrom, firstPracticeHref, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import OnboardingWelcomeBanner from '@/components/onboarding/OnboardingWelcomeBanner'
 import { getUserOnboardingStatus, isRecentUser } from '@/features/onboarding/lib/onboardingStatus'
 import type { OnboardingDailyGoalMinutes } from '@/features/onboarding/lib/onboardingInterests'
@@ -90,6 +90,10 @@ const EMPTY_REVIEW_STATS: ReviewQueueSummary = {
   newCardsLimit: DEFAULT_DAILY_NEW_CARDS_LIMIT,
   sessionLimit: DEFAULT_REVIEW_SESSION_CARD_LIMIT,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
 }
 
 function LearningPathEmpty() {
@@ -202,13 +206,11 @@ export default async function HomePage({
   })
 
   /**
-   * Monta o plano do dia antes de ler o painel, para o aluno nunca cair numa
-   * home vazia esperando o cron. Awaited de propósito: se rodasse solto, a
-   * primeira visita do dia renderizaria sem o plano que acabou de ser criado.
-   * Nas visitas seguintes isso é uma consulta indexada que sai por "já
-   * planejado", então o custo real é só o do primeiro acesso.
+   * Confere o plano do dia ao mesmo tempo em que lê o painel. Quase sempre ele já existe, e esperar um
+   * para começar o outro só somava tempo de tela parada. Se foi esta visita que criou o plano, o painel
+   * é lido de novo logo abaixo, para o aluno nunca cair numa home vazia esperando o cron.
    */
-  const dailyPlan = await withTimeout(
+  const dailyPlanPromise = withTimeout(
     ensureDailyPlanForUser(user.id, user.user_metadata).catch((error) => {
       logger.error('Failed to ensure daily plan', { userId: user.id, error })
       return null
@@ -219,7 +221,7 @@ export default async function HomePage({
 
   // Both batches are independent of each other, so they run as a single round trip
   // instead of two sequential awaits.
-  const [dashboardData, reviewQueryResults, curriculumResults] = await Promise.all([
+  const loadDashboard = () => Promise.all([
     withTimeout(fetchHomeDashboardData(supabase, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
     Promise.all([
       withTimeout(getReviewStats(user.id, supabase), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
@@ -269,6 +271,14 @@ export default async function HomePage({
       ).catch(() => [] as CurriculumPackRow[]),
     ]),
   ])
+  const learningPlanMemoryPromise = withTimeout(
+    getLearningPlanMemory(supabase, user.id),
+    QUERY_TIMEOUT_MS,
+    { recentPlans: [], recentOpenedResourceIds: [] }
+  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadDashboard()])
+  const [dashboardData, reviewQueryResults, curriculumResults] =
+    dailyPlan?.created ? await loadDashboard() : firstRead
   const [curriculumState, curriculumPacks] = curriculumResults
   const [profileResult, assignmentsResult, streakResult] = dashboardData
   const [reviewStats, problemWordsCount, blitzBest, cefrProfile, onboardingStatus] =
@@ -303,23 +313,20 @@ export default async function HomePage({
 
   const totalAssignments = assignments.length
   const pendingAssignments = assignments.filter((assignment) => !isAssignmentCompleted(assignment.status))
-  const completedAssignments = assignments.filter((assignment) => isAssignmentCompleted(assignment.status))
 
   // Quem termina o onboarding sai com um pack, então cai fora do portão acima e recebia o
   // dashboard inteiro de uma vez. No primeiro dia isso é escolha demais: o guia abaixo mostra uma
   // ação por vez e some sozinho quando os três passos terminam.
-  const firstDayPlan = getFirstDayPlan({
-    isRecentSignup,
+  const firstDayPlan = getFirstDayPlan(firstDayInputFrom({
+    progress: reviewStats,
+    progressUnavailable: reviewStats === EMPTY_REVIEW_STATS,
+    assignments: allPlayableAssignments,
     hasAssignedPack,
-    introducedToday: reviewStats.introducedToday,
-    dailyCardsReviewed: reviewStats.dailyCardsReviewed,
-    totalReviews: reviewStats.totalReviews,
-    pendingAssignments: pendingAssignments.length,
-    completedAssignments: completedAssignments.length,
+    today,
     // O guia do primeiro dia substitui a Home inteira, então a trilha não está na tela:
     // o passo de prática aponta direto para a lição pendente.
-    practiceHref: pendingAssignments[0] ? `/play/${pendingAssignments[0].id}` : undefined,
-  })
+    practiceHref: firstPracticeHref(pendingAssignments, allPlayableAssignments),
+  }))
 
   if (firstDayPlan.active) {
     return (
@@ -383,11 +390,7 @@ export default async function HomePage({
     onboardingRow?.daily_goal_minutes === 15
       ? onboardingRow.daily_goal_minutes
       : null
-  const learningPlanMemory = await withTimeout(
-    getLearningPlanMemory(supabase, user.id),
-    QUERY_TIMEOUT_MS,
-    { recentPlans: [], recentOpenedResourceIds: [] }
-  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const learningPlanMemory = await learningPlanMemoryPromise
   const learningProfileInput: LearningProfileInput = {
     cefrProfile,
     reviewStats,

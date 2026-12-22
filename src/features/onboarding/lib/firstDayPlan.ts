@@ -1,3 +1,5 @@
+import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+
 /**
  * O primeiro dia guiado.
  *
@@ -14,18 +16,29 @@
 /** Quantos cards novos contam como "conheci minhas primeiras frases". */
 export const FIRST_DAY_NEW_CARDS = 5
 
+/** Quantas frases precisam voltar e ser lembradas para o último passo contar como feito. */
+export const FIRST_DAY_RECALLS = 3
+
 export type FirstDayStepId = 'learn' | 'practice' | 'recall'
 
 export type FirstDayInput = {
-  isRecentSignup: boolean
+  /**
+   * Já estudou em algum dia anterior (frase conhecida ou lição concluída). É isto, e não a idade da
+   * conta, que diz se hoje é o primeiro dia: quem criou a conta e só voltou semanas depois ainda
+   * precisa do guia, e quem terminou ontem à noite não pode recomeçar o "Dia 1" de manhã.
+   */
+  studiedBefore: boolean
   hasAssignedPack: boolean
   /** Cards vistos pela PRIMEIRA vez hoje. */
   introducedToday: number
-  /** Todos os cards tocados hoje — inclui os novos, por isso nunca é menor que introducedToday. */
-  dailyCardsReviewed: number
+  /** Frases do pack que ele ainda não viu. Um pack curto acaba antes de cinco. */
+  unseenPhrases: number
+  /** Frases que voltaram hoje e foram lembradas. */
+  recalledToday: number
+  /** Frases respondidas hoje que ainda voltam hoje. */
+  learningToday: number
   /** Revisões da vida inteira. Serve para saber se o usuário já passou do dia um. */
   totalReviews: number
-  pendingAssignments: number
   completedAssignments: number
   /** Para onde "Jogue uma rodada" leva: a lição pendente, se houver. */
   practiceHref?: string
@@ -54,22 +67,12 @@ export type FirstDayPlan = {
   complete: boolean
 }
 
-/**
- * Cards que VOLTARAM hoje: tocados hoje menos os que eram estreia.
- *
- * `dailyCardsReviewed` conta tudo que foi respondido hoje, inclusive as estreias, então ele
- * sozinho não distingue "aprendi" de "revisei" — um passo de revisão medido por ele se marcaria
- * como feito no mesmo instante do passo de aprender. A diferença é o que realmente prova que a
- * repetição espaçada rodou: no primeiro dia, um card só reaparece pela escada de 1 e 10 minutos.
- */
-export function countRecalledToday(input: Pick<FirstDayInput, 'introducedToday' | 'dailyCardsReviewed'>): number {
-  return Math.max(0, input.dailyCardsReviewed - input.introducedToday)
-}
-
 function buildSteps(input: FirstDayInput): FirstDayStep[] {
-  const learnDone = input.introducedToday >= FIRST_DAY_NEW_CARDS
+  const learnDone = input.introducedToday >= FIRST_DAY_NEW_CARDS || (input.introducedToday > 0 && input.unseenPhrases === 0)
   const practiceDone = input.completedAssignments > 0
-  const recallDone = countRecalledToday(input) > 0
+  // Quem marcou tudo como fácil não tem frase voltando hoje: não há o que reencontrar, e o passo não
+  // pode mandar a pessoa para uma revisão vazia.
+  const recallDone = learnDone && (input.recalledToday >= FIRST_DAY_RECALLS || input.learningToday === 0)
 
   return [
     {
@@ -85,7 +88,7 @@ function buildSteps(input: FirstDayInput): FirstDayStep[] {
     {
       id: 'practice',
       title: 'Jogue uma rodada',
-      description: 'A mesma frase, agora sem a resposta à vista.',
+      description: 'As mesmas frases pra escolher, ouvir, escrever e falar.',
       minutes: 2,
       href: input.practiceHref ?? '/blitz/play',
       cta: 'Jogar',
@@ -110,11 +113,11 @@ export function getFirstDayPlan(input: FirstDayInput): FirstDayPlan {
   const doneCount = steps.filter((step) => step.done).length
   const complete = doneCount === steps.length
 
-  // Sai de cena quando o dia um terminou, quando a conta não é mais nova, ou quando o usuário
+  // Sai de cena quando o dia um terminou, quando já houve estudo em outro dia, ou quando o usuário
   // já acumulou histórico suficiente para claramente não estar no primeiro dia. Sem pack não há
   // o que guiar — esse caso continua com o checklist de escolher um pack.
   const active =
-    input.isRecentSignup &&
+    !input.studiedBefore &&
     input.hasAssignedPack &&
     !complete &&
     input.totalReviews < FIRST_DAY_NEW_CARDS * 4
@@ -127,4 +130,55 @@ export function getFirstDayPlan(input: FirstDayInput): FirstDayPlan {
     totalMinutes: steps.reduce((sum, step) => sum + step.minutes, 0),
     complete,
   }
+}
+
+type DayProgress = {
+  introducedBefore: number
+  introducedToday: number
+  unseenInRoutine: number
+  recalledToday: number
+  learningToday: number
+  totalReviews: number
+}
+
+type DayAssignment = { status: string; assigned_date: string }
+
+/**
+ * Junta revisões e lições no formato do guia. Home, Trilha e Revisão passam por aqui para nunca
+ * discordarem sobre qual é o próximo passo.
+ */
+export function firstDayInputFrom(options: {
+  progress: DayProgress
+  assignments: DayAssignment[]
+  hasAssignedPack: boolean
+  today: string
+  practiceHref?: string
+  /** A leitura das revisões falhou: sem prova de que é o primeiro dia, o guia não aparece. */
+  progressUnavailable?: boolean
+}): FirstDayInput {
+  const { progress, assignments, today } = options
+  const completed = assignments.filter((assignment) => isAssignmentCompleted(assignment.status))
+  return {
+    studiedBefore:
+      Boolean(options.progressUnavailable) ||
+      progress.introducedBefore > 0 ||
+      completed.some((assignment) => assignment.assigned_date < today),
+    hasAssignedPack: options.hasAssignedPack,
+    introducedToday: progress.introducedToday,
+    unseenPhrases: progress.unseenInRoutine,
+    recalledToday: progress.recalledToday,
+    learningToday: progress.learningToday,
+    totalReviews: progress.totalReviews,
+    completedAssignments: completed.length,
+    practiceHref: options.practiceHref,
+  }
+}
+
+/** A lição do passo de prática: a de hoje ou, se o plano do dia não nasceu, qualquer uma em aberto. */
+export function firstPracticeHref(
+  pendingToday: { id: string }[],
+  all: { id: string; status: string }[]
+): string | undefined {
+  const lesson = pendingToday[0] ?? all.find((assignment) => !isAssignmentCompleted(assignment.status))
+  return lesson ? `/play/${lesson.id}` : undefined
 }

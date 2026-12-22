@@ -222,8 +222,9 @@ const GameResultSchema = z.object({
    * O modo que de fato rodou. Só um valor é aceito e só faz efeito em atividade de FALA: sem
    * reconhecimento de voz o cliente cai para escuta (speechSupport.ts), e a evidência precisa
    * dizer isso — gravar como fala uma sessão que foi de escuta mentiria para o estimador de nível.
+   * 'flashcard' é a primeira rodada, com formatos misturados: não conta como evidência de habilidade.
    */
-  playedMode: z.enum(['listening']).optional(),
+  playedMode: z.enum(['listening', 'flashcard']).optional(),
   latencyLog: z
     .array(z.object({
       cardId: z.string().uuid('Card inválido'),
@@ -365,7 +366,7 @@ export async function submitGameResult(data: {
   status?: 'completed' | 'incomplete'
   errorLog?: { cardId: string; timestamp: string }[]
   correctCardIds?: string[]
-  playedMode?: 'listening'
+  playedMode?: 'listening' | 'flashcard'
   /**
    * Aceito e IGNORADO. Alimentava a heurística de latência do agendador, que foi removida —
    * limite fixo de 5s não serve para frases inteiras. Continua no contrato para não rejeitar
@@ -487,8 +488,10 @@ export async function submitGameResult(data: {
 
   // A fala que caiu para escuta é registrada como escuta. O servidor só aceita esse rebaixamento
   // (nunca o contrário), para ninguém gravar evidência de fala sem ter falado.
+  // 'flashcard' também é só rebaixamento: não vira evidência de habilidade nenhuma.
   const playedMode =
-    assignment.game_mode === 'speaking' && result.playedMode === 'listening' ? 'listening' : assignment.game_mode
+    result.playedMode === 'flashcard' ? 'flashcard'
+      : assignment.game_mode === 'speaking' && result.playedMode === 'listening' ? 'listening' : assignment.game_mode
 
   // Evaluate Gamification
   if (!savedSession.existing) evaluateGamification(user.id, {

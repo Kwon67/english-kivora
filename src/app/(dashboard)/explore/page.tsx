@@ -31,11 +31,18 @@ export default async function ExplorePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: packs, error: packsError } = await supabase
-    .from('packs')
-    .select('id, name, description, level, cover_url, category, curriculum_position')
-    .or('is_public.eq.true,is_public.is.null')
-    .order('curriculum_position', { ascending: true, nullsFirst: false })
+  const [{ data: packs, error: packsError }, { data: assignments }, curriculumState] = await Promise.all([
+    supabase
+      .from('packs')
+      .select('id, name, description, level, cover_url, category, curriculum_position')
+      .or('is_public.eq.true,is_public.is.null')
+      .order('curriculum_position', { ascending: true, nullsFirst: false }),
+    supabase
+      .from('assignments')
+      .select('id,pack_id,game_mode,status,assigned_by,assigned_date,created_at,reward_badge_id')
+      .eq('user_id', user.id),
+    getCurriculumState(user.id),
+  ])
 
   const catalogLoadFailed = Boolean(packsError)
   if (packsError) {
@@ -44,12 +51,7 @@ export default async function ExplorePage() {
 
   const today = getAppDateString()
 
-  const { data: assignments } = await supabase
-    .from('assignments')
-    .select('id,pack_id,game_mode,status,assigned_by,assigned_date,created_at,reward_badge_id')
-    .eq('user_id', user.id)
-
-  const curriculumLevel = (await getCurriculumState(user.id)).currentLevel
+  const curriculumLevel = curriculumState.currentLevel
   const gate = getCurriculumGate(curriculumLevel)
 
   const subscribedPackIds = new Set(getRoutinePackIds(assignments || [], today))

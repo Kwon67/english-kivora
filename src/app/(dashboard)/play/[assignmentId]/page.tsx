@@ -1,8 +1,10 @@
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { homeNoticeRedirect } from '@/lib/homeNotices'
 import { getAssignmentDeadline, parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
+import { buildFirstRound } from '@/features/game/lib/firstRound'
 import { resolveTypingDirectionForPack } from '@/features/game/lib/typingDirection'
 import { createClient } from '@/lib/supabase/server'
 import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
@@ -37,10 +39,12 @@ export default async function PlayPage({
   }
   if (!assignment) redirect(homeNoticeRedirect('assignment_not_found'))
 
-  // If already completed, redirect
   const assignmentStatus = parseAssignmentStatus(assignment.status)
 
-  if (assignmentStatus.baseStatus === 'completed') {
+  // Saving the result refreshes this very page while the learner is still reading it. Redirecting then
+  // threw them out of the result screen and greeted them with "Essa atividade já foi concluída".
+  const refreshedByAction = (await headers()).has('next-action')
+  if (assignmentStatus.baseStatus === 'completed' && !refreshedByAction) {
     console.log(`Assignment ${assignmentId} is already completed. Redirecting...`)
     redirect(homeNoticeRedirect('assignment_completed'))
   }
@@ -80,9 +84,29 @@ export default async function PlayPage({
   const effectiveGameMode =
     adaptiveMode && adaptiveMode !== 'typing' ? adaptiveMode : assignment.game_mode
 
+  // Quem nunca concluiu uma lição joga a primeira rodada com os formatos misturados.
+  const { count: finishedLessons, error: finishedError } = await supabase
+    .from('assignments')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .like('status', 'completed%')
+  const isFirstRound = !finishedError && finishedLessons === 0
+  let firstRound: ReturnType<typeof buildFirstRound<(typeof cards)[number]>> | null = null
+  if (isFirstRound) {
+    const { data: seenRows } = await supabase
+      .from('card_reviews')
+      .select('card_id')
+      .eq('user_id', user.id)
+      .gt('total_reviews', 0)
+      .in('card_id', cards.map((card) => card.id))
+    firstRound = buildFirstRound(cards, new Set((seenRows ?? []).map((row) => row.card_id)))
+  }
+
   // Primeiro contato com o pack → digitação de compreensão; pack já encontrado → produção.
   let typingDirection: 'pt-to-en' | 'en-to-pt' = 'pt-to-en'
-  if (effectiveGameMode === 'typing') {
+  if (firstRound) {
+    typingDirection = 'en-to-pt'
+  } else if (effectiveGameMode === 'typing') {
     const [completedBefore, inSrs] = await Promise.all([
       supabase
         .from('assignments')
@@ -126,8 +150,9 @@ export default async function PlayPage({
         className="mb-4 px-1"
       />
       <GameClient
-        cards={cards}
+        cards={firstRound?.cards ?? cards}
         gameMode={effectiveGameMode}
+        modeByCard={firstRound?.modes ?? null}
         assignmentId={assignment.id}
         packName={packName}
         packDescription={pack?.description || ''}
