@@ -183,6 +183,7 @@ export default async function HomePage({
   // Reading searchParams makes `/home?sessionComplete=true` a distinct RSC request.
   // Without this, Next reuses the `/home` payload from before the lesson, so the
   // current path node never moves after the student finishes a pack.
+  const slow = Number(((await searchParams) as Record<string,string>).slow ?? 0); if (slow) await new Promise(r => setTimeout(r, slow))
   await searchParams
 
   const supabase = await createClient()
