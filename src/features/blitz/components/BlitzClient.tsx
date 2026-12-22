@@ -17,7 +17,7 @@ import BlitzShell from '@/features/blitz/components/BlitzShell'
 import ModalPortal from '@/components/ui/ModalPortal'
 import { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import RouteLoadingSkeleton, { Skeleton } from '@/components/ui/RouteLoadingSkeleton'
+import ClientLoading from '@/components/loading/ClientLoading'
 import { saveBlitzRun } from '@/app/actions'
 import type { BlitzAiPackDraft } from '@/app/actions'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
@@ -472,8 +472,9 @@ export default function BlitzClient({
   if (!currentCard) {
     return (
       <BlitzShell>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <p>Não há cards suficientes para jogar.</p>
+        <div className="blitz-play-empty">
+          <h1 className="blitz-display">Faltam <em>frases.</em></h1>
+          <p className="blitz-sub">Ainda não há frases suficientes para montar a partida. Conclua uma lição e volte aqui.</p>
         </div>
       </BlitzShell>
     )
@@ -484,13 +485,7 @@ export default function BlitzClient({
   return (
     <BlitzShell>
       {preparing && (
-        <RouteLoadingSkeleton label="Preparando partida do Blitz">
-          <div className="blitz-match space-y-5" aria-hidden="true">
-            <Skeleton className="h-8 w-24 rounded-control" />
-            <Skeleton className="h-16 rounded-control" />
-            <Skeleton className="h-10 w-3/4 rounded-control" />
-          </div>
-        </RouteLoadingSkeleton>
+        <ClientLoading label="Preparando partida do Blitz" />
       )}
       {phase === 'playing' && !preparing && (
         <div className="blitz-match">

@@ -1,5 +1,7 @@
 'use client'
 
+import ScoreScene from '@/components/scenes/ScoreScene'
+import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -37,7 +39,8 @@ import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ReadingComprehension from '@/features/game/components/ReadingComprehension'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
 import {
-  SPEECH_FALLBACK_NOTICE,
+  SPEECH_FALLBACK_NOTICES,
+  type SpeechUnavailableReason,
   hasSpeechRecognitionSupport,
   resolvePlayableMode,
 } from '@/features/game/lib/speechSupport'
@@ -51,6 +54,7 @@ import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
+import type { GameMode } from '@/types/database.types'
 
 import '@/features/curriculum/components/activity.css'
 
@@ -80,6 +84,20 @@ const gameModeConfig: Record<string, { label: string; note: string }> = {
     note: 'Treino de pronúncia: ouça e repita a frase.',
   },
 }
+
+const FIRST_ROUND_CONFIG = {
+  label: 'Primeira rodada',
+  note: 'As frases que você acabou de conhecer, cada uma de um jeito diferente.',
+}
+
+/** One row per format that is really in the round, in the order the learner tends to meet them. */
+const FIRST_ROUND_STEPS: Array<{ mode: GameMode; title: string; meta: string; icon: LucideIcon }> = [
+  { mode: 'multiple_choice', title: 'Escolha', meta: 'Toque na tradução certa.', icon: ListChecks },
+  { mode: 'listening', title: 'Ouça', meta: 'Escute a frase e escreva em inglês.', icon: Ear },
+  { mode: 'typing', title: 'Escreva', meta: 'Conte em português o que ela significa.', icon: PenLine },
+  { mode: 'speaking', title: 'Fale', meta: 'Repita a frase em voz alta.', icon: Mic },
+  { mode: 'flashcard', title: 'Vire o cartão', meta: 'As frases que você ainda não viu.', icon: Layers },
+]
 
 function GameShell({ children, playing = false, wide = false }: { children: ReactNode; playing?: boolean; wide?: boolean }) {
   return (
@@ -139,7 +157,8 @@ export default function GameWrapper({
   const {
     phase,
     cards,
-    gameMode,
+    gameMode: lessonMode,
+    modeByCard,
     packName,
     packDescription,
     packCategory,
@@ -175,6 +194,9 @@ export default function GameWrapper({
   // Começa otimista e cai para escuta assim que o aparelho prova que não ouve: sem API na
   // montagem, ou microfone negado/ausente no meio da sessão (SpeakingMode avisa).
   const [speechAvailable, setSpeechAvailable] = useState(true)
+  const [speechReason, setSpeechReason] = useState<SpeechUnavailableReason>('unsupported')
+  // Na primeira rodada quem não pode falar agora troca para escuta e segue; a lição não trava.
+  const [choseToListen, setChoseToListen] = useState(false)
   useEffect(() => {
     if (!hasSpeechRecognitionSupport()) setTimeout(() => setSpeechAvailable(false), 0)
   }, [])
@@ -184,16 +206,26 @@ export default function GameWrapper({
   const saveResultPromise = useRef<Promise<boolean> | null>(null)
 
   const currentCard = activeQueue[activeStep]
+  const isFirstRound = modeByCard !== null
+  const roundModes = useMemo(() => new Set(Object.values(modeByCard ?? {})), [modeByCard])
+  // Sem nenhuma frase já vista, a primeira rodada é só de flashcards e se apresenta como tal.
+  const isMixedRound = isFirstRound && roundModes.size > 1
+  // Na primeira rodada cada frase traz o próprio formato; nas outras, a lição inteira tem um só.
+  const gameMode = (currentCard && modeByCard?.[currentCard.id]) || lessonMode
   const totalAnswered = correct + wrong
   const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0
   const progress = activeQueue.length > 0 ? ((activeStep + 1) / activeQueue.length) * 100 : 0
   // O modo que de fato roda. Só difere de `gameMode` quando a fala cai para escuta.
   const playedMode = resolvePlayableMode(gameMode, speechAvailable)
   const isSpeechFallback = playedMode !== gameMode
-  const modeConfig = gameModeConfig[playedMode] || gameModeConfig.multiple_choice
+  const modeConfig = isMixedRound && phase !== 'playing'
+    ? FIRST_ROUND_CONFIG
+    : gameModeConfig[playedMode] || gameModeConfig.multiple_choice
+  // A rodada misturada não prova habilidade nenhuma sozinha, então vai para o nível como flashcard.
+  const recordedMode = isFirstRound ? 'flashcard' as const : isSpeechFallback && playedMode === 'listening' ? 'listening' as const : undefined
   // A descrição da digitação depende do lado: no primeiro contato com o pack ela é compreensão.
   const modeNote =
-    playedMode === 'typing' && typingDirection === 'en-to-pt'
+    !isMixedRound && playedMode === 'typing' && typingDirection === 'en-to-pt'
       ? 'Veja a frase em inglês e escreva o que ela quer dizer.'
       : modeConfig.note
   const useReadingMode =
@@ -202,7 +234,7 @@ export default function GameWrapper({
   const useGuidedWritingMode =
     gameMode === 'typing' && isGuidedWritingPack(packCategory)
   const passageText = getPackPassageText(packDescription)
-  const estimatedMinutes =
+  const estimatedMinutes = isMixedRound ? Math.ceil(cards.length * 0.4) :
     gameMode === 'matching' ? Math.max(4, Math.ceil(cards.length * 0.5)) : Math.max(3, Math.ceil(cards.length * 0.35))
   const hasTimer = Boolean(timerState.timeLimitMinutes)
   const timerStarted = Boolean(timerState.startedAt)
@@ -230,7 +262,7 @@ export default function GameWrapper({
   const isAdaptiveActive = adaptiveMode !== null
   const isAdaptiveComplete = isAdaptiveActive && adaptiveQueue.length === 0
   const shouldSuggestAdaptive =
-    gameMode === 'typing' && errorReviewCards.length > 0 && (accuracy < 70 || wrong >= 2)
+    !isFirstRound && gameMode === 'typing' && errorReviewCards.length > 0 && (accuracy < 70 || wrong >= 2)
 
   const setZenMode = useUIStore((state) => state.setZenMode)
 
@@ -263,6 +295,15 @@ export default function GameWrapper({
   function handleCorrect(latencyMs?: number) {
     answerCorrect(currentCard?.id, latencyMs)
     nextStep()
+  }
+
+  /**
+   * Na fala, na escrita e na escuta o resultado fica na tela até a pessoa seguir: contar o ponto e avançar são dois
+   * momentos. Por isso a chave desses exercícios não leva o placar, que muda já na resposta e apagava o resultado.
+   */
+  function handleAnswered(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
+    if (mode !== 'move') answerCorrect(currentCard?.id, latencyMs)
+    if (mode !== 'report') nextStep()
   }
 
   function handleWrong(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
@@ -333,13 +374,13 @@ export default function GameWrapper({
       ...(submissionId ? { clientSessionId: submissionId } : {}),
       packId: currentCard?.pack_id || cards[0]?.pack_id || '', assignmentId: assignmentId || '',
       correct, wrong, streakMax: maxStreak, status: 'completed', errorLog, correctCardIds: correctLog, latencyLog,
-      playedMode: isSpeechFallback && playedMode === 'listening' ? 'listening' : undefined,
+      playedMode: recordedMode,
     }).then(() => { hasSavedResult.current = true; return true })
       .catch(() => { setSaveError('Resultado ainda não confirmado. Seu resultado continua nesta tela. Tente salvar novamente.'); return false })
       .finally(() => { saveInFlight.current = false; setSaving(false) })
     saveResultPromise.current = promise
     return promise
-  }, [currentCard?.pack_id, cards, assignmentId, correct, wrong, maxStreak, errorLog, correctLog, latencyLog, isSpeechFallback, playedMode])
+  }, [currentCard?.pack_id, cards, assignmentId, correct, wrong, maxStreak, errorLog, correctLog, latencyLog, recordedMode])
   const attemptedAutoSave = useRef(false)
   useEffect(() => {
     if (phase !== 'result' || attemptedAutoSave.current) return
@@ -381,7 +422,7 @@ export default function GameWrapper({
         errorLog,
         correctCardIds: correctLog,
         latencyLog,
-        playedMode: isSpeechFallback && playedMode === 'listening' ? 'listening' : undefined,
+        playedMode: recordedMode,
       })
     } catch (error) {
       console.error('Erro ao salvar resultado na saída:', error)
@@ -393,7 +434,7 @@ export default function GameWrapper({
     router.push('/home', { transitionTypes: navBackTransitionTypes })
   }
 
-  const steps = gameModeSteps[playedMode] || gameModeSteps.multiple_choice
+  const steps = isMixedRound ? FIRST_ROUND_STEPS.filter(step => roundModes.has(step.mode)) : gameModeSteps[playedMode] || gameModeSteps.multiple_choice
   const total = activeQueue.length
   const position = Math.min(activeStep + 1, total)
 
@@ -402,7 +443,7 @@ export default function GameWrapper({
       <GameShell>
         <header>
           <p className="gm-eyebrow">{modeConfig.label} · Lição</p>
-          <h1 id="practice-intro-title" className="gm-display gm-display--md">{packName}</h1>
+          <Display className="gm-display--md" id="practice-intro-title">{packName}</Display>
           <p className="gm-sub">{modeNote}</p>
           <div className="gm-actions">
             <button
@@ -458,7 +499,7 @@ export default function GameWrapper({
         <dl className="gm-stats" aria-label="Resumo da lição">
           <div><dt>Cards</dt><dd>{cards.length}</dd></div>
           <div><dt>Duração</dt><dd>{estimatedMinutes}<small>min</small></dd></div>
-          <div><dt>{hasTimer ? 'Tempo limite' : 'Formato'}</dt><dd className="gm-play-format">{hasTimer ? <>{timerState.timeLimitMinutes}<small>min</small></> : modeConfig.label}</dd></div>
+          <div><dt>{hasTimer ? 'Tempo limite' : 'Formato'}</dt><dd className="gm-play-format">{hasTimer ? <>{timerState.timeLimitMinutes}<small>min</small></> : isMixedRound ? 'Misturado' : modeConfig.label}</dd></div>
         </dl>
 
         <section aria-labelledby="practice-how">
@@ -528,7 +569,7 @@ export default function GameWrapper({
         ) : (
           <header>
             <p className="gm-eyebrow">Reforço concluído</p>
-            <h1 className="gm-display gm-display--md">Reforço <em>feito.</em></h1>
+            <Display className="gm-display--md">Reforço <em>feito.</em></Display>
             <p className="gm-sub">
               Você fez uma rodada curta de {adaptiveMode === 'flashcard' ? 'flashcards' : 'múltipla escolha'} com {adaptiveInitialCount} {adaptiveInitialCount === 1 ? 'card' : 'cards'} mais sensíveis desta sessão.
             </p>
@@ -574,7 +615,7 @@ export default function GameWrapper({
         ) : (
           <header>
             <p className="gm-eyebrow">Revisão de erros concluída</p>
-            <h1 className="gm-display gm-display--md">Erros <em>revisados.</em></h1>
+            <Display className="gm-display--md">Erros <em>revisados.</em></Display>
             <p className="gm-sub">
               Você revisou {errorReviewInitialCount} {errorReviewInitialCount === 1 ? 'card' : 'cards'} com erro e precisou de {errorReviewRetries} {errorReviewRetries === 1 ? 'repetição' : 'repetições'} adicionais.
             </p>
@@ -595,9 +636,9 @@ export default function GameWrapper({
       <GameShell>
         <header aria-busy={saving}>
           <p className="gm-eyebrow">{saving ? 'Salvando resultado' : saveError ? 'Resultado pendente' : 'Rodada concluída'} · {packName}</p>
-          <h1 ref={resultHeading} tabIndex={-1} className="gm-display gm-display--md">
+          <Display className="gm-display--md" ref={resultHeading} tabIndex={-1}>
             {accuracy >= 80 ? <>Muito <em>bem.</em></> : accuracy >= 60 ? <>Bom <em>caminho.</em></> : <>Rodada <em>concluída.</em></>}
-          </h1>
+          </Display>
           <p className="gm-sub">
             {accuracy >= 80
               ? 'Você respondeu com consistência.'
@@ -635,17 +676,17 @@ export default function GameWrapper({
           </div>
         </header>
 
-        <section aria-label="Placar da rodada">
-          <dl className="gm-stats gm-stats--four">
-            <div><dt>Acertos</dt><dd>{correct}</dd></div>
-            <div><dt>Erros</dt><dd>{wrong}</dd></div>
-            <div><dt>Precisão</dt><dd>{accuracy}<small>%</small></dd></div>
-            <div><dt>Melhor sequência</dt><dd>{maxStreak}</dd></div>
-          </dl>
-          <div className="gm-score-line" aria-hidden="true">
-            <div className="gm-meter"><span style={{ transform: `scaleX(${accuracy / 100})` }} /></div>
-          </div>
-        </section>
+        <ScoreScene
+          value={accuracy}
+          title="Precisão da rodada"
+          note={`${correct} ${correct === 1 ? 'acerto' : 'acertos'} em ${correct + wrong} ${correct + wrong === 1 ? 'resposta' : 'respostas'}.`}
+          celebrate={accuracy >= 80}
+          facts={[
+            { label: 'Acertos', value: correct },
+            { label: 'Erros', value: wrong },
+            { label: 'Melhor sequência', value: maxStreak },
+          ]}
+        />
 
         {shouldSuggestAdaptive ? (
           <section aria-labelledby="practice-boost">
@@ -699,7 +740,7 @@ export default function GameWrapper({
         </div>
         <p className="gm-quiz-count">
           <span className="sr-only">Item {position} de {total}</span>
-          <span aria-hidden="true"><strong>{String(position).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true"><strong>{position}</strong> de {total}</span>
         </p>
         <div
           className="gm-quiz-track"
@@ -776,26 +817,26 @@ export default function GameWrapper({
           )}
 
           {currentCard && gameMode === 'typing' && useGuidedWritingMode && (
-            <div key={`sentence-build-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              <SentenceBuildMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
+            <div key={`sentence-build-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
+              <SentenceBuildMode card={currentCard} onCorrect={handleAnswered} onWrong={handleWrong} />
             </div>
           )}
 
           {currentCard && gameMode === 'typing' && !useGuidedWritingMode && (
-            <div key={`typing-${currentCard.id}-${activeStep}-${correct + wrong}`}>
+            <div key={`typing-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <TypingMode
                 card={currentCard}
                 direction={typingDirection}
-                onCorrect={handleCorrect}
+                onCorrect={handleAnswered}
                 onWrong={handleWrong}
               />
             </div>
           )}
 
           {currentCard && playedMode === 'listening' && (
-            <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{SPEECH_FALLBACK_NOTICE}</p> : null}
-              <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
+            <div key={`listening-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
+              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICES[speechReason]}</p> : null}
+              <ListeningMode card={currentCard} onCorrect={handleAnswered} onWrong={handleWrong} />
             </div>
           )}
 
@@ -803,10 +844,15 @@ export default function GameWrapper({
             <div key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <SpeakingMode
                 card={currentCard}
-                onCorrect={handleCorrect}
+                onCorrect={handleAnswered}
                 onWrong={handleWrong}
-                onSpeechUnavailable={() => setSpeechAvailable(false)}
+                onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />
+              {isFirstRound ? (
+                <div className="gm-actions">
+                  <button type="button" className="gm-link" onClick={() => { setChoseToListen(true); setSpeechAvailable(false) }}>Não posso falar agora</button>
+                </div>
+              ) : null}
             </div>
           )}
 

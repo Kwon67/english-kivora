@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import { redirect } from 'next/navigation'
 import { LockKeyhole } from 'lucide-react'
 import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
@@ -26,7 +27,7 @@ export default async function ProfilePage() {
     <div className="gm gm-settings kv-profile" data-granola="profile">
       <header>
         <p className="gm-eyebrow">Conta</p>
-        <h1 className="gm-display">Seu <em>perfil.</em></h1>
+        <Display>Seu <em>perfil.</em></Display>
         <p className="gm-sub">Seu nome e o personagem que estuda com você. Troque quando quiser.</p>
         <p className="gm-ob-meta kv-profile-private"><LockKeyhole size={15} strokeWidth={1.75} aria-hidden />Só você vê o seu perfil</p>
       </header>

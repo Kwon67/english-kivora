@@ -20,9 +20,9 @@ export default async function ContextPracticeHistory({ db, userId }: { db: Supab
           : <ul className="gm-folds">{result.data.map(attempt => <li key={attempt.attempt_id}>
             <details className="gm-fold">
               <summary>{lessons.find(lesson => lesson.id === attempt.lesson_id)?.title ?? 'Prática contextual'} · faixa {attempt.level} · {formatAppDate(attempt.completed_at, { day: '2-digit', month: 'long', year: 'numeric' })}</summary>
-              <p className="mt-3 text-sm text-brand-secondary">Critérios reconhecidos por você: {attempt.self_checks.filter(Boolean).length}/3. Sem avaliação externa.</p>
-              <p className="mt-3 text-sm">Compreensão: {attempt.first_choice === null ? 'primeira escolha não registrada' : attempt.first_choice === lessons.find(lesson => lesson.id === attempt.lesson_id)?.answer ? 'primeira escolha correta' : 'primeira escolha precisou de revisão'}. {attempt.hints_used ? 'Consulta de apoio registrada.' : 'Sem consulta de apoio registrada.'}</p><p className="text-sm">Fala: {attempt.oral_self_report ? 'você informou ter praticado' : 'sem relato de prática oral'}. Sem avaliação externa.</p><h3 className="mt-3 font-semibold">Primeira versão</h3><p lang="en" className="whitespace-pre-wrap break-words">{attempt.response}</p>
-              <h3 className="mt-3 font-semibold">Versão revisada</h3><p lang="en" className="whitespace-pre-wrap break-words">{attempt.revision}</p>
+              <p>Critérios reconhecidos por você: {attempt.self_checks.filter(Boolean).length}/3. Sem avaliação externa.</p>
+              <p>Compreensão: {attempt.first_choice === null ? 'primeira escolha não registrada' : attempt.first_choice === lessons.find(lesson => lesson.id === attempt.lesson_id)?.answer ? 'primeira escolha correta' : 'primeira escolha precisou de revisão'}. {attempt.hints_used ? 'Consulta de apoio registrada.' : 'Sem consulta de apoio registrada.'}</p><p>Fala: {attempt.oral_self_report ? 'você informou ter praticado' : 'sem relato de prática oral'}. Sem avaliação externa.</p><h3>Primeira versão</h3><p lang="en" className="gm-context-answer">{attempt.response}</p>
+              <h3>Versão revisada</h3><p lang="en" className="gm-context-answer">{attempt.revision}</p>
             </details>
           </li>)}</ul>}
     <Link href="/today" className="gm-link">Abrir prática de hoje</Link>

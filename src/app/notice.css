@@ -1,0 +1,70 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Short notices (saved, went wrong), the same paper card on every page. Opened by lib/toast.ts, placed by
+ * lib/noticePlacement.ts at the top, under the bar: the dock and the main actions at the bottom stay free.
+ * ------------------------------------------------------------------------------------------------------------- */
+:root { --k-safe-top: env(safe-area-inset-top, 0px); }
+
+.premium-theme [data-sonner-toaster][data-y-position='top'][data-x-position='center'] {
+  top: 0; right: auto; left: 50%; width: min(26rem, calc(100vw - 24px));
+  transform: translate3d(-50%, max(var(--k-notice-top, 84px), calc(var(--k-safe-top) + 10px)), 0);
+  transition: transform .5s var(--g-ease);
+  font-family: var(--g-sans);
+}
+
+.premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-styled='true'] {
+  --k-notice-ink: var(--g-olive);
+  left: 0; right: 0; width: 100%; align-items: flex-start; gap: 12px; padding: 16px 58px 16px 18px;
+  border: 1px solid rgb(29 32 25 / .08); border-radius: 22px; corner-shape: round;
+  background: var(--g-sheet); color: var(--g-ink); box-shadow: 0 18px 40px -24px rgb(29 32 25 / .45);
+  font: 400 .9375rem/1.45 var(--g-sans); transform-origin: 50% 0;
+}
+.premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-styled='true'][data-type='error'] { --k-notice-ink: #a2482f; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-styled='true'][data-type='warning'] { --k-notice-ink: #775826; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-styled='true'][data-type='info'] { --k-notice-ink: #38616a; }
+
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-content] { gap: 3px; padding-block: 1px; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-title] {
+  color: var(--g-ink); font: 500 .9375rem/1.45 var(--g-sans); letter-spacing: -.005em; text-wrap: pretty;
+}
+/* With a second line, the first is a title. */
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true']:has([data-description]) [data-title] { font: 400 1.25rem/1.15 var(--g-serif); letter-spacing: -.018em; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-description] { color: var(--g-muted); font: 400 .875rem/1.45 var(--g-sans); text-wrap: pretty; }
+
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-icon] {
+  display: block; flex: none; width: 22px; height: 22px; margin: 1px 0 0; background: none; color: var(--k-notice-ink);
+}
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-icon] svg { display: block; width: 22px; height: 22px; margin: 0; overflow: visible; }
+
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button] {
+  top: 11px; right: 12px; left: auto; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0;
+  border-radius: 50%; corner-shape: round; background: var(--g-paper); color: var(--g-ink-2); transform: none; box-shadow: none;
+  transition: transform .2s var(--g-spring), background-color .2s ease;
+}
+/* A bigger touch area than the circle shows. */
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]::after { content: ''; position: absolute; inset: -6px; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button] svg { width: 18px; height: 18px; pointer-events: none; }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:active { transform: scale(.9); }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:focus-visible { box-shadow: 0 0 0 3px var(--g-lime); }
+.premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast]:focus-visible { box-shadow: 0 0 0 3px var(--g-lime); }
+/* The ring above is the only one: the list itself (Alt+T) is a zero-height box and would show a square line. */
+.premium-theme [data-sonner-toaster]:focus-visible, .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast]:focus-visible, .premium-theme [data-sonner-toaster] .kivora-toast [data-close-button]:focus-visible { outline: none; }
+@media (hover: hover) { .premium-theme [data-sonner-toaster] .kivora-toast[data-styled='true'] [data-close-button]:hover { background: var(--g-lime-soft); } }
+
+/* In: the card drops from under the bar and settles, the icon draws itself, the words follow. Out: quick, back up. */
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast] { transition: transform .62s linear(0, .32 9%, .74 20%, .97 31%, 1.03 40%, 1.028 49%, 1.006 66%, .998 80%, 1), opacity .22s ease-out, height .3s var(--g-ease); }
+  .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-mounted='false'] { --y: translateY(-26px) scale(.94); }
+  .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-removed='true'][data-front='true'][data-swipe-out='false'] {
+    --y: translateY(-16px) scale(.97); transition: transform .19s ease-in, opacity .17s ease-in;
+  }
+  .premium-theme [data-sonner-toaster] .kivora-toast[data-sonner-toast][data-swiping='true'] { transition: none; }
+  .premium-theme [data-sonner-toaster] .kivora-toast [data-icon] svg > :not(.k-notice-spin) { stroke-dasharray: 1; animation: k-notice-draw .5s cubic-bezier(.65, 0, .35, 1) .2s backwards; }
+  .premium-theme [data-sonner-toaster] .kivora-toast [data-icon] svg > :nth-child(2) { animation-duration: .22s; animation-delay: .56s; }
+  .premium-theme [data-sonner-toaster] .kivora-toast [data-icon] svg > :nth-child(3) { animation-duration: .1s; animation-delay: .74s; }
+  .premium-theme [data-sonner-toaster] .kivora-toast [data-content] > * { animation: k-notice-words .5s var(--g-ease) .1s backwards; }
+  .premium-theme [data-sonner-toaster] .kivora-toast [data-content] > [data-description] { animation-delay: .17s; }
+  .k-notice-spin { transform-origin: 12px 12px; animation: k-notice-spin .9s linear infinite; }
+}
+@keyframes k-notice-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes k-notice-words { from { opacity: 0; transform: translate3d(0, 7px, 0); } }
+@keyframes k-notice-spin { to { transform: rotate(1turn); } }

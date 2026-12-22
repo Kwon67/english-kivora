@@ -1,8 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import Display from '@/components/ui/Display'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import { stagger } from '@/lib/stagger'
+import '@/features/words/words-scenes.css'
+
+const EXAMPLE = ['Could', 'you', 'give', 'me', 'a', 'hand?']
 
 type Entry = { partOfSpeech?: string; pronunciation?: string; senses?: { definition?: string; example?: string; exampleTranslation?: string | null; translations?: string[] }[] }
 type Result = { word: string; lookup: string; entries: Entry[]; dictionaryAvailable: boolean; translation: string | null }
@@ -78,7 +82,7 @@ export default function DictionarySearch() {
     <div className="gm gm-dictionary" data-granola="dictionary">
       <header>
         <p className="gm-eyebrow">Dicionário</p>
-        <h1 className="gm-display">Qual palavra <em>você encontrou?</em></h1>
+        <Display>Qual palavra <em>você encontrou?</em></Display>
         <p className="gm-sub">Tradução, definições e exemplos de uso, em inglês e em português. Frases também valem.</p>
       </header>
 
@@ -96,6 +100,16 @@ export default function DictionarySearch() {
         </p>
         {error && <p className="gm-alert" role="alert">{error}</p>}
       </form>
+
+      {!result && (
+        <section className="k-scene k-ask" data-tone="sky" data-own-motion aria-labelledby="ask-title">
+          <h2 id="ask-title" className="k-scene-title">Ouviu uma frase assim?</h2>
+          <p className="k-scene-note">Toque numa palavra para ver o que ela significa.</p>
+          <div className="k-ask-line" lang="en">
+            {EXAMPLE.map((word, index) => <button key={word} type="button" disabled={loading} style={{ '--i': index } as CSSProperties} onClick={() => void search(word.replace(/[^a-z]/gi, ''))}>{word}</button>)}
+          </div>
+        </section>
+      )}
 
       {result && (
         <section key={result.word} className="gm-entry" aria-labelledby="dictionary-result" {...stagger({ step: 60, max: 6 })}>

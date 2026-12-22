@@ -31,5 +31,11 @@ export function withoutSpeaking<Mode extends GameMode>(modes: readonly Mode[]): 
   return modes.filter((mode) => mode !== 'speaking')
 }
 
-export const SPEECH_FALLBACK_NOTICE =
-  'Sem reconhecimento de voz neste aparelho: você vai ouvir e digitar a frase em vez de repeti-la.'
+export type SpeechUnavailableReason = 'unsupported' | 'blocked' | 'no-mic'
+
+/** Por que a fala virou escuta. Quem só bloqueou o microfone precisa saber que dá pra voltar atrás. */
+export const SPEECH_FALLBACK_NOTICES: Record<SpeechUnavailableReason, string> = {
+  unsupported: 'Este navegador não reconhece voz. Por enquanto, ouça e digite a frase.',
+  blocked: 'O microfone está bloqueado. Por enquanto, ouça e digite a frase. Pra voltar a falar, libere o microfone deste site nos ajustes do navegador.',
+  'no-mic': 'Não encontrei um microfone neste aparelho. Por enquanto, ouça e digite a frase.',
+}

@@ -9,7 +9,7 @@ export const TRAVEL_UNIT = {
 
 export const TRAVEL_LESSONS: TodayLesson[] = [
   {
-    id: 'travel-arrival-01', title: '1. Do aeroporto à cidade',
+    id: 'travel-arrival-01', title: 'Do aeroporto à cidade',
     preparation: 'Você acabou de chegar. Descubra qual transporte usar e confirme a informação com uma pessoa da equipe.',
     text: 'Welcome to North Airport. The train to Central Station leaves from platform 2 at 10:20. It takes twenty minutes. The bus leaves at 10:10, but it takes fifty minutes. Train tickets are available at the blue machine.',
     question: 'Você quer chegar ao centro antes das onze. Qual plano funciona?',
@@ -22,7 +22,7 @@ export const TRAVEL_LESSONS: TodayLesson[] = [
     speakingPrompt: 'Imagine a pessoa da estação à sua frente. Diga seu destino e faça as duas perguntas em voz alta, sem ler a versão completa.',
   },
   {
-    id: 'travel-hotel-02', title: '2. Uma alternativa no hotel',
+    id: 'travel-hotel-02', title: 'Uma alternativa no hotel',
     preparation: 'Você chega cedo ao hotel e precisa guardar uma mala. A recepcionista oferece uma alternativa.',
     recall: 'Sem consultar a atividade anterior, lembre como chamar a atenção de alguém e pedir uma informação.',
     text: 'Receptionist: Your room will be ready at three. You can leave your bag here now. Guest: Can I collect it at two? Receptionist: Yes. Please keep this ticket and show it when you come back. The café next door is open until four.',
@@ -36,7 +36,7 @@ export const TRAVEL_LESSONS: TodayLesson[] = [
     speakingPrompt: 'Diga seu pedido à recepcionista. Depois imagine que ela pergunta “At two or at three?” e esclareça o horário.',
   },
   {
-    id: 'travel-outing-03', title: '3. O passeio mudou',
+    id: 'travel-outing-03', title: 'O passeio mudou',
     preparation: 'Você combinou um passeio com um amigo. Leia o aviso e explique a mudança para que ele encontre o grupo.',
     recall: 'Lembre como confirmar um horário. Agora use essa estrutura para evitar que seu amigo vá ao lugar errado.',
     text: 'Message from the guide: The walking tour will start at the museum entrance at 2:30, not at the fountain at two. The fountain area is closed today. If it rains, we will meet inside the museum café. Please tell anyone who has not seen this message.',

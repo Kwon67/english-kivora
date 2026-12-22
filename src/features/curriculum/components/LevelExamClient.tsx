@@ -1,5 +1,7 @@
 'use client'
 
+import ScoreScene from '@/components/scenes/ScoreScene'
+import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -159,7 +161,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
         <p className="gm-eyebrow">Prova final · {props.level}</p>
         <p className="gm-quiz-count">
           <span className="sr-only">Questão {running.index + 1} de {total}</span>
-          <span aria-hidden="true"><strong>{String(running.index + 1).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true"><strong>{running.index + 1}</strong> de {total}</span>
         </p>
         <div
           className="gm-quiz-track"
@@ -311,7 +313,7 @@ function ExamIntro({
       <BackToPath />
       <header>
         <p className="gm-eyebrow">{ready ? 'Prova final' : 'Avanço de nível'} · {levelLabel}</p>
-        <h1 className="gm-display gm-display--md">Prova final do <em>{level}.</em></h1>
+        <Display className="gm-display--md">Prova final do <em>{level}.</em></Display>
         <p className="gm-sub">
           {ready
             ? `Você concluiu as ${totalPacks} lições do ${level}. Agora é conferir o que ficou.`
@@ -388,9 +390,9 @@ function ExamResult({
     <div className="gm gm-exam-page gm-exam-result" data-granola="exam" data-passed={result.passed}>
       <header>
         <p className="gm-eyebrow">Resultado da prova · {level}</p>
-        <h1 ref={headingRef} tabIndex={-1} className="gm-display gm-display--md">
+        <Display className="gm-display--md" ref={headingRef} tabIndex={-1}>
           {result.passed ? <>Aprovado no <em>{level}.</em></> : <>Ainda não <em>foi desta vez.</em></>}
-        </h1>
+        </Display>
         <p className="gm-sub">
           {result.passed
             ? result.nextLevel
@@ -400,19 +402,17 @@ function ExamResult({
         </p>
       </header>
 
-      <section aria-label="Placar">
-        <dl className="gm-stats">
-          <div><dt>Acertos</dt><dd>{result.score}<small>de {result.total}</small></dd></div>
-          <div><dt>Precisão</dt><dd>{percent}<small>%</small></dd></div>
-          <div><dt>Erros</dt><dd>{mistakes.length}</dd></div>
-        </dl>
-        <div className="gm-score-line" aria-hidden="true">
-          <div className="gm-meter"><span style={{ transform: `scaleX(${percent / 100})` }} /></div>
-          <span className="gm-score-mark" style={{ left: `${passPercent}%` }}>
-            <span>Para passar · {passPercent}%</span>
-          </span>
-        </div>
-      </section>
+      <ScoreScene
+        value={percent}
+        title={result.passed ? 'Passou' : 'Seu resultado'}
+        note={`Para passar: ${passPercent}% no total e 60% em cada formato.`}
+        mark={passPercent}
+        celebrate={result.passed}
+        facts={[
+          { label: 'Acertos', value: `${result.score} de ${result.total}` },
+          { label: 'Erros', value: mistakes.length },
+        ]}
+      />
 
       {!result.passed && result.weakPacks.length > 0 ? (
         <section aria-labelledby="exam-weak">
@@ -473,7 +473,7 @@ function PassedSummary({
       <BackToPath />
       <header>
         <p className="gm-eyebrow">Prova final · {levelLabel}</p>
-        <h1 className="gm-display gm-display--md">{level} <em>aprovado.</em></h1>
+        <Display className="gm-display--md">{level} <em>aprovado.</em></Display>
         <p className="gm-sub">Você passou nesta prova com {passedResult.score} de {passedResult.total} acertos.</p>
         <div className="gm-actions">
           <Link href="/courses#trilha" transitionTypes={navBackTransitionTypes} className="g-pill">
@@ -482,10 +482,7 @@ function PassedSummary({
           </Link>
         </div>
       </header>
-      <dl className="gm-stats gm-stats--two" aria-label="Resultado">
-        <div><dt>Acertos</dt><dd>{passedResult.score}<small>de {passedResult.total}</small></dd></div>
-        <div><dt>Precisão</dt><dd>{percent}<small>%</small></dd></div>
-      </dl>
+      <ScoreScene value={percent} title="Seu resultado" note={`${level} concluído na sua trilha.`} facts={[{ label: 'Acertos', value: `${passedResult.score} de ${passedResult.total}` }]} />
     </div>
   )
 }

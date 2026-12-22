@@ -1,0 +1,36 @@
+/* Adicionar palavra and Dicionário. */
+.premium-theme .gm .k-word-preview { display: grid; justify-items: center; gap: 22px; padding: clamp(24px, 7vw, 40px) var(--gc-pad) var(--gc-pad); text-align: center; }
+.premium-theme .gm .k-word-preview .k-scene-note { margin: 0; }
+.premium-theme .gm .k-word-pile { position: relative; display: grid; width: min(100%, 21rem); }
+.premium-theme .gm .k-word-pile > * { grid-area: 1 / 1; }
+.premium-theme .gm .k-word-pile > span { border: 1px solid var(--g-line); border-radius: 18px; background: var(--gc-sheet); }
+.premium-theme .gm .k-word-pile > span:nth-child(1) { transform: translate3d(-6px, 9px, 0) rotate(-3deg); }
+.premium-theme .gm .k-word-pile > span:nth-child(2) { transform: translate3d(7px, 6px, 0) rotate(2.4deg); }
+.premium-theme .gm .k-word-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 168px; padding: 18px 20px; border: 1px solid var(--g-line); border-radius: 18px; background: var(--gc-sheet); text-align: left; }
+.premium-theme .gm .k-word-top { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; color: var(--g-olive); font: 500 .8125rem/1.3 var(--g-sans); text-overflow: ellipsis; white-space: nowrap; }
+.premium-theme .gm .k-word-card .k-card-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.premium-theme .gm .k-word-card .k-card-title { padding-top: 18px; }
+.premium-theme .gm .k-word-card .k-card-copy { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.premium-theme .gm .k-word-card [data-empty] { color: color-mix(in oklab, var(--g-ink) 26%, transparent); }
+.premium-theme .gm .k-word-filed { z-index: 1; background: var(--g-lime); border-color: var(--g-lime); opacity: 0; pointer-events: none; }
+
+.premium-theme .gm .k-ask { padding: var(--gc-pad); }
+.premium-theme .gm .k-ask-line { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 18px 0 2px -6px; }
+.premium-theme .gm .k-ask-line button {
+  min-height: 48px; padding: 0 6px; border: 0; border-radius: 12px; background: transparent; color: var(--g-ink); box-shadow: none; cursor: pointer;
+  font: 400 clamp(28px, 8vw, 40px)/1.1 var(--g-serif); letter-spacing: -.025em;
+}
+.premium-theme .gm .k-ask-line button:hover:not(:disabled) { background: var(--g-lime); }
+.premium-theme .gm .k-ask-line button:disabled { opacity: .5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-word-filed { animation: k-word-file 1.1s cubic-bezier(.4, 0, .2, 1); }
+  .premium-theme .gm .k-ask-line button { animation: k-rise .6s var(--g-ease) calc(.55s + var(--i) * .06s) backwards; transition: background-color .2s ease, transform .3s var(--g-spring); }
+  .premium-theme .gm .k-ask-line button:active:not(:disabled) { transform: scale(.93); transition-duration: .1s; }
+  @media (hover: hover) { .premium-theme .gm .k-ask-line button:hover:not(:disabled) { transform: translate3d(0, -2px, 0) rotate(-1.5deg); } }
+}
+@keyframes k-word-file {
+  0% { opacity: 1; transform: none; }
+  45% { opacity: 1; transform: translate3d(0, -10px, 0) rotate(-2deg); }
+  100% { opacity: 0; transform: translate3d(0, 40px, 0) rotate(5deg) scale(.86); }
+}

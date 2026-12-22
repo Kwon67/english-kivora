@@ -1,4 +1,5 @@
 'use client'
+import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import { lessonLines, practiceVoice, WELCOME_TEXT } from '@/lib/audioRoles'
@@ -9,6 +10,8 @@ import { ArrowRight, Pause } from 'lucide-react'
 import { CEFR_LEVELS, type CefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { COMMUNICATIVE_CURRICULUM, SKILL_LABELS } from '../lib/communicativeCurriculum'
 import { emptyTodayDraft, restoreTodayDraft, TODAY_LESSONS, type TodayDraft } from '../lib/todayLesson'
+import StepTrack from './StepTrack'
+import { burstFollowThrough } from '@/lib/celebrate'
 import ShadowingPractice from './ShadowingPractice'
 import LocalSpeakingPractice from './LocalSpeakingPractice'
 import type { TodayLesson } from '../lib/todayLesson'
@@ -63,6 +66,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
       if (result.status === 'error') { setSaveError(result.message); setSaveConflict(result.code === 'conflict'); return }
       const completed = { ...draft, attemptId, step: 4, completedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), accountSaved: result.status === 'saved' }
       setDraft(completed); onComplete?.(completed)
+      requestAnimationFrame(() => burstFollowThrough({ target: document.querySelector('.k-step[data-here] .k-step-dot') }))
     } catch { setSaveError('Não foi possível confirmar o registro na conta. O rascunho foi preservado. Tente novamente.') }
     finally { saveLock.current = false; setSaving(false) }
   }
@@ -72,7 +76,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
   return <div className="gm gm-today" data-testid="today-session" data-granola="today">
     <header>
       <p className="gm-eyebrow">{eyebrow ?? `Hoje · Faixa ${band}`}</p>
-      <h1 className="gm-display gm-display--md" id={draft.step === 0 ? 'today-step-heading' : undefined} ref={draft.step === 0 ? heading : undefined} tabIndex={draft.step === 0 ? -1 : undefined}>{lesson.title}</h1>
+      <Display className="gm-display--md" id={draft.step === 0 ? 'today-step-heading' : undefined} ref={draft.step === 0 ? heading : undefined} tabIndex={draft.step === 0 ? -1 : undefined}>{lesson.title}</Display>
       {draft.step === 0 && <p className="gm-sub">{lesson.preparation}</p>}
       {notice}
     </header>
@@ -85,11 +89,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
             <Pause size={14} aria-hidden="true" /> Pausar
           </Link>
         </div>
-      <div className="gm-steps" role="progressbar" aria-label="Etapas da prática contextual"
-        aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={draft.step + 1}
-        aria-valuetext={`Etapa ${draft.step + 1} de ${steps.length}: ${steps[draft.step]}`}>
-        {steps.map((step, index) => <span key={step} data-reached={index <= draft.step} />)}
-      </div>
+      <StepTrack steps={steps} step={draft.step} done={Boolean(draft.completedAt)} />
       </div>
       {draft.step === 0 && (
         <section className="gm-today-step" aria-label="Preparação para a prática">

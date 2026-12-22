@@ -1,0 +1,132 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The loading screen of the learning space (PageLoading, WaitingScene, Hourglass).
+ *
+ * Timing: nothing for the first moment, so a fast page never flickers. One turn of the hourglass is --k-cycle; the
+ * animal's part takes two, so it wonders to one side and then to the other. Only transform and opacity move. Under
+ * prefers-reduced-motion it is a still picture, with the sand half way.
+ * ------------------------------------------------------------------------------------------------------------- */
+.k-loading {
+  position: fixed; z-index: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; pointer-events: none;
+  inset: calc(max(10px, env(safe-area-inset-top, 0px)) + 56px) 0 calc(max(10px, env(safe-area-inset-bottom, 0px)) + 64px);
+}
+@media (min-width: 768px) { .k-loading { top: 72px; bottom: 0; } }
+.k-wait { display: block; width: auto; height: clamp(190px, 62%, 360px); overflow: visible; }
+
+.k-glass-air { fill: #edf3ef; }
+.k-glass-wall { fill: none; stroke: #a9bdb2; stroke-width: 2.4; stroke-linejoin: round; }
+.k-glass-cap { fill: none; stroke: #40552f; stroke-width: 5.2; stroke-linecap: round; }
+.k-sand { fill: #f1cd5c; }
+.k-sand-thread { fill: none; stroke: #f1cd5c; stroke-width: 1.8; stroke-linecap: round; }
+.k-sand-grains { fill: none; stroke: #dcb13d; stroke-width: 1.1; stroke-dasharray: .9 2.1; }
+.k-ask { fill: none; stroke: #40552f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Looking up: the face rides up the head, the ears go back, the eyes and their light go to the glass. */
+.k-wait { --k-up: -5.4px; --k-gaze: -2.2px; --k-eyes: 50px; }
+.k-wait[data-mate='tucano'] { --k-eyes: 44px; }
+.k-wait[data-mate='sapo'] { --k-eyes: 32.5px; }
+.k-wait :is([data-p], [data-c]) { transform-origin: 0 0; }
+.k-wait :is([data-p='brows'], [data-p='edge'], [data-p='glint']) { opacity: 1; }
+.k-wait [data-p='face'] { transform: translateY(var(--k-up)); }
+.k-wait [data-p='look'] { transform: translateY(var(--k-gaze)); }
+.k-wait [data-p='ear'] { transform: translateY(2.6px); }
+.k-wait [data-p='head'] { transform-origin: 50px 82px; transform: rotate(-6deg); }
+/* Its lids hang over its eyes. Upside down, the eyes come out above the lids and look at the glass. */
+.k-wait[data-mate='capivara'] [data-p='eye'] { transform-origin: 0 48px; transform: scaleY(-1); }
+.k-wait[data-mate='lhama'] [data-p='head'] { transform-origin: 50px 96px; }
+.k-wait[data-mate='tucano'] [data-p='head'] { transform-origin: 46px 80px; transform: rotate(-13deg); }
+
+/* The still picture. */
+.k-sand--top { transform: translateY(2.95px); }
+.k-sand--top .k-sand-l { transform: skewY(15deg); }
+.k-sand--top .k-sand-r { transform: skewY(-15deg); }
+.k-sand--low { transform: translateY(1.63px); }
+.k-sand--low .k-sand-l { transform: skewY(-20deg); }
+.k-sand--low .k-sand-r { transform: skewY(20deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .k-wait { --k-cycle: 4.2s; --k-now: calc(var(--k-start, .45s) - .3s); animation: k-wait-in .32s ease-out var(--k-start, .45s) backwards; }
+  .k-glass { animation: k-glass-turn var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--top { animation: k-sand-top var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--top .k-sand-l { animation: k-sand-top-l var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--top .k-sand-r { animation: k-sand-top-r var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--low { animation: k-sand-low var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--low .k-sand-l { animation: k-sand-low-l var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand--low .k-sand-r { animation: k-sand-low-r var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand-fall { animation: k-sand-fall var(--k-cycle) linear var(--k-now) infinite; }
+  .k-sand-grains { animation: k-sand-grains .1s linear infinite; }
+
+  .k-wait [data-p='head'] { animation: k-head calc(var(--k-cycle) * 2) linear var(--k-now) infinite; }
+  .k-wait[data-mate='tucano'] [data-p='head'] { animation-name: k-head-side; }
+  .k-wait [data-p='look'] { animation: k-gaze calc(var(--k-cycle) * 2) linear var(--k-now) infinite; }
+  .k-wait [data-p='brow'] { animation: k-brow calc(var(--k-cycle) * 2) linear var(--k-now) infinite; }
+  .k-wait g[transform] > [data-p='brow'] { animation-name: k-brow-other; }
+  .k-wait [data-c='eyes'] { transform-origin: 50px var(--k-eyes); animation: k-blink var(--k-cycle) linear var(--k-now) infinite; }
+  .k-ask { animation: k-ask calc(var(--k-cycle) * 2) linear var(--k-now) infinite; }
+}
+@keyframes k-wait-in { from { opacity: 0; } }
+
+/* A drop runs down to the base, the thread stays while the top empties, its tail follows it down. */
+@keyframes k-sand-fall { 0%, 1.2% { transform: translateY(-29px); } 4.2%, 75% { transform: none; } 78% { transform: translateY(29px); } 78.01%, 100% { transform: translateY(-29px); } }
+@keyframes k-sand-grains { to { transform: translateY(3px); } }
+
+/* Two turns of the glass: it tilts one way, wonders, follows the turn over with its eyes, then does it the other way. */
+@keyframes k-head {
+  0%, 3%, 50%, 53% { transform: none; animation-timing-function: cubic-bezier(.34, 1.3, .5, 1); }
+  11%, 29% { transform: rotate(-7deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  37%, 40% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  43% { transform: rotate(-2.4deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  47% { transform: rotate(2deg); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  61%, 79% { transform: rotate(7deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  87%, 90% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  93% { transform: rotate(-2.4deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  97% { transform: rotate(2deg); animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+  100% { transform: none; }
+}
+/* The toucan is drawn from the side, so it looks up by lifting its bill. */
+@keyframes k-head-side {
+  0%, 3%, 50%, 53% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.34, 1.3, .5, 1); }
+  11%, 29% { transform: rotate(-18deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  37%, 40% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  45% { transform: rotate(-16deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  61%, 79% { transform: rotate(-6deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  87%, 90% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  95% { transform: rotate(-16deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  100% { transform: rotate(-12deg); }
+}
+@keyframes k-gaze {
+  0%, 40%, 50%, 90%, 100% { transform: translate(0, -2.2px); animation-timing-function: ease-in-out; }
+  11%, 29% { transform: translate(.9px, -2.1px); animation-timing-function: ease-in-out; }
+  42.5%, 92.5% { transform: translate(-1.9px, -1.6px); animation-timing-function: ease-in-out; }
+  46.5%, 96.5% { transform: translate(1.9px, -1.6px); animation-timing-function: ease-in-out; }
+  61%, 79% { transform: translate(-.9px, -2.1px); animation-timing-function: ease-in-out; }
+}
+@keyframes k-brow {
+  0%, 6%, 34%, 56%, 84%, 100% { transform: none; animation-timing-function: cubic-bezier(.34, 1.4, .5, 1); }
+  13%, 28% { transform: translateY(1.1px); animation-timing-function: ease-in-out; }
+  63%, 78% { transform: translateY(-2.4px); animation-timing-function: ease-in-out; }
+}
+@keyframes k-brow-other {
+  0%, 6%, 34%, 56%, 84%, 100% { transform: none; animation-timing-function: cubic-bezier(.34, 1.4, .5, 1); }
+  13%, 28% { transform: translateY(-2.4px); animation-timing-function: ease-in-out; }
+  63%, 78% { transform: translateY(1.1px); animation-timing-function: ease-in-out; }
+}
+@keyframes k-blink { 0%, 8%, 11%, 66%, 69%, 100% { transform: none; } 9.5%, 67.5% { transform: scaleY(.08); } }
+@keyframes k-ask {
+  0%, 10% { opacity: 0; transform: translate(0, 5px) rotate(-10deg) scale(.6); animation-timing-function: cubic-bezier(.34, 1.5, .5, 1); }
+  15% { opacity: 1; transform: translate(0, 0) rotate(6deg) scale(1); animation-timing-function: ease-in-out; }
+  28% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1); animation-timing-function: ease-in; }
+  32% { opacity: 0; transform: translate(0, -3px) rotate(-3deg) scale(.9); }
+  32.01%, 60% { opacity: 0; transform: translate(-78px, 5px) rotate(10deg) scale(.6); animation-timing-function: cubic-bezier(.34, 1.5, .5, 1); }
+  65% { opacity: 1; transform: translate(-78px, 0) rotate(-6deg) scale(1); animation-timing-function: ease-in-out; }
+  78% { opacity: 1; transform: translate(-78px, 0) rotate(3deg) scale(1); animation-timing-function: ease-in; }
+  82%, 100% { opacity: 0; transform: translate(-78px, -3px) rotate(3deg) scale(.9); }
+}
+
+/* Written by scripts/loading/hourglass-sand.mjs. Change it there. */
+@keyframes k-sand-top { 0% { transform: translateY(-4.74px); } 1.2% { transform: translateY(-4.74px); } 5% { transform: translateY(-3.98px); } 9% { transform: translateY(-2.86px); } 14% { transform: translateY(-1.61px); } 20% { transform: translateY(-0.84px); } 27% { transform: translateY(0.02px); } 34% { transform: translateY(0.89px); } 42% { transform: translateY(1.89px); } 50% { transform: translateY(2.95px); } 57% { transform: translateY(3.97px); } 63% { transform: translateY(5.06px); } 67% { transform: translateY(6.07px); } 70% { transform: translateY(7.22px); } 72% { transform: translateY(8.37px); } 73.5% { transform: translateY(9.58px); } 75% { transform: translateY(11.88px); } 100% { transform: translateY(11.88px); } }
+@keyframes k-sand-top-l { 0% { transform: skewY(0deg); } 1.2% { transform: skewY(0deg); } 5% { transform: skewY(2.72deg); } 9% { transform: skewY(8.78deg); } 15.2% { transform: skewY(15deg); } 100% { transform: skewY(15deg); } }
+@keyframes k-sand-top-r { 0% { transform: skewY(0deg); } 1.2% { transform: skewY(0deg); } 5% { transform: skewY(-2.72deg); } 9% { transform: skewY(-8.78deg); } 15.2% { transform: skewY(-15deg); } 100% { transform: skewY(-15deg); } }
+@keyframes k-sand-low { 0% { transform: rotate(0deg) translateY(9.95px); } 4.2% { transform: rotate(0deg) translateY(9.95px); } 5% { transform: rotate(0deg) translateY(8.41px); } 6.5% { transform: rotate(0deg) translateY(7.72px); } 8.5% { transform: rotate(0deg) translateY(7.11px); } 11% { transform: rotate(0deg) translateY(6.54px); } 15% { transform: rotate(0deg) translateY(5.82px); } 20% { transform: rotate(0deg) translateY(5.1px); } 27% { transform: rotate(0deg) translateY(4.28px); } 35% { transform: rotate(0deg) translateY(3.36px); } 44% { transform: rotate(0deg) translateY(2.32px); } 53% { transform: rotate(0deg) translateY(1.29px); } 62% { transform: rotate(0deg) translateY(0.25px); } 70% { transform: rotate(0deg) translateY(-0.66px); } 75% { transform: rotate(0deg) translateY(-1.24px); } 78% { transform: rotate(0deg) translateY(-1.59px); } 79% { transform: rotate(0deg) translateY(-1.59px); } 79.75% { transform: rotate(0.22deg) translateY(-1.58px); } 80.5% { transform: rotate(1.3deg) translateY(-1.55px); } 81.25% { transform: rotate(3.11deg) translateY(-1.54px); } 82% { transform: rotate(4.99deg) translateY(-1.56px); } 82.75% { transform: rotate(6.13deg) translateY(-1.6px); } 83.5% { transform: rotate(5.91deg) translateY(-1.62px); } 84.25% { transform: rotate(4.09deg) translateY(-1.59px); } 85% { transform: rotate(1.24deg) translateY(-1.55px); } 85.75% { transform: rotate(-2.26deg) translateY(-1.45px); } 86.5% { transform: rotate(-6.71deg) translateY(-1.25px); } 87.25% { transform: rotate(-12.72deg) translateY(-0.96px); } 88% { transform: rotate(-21.02deg) translateY(-0.71px); } 88.75% { transform: rotate(-32.35deg) translateY(-0.83px); } 89.5% { transform: rotate(-47.35deg) translateY(-1.8px); } 90.25% { transform: rotate(-66.48deg) translateY(-2.64px); } 91% { transform: rotate(-88.66deg) translateY(-2.72px); } 91.75% { transform: rotate(-111.31deg) translateY(-3.3px); } 92.5% { transform: rotate(-131.96deg) translateY(-3.75px); } 93.25% { transform: rotate(-149.04deg) translateY(-4.09px); } 94% { transform: rotate(-161.99deg) translateY(-4.48px); } 94.75% { transform: rotate(-171deg) translateY(-4.67px); } 95.5% { transform: rotate(-176.68deg) translateY(-4.72px); } 96.25% { transform: rotate(-179.79deg) translateY(-4.73px); } 97% { transform: rotate(-181.09deg) translateY(-4.73px); } 97.75% { transform: rotate(-181.27deg) translateY(-4.73px); } 98.5% { transform: rotate(-180.91deg) translateY(-4.73px); } 99.25% { transform: rotate(-180.41deg) translateY(-4.73px); } 100% { transform: rotate(-180deg) translateY(-4.74px); } }
+@keyframes k-sand-low-l { 0% { transform: skewY(-23deg); } 4.2% { transform: skewY(-23deg); } 40% { transform: skewY(-20.57deg); } 79% { transform: skewY(-18deg); } 79.75% { transform: skewY(-17.88deg); } 80.5% { transform: skewY(-17.64deg); } 81.25% { transform: skewY(-17.5deg); } 82% { transform: skewY(-17.58deg); } 82.75% { transform: skewY(-17.82deg); } 83.5% { transform: skewY(-18deg); } 84.25% { transform: skewY(-17.93deg); } 85% { transform: skewY(-17.63deg); } 85.75% { transform: skewY(-16.72deg); } 86.5% { transform: skewY(-14.6deg); } 87.25% { transform: skewY(-10.67deg); } 88% { transform: skewY(-5.08deg); } 88.75% { transform: skewY(-0.32deg); } 89.5% { transform: skewY(0deg); } 100% { transform: skewY(0deg); } }
+@keyframes k-sand-low-r { 0% { transform: skewY(23deg); } 4.2% { transform: skewY(23deg); } 40% { transform: skewY(20.57deg); } 79% { transform: skewY(18deg); } 79.75% { transform: skewY(17.88deg); } 80.5% { transform: skewY(17.64deg); } 81.25% { transform: skewY(17.5deg); } 82% { transform: skewY(17.58deg); } 82.75% { transform: skewY(17.82deg); } 83.5% { transform: skewY(18deg); } 84.25% { transform: skewY(17.93deg); } 85% { transform: skewY(17.63deg); } 85.75% { transform: skewY(16.72deg); } 86.5% { transform: skewY(14.6deg); } 87.25% { transform: skewY(10.67deg); } 88% { transform: skewY(5.08deg); } 88.75% { transform: skewY(0.32deg); } 89.5% { transform: skewY(0deg); } 100% { transform: skewY(0deg); } }
+@keyframes k-glass-turn { 0% { transform: rotate(0deg); } 79% { transform: rotate(0deg); } 79.75% { transform: rotate(-3.34deg); } 80.5% { transform: rotate(-5.87deg); } 81.25% { transform: rotate(-6.98deg); } 82% { transform: rotate(-6.39deg); } 82.75% { transform: rotate(-4.13deg); } 83.5% { transform: rotate(-0.27deg); } 84.25% { transform: rotate(2.58deg); } 85% { transform: rotate(5.93deg); } 85.75% { transform: rotate(11.39deg); } 86.5% { transform: rotate(19.46deg); } 87.25% { transform: rotate(30.65deg); } 88% { transform: rotate(45.47deg); } 88.75% { transform: rotate(64.43deg); } 89.5% { transform: rotate(88.04deg); } 90.25% { transform: rotate(112.36deg); } 91% { transform: rotate(131.98deg); } 91.75% { transform: rotate(147.38deg); } 92.5% { transform: rotate(159.08deg); } 93.25% { transform: rotate(167.58deg); } 94% { transform: rotate(173.4deg); } 94.75% { transform: rotate(177.04deg); } 95.5% { transform: rotate(179.01deg); } 96.25% { transform: rotate(179.83deg); } 97% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
