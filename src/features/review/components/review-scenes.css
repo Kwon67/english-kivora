@@ -1,5 +1,5 @@
 /* Revisão. While reviewing, the cards still to come wait behind the current one; at the end they fall into the moment they return. */
-.premium-theme .gm .k-pile { position: relative; isolation: isolate; }
+.premium-theme .gm .k-pile { position: relative; margin-bottom: 8px; isolation: isolate; }
 .premium-theme .gm .k-pile > .k-pile-sheet { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; height: 80px; border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
 .premium-theme .gm .k-pile > .k-pile-sheet[data-depth='1'] { transform: translate3d(0, 9px, 0) scaleX(.955); background: color-mix(in oklab, var(--g-lime) 20%, var(--gc-sheet)); }
 .premium-theme .gm .k-pile > .k-pile-sheet[data-depth='2'] { z-index: -2; transform: translate3d(0, 18px, 0) scaleX(.905); background: color-mix(in oklab, var(--g-lime) 42%, var(--gc-sheet)); }
