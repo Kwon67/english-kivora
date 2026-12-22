@@ -6,6 +6,7 @@
  *   .k-line    the sentence under it
  *   .k-stops   a stretch of path: done, here, to come
  *   .gm-stats  figures between two hairlines instead of a tile each
+ *   .gm-figures  the same, one per line
  * ------------------------------------------------------------------------------------------------------------- */
 .premium-theme [data-kivora-workspace='learning'] .gm {
   & .k-title { max-width: 18ch; color: var(--g-ink); font: 400 clamp(32px, 8vw, 46px)/1.06 var(--g-serif); letter-spacing: -.032em; text-wrap: balance; }
@@ -28,6 +29,18 @@
 
   /* A short list of steps between hairlines, like the introduction's. */
   & .gm-rows--paper { padding: 0; border: 0; border-block: 1px solid var(--g-line); border-radius: 0; background: none; }
+
+  /* Figures that need a line of their own: name on the left, number on the right. */
+  & .gm-figures { display: block; margin-top: 18px; border-block: 1px solid var(--g-line); }
+  & .gm-figures > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 15px 0 14px; border: 0; border-radius: 0; background: none; }
+  & .gm-figures > div + div { border-top: 1px solid var(--g-line); }
+  & .gm-figures dt { color: var(--g-ink); font: 400 1.0625rem/1.35 var(--g-sans); }
+  & .gm-figures dd { margin: 0; font-size: 1.875rem; }
+  & .gm-figures p { grid-column: 1 / -1; margin: 0; font-size: .9375rem; }
+
+  /* A link that takes two lines on a phone. */
+  & .gm-exam .gm-link { line-height: 1.4; text-wrap: balance; }
+  & .gc-mode[data-badge]::after { background: var(--g-olive); }
 
   /* The review session and the exercises (.gm-play-mini, .gm-dialog-stats, --two) keep the ones they have. */
   & .gm-stats:not(.gm-play-mini, .gm-dialog-stats, .gm-stats--two) {

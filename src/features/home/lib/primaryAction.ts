@@ -128,7 +128,7 @@ export function resolvePrimaryHomeAction(options: {
   }
   if (options.nextAssignment) {
     return {
-      kicker: 'Próxima lição',
+      kicker: 'Lição de hoje',
       action: {
         href: `/play/${options.nextAssignment.id}`,
         label: 'Começar lição',

@@ -15,7 +15,7 @@ export default function HistoryChartPlot({ data }: { data: ChartDataPoint[] }) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={0}>
       <LineChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid stroke={palette.grid} vertical={false} />
+        <CartesianGrid stroke="var(--g-line)" vertical={false} />
         <XAxis
           dataKey="date"
           stroke={palette.axis}
@@ -47,15 +47,16 @@ export default function HistoryChartPlot({ data }: { data: ChartDataPoint[] }) {
         <Line
           type="monotone"
           dataKey="acerto"
-          stroke={palette.accent}
-          strokeWidth={3}
+          stroke="var(--g-olive)"
+          strokeWidth={2.5}
+          strokeLinecap="round"
           isAnimationActive={false}
-          dot={data.length === 1 ? { r: 5, fill: palette.accent } : false}
+          dot={data.length === 1 ? { r: 5, fill: 'var(--g-olive)' } : false}
           activeDot={{
             r: 6,
-            fill: palette.accent,
-            stroke: palette.activeDotStroke,
-            strokeWidth: 2,
+            fill: 'var(--g-lime)',
+            stroke: 'var(--g-olive)',
+            strokeWidth: 3,
           }}
         />
       </LineChart>
