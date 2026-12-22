@@ -1,0 +1,31 @@
+/* Conversar: the example conversation, and the dots while the tutor is writing. */
+.premium-theme .gm .k-talk { padding: var(--gc-pad); }
+.premium-theme .gm .k-talk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.premium-theme .gm .k-talk-tabs button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--gc-sheet) 55%, transparent); color: var(--g-ink-2);
+  font: 500 .9375rem/1 var(--g-sans); box-shadow: none; cursor: pointer;
+}
+.premium-theme .gm .k-talk-tabs button[aria-pressed='true'] { background: var(--g-olive); color: var(--g-paper); }
+.premium-theme .gm .k-talk-stage { display: grid; margin-top: 20px; }
+.premium-theme .gm .k-talk-thread { grid-area: 1 / 1; display: grid; align-content: start; gap: 10px; visibility: hidden; }
+.premium-theme .gm .k-talk-thread[data-active] { visibility: visible; }
+.premium-theme .gm .k-talk-line { justify-self: start; max-width: min(88%, 30rem); padding: 13px 17px 14px; border-radius: 20px 20px 20px 6px; corner-shape: round; background: var(--gc-sheet); color: var(--g-ink); font: 400 1.125rem/1.35 var(--g-serif); text-wrap: pretty; }
+.premium-theme .gm .k-talk-line[data-you] { justify-self: end; border-radius: 20px 20px 6px 20px; background: var(--g-olive); color: var(--g-paper); }
+.premium-theme .gm .k-talk-tip { display: flex; align-items: flex-start; gap: 9px; max-width: 34rem; margin-top: 4px; color: var(--g-ink-2); font-size: .9375rem; line-height: 1.45; }
+.premium-theme .gm .k-talk-tip svg { flex: none; margin-top: 2px; color: var(--g-olive); }
+
+.premium-theme .gm-room .tutor-typing { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; }
+.premium-theme .gm-room .tutor-typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--g-olive); opacity: .55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-talk-tabs button { transition: background-color .25s ease, color .25s ease, transform .3s var(--g-spring); }
+  .premium-theme .gm .k-talk-tabs button:active { transform: scale(.95); transition-duration: .1s; }
+  .premium-theme .gm .k-talk-thread[data-active] .k-talk-line { transform-origin: 0 100%; animation: k-bubble .6s cubic-bezier(.22, 1.25, .36, 1) .1s backwards; }
+  .premium-theme .gm .k-talk-thread[data-active] .k-talk-line[data-you] { transform-origin: 100% 100%; animation-delay: .7s; }
+  .premium-theme .gm .k-talk-thread[data-active] .k-talk-tip { animation: k-rise .6s var(--g-ease) 1.25s backwards; }
+  .premium-theme .gm-room .tutor-typing i { animation: k-typing 1.1s ease-in-out infinite; }
+  .premium-theme .gm-room .tutor-typing i:nth-child(2) { animation-delay: .14s; }
+  .premium-theme .gm-room .tutor-typing i:nth-child(3) { animation-delay: .28s; }
+}
+@keyframes k-bubble { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.82); } }
+@keyframes k-typing { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translate3d(0, -6px, 0); opacity: 1; } }
