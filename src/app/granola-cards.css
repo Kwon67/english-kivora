@@ -38,22 +38,6 @@
   border-radius: 999px; corner-shape: round;
 }
 
-/* Notifications: a dark capsule with a lime coin, like Granola's in-meeting toasts. */
-.premium-theme .kivora-toast[data-sonner-toast] {
-  --notice-accent: var(--g-lime);
-  background: var(--g-ink); color: var(--g-paper); border: 0; border-inline-start: 0; border-radius: 20px;
-  font: 400 .875rem/1.45 var(--g-sans);
-}
-.premium-theme .kivora-toast[data-sonner-toast] [data-title] { color: var(--g-paper); font: 500 1.0625rem/1.25 var(--g-sans); letter-spacing: -.005em; }
-.premium-theme .kivora-toast[data-sonner-toast] [data-description] { color: color-mix(in oklab, var(--g-paper) 72%, transparent); }
-.premium-theme .kivora-toast[data-sonner-toast] [data-icon] {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--notice-accent); color: var(--g-ink);
-}
-.premium-theme .kivora-toast[data-sonner-toast] [data-icon] svg { width: 15px; height: 15px; }
-.premium-theme .kivora-toast[data-sonner-toast] [data-close-button] { background: var(--g-ink); color: var(--g-paper); border-color: color-mix(in oklab, var(--g-paper) 25%, transparent); }
-.premium-theme .kivora-toast[data-type='error'] { --notice-accent: var(--gc-tint-3); }
-.premium-theme .kivora-toast[data-type='warning'] { --notice-accent: var(--gc-tint-2); }
-
 /* ---------------------------------------------------------------------------------------------------------------
  * Page primitives (every .gm page in the learning workspace)
  * ------------------------------------------------------------------------------------------------------------- */

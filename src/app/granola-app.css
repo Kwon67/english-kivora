@@ -351,11 +351,10 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
  * room above the dock, an easy round close in the corner, no dark rings. Closed once, it stays closed.
  * ------------------------------------------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-  /* The dock is a 64px pill sitting max(10px, safe area) above the bottom edge: notices and toasts clear it. */
+  /* The dock is a 64px pill sitting max(10px, safe area) above the bottom edge: notices clear it. */
   html:has(.premium-app-with-nav.stitch-mobile-nav-pad) {
     --app-floating-offset: calc(64px + max(10px, env(safe-area-inset-bottom, 0px)) + 14px);
     --app-pwa-notice-offset: var(--app-floating-offset);
-    --app-toast-offset-bottom: var(--app-floating-offset);
   }
   .premium-theme .pwa-notice { inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); width: auto; margin-inline: auto; max-width: 440px; }
 }

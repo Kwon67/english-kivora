@@ -5,7 +5,7 @@ import BrandMark from '@/components/ui/BrandMark'
 import { publicSiteOrigin } from '@/lib/publicSite'
 import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Inter } from 'next/font/google';
-import { Toaster } from 'sonner';
+import Notices from '@/components/layout/Notices';
 import AnalyticsProvider from '@/components/layout/AnalyticsProvider';
 import SiteAnalytics from '@/components/layout/SiteAnalytics';
 import SitePointer from '@/components/layout/SitePointer';
@@ -125,22 +125,7 @@ export default async function RootLayout({
 	          <AnalyticsProvider />
 	          <SiteAnalytics />
 	          <PWAExperience publicVapidKey={publicVapidKey} />
-	          <Toaster
-	            position="bottom-center"
-	            richColors={false}
-	            closeButton
-	            offset="1rem"
-	            mobileOffset={{
-	              bottom: 'var(--app-toast-offset-bottom, 5.5rem)',
-	              left: '0.75rem',
-	              right: '0.75rem',
-	            }}
-	            toastOptions={{
-	              classNames: {
-	                toast: 'kivora-toast',
-	              },
-	            }}
-	          />
+	          <Notices />
 	      </body>
 	    </html>);
 
