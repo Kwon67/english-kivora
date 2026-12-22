@@ -119,18 +119,18 @@ export default async function ReviewPage({
   const targetedCardIds = targetedSource ? parseReviewCardIds(params?.cards) : []
   const isTargetedReview = targetedCardIds.length > 0
 
-  const loadLessons = async (): Promise<LessonRow[]> => {
-    const { data } = await supabase.from('assignments')
+  const loadLessons = async (db = supabase): Promise<LessonRow[]> => {
+    const { data } = await db.from('assignments')
       .select('id,status,assigned_date,assigned_by,game_mode,packs(name)')
       .eq('user_id', user.id)
       .order('assigned_date', { ascending: true })
       .order('created_at', { ascending: true })
     return ((data ?? []) as unknown as LessonRow[]).filter(row => isPlayableAssignmentGameMode(row.game_mode))
   }
-  const buildQueue = async (learnAheadMinutes?: number) => {
-    const perfil = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
+  const buildQueue = async (learnAheadMinutes?: number, db = supabase) => {
+    const perfil = await getLearnerCefrProfile(db, user.id, user.user_metadata)
     return buildReviewSessionPayload(
-      supabase as unknown as Parameters<typeof buildReviewSessionPayload>[0],
+      db as unknown as Parameters<typeof buildReviewSessionPayload>[0],
       user.id,
       perfil.level,
       { learnAheadMinutes }
@@ -158,7 +158,9 @@ export default async function ReviewPage({
     // account, or the first visit of the day) gets the plan made now, and the queue read again.
     const plan = await withTimeout(ensureDailyPlanForUser(user.id, user.user_metadata).catch(() => null), QUERY_TIMEOUT_MS, null)
     if (plan?.created) {
-      const [reloaded, refreshedLessons] = await Promise.all([loadReviewQueue(buildQueue()), withTimeout(loadLessons(), QUERY_TIMEOUT_MS, lessons).catch(() => lessons)])
+      // The same reads again: without a client of their own, React answers them from memory, still empty.
+      const fresh = await createClient({ fresh: true })
+      const [reloaded, refreshedLessons] = await Promise.all([loadReviewQueue(buildQueue(undefined, fresh)), withTimeout(loadLessons(fresh), QUERY_TIMEOUT_MS, lessons).catch(() => lessons)])
       if (reloaded.status === 'ok') queue = reloaded.queue
       lessons = refreshedLessons
     }
