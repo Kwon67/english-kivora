@@ -325,7 +325,7 @@ export default function PackLibraryOrganizer({
       <h2 id="library-title" className="k-title k-title--sm">A <em>biblioteca.</em></h2>
       <p className="k-line" aria-live="polite">{isSearching
         ? `${countOf(visiblePackCount, 'pack encontrado', 'packs encontrados')}.`
-        : `${countOf(packs.length, 'pack', 'packs')} em ${countOf(folders.length, 'pasta', 'pastas')}. Abra um para editar as frases dele.`}</p>
+        : packs.length === 0 ? 'Cada pack entra aqui, dentro de uma pasta.' : `${countOf(packs.length, 'pack', 'packs')} em ${countOf(folders.length, 'pasta', 'pastas')}. Abra um para editar as frases dele.`}</p>
 
       {packs.length > 0 && (
         <div className="ka-toolbar">

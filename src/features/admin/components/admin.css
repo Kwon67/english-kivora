@@ -46,6 +46,7 @@
   & .ka-hint[data-tone='error'] { color: #a2482f; }
   & .ka-hint code { padding: 1px 6px; border-radius: 6px; background: var(--g-lime-soft); color: var(--g-ink); font: 400 .875rem/1.5 var(--g-mono); }
   & .ka-alert { margin-top: 22px; }
+  & .gm-empty { margin-top: 22px; }
 
   /* Figures -------------------------------------------------------------------------------------------------- */
   & .ka-figure { color: var(--g-ink); font: 400 1.625rem/1 var(--g-serif); letter-spacing: -.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -77,8 +78,9 @@
 
   /* The calendar, straight on the paper as in the student's progress. */
   & .study-heatmap { padding: 0; border: 0; border-radius: 0; background: none; }
-  & .study-heatmap-heading h2 { font-size: clamp(1.625rem, 6vw, 2rem); }
   & .study-heatmap-heading p { margin-top: 8px; color: var(--g-ink-2); font-size: 1.0625rem; }
+  & .study-heatmap-method > summary::after { content: ''; width: 7px; height: 7px; margin: -4px 4px 0 auto; border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  & .study-heatmap-method[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
   & .study-heatmap-skills { gap: 0; margin: 18px 0 14px; }
   & .study-heatmap-skills > li { padding: 11px 0; border-top: 1px solid var(--g-line); color: var(--g-ink); font-size: 1rem; }
   & .study-heatmap-skills > li:last-child { border-bottom: 1px solid var(--g-line); }
