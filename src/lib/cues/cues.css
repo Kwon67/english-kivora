@@ -1,3 +1,5 @@
 /* Os brotos e as folhas das respostas (cues.ts). Uma camada no fim do body, na altura da página, que não recebe toque. */
 .k-cues { position: absolute; z-index: 90; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
 .k-cue { position: absolute; top: 0; left: 0; overflow: visible; }
+/* O broto nasceu no lugar do ✓ (cues.ts): os dois juntos se atropelam. O ✓ continua lá para quem lê com leitor de tela. */
+[data-sprouted] > svg:last-child { opacity: 0; }
