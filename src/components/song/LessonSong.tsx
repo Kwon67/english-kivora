@@ -98,8 +98,9 @@ export default function LessonSong({ steps, ending = 'signature' }: { steps: Son
 
   function touch(event: PointerEvent<SVGSVGElement>) {
     if (event.type === 'pointermove' && event.pointerType === 'mouse' && event.buttons === 0) return
-    const box = event.currentTarget.getBoundingClientRect()
-    const x = ((event.clientX - box.left) / box.width) * SONG_STAGE.width
+    const stage = event.currentTarget.getScreenCTM()
+    if (!stage) return
+    const x = (event.clientX - stage.e) / stage.a
     const reach = canes.length > 1 ? (canes[1].x - canes[0].x) / 2 : 20
     const index = canes.findIndex((cane) => Math.abs(cane.x - x) <= reach)
     if (index === under.current) return
@@ -121,7 +122,7 @@ export default function LessonSong({ steps, ending = 'signature' }: { steps: Son
         {canes.map((cane, index) => (
           <g key={index} transform={`translate(${cane.x} ${ground})`}><g data-s="cane"><CaneArt cane={cane} index={index} /></g></g>
         ))}
-        <path className="k-song-ground" d={`M-4 ${height + 4}V${ground + 5}C70 ${ground - 5} 150 ${ground - 1} 214 ${ground + 1}S306 ${ground - 6} ${width + 4} ${ground + 2}V${height + 4}Z`} />
+        <path className="k-song-ground" d={`M-600 ${height + 4}V${ground + 5}H-4C70 ${ground - 5} 150 ${ground - 1} 214 ${ground + 1}S306 ${ground - 6} ${width + 4} ${ground + 2}H${width + 600}V${height + 4}Z`} />
       </svg>
       <figcaption>
         <span>Cada bambu é uma frase sua. Passe o dedo e toque.</span>
