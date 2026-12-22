@@ -40,7 +40,7 @@
   & .kh-fold > summary::-webkit-details-marker { display: none; }
   & .kh-fold-text { display: grid; gap: 3px; min-width: 0; }
   & .kh-fold-text strong { font: 400 1.4375rem/1.2 var(--g-serif); letter-spacing: -.02em; }
-  & .kh-fold-text small { color: var(--g-muted); font-size: 1rem; }
+  & .kh-fold-text small { color: var(--g-muted); font-size: 1rem; line-height: 1.4; text-wrap: balance; }
   & .kh-fold-chevron { box-sizing: content-box; justify-self: end; padding: 8px; border: 1px solid var(--g-line); border-radius: 50%; color: var(--g-ink); }
   & .kh-fold[open] .kh-fold-chevron { transform: rotate(180deg); }
   & .kh-fold-body { padding: 0 0 26px; }
@@ -148,3 +148,17 @@
 }
 .premium-theme [data-kivora-workspace='learning'] .gm.kh [data-kh-block]:empty { display: none; }
 @keyframes kh-failsafe { to { opacity: 1; } }
+
+/* On a phone the button of the day has to be on the first screen, above the dock: the hill comes up close to the summary.
+   The home and the first day are the same scene. */
+@media (max-width: 47.99rem) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .kh-hero--mate { margin-top: -30px; }
+    & .kh-hero--mate > :is(.kh-summary, .gm-sub) { margin-top: 12px; line-height: 1.45; }
+    & .kh-hero--mate + .kd { margin-top: -12px; }
+    & .kd .kd-ground { padding-top: 0; }
+    & .kd .k-next-copy { display: none; }
+    & .kd .k-next-title { margin-top: 12px; }
+    & .kd .gm-actions { margin-top: 18px; }
+  }
+}

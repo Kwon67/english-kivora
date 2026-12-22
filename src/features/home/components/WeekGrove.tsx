@@ -23,8 +23,8 @@ const CROWN = ([[-150, 40, 74, 3], [-30, 40, 74, 2], [-118, 26, 82, 2], [-66, 28
   .map(([degrees, droop, len, tone]) => ({ x: 0, y: 0, len, tone, shape: leafShape(len, degrees, droop) }))
 const LEAF = leafShape(28, -38, 30, 8)
 
-/** Every shoot reuses these pieces, so the page carries one bamboo and not thirty-five. */
-function Pieces() {
+/** Every shoot reuses these pieces, so the page carries one bamboo and not thirty-five. Once per page. */
+export function ShootPieces() {
   return (
     <svg className="kw-pieces" width="0" height="0" aria-hidden="true">
       <defs>
@@ -46,7 +46,7 @@ function Pieces() {
   )
 }
 
-function Shoot({ joints }: { joints: number }) {
+export function Shoot({ joints }: { joints: number }) {
   const height = Math.round(joints * STEP * 10) / 10
   return (
     <svg className="kw-stalk" width={HALF * 2} height={height} viewBox={`${-HALF} ${-height} ${HALF * 2} ${height}`} aria-hidden="true">
@@ -63,12 +63,14 @@ function Shoot({ joints }: { joints: number }) {
 /** The week as seven shoots of bamboo: the more the learner answered that day, the taller it grew. A day off is a seed in the ground. */
 export default function WeekGrove({ week, total }: { week: WeekBar[]; total: number }) {
   const most = Math.max(1, ...week.map(day => day.count))
+  // Three answers in the whole week are a small shoot, not a tall one: the tallest grows with how much was answered.
+  const tallest = most >= 20 ? MAX_JOINTS : most >= 10 ? 4 : most >= 5 ? 3 : 2
   return (
     <>
-      <Pieces />
-      <ol className="kw" aria-label={`Sua semana: ${total} ${total === 1 ? 'resposta' : 'respostas'}`}>
+      <ShootPieces />
+      <ol className="kw" style={{ '--kw-plot': `${Math.round(tallest * STEP) + 48}px` } as CSSProperties} aria-label={`Sua semana: ${total} ${total === 1 ? 'resposta' : 'respostas'}`}>
         {week.map((day, index) => {
-          const joints = day.count > 0 ? Math.max(1, Math.ceil(day.count / most * MAX_JOINTS)) : 0
+          const joints = day.count > 0 ? Math.max(1, Math.ceil(day.count / most * tallest)) : 0
           return (
             <li key={day.date} data-today={day.isToday || undefined} data-empty={joints === 0 || undefined} style={{ '--kw-i': index } as CSSProperties}>
               <span className="kw-plot" title={`${day.count} ${day.count === 1 ? 'resposta' : 'respostas'} em ${formatHeatmapDisplayDate(day.date)}`}>

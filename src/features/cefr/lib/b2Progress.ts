@@ -59,12 +59,12 @@ export async function getB2LearningPath(
   const b2Completed = completedByLevel.B2
   const b2Percent = Math.min(100, Math.round((b2Completed / b2Total) * 100))
 
-  let nextMilestone = 'Complete packs B1 para se preparar ao B2.'
+  let nextMilestone = 'Termine lições do B1 para chegar ao B2.'
   if (completedByLevel.B1 >= Math.min(3, totalPublicByLevel.B1)) {
     nextMilestone =
       b2Completed > 0
-        ? `${b2Completed} pack${b2Completed === 1 ? '' : 's'} B2 concluído${b2Completed === 1 ? '' : 's'} — continue a trilha.`
-        : 'Próximo passo: comece um pack B2 no Explorar.'
+        ? `${b2Completed} ${b2Completed === 1 ? 'lição do B2 feita' : 'lições do B2 feitas'}. Continue a trilha.`
+        : 'Você já pode começar uma lição do B2 no Explorar.'
   }
 
   return {
