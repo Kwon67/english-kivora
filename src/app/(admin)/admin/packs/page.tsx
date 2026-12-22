@@ -698,7 +698,7 @@ export default function PacksPage() {
         <div><dt>Packs</dt><dd>{packs.length.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Frases</dt><dd>{totalCards.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Packs públicos</dt><dd>{publicPackCount.toLocaleString('pt-BR')}</dd></div>
-        <div><dt>Frases com áudio</dt><dd>{audioHealth}<small>%</small></dd></div>
+        <div><dt>Frases com áudio</dt><dd>{totalCards ? <>{audioHealth}<small>%</small></> : '—'}</dd></div>
       </dl>
 
       {actionError && <p role="alert" className="ka-alert"><CircleAlert size={18} aria-hidden="true" />{actionError}</p>}
