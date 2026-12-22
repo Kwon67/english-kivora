@@ -1,6 +1,7 @@
-/* O fim da lição como música (LessonSong). Chapado, sem degradê; quem se move é o svg, só com transform e opacidade. */
+/* O fim da lição como música (LessonSong). Chapado, sem degradê; quem se move é o svg, só com transform e opacidade.
+   O desenho pode passar dos lados (o chão continua na tela larga), mas nunca de baixo, onde fica a legenda. */
 .k-song { overflow: hidden; width: 100%; margin: 0; border-radius: 26px; background: var(--g-sky); }
-.k-song > svg { display: block; overflow: visible; width: 100%; height: auto; max-height: 350px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.k-song > svg { display: block; overflow: visible; clip-path: inset(-100vh -100vw 0 -100vw); width: 100%; height: auto; max-height: 350px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .k-song-ground { fill: #c6dc7a; }
 .k-song figcaption { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px 12px 20px; background: #c6dc7a; color: var(--g-ink); font: 500 .9375rem/1.35 var(--g-sans); text-wrap: pretty; }
 .k-song figcaption button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: var(--g-olive); color: var(--g-lime); cursor: pointer; touch-action: manipulation; }
