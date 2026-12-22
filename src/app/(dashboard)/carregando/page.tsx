@@ -13,6 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
         {KIVORA_CHARACTERS.map(({ id, name }) => (
           <Link key={id} href={`/carregando?animal=${id}`} scroll={false} style={{ padding: '4px 0', color: '#40552f', fontWeight: id === character ? 700 : 400, textDecoration: id === character ? 'underline' : 'none', textUnderlineOffset: 4 }}>{name}</Link>
         ))}
+        {['home', 'review', 'history', 'settings'].map((t) => <Link key={t} prefetch={false} href={`/${t}?slow=9000`}>lento {t}</Link>)}
       </nav>
       <div className="k-loading" key={character}><WaitingScene character={character} /></div>
     </>
