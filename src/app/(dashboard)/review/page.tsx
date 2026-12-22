@@ -201,10 +201,14 @@ export default async function ReviewPage({
     neverStudied: queue.introducedBefore === 0 && queue.introducedToday === 0,
   }
   if (params?.mode === 'guided') {
+    // Nobody is asked to type a phrase they have never seen: on the first day it is shown first.
+    const guidedCards = firstDayPlan.active
+      ? initialDueCards.map(card => card.isNew ? { ...card, reviewModes: ['flashcard' as const] } : card)
+      : initialDueCards
     return (
       <GuidedReviewClient
         userId={user.id}
-        initialDueCards={initialDueCards}
+        initialDueCards={guidedCards}
         initialStats={buildInitialStats(initialDueCards, queue.sessionLimit || 0)}
         packCardsByPackId={packCardsByPackId}
         sessionTitle={targetedSessionTitle}

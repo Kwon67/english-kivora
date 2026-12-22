@@ -10,6 +10,7 @@ import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib
 import { REVIEW_GRADE } from '../lib/reviewGrades'
 import type { DueCard } from './GuidedReviewClient'
 import ReviewRest, { type ReviewRestProps } from './ReviewRest'
+import { getCardReasonLabel, type CardReasonTag } from '@/features/learning/lib/cardIntelligence'
 import ProductMotion from '@/features/words/ProductMotion'
 import PracticeRoutes from '@/components/learning/PracticeRoutes'
 import AudioButton from '@/components/ui/AudioButton'
@@ -204,7 +205,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     <PracticeRoutes />
   </div>
   const firstSight = Boolean(rest?.firstDay && active.isNew)
-  const tag = active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'
+  const tag = active.isNew ? 'Nova descoberta' : getCardReasonLabel(active.selectionTag as CardReasonTag) || active.selectionTag || 'Hora de relembrar'
   return <div ref={reviewRoot} className="gm gm-review" data-testid="review-page" data-granola="review">
     <div className="gm-session">
       <div className="gm-session-top">
