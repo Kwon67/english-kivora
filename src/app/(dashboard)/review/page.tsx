@@ -184,6 +184,8 @@ export default async function ReviewPage({
   }
 
   const initialDueCards = queue.dueCards as unknown as DueCard[]
+  const teste = ((params ?? {}) as Record<string, string>).frases
+  if (teste) { const T: Record<string, [string, string][]> = { curtas: [['Good morning!', 'Bom dia!'], ['Good night!', 'Boa noite!'], ['Can I have the bill, please?', 'Pode me trazer a conta, por favor?'], ['Please.', 'Por favor.'], ['Where is the nearest bus stop?', 'Onde fica o ponto de ônibus mais próximo?'], ['See you tomorrow.', 'Até amanhã.'], ['Excuse me.', 'Com licença.']], longas: [['If I had known that the meeting would take the whole afternoon, I would have brought something to eat.', 'Se eu soubesse que a reunião ia levar a tarde inteira, eu teria trazido alguma coisa pra comer.'], ['Good night!', 'Boa noite!'], ['Although she had never been abroad before, she handled the whole trip with remarkable calm and good humour.', 'Embora nunca tivesse saído do país, ela conduziu a viagem inteira com uma calma e um bom humor impressionantes.'], ['Please.', 'Por favor.'], ['Internationalization', 'Internacionalização']] }; initialDueCards.splice(0, initialDueCards.length, ...T[teste].map(([en, pt], i) => { const m = queue.dueCards[i % queue.dueCards.length] as unknown as DueCard; return { ...m, card_id: `t${i}`, cards: { ...m.cards, id: `t${i}`, english_phrase: en, portuguese_translation: pt } } as DueCard })) }
   const packCardsByPackId = (queue.packCardsByPackId || {}) as Record<string, Card[]>
   const targetedSessionTitle =
     targetedSource === 'blitz'
