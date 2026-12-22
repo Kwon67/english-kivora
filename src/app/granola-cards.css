@@ -230,7 +230,7 @@
   .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
     & .gm-grades > button:nth-child(3) { padding-left: 16px; }
     & .gm-grades > button:nth-child(n + 3) { border-top: 1px solid transparent; }
-    & .gm-review-exercise > .gm-tabs:first-child { position: static; margin-bottom: 4px; }
+    & .gm-review-exercise > .gm-tabs:first-child { position: static; inset: auto; margin-bottom: 4px; }
     & .gm-review-exercise > .gm-tabs:first-child + * { margin-top: 18px; }
     & .gm-row { gap: 12px; min-height: 72px; }
     & .gm-row-arrow { padding: 7px; }

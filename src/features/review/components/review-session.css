@@ -121,4 +121,26 @@
   .premium-theme .gm .rv-screen .gm-session { gap: 8px; }
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card { min-height: 0; padding: 50px 18px 18px; }
   .premium-theme .gm .rv-pile { margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); }
+
+  /* The two formats stand in the card's own bar, beside the dots, as on a wide screen. */
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > .gm-tabs:first-child { position: absolute; top: 3px; right: 6px; margin: 0; padding: 2px; }
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > .gm-tabs:first-child > button { min-height: 34px; padding: 0 12px; }
+
+  /* Completing a phrase: the sentence, its words and the button on one screen. The sound comes with the answer, beside the label. */
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] {
+    & .gm-review-meta { position: absolute; z-index: 3; top: 54px; right: 18px; min-height: 0; margin: 0; }
+    & .gm-review-meta .gm-tag { display: none; }
+    & .gm-prompt-label { display: flex; align-items: center; min-height: 44px; margin: 0; padding-right: 100px; }
+    & .gm-review-hint { margin-top: 4px; font-size: 1.125rem; }
+    & .gm-cloze { max-width: none; margin-top: 10px; font-size: clamp(27px, 7.2vw, 32px); line-height: 1.26; }
+    & .gm-cloze[data-size='medium'] { font-size: clamp(24px, 6.4vw, 28px); }
+    & .gm-cloze[data-size='long'] { font-size: clamp(21px, 5.6vw, 24px); line-height: 1.32; }
+    & .gc-tray { margin-top: 16px; }
+    & .gc-tray-head { margin-bottom: 10px; }
+    & .gc-chips { display: flex; flex-wrap: wrap; }
+    & .gc-chips button { min-height: 46px; padding: 0 16px; }
+    & .gc-chips .gc-key { display: none; }
+    & .gc-tray .gm-review-instruction { margin-top: 10px; line-height: 1.4; }
+    & .gc-feedback { margin-top: 16px; padding: 14px 16px; }
+  }
 }
