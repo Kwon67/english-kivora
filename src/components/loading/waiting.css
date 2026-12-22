@@ -6,10 +6,10 @@
  * prefers-reduced-motion it is a still picture, with the sand half way.
  * ------------------------------------------------------------------------------------------------------------- */
 .k-loading {
-  position: fixed; z-index: 1; display: grid; place-items: center; pointer-events: none;
+  position: fixed; z-index: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; pointer-events: none;
   inset: calc(max(10px, env(safe-area-inset-top, 0px)) + 56px) 0 calc(max(10px, env(safe-area-inset-bottom, 0px)) + 64px);
 }
-@media (min-width: 768px) { .k-loading { bottom: 0; } }
+@media (min-width: 768px) { .k-loading { top: 72px; bottom: 0; } }
 .k-wait { display: block; width: auto; height: clamp(190px, 62%, 360px); overflow: visible; }
 
 .k-glass-air { fill: #edf3ef; }

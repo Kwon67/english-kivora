@@ -24,7 +24,7 @@ export default function WaitingScene({ character }: { character: KivoraCharacter
   const id = useId()
   const base = BASE[character]
   return (
-    <svg className="k-wait" viewBox="0 0 120 188" data-mate={character} focusable="false" aria-hidden="true">
+    <svg className="k-wait" viewBox="0 1.4 120 188" data-mate={character} focusable="false" aria-hidden="true">
       {base && <defs><clipPath id={id}><path d={standing(base)} /></clipPath></defs>}
       <g transform="translate(60 33)"><Hourglass /></g>
       <g transform="translate(100 66)">
