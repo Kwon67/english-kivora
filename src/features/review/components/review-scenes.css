@@ -41,3 +41,22 @@
 }
 @keyframes k-pile-step { from { transform: translate3d(0, 27px, 0) scaleX(.86); opacity: 0; } }
 @keyframes k-count { from { transform: translate3d(0, 9px, 0) scale(.8); opacity: 0; } }
+
+/* Progresso: the accuracy dial and the latest sessions. */
+.premium-theme .gm .k-dial { position: relative; width: min(100%, 300px); margin-inline: auto; }
+.premium-theme .gm .k-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.premium-theme .gm .k-dial-tick { stroke: color-mix(in oklab, var(--g-olive) 24%, transparent); stroke-width: 3.4; stroke-linecap: round; }
+.premium-theme .gm .k-dial-tick[data-on] { stroke: var(--g-olive); }
+.premium-theme .gm .k-dial-text { position: absolute; right: 0; bottom: 0; left: 0; text-align: center; color: var(--g-ink); font: 400 clamp(56px, 15vw, 72px)/.86 var(--g-serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.premium-theme .gm .k-dial-text small { margin-left: 2px; color: var(--g-olive); font-size: .42em; letter-spacing: 0; }
+.premium-theme .gm .k-accuracy-side { min-width: 0; }
+.premium-theme .gm .k-bars { display: flex; align-items: stretch; gap: 3px; height: 84px; margin-top: 18px; }
+.premium-theme .gm .k-bar { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; min-width: 0; max-width: 34px; height: 100%; padding: 0 2px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; cursor: pointer; }
+.premium-theme .gm .k-bar > i { display: block; width: 100%; border-radius: 6px; background: color-mix(in oklab, var(--g-olive) 32%, var(--g-lime-soft)); transform-origin: bottom; }
+.premium-theme .gm .k-bar[aria-pressed='true'] > i { background: var(--g-olive); }
+.premium-theme .gm .k-bars-info { min-height: 1.5em; margin-top: 12px; overflow: hidden; color: var(--g-ink-2); font-size: .9375rem; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.premium-theme .gm .k-bars-info strong { color: var(--g-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-bar > i { transition: background-color .2s ease; }
+  .premium-theme .gm .k-bars-info { animation: k-rise .35s var(--g-ease); }
+}
