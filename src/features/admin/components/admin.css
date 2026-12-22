@@ -186,7 +186,7 @@
 
   /* A member ------------------------------------------------------------------------------------------------- */
   & .ka-session { align-items: start; }
-  & .ka-session > .gm-row-index { margin-top: 3px; color: var(--g-olive); }
+  & .ka-session > .gm-row-index { align-self: start; margin-top: 2px; color: var(--g-olive); }
   & .ka-session > .gm-row-end { align-self: start; margin-top: 2px; }
   & .ka-session-errors { grid-column: 2 / -1; min-width: 0; }
   /* The phrases a member missed: the phrase, its sound at the far end, the translation and the hour. */
