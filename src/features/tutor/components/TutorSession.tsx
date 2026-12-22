@@ -379,6 +379,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   }
 
   return (
+    <>
     <section ref={roomRef} className="tutor-room gm-room" data-granola="tutor" aria-labelledby="tutor-room-title">
       <header className="tutor-room-header">
         <Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="tutor-back">
@@ -503,8 +504,9 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
             {storageFailed ? 'A conversa não pôde ser guardada nesta aba. Copie o texto antes de sair.' : 'Histórico salvo só nesta aba.'}
           </p>
         </div>
-        <SpeechDiagnostics />
       </div>
     </section>
+    <SpeechDiagnostics />
+    </>
   )
 }

@@ -67,6 +67,7 @@
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-note { color: var(--g-ink-2); font: 400 1.0625rem/1.6 var(--g-sans); text-wrap: pretty; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-actions { display: grid; justify-items: center; gap: 10px; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-actions .g-pill { width: 100%; min-height: 54px; font-size: 1rem; }
+.premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-recovery > div { display: flex; flex-wrap: wrap; justify-content: center; }
 .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-recovery .gm-link { min-height: 44px; margin: 0; padding-inline: 12px; }
 /* Answered: "Não posso falar agora" no longer means anything. */
 .premium-theme :is(.gm-exercises, .blitz-round) .speech:is([data-speech='right'], [data-speech='wrong']) + .gm-actions { display: none; }

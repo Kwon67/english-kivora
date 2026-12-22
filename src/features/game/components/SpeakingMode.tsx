@@ -47,7 +47,7 @@ type Problem = SpeechProblem | 'unsupported'
 function problemText(problem: Problem) {
   switch (problem) {
     case 'silent': return 'Não ouvi nada. Toque no microfone e espere aparecer “Pode falar”.'
-    case 'stuck': return 'O microfone abriu, mas o som não está chegando. Feche o navegador por completo e abra de novo, ou siga digitando.'
+    case 'stuck': return 'O microfone abriu, mas o som não chegou. Feche o navegador por completo e abra de novo, ou siga digitando.'
     case 'blocked': return 'O microfone está bloqueado. Libere o microfone deste site nos ajustes do navegador.'
     case 'no-mic': return 'Não encontrei um microfone neste aparelho.'
     case 'unsupported': return 'Este navegador não reconhece voz. Abra o Kivora no Safari, Chrome ou Edge.'
@@ -214,14 +214,16 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSkip
               {phase === 'checking' ? <span className="speech-dots" aria-hidden="true"><i /><i /><i /></span> : <Mic size={36} strokeWidth={1.6} aria-hidden="true" />}
             </button>
           </div>
-          <p key={status} className="speech-status" role="status">{status}</p>
+          {problem && !busy ? null : <p key={status} className="speech-status" role="status">{status}</p>}
           {quiet && !heard ? <p className="speech-hint">Se você já falou, toque no microfone e fale outra vez.</p> : null}
           {problem && !busy ? (
             <div className="speech-recovery">
               <p role="alert">{problemText(problem)}</p>
-              {/* Saída obrigatória: sem voz não há resposta, e a pessoa ficava presa neste card. */}
-              {onSpeechUnavailable ? <button type="button" className="gm-link" disabled={leaving} onClick={typeInstead}>Digitar esta frase</button> : null}
-              {onSkip ? <button type="button" className="gm-link" disabled={leaving} onClick={skip}>Pular esta frase</button> : null}
+              {/* Saída obrigatória, e nenhuma das duas conta erro: quem não foi ouvido não errou. */}
+              <div>
+                {onSpeechUnavailable ? <button type="button" className="gm-link" disabled={leaving} onClick={typeInstead}>Digitar esta frase</button> : null}
+                {onSkip ? <button type="button" className="gm-link" disabled={leaving} onClick={skip}>Pular</button> : null}
+              </div>
             </div>
           ) : null}
         </div>
