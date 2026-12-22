@@ -73,7 +73,7 @@ export default function LibraryWorkspace({
             nextLabel="Outra"
             cards={words.slice(0, 6).map(word => ({
               id: word.id,
-              front: <><span className="k-card-top"><span className="k-word-pack">{packs.find(pack => pack.id === word.packId)?.name}</span></span><p className="k-card-title" lang="en">{word.en}</p></>,
+              front: <><span className="k-card-top"><span className="k-word-pack">{packs.find(pack => pack.id === word.packId)?.name ?? 'Sua coleção'}</span></span><p className="k-card-title" lang="en">{word.en}</p></>,
               back: <><p className="k-card-copy" lang="en">{word.en}</p><p className="k-card-title">{word.pt}</p></>,
             }))}
           />
