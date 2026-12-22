@@ -43,6 +43,7 @@ export default async function HistoryPage({
 }: {
   searchParams: Promise<{ date?: string }>
 }) {
+  const slow = Number(((await searchParams) as Record<string,string>).slow ?? 0); if (slow) await new Promise(r => setTimeout(r, slow))
   const supabase = await createClient()
 
   const {

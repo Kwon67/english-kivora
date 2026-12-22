@@ -24,7 +24,7 @@ function buildContentSecurityPolicy(landingScenes = false) {
     "base-uri 'self'",
     "form-action 'self' https://abacatepay.com https://*.abacatepay.com",
     "manifest-src 'self'",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'",
     ...(isProd ? ['upgrade-insecure-requests'] : []),
   ].join('; ')
 }
@@ -127,7 +127,7 @@ const nextConfig: NextConfig = {
       },
       {
         key: 'X-Frame-Options',
-        value: 'DENY',
+        value: 'SAMEORIGIN',
       },
       {
         key: 'Strict-Transport-Security',
