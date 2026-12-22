@@ -259,6 +259,7 @@ export default async function HomePage({
     streakStatus,
     hasPendingReviews: reviewStats.totalDue > 0,
     reviewDue: reviewStats.totalDue,
+    reviewNew: reviewStats.newCards,
     nextAssignment: pendingAssignments[0],
     showBlitzCta: dailyPercent === 100 || dailyTotal === 0 || streakStatus === 'risk' || incompleteBlitzQuestCount > 0,
     blitzBestScore,
@@ -299,7 +300,7 @@ export default async function HomePage({
   // Today's walk: what was done, what the button opens and what is left. An older lesson only joins when it is the next one.
   const next = pendingAssignments[0]
   const walk = next && !todaysAssignments.includes(next) ? [next, ...todaysAssignments] : todaysAssignments
-  const dayPath = buildDayPath({ reviewed: reviewedToday, due: reviewStats.totalDue, lessons: walk, actionHref: action.href })
+  const dayPath = buildDayPath({ reviewed: reviewedToday, due: reviewStats.totalDue, fresh: reviewStats.newCards, lessons: walk, actionHref: action.href })
   const dayLine = describeDay({
     reviewed: reviewedToday, due: reviewStats.totalDue, lessonsDone: todaysDone,
     lessonsLeft: walk.length - todaysDone, streak, streakStatus,

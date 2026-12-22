@@ -24,12 +24,14 @@ export function lessonName(name: string | null | undefined) {
 type DayInput = {
   reviewed: number
   due: number
+  /** How many of the phrases due are new. */
+  fresh?: number
   lessons: HomeAssignment[]
   /** Where the main button leads. The stop that matches it is where the learner stands. */
   actionHref: string
 }
 
-export function buildDayPath({ reviewed, due, lessons: today, actionHref }: DayInput): DayPath {
+export function buildDayPath({ reviewed, due, fresh = 0, lessons: today, actionHref }: DayInput): DayPath {
   const finished = today.filter(item => isAssignmentCompleted(item.status))
   const open = today.filter(item => !isAssignmentCompleted(item.status))
   const isNow = (item: HomeAssignment) => actionHref === `/play/${item.id}`
@@ -39,7 +41,7 @@ export function buildDayPath({ reviewed, due, lessons: today, actionHref }: DayI
   finished.forEach(item => before.push({ key: item.id, name: lessonName(item.packs?.name), state: 'done', kind: 'study' }))
 
   const ahead: DayStop[] = []
-  if (due > 0) ahead.push({ key: 'due', name: `${phrases(due)} pra revisar`, state: 'next', kind: 'study' })
+  if (due > 0) ahead.push({ key: 'due', name: fresh >= due ? `${phrases(due)} ${due === 1 ? 'nova' : 'novas'}` : `${phrases(due)} pra revisar`, state: 'next', kind: 'study' })
   // The lesson the button opens comes first: the walk and the button always agree.
   ;[...open].sort((a, b) => Number(isNow(b)) - Number(isNow(a)))
     .forEach(item => ahead.push({ key: item.id, name: lessonName(item.packs?.name), state: 'next', kind: 'study' }))

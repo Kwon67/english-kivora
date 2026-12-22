@@ -87,6 +87,8 @@ export function resolvePrimaryHomeAction(options: {
   streakStatus: StreakStatus
   hasPendingReviews: boolean
   reviewDue: number
+  /** How many of those the learner has never seen. */
+  reviewNew?: number
   nextAssignment: HomeAssignment | undefined
   showBlitzCta: boolean
   blitzBestScore: number
@@ -106,14 +108,20 @@ export function resolvePrimaryHomeAction(options: {
     }
   }
   if (options.hasPendingReviews) {
+    // The queue also brings phrases the learner has never seen, and nobody remembers what they never met.
+    const fresh = Math.min(options.reviewNew ?? 0, options.reviewDue)
+    const back = options.reviewDue - fresh
+    const amount = back === 0 ? `${phrases(fresh)} ${fresh === 1 ? 'nova' : 'novas'}.` : `${phrases(options.reviewDue)}.`
     return {
       kicker: 'Agora',
       action: {
         href: '/review',
-        label: 'Revisar agora',
-        title: `Hora de lembrar ${phrases(options.reviewDue)}.`,
-        mark: `${phrases(options.reviewDue)}.`,
-        description: 'Elas voltam bem na hora em que você ia esquecer.',
+        label: back === 0 ? 'Começar' : 'Revisar agora',
+        title: `${back === 0 ? 'Conheça' : fresh > 0 ? 'Hora de estudar' : 'Hora de lembrar'} ${amount}`,
+        mark: amount,
+        description: back === 0 ? 'Do seu nível, uma de cada vez.'
+          : fresh > 0 ? `${back} que você já viu e ${fresh} ${fresh === 1 ? 'nova' : 'novas'}.`
+            : back === 1 ? 'Ela volta bem na hora em que você ia esquecer.' : 'Elas voltam bem na hora em que você ia esquecer.',
         icon: Brain,
       },
     }

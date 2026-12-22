@@ -371,12 +371,13 @@ export default async function HomePage({
     streakStatus,
     hasPendingReviews,
     reviewDue: reviewStats.totalDue,
+    reviewNew: reviewStats.newCards,
     nextAssignment,
     showBlitzCta,
     blitzBestScore,
     incompleteBlitzQuestCount,
   })
-  const dayPath = buildDayPath({ reviewed: completedReviewsToday, due: reviewStats.totalDue, lessons: assignments, actionHref: primaryAction.href })
+  const dayPath = buildDayPath({ reviewed: completedReviewsToday, due: reviewStats.totalDue, fresh: reviewStats.newCards, lessons: assignments, actionHref: primaryAction.href })
   const dayLine = describeDay({
     reviewed: completedReviewsToday, due: reviewStats.totalDue, lessonsDone: completedCount, lessonsLeft: pendingCount, streak, streakStatus,
   })
