@@ -43,12 +43,6 @@
 @keyframes k-count { from { transform: translate3d(0, 9px, 0) scale(.8); opacity: 0; } }
 
 /* Progresso: the accuracy dial and the latest sessions. */
-.premium-theme .gm .k-dial { position: relative; width: min(100%, 300px); margin-inline: auto; }
-.premium-theme .gm .k-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
-.premium-theme .gm .k-dial-tick { stroke: color-mix(in oklab, var(--g-olive) 24%, transparent); stroke-width: 3.4; stroke-linecap: round; }
-.premium-theme .gm .k-dial-tick[data-on] { stroke: var(--g-olive); }
-.premium-theme .gm .k-dial-text { position: absolute; right: 0; bottom: 0; left: 0; text-align: center; color: var(--g-ink); font: 400 clamp(56px, 15vw, 72px)/.86 var(--g-serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.premium-theme .gm .k-dial-text small { margin-left: 2px; color: var(--g-olive); font-size: .42em; letter-spacing: 0; }
 .premium-theme .gm .k-accuracy-side { min-width: 0; }
 .premium-theme .gm .k-bars { display: flex; align-items: stretch; gap: 3px; height: 84px; margin-top: 18px; }
 .premium-theme .gm .k-bar { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; min-width: 0; max-width: 34px; height: 100%; padding: 0 2px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; cursor: pointer; }
