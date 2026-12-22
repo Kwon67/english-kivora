@@ -2,6 +2,7 @@
 
 import MFAEnrollment from '@/features/auth/components/MFAEnrollment'
 import PushNotificationPreference from '@/features/profile/components/PushNotificationPreference'
+import SoundPreference from '@/features/profile/components/SoundPreference'
 import WeeklyReportPreference from '@/features/profile/components/WeeklyReportPreference'
 
 type MFAFactor = {
@@ -28,6 +29,13 @@ export default function ProfileAccountSettings({
         <div className="gm-settings-list">
           <WeeklyReportPreference initialEnabled={initialWeeklyReportEnabled} embedded />
           <PushNotificationPreference publicVapidKey={publicVapidKey} />
+        </div>
+      </section>
+
+      <section id="sounds" className="gm-settings-group" aria-labelledby="sounds-title">
+        <h2 id="sounds-title" className="gm-h2">Sons</h2>
+        <div className="gm-settings-list">
+          <SoundPreference />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BAMBOO_LEVELS, type BambooProgress } from '@/features/explore/lib/bambooProgress'
 import { CULM_X, GROUND_Y, LABEL_X, SEGMENT_H, segmentWidth, STAGE } from '@/features/explore/lib/bambooGeometry'
+import { leafPath, ribPath, sagFor } from '@/lib/bambooLeaf'
 import BambooPanda from './BambooPanda'
 import './bamboo.css'
 
@@ -23,14 +24,6 @@ export const FALLING_LEAVES = 22
 type Leaf = { x: number; y: number; rot: number; len: number; tone: 1 | 2 | 3 }
 type Sprig = { ox: number; branch?: [number, number]; leaves: Leaf[] }
 type Layer = 'base' | 'green'
-
-/** A lance-shaped leaf that droops towards its tip. `sag` is how far the tip hangs, to the side of `side`. */
-export function leafPath(len: number, sag = 0.12) {
-  const w = len * 0.13
-  const s = len * sag
-  return `M0 0C${len * 0.2} ${-w} ${len * 0.62} ${-w + s * 0.2} ${len} ${s}C${len * 0.66} ${w * 0.9 + s * 0.5} ${len * 0.24} ${w} 0 0Z`
-}
-const ribPath = (len: number, sag = 0.12) => `M${len * 0.06} 0Q${len * 0.5} ${len * sag * 0.16} ${len * 0.84} ${len * sag * 0.72}`
 
 /** Folhas no nó do topo de cada gomo, em coordenadas do nó. O lado esquerdo do meio fica livre para o panda. */
 const SPRIGS: Sprig[][] = [
@@ -70,8 +63,7 @@ const TUFT_PATH = 'M-52 4C-48 -8 -44 -15 -38 -20C-37 -14 -35 -9 -32 -5C-31 -14 -
 const branchPath = (ox: number, oy: number, [x, y]: [number, number]) => `M${ox} ${oy}Q${(ox + x) / 2} ${oy - 2} ${x} ${y}`
 
 function LeafShape({ leaf, layer }: { leaf: Leaf; layer: Layer }) {
-  // Gravity pulls every tip down on the page, whichever way the leaf points.
-  const sag = Math.cos((leaf.rot * Math.PI) / 180) >= 0 ? 0.13 : -0.13
+  const sag = sagFor(leaf.rot)
   return (
     <g transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.rot})`}>
       <path d={leafPath(leaf.len, sag)} className={layer === 'base' ? 'kb-leaf-base' : `kb-leaf kb-leaf--${leaf.tone}`} />

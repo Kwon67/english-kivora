@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw, TextCursorInput } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
-import { feedback } from '@/lib/feedback'
 import { markPhrase } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
@@ -94,10 +93,8 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
     const isCorrect = normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence)
 
     if (isCorrect) {
-      feedback.success()
       onCorrect(latencyMs, 'report')
     } else {
-      feedback.error()
       onWrong(latencyMs, 'report')
     }
   }, [built, isValidated, onCorrect, onWrong, startTime, targetSentence, targetTokens.length])

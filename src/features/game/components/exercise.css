@@ -142,7 +142,6 @@
   .premium-theme .kx-answer:nth-child(n + 4) { animation-delay: .15s; }
   .premium-theme .kx-answer:active:not(:disabled) { transform: scale(.985); }
   .premium-theme .kx-answer > svg, .premium-theme .kx-line .kx-word, .premium-theme .kx-pair-top > svg { animation: kx-pop .4s var(--g-spring); }
-  .premium-theme .kx-pair[data-match-state='error'] { animation: kx-no .42s ease-in-out; }
   .premium-theme .kx-note { animation: kx-rise .5s var(--g-ease) .1s backwards; }
   .premium-theme .kx-card-body > * { animation: kx-rise .45s var(--g-ease) backwards; }
   .premium-theme .kx-grades > * { animation: kx-rise .45s var(--g-ease) backwards; }
@@ -153,4 +152,3 @@
 }
 @keyframes kx-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
 @keyframes kx-pop { from { opacity: 0; transform: scale(.7); } }
-@keyframes kx-no { 20%, 60% { transform: translate3d(-5px, 0, 0); } 40%, 80% { transform: translate3d(5px, 0, 0); } }

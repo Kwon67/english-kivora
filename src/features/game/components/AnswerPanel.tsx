@@ -1,6 +1,9 @@
+'use client'
+
 import './speech.css'
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import Display from '@/components/ui/Display'
+import { feedback } from '@/lib/feedback'
 import type { PhraseMark, SpokenVerdict } from '@/features/game/lib/spokenForm'
 
 /**
@@ -18,14 +21,29 @@ export type AnswerLang = 'en' | 'pt-BR'
 /** Frases compridas usam letra menor, para a frase e os botões caberem juntos no celular. */
 export const isLongPhrase = (text: string) => text.length > 56
 
-export function AnswerFrame({ tone, view, verdict, children }: {
+export type AnswerCue = 'right' | 'almost' | 'wrong'
+
+/** Toca a resposta quando ela aparece: o som e o movimento nascem no painel da frase (lib/feedback). */
+export function AnswerFrame({ tone, view, verdict, cue, children }: {
   tone: 'speaking' | 'listening' | 'writing'
   view: AnswerView
   verdict?: SpokenVerdict
+  /** Quando o veredito sozinho não diz se foi quase ou errado. */
+  cue?: AnswerCue
   children: ReactNode
 }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const outcome = view === 'right' ? 'right' : view === 'wrong' ? cue ?? (verdict === 'other' ? 'wrong' : 'almost') : null
+  useEffect(() => {
+    if (!outcome) return
+    const panel = frame.current?.querySelector('.speech-listen')
+    if (outcome === 'right') feedback.success(panel)
+    else if (outcome === 'almost') feedback.almost(panel)
+    else feedback.error(panel, { next: frame.current?.querySelector('.speech-actions .g-pill') })
+  }, [outcome])
+
   return (
-    <div data-tone={tone} data-speech={view} data-verdict={verdict} className="exercise-prompt speech speech--practice mx-auto w-full max-w-[760px]">
+    <div ref={frame} data-tone={tone} data-speech={view} data-verdict={verdict} className="exercise-prompt speech speech--practice mx-auto w-full max-w-[760px]">
       {children}
     </div>
   )

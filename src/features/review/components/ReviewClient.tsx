@@ -23,8 +23,9 @@ import { nextLapseCount } from '../lib/leech'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { recordReturn, type ReviewReturn } from '../lib/returnBuckets'
 import ReturnTimeline from './ReturnTimeline'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
+import LessonSong from '@/components/song/LessonSong'
+import { recordAnswer, reviewSong, type Answered } from '@/lib/sound/song'
 export type { DueCard } from './GuidedReviewClient'
 const STORAGE = 'kivora-focused-review-v2'
 const grades = [{ value: REVIEW_GRADE.AGAIN, label: 'De novo' }, { value: REVIEW_GRADE.HARD, label: 'Difícil' }, { value: REVIEW_GRADE.GOOD, label: 'Lembrei' }, { value: REVIEW_GRADE.EASY, label: 'Fácil' }]
@@ -48,6 +49,8 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const [outcome, setOutcome] = useState<PracticeOutcome | null>(null)
   // When each answered phrase comes back, for the picture at the end of the session.
   const [returns, setReturns] = useState<ReviewReturn[]>([])
+  const [answered, setAnswered] = useState<Answered[]>([])
+  const song = useMemo(() => reviewSong(answered), [answered])
   const reviewRoot = useRef<HTMLDivElement>(null)
   const restored = useRef(false)
   const lock = useRef(false), revealButton = useRef<HTMLButtonElement>(null)
@@ -68,7 +71,12 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   const typedWrong = isWrite && challenge ? challenge.answers.map((answer, index) => ({ answer, typed: selected[index]?.trim() || '' })).filter(item => !sameWord(item.typed, item.answer)) : []
   function confirmCloze() {
     if (!challenge || !allGapsFilled || !ready || revealed) return
-    setOutcome(challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer) ? 'correct' : 'wrong')
+    const right = challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer)
+    setOutcome(right ? 'correct' : 'wrong')
+    const sheet = exercise.current?.querySelector('.gm-review-card')
+    if (right) feedback.success(sheet, { hold: 1.4 })
+    else if (fellForTrap) feedback.error(sheet, { hold: 1.4 })
+    else feedback.almost(sheet, { hold: 1.4 })
     holdPlace()
     setRevealed(true)
   }
@@ -145,6 +153,10 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   function rate(quality: number) {
     if (!active || !revealed || lock.current || !ready || !isGradeAllowedAfterPractice(quality, outcome)) return
     lock.current = true; setError('')
+    // Quem já respondeu já ouviu se acertou; aqui a nota só marca o toque.
+    if (outcome) feedback.click()
+    else feedback.recall(quality > REVIEW_GRADE.AGAIN, quality >= REVIEW_GRADE.GOOD, document.querySelector('.gm-session-count'))
+    setAnswered(current => recordAnswer(current, active.card_id, quality > REVIEW_GRADE.AGAIN && outcome !== 'wrong'))
     // The next card shows at once; the answer is saved in the background, in order.
     const answered = active
     const practice = isCloze && (outcome === 'correct' || outcome === 'wrong') ? { practiceMode: isWrite ? 'typing' as const : 'multiple_choice' as const, practiceOutcome: outcome } : {}
@@ -171,22 +183,13 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       lock.current = false
     })
   }
-  // The session ended with answers given: one short burst from the marked word, once.
-  const finished = !active && !pending.length && completed > 0
+  // No primeiro dia a tela seguinte é do guia, sem a música: o motivo do Kivora toca na palavra marcada do título dele.
+  const handedOver = !active && !pending.length && completed > 0 && Boolean(rest?.firstDay)
   useEffect(() => {
-    if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let disposed = false
-    // The title's words are still rising when the last card leaves; the burst waits for them.
-    const risen = new Promise(resolve => setTimeout(resolve, 850))
-    void Promise.all([import('canvas-confetti'), risen]).then(([{ default: confetti }]) => {
-      const word = document.querySelector('.gm .gm-display em')
-      if (disposed || !word) return
-      const box = word.getBoundingClientRect()
-      burstFollowThrough({ target: word })
-      void confetti({ particleCount: 46, spread: 74, startVelocity: 26, ticks: 90, scalar: .85, disableForReducedMotion: true, colors: CELEBRATION_COLORS, origin: { x: (box.left + box.width / 2) / window.innerWidth, y: (box.top + box.height / 2) / window.innerHeight } })
-    }).catch(() => undefined)
-    return () => { disposed = true }
-  }, [finished])
+    if (!handedOver) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm .gm-display em')), 450)
+    return () => window.clearTimeout(timer)
+  }, [handedOver])
   // Key events share the same synchronous lock as clicks.
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -217,6 +220,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     <PracticeRoutes />
   </div>
   if (!active) return <div className="gm" data-granola="review">
+    <LessonSong steps={song} />
     <header>
       <p className="gm-eyebrow">{completed ? 'Sessão concluída' : 'Revisão em dia'}</p>
       <Display>{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</Display>

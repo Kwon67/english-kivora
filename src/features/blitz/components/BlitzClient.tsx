@@ -327,7 +327,7 @@ export default function BlitzClient({
     setCombo(nextCombo)
     setMaxCombo((value) => Math.max(value, nextCombo))
     setCardsAnswered((value) => value + 1)
-    feedback.streak(Math.min(nextCombo, 3))
+    feedback.streak(nextCombo)
 
     setRoundFeedback({ kind: 'correct', label: 'Última resposta: correta' })
 
@@ -355,9 +355,9 @@ export default function BlitzClient({
 
   const handleMatchingPairCorrect = useCallback(() => {
     if (finishedRef.current) return
-    feedback.streak(1)
+    feedback.streak(combo + 1)
     setRoundFeedback({ kind: 'correct', label: 'Último par: correto' })
-  }, [])
+  }, [combo])
 
   const handleMatchingWrong = useCallback((attempt?: MatchingWrongAttempt) => {
     if (finishedRef.current) return
@@ -401,7 +401,8 @@ export default function BlitzClient({
       })
     }
 
-    feedback.error()
+    // Na escuta o resultado já tocou quando apareceu; isto é só o Continuar.
+    if (!(mode === 'move' && currentMode === 'listening')) feedback.error()
     setRoundFeedback({ kind: 'wrong', label: 'Última resposta: incorreta · −1 vida' })
     setLives(nextLives)
     setCombo(0)

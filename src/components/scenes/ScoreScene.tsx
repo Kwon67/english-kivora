@@ -1,8 +1,6 @@
 'use client'
 
 import { useRef } from 'react'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import Dial from './Dial'
 import { countIn, useScene } from './useScene'
 
@@ -13,7 +11,7 @@ type Props = {
   facts: { label: string; value: number | string }[]
   /** The score needed, in percent. */
   mark?: number
-  /** A result worth a short burst once the dial fills. */
+  /** A good result: the panel turns lime. The music of the round (LessonSong) does the celebrating. */
   celebrate?: boolean
 }
 
@@ -27,15 +25,6 @@ export default function ScoreScene({ value, title, note, facts, mark, celebrate 
       .from(select('.k-score-fact'), { y: 14, opacity: 0, duration: 0.6, stagger: 0.08, clearProps: 'transform,opacity' }, 0.35)
     if (mark !== undefined) timeline.from(select('.k-dial-mark'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 0.8)
     countIn(timeline, select('.k-dial-value')[0] as Element | undefined, value, 0.1)
-    if (celebrate) timeline.call(() => {
-      const number = root.current?.querySelector('.k-dial-text')
-      if (!number) return
-      burstFollowThrough({ target: number })
-      void import('canvas-confetti').then(({ default: confetti }) => {
-        const box = number.getBoundingClientRect()
-        void confetti({ particleCount: 54, spread: 80, startVelocity: 28, ticks: 100, scalar: 0.85, disableForReducedMotion: true, colors: CELEBRATION_COLORS, origin: { x: (box.left + box.width / 2) / window.innerWidth, y: box.top / window.innerHeight } })
-      }).catch(() => undefined)
-    }, undefined, 1.05)
   })
 
   return (

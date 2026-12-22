@@ -1,13 +1,10 @@
 'use client'
 
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect, useId } from 'react'
 import { ArrowRight, Headphones } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { evaluateSpeakingAnswer, isPerfectSpeakingPhrase } from '@/features/game/lib/speakingListening'
-import { feedback } from '@/lib/feedback'
 import { judgeSpoken, type SpokenResult } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
@@ -21,8 +18,7 @@ interface ListeningModeProps {
   variant?: 'practice' | 'blitz'
 }
 
-export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer, variant = 'practice' }: ListeningModeProps) {
-  const isBlitzVariant = variant === 'blitz'
+export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer }: ListeningModeProps) {
   const answerId = useId()
   const [audioUnavailable, setAudioUnavailable] = useState(false)
   const onAudioError = useCallback(() => setAudioUnavailable(true), [])
@@ -35,18 +31,6 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
 
   const englishPhrase = card.english_phrase || card.en || ''
   
-  const triggerConfetti = useCallback(async () => {
-    const { default: confetti } = await import('canvas-confetti')
-    confetti({
-      disableForReducedMotion: true,
-      particleCount: 80,
-      spread: 60,
-      origin: { y: 0.7 },
-      colors: CELEBRATION_COLORS,
-    })
-    burstFollowThrough({ origin: { y: 0.7 } })
-  }, [])
-
   const handleSubmit = useCallback((event?: React.FormEvent) => {
     event?.preventDefault()
     if (audioUnavailable || submitted || !input.trim()) return
@@ -59,15 +43,12 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
     setSubmitted(true)
 
     if (accepted) {
-      if (!isBlitzVariant) triggerConfetti()
-      feedback.success()
       onCorrect(undefined, 'report')
     } else {
-      feedback.error()
       onWrongAnswer?.(input)
       onWrong(undefined, 'report')
     }
-  }, [audioUnavailable, submitted, input, englishPhrase, isBlitzVariant, triggerConfetti, onCorrect, onWrong, onWrongAnswer])
+  }, [audioUnavailable, submitted, input, englishPhrase, onCorrect, onWrong, onWrongAnswer])
 
   const handleNext = useCallback(() => {
     if (!submitted) return

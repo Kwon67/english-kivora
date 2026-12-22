@@ -1,7 +1,5 @@
 'use client'
 
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { ArrowRight, Check, ListChecks, X } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
@@ -67,29 +65,6 @@ export default function MultipleChoice({
     [isValidated],
   )
 
-  const triggerConfetti = useCallback(async () => {
-    const { default: confetti } = await import('canvas-confetti')
-    const defaults = {
-      spread: 360,
-      ticks: 100,
-      gravity: 0.82,
-      decay: 0.94,
-      startVelocity: 30,
-      colors: CELEBRATION_COLORS,
-    }
-
-    confetti({
-      disableForReducedMotion: true,
-      ...defaults,
-      particleCount: 48,
-      scalar: 1.15,
-      shapes: ['circle', 'square'],
-      origin: { x: 0.5, y: 0.58 },
-    })
-    // The rings start at the chosen answer, which bounces once.
-    burstFollowThrough({ origin: { x: 0.5, y: 0.58 }, target: root.current?.querySelector('[aria-pressed="true"]') })
-  }, [])
-
   const handleCheck = useCallback(() => {
     if (!selected || validated.current) return
 
@@ -102,8 +77,16 @@ export default function MultipleChoice({
       (answer) => answer.trim().toLowerCase() === normalizedSelected,
     )
 
+    // O Blitz toca a própria sequência.
+    if (!isBlitzVariant) {
+      const buttons = root.current?.querySelectorAll('.kx-answer') ?? []
+      const chosen = buttons[options.indexOf(selected)]
+      const isAccepted = (option: string) => acceptedAnswers.some((answer) => answer.trim().toLowerCase() === option.trim().toLowerCase())
+      if (isCorrect) feedback.success(chosen)
+      else feedback.error(chosen, { answer: buttons[options.findIndex(isAccepted)] })
+    }
+
     if (isCorrect) {
-      if (!isAssignment && !isBlitzVariant) triggerConfetti()
       onCorrect(latencyMs)
     } else {
       onWrong(latencyMs)
@@ -112,9 +95,8 @@ export default function MultipleChoice({
     selected,
     onCorrect,
     onWrong,
-    triggerConfetti,
-    isAssignment,
     isBlitzVariant,
+    options,
     card,
     startTime,
   ])

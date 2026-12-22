@@ -1,5 +1,6 @@
 'use client'
 
+import { feedback } from '@/lib/feedback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -190,7 +191,7 @@ export default function OnboardingPlacementStep({
     return () => media.revert()
   }, { dependencies: [displayItem?.cardId], revertOnUpdate: true })
 
-  // The result: the level letters land, the scale fills up to them, and a finished test gets its confetti.
+  // The result: the level letters land, the scale fills up to them, and a finished test closes with Kivora's three notes.
   useGSAP(() => {
     const area = resultArea.current
     if (!area || phase !== 'result' || !outcome) return
@@ -201,27 +202,9 @@ export default function OnboardingPlacementStep({
         .from(area.querySelectorAll('.gm-ob-scale-bar'), { scaleX: 0, transformOrigin: 'left center', duration: 0.55, stagger: 0.12, ease: ease.out }, 0.35)
         .from(area.querySelectorAll('.gm-ob-scale-level, .gm-ob-scale-name'), { opacity: 0, y: 6, duration: 0.4, stagger: 0.04 }, 0.45)
     })
-    if (!outcome.partial && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (!outcome.partial) {
       const timer = window.setTimeout(() => {
-        void Promise.all([import('canvas-confetti'), import('@/lib/celebrate')]).then(([{ default: confetti }, { burstFollowThrough }]) => {
-          const fire = confetti.create(undefined, { resize: true, useWorker: false })
-          const target = area.querySelector('.gm-ob-result-level')
-          const rect = target?.getBoundingClientRect()
-          const origin = rect
-            ? { x: (rect.left + rect.width / 2) / window.innerWidth, y: (rect.top + rect.height / 2) / window.innerHeight }
-            : { y: 0.4 }
-          void fire({
-            disableForReducedMotion: true,
-            particleCount: 34,
-            spread: 64,
-            startVelocity: 26,
-            ticks: 160,
-            scalar: 0.85,
-            origin,
-            colors: ['#d6ee7c', '#40552f', '#1d2019', '#eef6cf'],
-          })
-          burstFollowThrough({ origin, target })
-        }).catch(() => undefined)
+        feedback.finale(area.querySelector('.gm-ob-result-level'))
       }, 620)
       return () => { window.clearTimeout(timer); media.revert() }
     }

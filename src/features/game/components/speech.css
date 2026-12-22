@@ -93,7 +93,6 @@
   .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-listen::before { transition: transform .2s ease-out; }
   .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice:is([data-speech='right'], [data-speech='wrong']) .speech-listen::before { transition: transform .85s cubic-bezier(.16, 1, .3, 1); }
   .speech[data-speech='right'] .speech-word { animation: speech-hop .6s cubic-bezier(.34, 1.56, .64, 1) calc(.1s + min(var(--w), 9) * 45ms) backwards; }
-  .speech[data-speech='wrong'] .speech-phrase-en { animation: speech-nudge .5s cubic-bezier(.36, .07, .19, .97) .08s; }
   .premium-theme :is(.gm-exercises, .blitz-round) .speech-heard { animation: k-rise .6s var(--g-ease) .3s backwards; }
   .premium-theme :is(.gm-exercises, .blitz-round) .speech-result > * { animation: k-rise .6s var(--g-ease) .18s backwards; }
   .premium-theme :is(.gm-exercises, .blitz-round) .speech-result > :nth-child(2) { animation-delay: .26s; }
@@ -109,7 +108,6 @@
   .speech-dots i:nth-child(3) { animation-delay: .3s; }
 }
 @keyframes speech-hop { 0% { transform: none; } 45% { transform: translate3d(0, -7px, 0); } 100% { transform: none; } }
-@keyframes speech-nudge { 0%, 100% { transform: none; } 25% { transform: translate3d(-5px, 0, 0); } 60% { transform: translate3d(4px, 0, 0); } }
 @keyframes speech-breathe { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
 @keyframes speech-wave { from { opacity: .7; transform: scale(.94); } to { opacity: 0; transform: scale(1.5); } }
 @keyframes speech-dot { from { opacity: .25; } to { opacity: 1; transform: translate3d(0, -3px, 0); } }

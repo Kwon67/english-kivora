@@ -1,3 +1,5 @@
+import { hushSounds } from '@/lib/sound/player'
+
 export function getMicrophoneErrorMessage(error: unknown) {
   if (!(error instanceof DOMException)) {
     return 'Não consegui iniciar o microfone. Tente novamente.'
@@ -84,6 +86,7 @@ export function releasePrewarmedMicrophone() {
 }
 
 export async function requestMicrophoneAccess() {
+  hushSounds()
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new DOMException('Microfone não suportado neste navegador.', 'NotSupportedError')
   }
