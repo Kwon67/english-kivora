@@ -21,7 +21,7 @@ const SIDE: SprigPlan[] = [
 const BRANCHES = SIDE.map((plan, joint) => sprig(top(joint + 1), plan))
 const CROWN = ([[-150, 40, 74, 3], [-30, 40, 74, 2], [-118, 26, 82, 2], [-66, 28, 88, 1]] as const)
   .map(([degrees, droop, len, tone]) => ({ x: 0, y: 0, len, tone, shape: leafShape(len, degrees, droop) }))
-const LEAF = leafShape(27, -28, 26)
+const LEAF = leafShape(28, -38, 30, 8)
 
 /** Every shoot reuses these pieces, so the page carries one bamboo and not thirty-five. */
 function Pieces() {
@@ -47,7 +47,7 @@ function Pieces() {
 }
 
 function Shoot({ joints }: { joints: number }) {
-  const height = joints * STEP
+  const height = Math.round(joints * STEP * 10) / 10
   return (
     <svg className="kw-stalk" width={HALF * 2} height={height} viewBox={`${-HALF} ${-height} ${HALF * 2} ${height}`} aria-hidden="true">
       <g transform={`scale(${SCALE})`}>
@@ -89,8 +89,8 @@ export function TenLeaves({ filled }: { filled: number }) {
   return (
     <span className="kw-ten" aria-hidden="true">
       {Array.from({ length: 10 }, (_, index) => (
-        <svg key={index} viewBox="0 0 28 20" className={index < filled ? 'kw-ten-leaf kw-ten-leaf--on' : 'kw-ten-leaf'}>
-          <g transform="translate(1 15)"><path d={LEAF.full} /><path d={LEAF.shade} className="kw-ten-fold" /></g>
+        <svg key={index} viewBox="0 0 28 22" className={index < filled ? 'kw-ten-leaf kw-ten-leaf--on' : 'kw-ten-leaf'}>
+          <g transform="translate(1.5 19)"><path d={LEAF.full} /><path d={LEAF.shade} className="kw-ten-fold" /></g>
         </svg>
       ))}
     </span>
