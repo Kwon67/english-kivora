@@ -281,9 +281,9 @@
     & .workspace-section-tabs button { flex: 1 0 auto; padding-inline: 9px; }
     /* Five areas (reports): the row still fits a 360 px phone. */
     & .workspace-section-tabs:has(> button:nth-of-type(5)) { gap: 0; }
-    & .workspace-section-tabs:has(> button:nth-of-type(5)) button { padding-inline: 7px; font-size: .84375rem; }
+    & .workspace-section-tabs:has(> button:nth-of-type(5)) button { padding-inline: clamp(5px, 10vw - 32px, 7px); font-size: .84375rem; }
     & .ka-pack-head .gm-actions { flex-wrap: nowrap; gap: 6px; }
-    & .ka-pack-head .gm-actions > .gm-link { gap: 6px; padding-inline: 13px; white-space: nowrap; }
+    & .ka-pack-head .gm-actions > .gm-link { gap: 6px; padding-inline: clamp(8px, 10vw - 28px, 13px); white-space: nowrap; }
     & .ka-phrase { grid-template-columns: 34px minmax(0, 1fr); }
     & .ka-phrase-actions { grid-column: 2; margin: 2px 0 -6px -13px; }
     & .ka-toolbar > .ka-quick > button { flex: 1 0 auto; }
