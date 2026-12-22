@@ -186,6 +186,7 @@ export default function ReviewModePractice({
           key={`review-speaking-${card.id}`}
           card={card}
           onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
+          onSkip={() => advance('unscored')}
           onCorrect={(_, advanceMode) => {
             record('correct')
             if (shouldAdvance(advanceMode)) advance()

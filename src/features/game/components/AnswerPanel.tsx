@@ -4,6 +4,7 @@ import './speech.css'
 import { useEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import Display from '@/components/ui/Display'
 import { feedback } from '@/lib/feedback'
+import { whenMicRests } from '@/lib/sound/player'
 import type { PhraseMark, SpokenVerdict } from '@/features/game/lib/spokenForm'
 
 /**
@@ -21,6 +22,8 @@ export type AnswerLang = 'en' | 'pt-BR'
 /** Frases compridas usam letra menor, para a frase e os botões caberem juntos no celular. */
 export const isLongPhrase = (text: string) => text.length > 56
 
+const MIC_CLOSE_WAIT_MS = 1_400
+
 export type AnswerCue = 'right' | 'almost' | 'wrong'
 
 /** Toca a resposta quando ela aparece: o som e o movimento nascem no painel da frase (lib/feedback). */
@@ -36,10 +39,13 @@ export function AnswerFrame({ tone, view, verdict, cue, children }: {
   const outcome = view === 'right' ? 'right' : view === 'wrong' ? cue ?? (verdict === 'other' ? 'wrong' : 'almost') : null
   useEffect(() => {
     if (!outcome) return
-    const panel = frame.current?.querySelector('.speech-listen')
-    if (outcome === 'right') feedback.success(panel)
-    else if (outcome === 'almost') feedback.almost(panel)
-    else feedback.error(panel, { next: frame.current?.querySelector('.speech-actions .g-pill') })
+    // Na fala o veredito aparece antes de o microfone fechar. O som e o movimento esperam juntos; se ele demorar, vai só o movimento.
+    return whenMicRests(() => {
+      const panel = frame.current?.querySelector('.speech-listen')
+      if (outcome === 'right') feedback.success(panel)
+      else if (outcome === 'almost') feedback.almost(panel)
+      else feedback.error(panel, { next: frame.current?.querySelector('.speech-actions .g-pill') })
+    }, MIC_CLOSE_WAIT_MS)
   }, [outcome])
 
   return (

@@ -9,7 +9,8 @@ import { soundOn } from './soundPreference'
  * - A frase em inglês manda: quando ela começa, estes sons baixam na hora; se ela já estava tocando, eles nascem baixos.
  * - O iPhone no silencioso cala o Web Audio, e é assim que tem que ser: ninguém pediu para furar o silencioso. Por isso a
  *   sessão de áudio da página não é trocada, e toda animação funciona inteira sem som.
- * - O microfone manda mais ainda: enquanto ele está aberto nada toca (ver hushSounds).
+ * - O microfone manda mais ainda: do toque nele até ele fechar, nada toca e o áudio fica parado (ver hushSounds). No iPhone
+ *   um som com o microfone aberto pode deixar o reconhecimento de voz surdo.
  * - Trocar de app deixa o contexto do Safari parado ou "tocando" mudo (WebKit 276016). Na volta ele é refeito.
  */
 
@@ -17,12 +18,17 @@ import { soundOn } from './soundPreference'
 export const MASTER = 0.2
 export const WET = 0.32
 const DUCKED = 0.22
+const WAKING = 0.16
 
 type Rig = { context: AudioContext; bus: GainNode; notes: Map<string, AudioBuffer> }
 let rig: Rig | null = null
 let stale = false
-/** O microfone está aberto, ou acabou de fechar: o áudio só volta quando houver o que tocar. */
-let hushed = false
+/** O microfone está aberto ou abrindo. */
+let micOpen = false
+let micLimit: number | undefined
+/** Quem espera o microfone fechar, e quem ainda está soando. */
+const waiting = new Set<() => void>()
+const sounding = new Set<() => void>()
 let resting: number | undefined
 let voice: HTMLMediaElement | null = null
 let wanted: Hit[] = []
@@ -98,8 +104,10 @@ function onVoice(event: Event) {
 }
 
 /** O toque acorda o áudio antes de o clique chegar, para a resposta sair na hora. */
-function unlock() {
-  if (!soundOn() || hushed) return
+function unlock(event: Event) {
+  if (!soundOn() || micOpen) return
+  // Um toque no microfone não acorda o áudio: ele abriria junto com a escuta.
+  if (event.target instanceof Element && event.target.closest('.speech-mic, [data-mic]')) return
   const current = ready()
   if (!current || current.context.state === 'running') return
   void current.context.resume().catch(() => undefined)
@@ -122,7 +130,12 @@ if (typeof window !== 'undefined') listen()
  */
 export function playHits(hits: Hit[], delay = 0): () => void {
   if (typeof window === 'undefined' || !soundOn() || document.hidden) return () => undefined
-  hushed = false
+  // A escuta pode levar um instante para fechar depois da resposta. Passou disso, este som fica sem tocar.
+  if (micOpen) {
+    let silence: () => void = () => undefined
+    const forget = whenMicRests(() => { silence = playHits(hits, delay) }, LATE_SOUND_MS, () => undefined)
+    return () => { forget(); silence() }
+  }
   const current = ready()
   if (!current) return () => undefined
   const { context, bus } = current
@@ -132,8 +145,9 @@ export function playHits(hits: Hit[], delay = 0): () => void {
 
   const schedule = () => {
     if (cancelled) return
-    // Se o áudio demorou para acordar, as notas que já passaram ficam para trás: atrasar tudo soaria fora da tela.
-    const late = (performance.now() - asked) / 1000
+    // Acordar o áudio (depois do microfone, por exemplo) leva um instante, e esse instante não se nota. Passou dele, as
+    // notas que já ficaram para trás não tocam: atrasar tudo soaria fora da tela.
+    const late = Math.max(0, (performance.now() - asked) / 1000 - WAKING)
     const start = context.currentTime + 0.004 - late
     for (const hit of hits) {
       const at = start + delay + hit.at
@@ -150,13 +164,17 @@ export function playHits(hits: Hit[], delay = 0): () => void {
     }
     rest(delay + lengthOf(hits))
   }
+  const silence = () => {
+    cancelled = true
+    sounding.delete(silence)
+    for (const source of sources) try { source.stop() } catch { /* Já tinha terminado. */ }
+  }
+  sounding.add(silence)
+  window.setTimeout(() => sounding.delete(silence), (delay + lengthOf(hits) + 1) * 1000)
   if (context.state === 'running') schedule()
   else void context.resume().then(schedule).catch(() => undefined)
 
-  return () => {
-    cancelled = true
-    for (const source of sources) try { source.stop() } catch { /* Já tinha terminado. */ }
-  }
+  return silence
 }
 
 /** Parado há um tempo, o áudio se desliga: não gasta bateria nem disputa o aparelho com o microfone ou com outra música. */
@@ -177,8 +195,77 @@ export function warmHits(hits: Hit[]) {
   if (rig) warm(rig, hits)
 }
 
-/** O microfone vai abrir: tudo se cala e o áudio devolve o aparelho para ele. */
-export function hushSounds() {
-  hushed = true
-  if (rig?.context.state === 'running') void rig.context.suspend().catch(() => undefined)
+/** Do toque até a escuta abrir. Se ela nem abrir, o som volta sozinho depois disto. */
+const MIC_OPENING_MS = 8_000
+/** Uma escuta que nunca avisa que fechou não pode calar o app para sempre. */
+const MIC_OPEN_LIMIT_MS = 75_000
+const MIC_CLOSING_MS = 3_000
+const LATE_SOUND_MS = 700
+
+/**
+ * O microfone vai abrir: tudo se cala agora e nada volta a tocar até `freeSounds`.
+ *
+ * O `suspend` vai mesmo com o áudio ainda acordando: o navegador faz os pedidos em ordem, e sem ele o áudio que o próprio
+ * toque acordou abriria junto com a escuta. O contexto não é fechado porque um novo só tocaria depois de outro toque.
+ */
+export function hushSounds(limit = MIC_OPENING_MS) {
+  if (typeof window === 'undefined') return
+  micOpen = true
+  window.clearTimeout(micLimit)
+  micLimit = window.setTimeout(freeSounds, limit)
+  window.clearTimeout(resting)
+  for (const silence of [...sounding]) silence()
+  if (rig && rig.context.state !== 'closed') void rig.context.suspend().catch(() => undefined)
+}
+
+/** O microfone fechou. O áudio continua parado até haver o que tocar. */
+export function freeSounds() {
+  if (!micOpen) return
+  micOpen = false
+  window.clearTimeout(micLimit)
+  const calls = [...waiting]
+  waiting.clear()
+  for (const call of calls) call()
+}
+
+/** Chama `run` assim que o microfone fechar, ou agora se ele não está aberto. Passado `limit`, chama `late`. */
+export function whenMicRests(run: () => void, limit: number, late = run): () => void {
+  if (!micOpen) { run(); return () => undefined }
+  const forget = () => { window.clearTimeout(timer); waiting.delete(call) }
+  const call = () => { forget(); run() }
+  const timer = window.setTimeout(() => { forget(); late() }, limit)
+  waiting.add(call)
+  return forget
+}
+
+type Ear = { start(): void; stop(): void; abort?(): void }
+
+/**
+ * O reconhecedor de voz do navegador com a trava de som junto: cala antes de cada `start` e solta no `end` que o próprio
+ * navegador manda. Fica no reconhecedor, e não nas telas, para nenhuma escuta nova nascer sem ela.
+ */
+export function withSoundLock<T extends Ear>(Recognition: new () => T): new () => T {
+  return function QuietRecognition() {
+    const ear = new Recognition()
+    const { start, stop, abort } = ear
+    ear.start = () => {
+      hushSounds(MIC_OPEN_LIMIT_MS)
+      try { start.call(ear) } catch (error) {
+        // "Já começou" é a única falha em que há microfone aberto.
+        if (!(error instanceof Error && /InvalidState|already started/i.test(`${error.name} ${error.message}`))) freeSounds()
+        throw error
+      }
+    }
+    // Quem manda parar espera o `end`. Uma escuta surda às vezes nunca o manda.
+    ear.stop = () => { if (micOpen) hushSounds(MIC_CLOSING_MS); stop.call(ear) }
+    if (abort) ear.abort = () => { if (micOpen) hushSounds(MIC_CLOSING_MS); abort.call(ear) }
+    ;(ear as unknown as Partial<EventTarget>).addEventListener?.('end', freeSounds)
+    return ear
+  } as unknown as new () => T
+}
+
+/** O mesmo para quem abre o microfone direto: solta quando `work` termina. */
+export async function withSoundsHushed<T>(work: () => Promise<T>): Promise<T> {
+  hushSounds(MIC_OPEN_LIMIT_MS)
+  try { return await work() } finally { freeSounds() }
 }

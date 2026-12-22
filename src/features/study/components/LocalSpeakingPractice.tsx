@@ -1,10 +1,17 @@
 'use client'
 
 import { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
-import { hushSounds } from '@/lib/sound/player'
+import { freeSounds, hushSounds } from '@/lib/sound/player'
 import { useEffect, useRef, useState } from 'react'
 
 /** Local playback for self-review only. No upload, speech recognition or automatic oral score. */
+/** Solta o microfone, e com ele os sons do app. */
+function closeMicrophone(open: { current: MediaStream | null }, microphone = open.current) {
+  if (!microphone) return
+  microphone.getTracks().forEach(track => track.stop())
+  if (microphone === open.current) { open.current = null; freeSounds() }
+}
+
 export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, disabled = false }: { disabled?: boolean; prompt: string; practiced: boolean; onPracticed: (value: boolean) => void }) {
   const [supported, setSupported] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -30,14 +37,14 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
       mounted.current = false
       if (timer.current) clearTimeout(timer.current)
       if (recorder.current?.state === 'recording') recorder.current.stop()
-      stream.current?.getTracks().forEach(track => track.stop())
+      closeMicrophone(stream)
       if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
     }
   }, [])
   function stop() {
     if (timer.current) clearTimeout(timer.current)
     if (recorder.current?.state === 'recording') recorder.current.stop()
-    stream.current?.getTracks().forEach(track => track.stop())
+    closeMicrophone(stream)
     setRecording(false)
   }
   async function start() {
@@ -45,16 +52,16 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
     lock.current = true; setRequesting(true); setError('')
     const request = ++permissionRequest.current
     try {
-      hushSounds()
+      hushSounds(75_000)
       const microphone = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (!mounted.current || !panel.current?.open || request !== permissionRequest.current) { microphone.getTracks().forEach(track => track.stop()); return }
+      if (!mounted.current || !panel.current?.open || request !== permissionRequest.current) { microphone.getTracks().forEach(track => track.stop()); freeSounds(); return }
       stream.current = microphone
       const media = new MediaRecorder(microphone)
       recorder.current = media
       const chunks: BlobPart[] = []
       media.ondataavailable = event => { if (event.data.size) chunks.push(event.data) }
       media.onstop = () => {
-        microphone.getTracks().forEach(track => track.stop())
+        closeMicrophone(stream, microphone)
         if (recorder.current !== media) return
         if (timer.current) clearTimeout(timer.current)
         if (!mounted.current) return
@@ -68,7 +75,7 @@ export default function LocalSpeakingPractice({ prompt, practiced, onPracticed, 
       media.start(); setRecording(true)
       timer.current = setTimeout(stop, 60000)
     } catch {
-      stream.current?.getTracks().forEach(track => track.stop())
+      closeMicrophone(stream); freeSounds()
       if (mounted.current && request === permissionRequest.current) setError('Microfone indisponível ou acesso não permitido. Continue em voz alta, sem gravar.')
     } finally { lock.current = false; if (mounted.current) setRequesting(false) }
   }

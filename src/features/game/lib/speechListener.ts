@@ -38,10 +38,12 @@ export type Recognizer = {
   start(): void
   stop(): void
   abort?(): void
+  /** Só no iPhone: a resposta já veio, deixa fechar sozinho em vez de cortar. */
+  release?(): void
 }
 
 export type SpeechPhase = 'idle' | 'opening' | 'listening' | 'checking'
-export type SpeechProblem = 'silent' | 'blocked' | 'no-mic' | 'network' | 'failed'
+export type SpeechProblem = 'silent' | 'stuck' | 'blocked' | 'no-mic' | 'network' | 'failed'
 
 /** O aparelho não vai ouvir nesta sessão: não adianta tentar de novo. */
 export const isBlockingProblem = (problem: SpeechProblem) => problem === 'blocked' || problem === 'no-mic'
@@ -49,12 +51,16 @@ export const isBlockingProblem = (problem: SpeechProblem) => problem === 'blocke
 type Options = {
   recognizer: Recognizer
   expectedPhrase: string
+  /** iPhone: a escuta encerra sozinha e cortar uma deixa as próximas surdas (ver `iosRecognizer`). */
+  closesItself?: boolean
   /** Blitz: partida cronometrada, esperas menores. */
   fast?: boolean
   onPhase: (phase: SpeechPhase) => void
   onHeard: (text: string) => void
   onDone: (text: string) => void
   onProblem: (problem: SpeechProblem) => void
+  /** O microfone está aberto há um tempo e nada chegou. A escuta continua; a tela oferece uma saída. */
+  onQuiet?: () => void
   /** Pede o microfone quando `start()` falha de vez. */
   askForMicrophone?: () => Promise<void>
 }
@@ -65,6 +71,12 @@ const NO_AUDIO_EVENT_MS = 700
 const MIC_WARM_MS = 160
 const SILENCE_LIMIT_MS = 9_000
 const LISTEN_LIMIT_MS = 18_000
+const QUIET_HINT_MS = 6_000
+const SELF_CLOSING_LIMIT_MS = 40_000
+const SELF_CLOSING_OPEN_LIMIT_MS = 14_000
+const SELF_CLOSING_FINAL_WAIT_MS = 2_500
+/** Quem toca de novo com a tela ainda abrindo só está impaciente; depois disto, algo travou. */
+const OPENING_IS_SLOW_MS = 4_000
 const RELAUNCH_MS = 40
 const RELAUNCH_WITHOUT_END_MS = 260
 const MAX_RELAUNCHES = 14
@@ -85,7 +97,7 @@ function firstChoice(result: RecognizerResult): HeardPart {
   return { text: '', isFinal: result.isFinal }
 }
 
-export function createSpeechListener({ recognizer, expectedPhrase, fast = false, onPhase, onHeard, onDone, onProblem, askForMicrophone }: Options) {
+export function createSpeechListener({ recognizer, expectedPhrase, fast = false, closesItself = false, onPhase, onHeard, onDone, onProblem, onQuiet, askForMicrophone }: Options) {
   const keeper = createTranscriptKeeper()
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   let phase: SpeechPhase = 'idle'
@@ -95,7 +107,8 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
   let accepting = false
   let sessions = 0
   let relaunches = 0
-  let cancelled = false
+  let openedAt = 0
+  let restarts = 0
   let askedForMicrophone = false
 
   const clear = (name: string) => { clearTimeout(timers.get(name)); timers.delete(name) }
@@ -105,31 +118,34 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
   }
   const clearAll = () => { timers.forEach((timer) => clearTimeout(timer)); timers.clear() }
   const setPhase = (next: SpeechPhase) => { if (next !== phase) { phase = next; onPhase(next) } }
-  const stopRecognizer = () => { try { recognizer.stop() } catch { /* Já estava parado. */ } }
+  const cut = () => { try { recognizer.stop() } catch { /* Já estava parado. */ } }
+  /** Encerra uma escuta que já deu o que tinha de dar. */
+  const stopRecognizer = () => { if (closesItself) recognizer.release?.(); else cut() }
 
   function close() {
     clearAll()
     accepting = false
     setPhase('idle')
-    if (running) stopRecognizer()
+    if (running || closesItself) stopRecognizer()
   }
   function fail(problem: SpeechProblem) {
+    if (closesItself && running) cut()
     close()
     onProblem(problem)
   }
   function finish() {
     if (phase === 'idle') return
     const text = heard
-    const quiet = cancelled
+    if (!hasRecognizedSpeech(text)) { fail('silent'); return }
     close()
-    if (hasRecognizedSpeech(text)) onDone(text)
-    else if (!quiet) onProblem('silent')
+    onDone(text)
   }
   /** Para de ouvir e espera o texto final, que costuma corrigir o rascunho. */
   function check() {
     clearAll()
     setPhase('checking')
     if (!running) { finish(); return }
+    if (closesItself) { later('final', fast ? FINAL_TEXT_WAIT_MS : SELF_CLOSING_FINAL_WAIT_MS, finish); return }
     later('final', fast ? FINAL_TEXT_WAIT_FAST_MS : FINAL_TEXT_WAIT_MS, finish)
     stopRecognizer()
   }
@@ -138,10 +154,12 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     if (phase !== 'opening') return
     clear('open')
     setPhase('listening')
-    if (!timers.has('silence')) later('silence', SILENCE_LIMIT_MS, check)
+    if (!closesItself && !timers.has('silence')) later('silence', SILENCE_LIMIT_MS, check)
+    if (!timers.has('quiet')) later('quiet', QUIET_HINT_MS, () => onQuiet?.())
   }
   function waitForPause() {
     clear('silence')
+    clear('quiet')
     const nearlyDone = shouldUseQuickSilenceSettle(expectedPhrase, heard)
     const pause = nearlyDone ? getPhraseQuickSettleDelayMs(expectedPhrase) : getPhraseSettleDelayMs(expectedPhrase, { fast })
     later('pause', nearlyDone || fast ? pause : Math.max(MIN_PAUSE_MID_PHRASE_MS, pause), check)
@@ -167,7 +185,7 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
   }
 
   recognizer.lang = 'en-US'
-  recognizer.continuous = true
+  recognizer.continuous = !closesItself
   recognizer.interimResults = true
   recognizer.maxAlternatives = 1
 
@@ -177,7 +195,7 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     accepting = true
     sessions += 1
     if (sessions > 1) keeper.nextSession()
-    else later('limit', LISTEN_LIMIT_MS, check)
+    else later('limit', closesItself ? SELF_CLOSING_LIMIT_MS : LISTEN_LIMIT_MS, check)
     clear('open')
     if (phase === 'opening') later('ready', NO_AUDIO_EVENT_MS, canSpeak)
   }
@@ -197,7 +215,8 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     running = false
     accepting = false
     if (phase === 'idle') return
-    if (phase === 'checking') { finish(); return }
+    // No iPhone, religar logo depois de fechar abre uma escuta surda: corrige o que chegou.
+    if (phase === 'checking' || closesItself) { finish(); return }
     if (!hasRecognizedSpeech(heard) || shouldRestartListeningAfterEnd(expectedPhrase, spellLikePhrase(expectedPhrase, heard))) relaunch(RELAUNCH_MS)
   }
   recognizer.onerror = ({ error }) => {
@@ -207,41 +226,59 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     if (phase === 'checking') { running = false; finish(); return }
     if (error === 'network') { fail('network'); return }
     // Silêncio e interrupção: o `end` costuma vir em seguida e religar. Se não vier, religa daqui.
+    if (closesItself && (error === 'no-speech' || error === 'aborted')) { running = false; finish(); return }
     if (error === 'no-speech' || error === 'aborted') { relaunch(RELAUNCH_WITHOUT_END_MS); return }
     fail('failed')
+  }
+
+  function begin() {
+    keeper.reset()
+    heard = ''
+    sessions = 0
+    relaunches = 0
+    openedAt = Date.now()
+    onHeard('')
+    setPhase('opening')
+    later('open', closesItself ? SELF_CLOSING_OPEN_LIMIT_MS : OPEN_LIMIT_MS, () => fail(closesItself ? 'stuck' : 'failed'))
+    // Se a tentativa anterior ainda está fechando, o `end` dela é que abre esta. No iPhone quem espera é o reconhecedor.
+    if (!running || closesItself) launch()
+    else later('launch', RELAUNCH_WITHOUT_END_MS, launch)
   }
 
   return {
     start() {
       if (phase !== 'idle') return
-      keeper.reset()
-      heard = ''
-      sessions = 0
-      relaunches = 0
-      cancelled = false
-      onHeard('')
-      setPhase('opening')
-      later('open', OPEN_LIMIT_MS, () => fail('failed'))
-      // Se a tentativa anterior ainda está fechando, o `end` dela é que abre esta.
-      if (!running) launch()
-      else later('launch', RELAUNCH_WITHOUT_END_MS, launch)
+      restarts = 0
+      begin()
     },
-    /** Toque no microfone enquanto ouve: corrige o que já chegou, ou volta ao começo sem reclamar. */
+    /**
+     * Toque no microfone enquanto ouve. Se algo já chegou, corrige. Se nada chegou, quem tocou é que sabe que falou:
+     * abre outra escuta. Na segunda vez sem nada, diz que o microfone travou em vez de repetir pra sempre.
+     */
     stop() {
       if (phase === 'idle' || phase === 'checking') return
-      cancelled = true
-      if (phase === 'opening') close()
-      else check()
+      if (hasRecognizedSpeech(heard)) { check(); return }
+      if (phase === 'opening' && Date.now() - openedAt < OPENING_IS_SLOW_MS) return
+      if (restarts > 0) { fail('stuck'); return }
+      restarts += 1
+      clearAll()
+      accepting = false
+      cut()
+      if (closesItself) running = false
+      begin()
     },
     /** Tela escondida ou trocada: larga tudo sem avisar. */
     drop() {
       if (phase === 'idle') return
+      if (closesItself) cut()
       close()
     },
     dispose() {
+      // Com a frase já dita, sair da tela não precisa cortar: ela fecha sozinha.
+      if (closesItself && phase !== 'idle' && !hasRecognizedSpeech(heard)) recognizer.abort?.()
       close()
       recognizer.onstart = recognizer.onaudiostart = recognizer.onspeechstart = recognizer.onresult = recognizer.onerror = recognizer.onend = null
-      try { recognizer.abort?.() } catch { /* Já estava parado. */ }
+      if (!closesItself) try { recognizer.abort?.() } catch { /* Já estava parado. */ }
     },
   }
 }
