@@ -1,6 +1,8 @@
 import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
+import { normalizeSpeechPhrase } from '@/features/game/lib/speech-scoring'
 import { sameEnglishMeaning } from './englishMeaning'
 import { loadMeaningData, meaningData, phraseKey, type MeaningData } from './meaningData'
+import { closestForms } from './phraseForms'
 import { comparePortuguese, type MeaningChange } from './portugueseMeaning'
 import { stripAccents } from './portugueseParse'
 import { warmVerbs } from './portugueseVerbs'
@@ -43,6 +45,16 @@ function contradiction(change: MeaningChange): string | null {
   }
 }
 
+const MINE = /\b(?:me|mim|comigo|meus?|minhas?)\b/g
+const YOURS = /\b(?:te|ti|contigo|teus?|tuas?|seus?|suas?|voces?|lhes?)\b/g
+
+/** "Me retorno" no lugar de "te retorno": a outra forma não fala de ninguém, e a troca passaria por ela. */
+function swapsPerson(given: string, form: string, taught: string): boolean {
+  const count = (text: string, who: RegExp) => text.match(who)?.length ?? 0
+  const swapped = (one: RegExp, two: RegExp) => count(given, one) > Math.max(count(form, one), count(taught, one)) && count(given, two) < count(taught, two)
+  return swapped(MINE, YOURS) || swapped(YOURS, MINE)
+}
+
 /** Tradução escrita em português. `accepted[0]` é a forma da lição; `english` é a frase que está sendo traduzida. */
 export function gradePortugueseAnswer(input: string, accepted: string[], english: string, data: MeaningData | null = meaningData()): AnswerGrade {
   const given = plain(input)
@@ -50,11 +62,11 @@ export function gradePortugueseAnswer(input: string, accepted: string[], english
   if (!given || !forms.length) return { kind: 'wrong', otherWay: false, changes: [] }
   if (forms.some((form) => plain(form) === given)) return RIGHT
 
-  const ready = data?.phrases[phraseKey(english)]?.pt ?? []
+  const ready = closestForms(input, forms, data?.phrases[phraseKey(english)]?.[0], (text) => plain(text).split(' '))
   if (ready.some((form) => plain(form) === given)) return OTHER_WAY
   const others = ready.filter((form) => !form.startsWith('='))
 
-  const words = data?.words.pt ?? null
+  const words = data?.words?.pt ?? null
   const verdicts = forms.map((form) => comparePortuguese(input, form, english, words))
   if (verdicts.some((verdict) => verdict.kind === 'same')) return OTHER_WAY
   // O que mudou é dito em cima da frase que aparece na tela, e ela é a da lição.
@@ -63,7 +75,7 @@ export function gradePortugueseAnswer(input: string, accepted: string[], english
   let typo = verdicts.some((verdict) => verdict.kind === 'typo')
   for (const form of others) {
     const verdict = comparePortuguese(input, form, english, words)
-    if (verdict.kind === 'different') continue
+    if (verdict.kind === 'different' || swapsPerson(given, plain(form), plain(forms[0]))) continue
     // A outra forma pode dizer menos que a da lição ("Prazer!"): ela não abre espaço para trocar a pessoa ou negar.
     const allowed = new Set(comparePortuguese(form, forms[0], english, words).changes.map(contradiction))
     if (changes.some((change) => { const found = contradiction(change); return found !== null && !allowed.has(found) })) continue
@@ -75,13 +87,13 @@ export function gradePortugueseAnswer(input: string, accepted: string[], english
 
 /** Frase escrita em inglês a partir do português. */
 export function gradeEnglishAnswer(input: string, taught: string, portuguese: string, data: MeaningData | null = meaningData()): AnswerGrade {
-  const words = data?.words.en ?? null
+  const words = data?.words?.en ?? null
   const direct = matchEnglishAnswer(input, taught, words)
   if (direct === 'exact') return RIGHT
   if (sameEnglishMeaning(input, taught, portuguese)) return OTHER_WAY
 
   let partial = direct === 'partial'
-  for (const form of data?.phrases[phraseKey(taught)]?.en ?? []) {
+  for (const form of closestForms(input, [taught], data?.phrases[phraseKey(taught)]?.[1], (text) => normalizeSpeechPhrase(text).split(' '))) {
     const match = matchEnglishAnswer(input, form, words)
     if (match === 'exact' || sameEnglishMeaning(input, form, portuguese)) return OTHER_WAY
     if (match === 'partial') partial = true
@@ -93,8 +105,8 @@ export function gradeEnglishAnswer(input: string, taught: string, portuguese: st
  * Deixa tudo montado enquanto a pessoa ainda está lendo e digitando, para a resposta sair na hora em que ela confirma.
  * Vai em pedaços curtos, depois da entrada da tela, para não travar a animação.
  */
-export function prepareGrading(): () => void {
-  void loadMeaningData()
+export function prepareGrading(english: string): () => void {
+  void loadMeaningData([english])
   const steps = [
     warmVerbs,
     () => { gradePortugueseAnswer('eu gosto', ['Eu não gosto disso.'], 'I do not like it.') },

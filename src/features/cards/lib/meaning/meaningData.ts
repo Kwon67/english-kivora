@@ -1,34 +1,46 @@
 /**
- * O que o corretor carrega à parte: outras formas prontas de cada frase do curso e a lista de palavras que existem
+ * O que o corretor carrega à parte: outras formas prontas das frases do curso e a lista de palavras que existem
  * (para "casada" no lugar de "cansada" não passar por erro de digitação).
  *
- * Vem num pedaço separado, que o aparelho baixa quando a tela de escrever abre. Se não chegar, a correção
- * continua funcionando sem ele, só que aceitando menos formas.
+ * As formas vêm repartidas em pedaços de uns 5 KB, e o aparelho baixa só os das frases da sessão. Se não chegarem,
+ * a correção continua funcionando sem elas, só que aceitando menos formas.
  */
-/** Em português, um `=` na frente quer dizer "só escrita assim": a forma é certa, mas é frouxa demais para comparar por sentido. */
-export type PhraseForms = { pt?: string[]; en?: string[] }
-export type MeaningData = { phrases: Record<string, PhraseForms>; words: { pt: Set<string>; en: Set<string> } }
+export type MeaningData = {
+  /** Frase em inglês → [outras formas em português, outras formas em inglês], como scripts/meaning/build.mjs grava. */
+  phrases: Record<string, string[]>
+  words: { pt: Set<string>; en: Set<string> } | null
+}
 
-let loaded: MeaningData | null = null
-let loading: Promise<MeaningData | null> | null = null
+const SHARDS = 40
+/** As duas funções abaixo são as mesmas de scripts/meaning/build.mjs. */
+export const phraseKey = (english: string) => english.toLowerCase().replace(/[’‘´`]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()
+const shardOf = (key: string) => [...key].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % SHARDS
+
+const loaded: MeaningData = { phrases: {}, words: null }
+const loading = new Map<string, Promise<void>>()
 
 export const meaningData = () => loaded
 
-export function loadMeaningData(): Promise<MeaningData | null> {
-  loading ??= Promise.all([import('./phraseAlternatives.json'), import('./realWords.json')])
-    .then(([phrases, words]) => {
-      loaded = {
-        phrases: phrases.default as Record<string, PhraseForms>,
-        words: { pt: new Set(words.default.pt.split(' ')), en: new Set(words.default.en.split(' ')) },
-      }
-      return loaded
-    })
-    .catch(() => {
-      loading = null
-      return null
-    })
-  return loading
+function once(name: string, load: () => Promise<void>): Promise<void> {
+  const running = loading.get(name)
+  if (running) return running
+  const started = load().catch(() => { loading.delete(name) })
+  loading.set(name, started)
+  return started
 }
 
-/** A mesma chave que scripts/meaning/build.mjs grava. */
-export const phraseKey = (english: string) => english.toLowerCase().replace(/[’‘´`]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()
+/** Sem frases, carrega o curso inteiro (só faz sentido no servidor e nos testes). */
+export async function loadMeaningData(english?: string[]): Promise<MeaningData> {
+  const shards = english ? new Set(english.map((phrase) => shardOf(phraseKey(phrase)))) : Array.from({ length: SHARDS }, (_, index) => index)
+  await Promise.all([
+    once('words', async () => {
+      const { default: words } = await import('./realWords.json')
+      loaded.words = { pt: new Set(words.pt.split(' ')), en: new Set(words.en.split(' ')) }
+    }),
+    ...[...shards].map((shard) => once(String(shard), async () => {
+      const { default: phrases } = await import(`./phrases/${shard}.json`) as { default: Record<string, string[]> }
+      Object.assign(loaded.phrases, phrases)
+    })),
+  ])
+  return loaded
+}

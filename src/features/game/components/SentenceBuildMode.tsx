@@ -54,7 +54,7 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
   const isValidated = outcome !== null
   const [startTime] = useState(() => Date.now())
 
-  useEffect(() => prepareGrading(), [])
+  useEffect(() => prepareGrading(targetSentence), [targetSentence])
 
   const connectorHints = useMemo(
     () => CONNECTOR_HINTS.filter((hint) => targetSentence.toLowerCase().includes(hint)),

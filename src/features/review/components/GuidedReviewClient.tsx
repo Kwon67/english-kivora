@@ -31,6 +31,7 @@ import {
   type PracticeOutcome,
 } from '@/features/review/lib/practiceOutcome'
 import { getPackReviewLabel } from '@/features/cefr/lib/cefrLevels'
+import { useSessionForms } from '@/features/cards/lib/meaning/useSessionForms'
 import {
   getReviewSwipeVisual,
   resolveReviewSwipeQuality,
@@ -299,6 +300,7 @@ export default function ReviewClient({
 
   const activeCard = dueCards[0]
   const activeReviewModes = getCardReviewModes(activeCard)
+  useSessionForms(dueCards.map((card) => card.cards))
   const activeReviewMode = activeReviewModes[currentModeIndex] ?? 'flashcard'
   const allowedGrades = allowedGradesAfterPractice(practiceOutcome)
   // Card maduro que chegou à nota sem prática PONTUADA nesta revisão (fora da vez de produção): o
