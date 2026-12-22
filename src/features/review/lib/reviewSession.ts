@@ -42,6 +42,28 @@ type TargetedReviewCard = ReviewSessionCard & {
   total_reviews?: number
 }
 
+async function loadPackCards(supabase: SupabaseLike, userId: string, packIds: string[]) {
+  if (packIds.length === 0) return {}
+  const { data: packCards, error } = (await supabase
+    .from('cards')
+    .select('id,pack_id,english_phrase,portuguese_translation,audio_url,created_at')
+    .in('pack_id', packIds)
+    .order('created_at', { ascending: true })) as {
+    data: CardRow[] | null
+    error: { message: string } | null
+  }
+
+  if (error) {
+    console.error('Failed to load pack cards for review modes', { userId, error })
+    return {}
+  }
+  return (packCards || []).reduce<Record<string, CardRow[]>>((acc, card) => {
+    if (!acc[card.pack_id]) acc[card.pack_id] = []
+    acc[card.pack_id].push(card)
+    return acc
+  }, {})
+}
+
 export async function buildReviewSessionPayload(
   supabase: SupabaseLike,
   userId: string,
@@ -54,11 +76,15 @@ export async function buildReviewSessionPayload(
     .map((card) => String(card.card_id || card.id || ''))
     .filter(Boolean)
 
-  const weakModesByCard = await getCardWeakModesByUser(
-    supabase as unknown as Parameters<typeof getCardWeakModesByUser>[0],
-    userId,
-    cardIds
-  )
+  const packIds = [...new Set(dueCards.map((card) => String(card.pack_id)).filter(Boolean))]
+  const [weakModesByCard, packCardsByPackId] = await Promise.all([
+    getCardWeakModesByUser(
+      supabase as unknown as Parameters<typeof getCardWeakModesByUser>[0],
+      userId,
+      cardIds
+    ),
+    loadPackCards(supabase, userId, packIds),
+  ])
 
   const enrichedDueCards = dueCards.map((card) => {
     const cardId = String(card.card_id || card.id || '')
@@ -74,30 +100,6 @@ export async function buildReviewSessionPayload(
       }),
     }
   })
-
-  const packIds = [...new Set(enrichedDueCards.map((card) => String(card.pack_id)).filter(Boolean))]
-  let packCardsByPackId: Record<string, CardRow[]> = {}
-
-  if (packIds.length > 0) {
-    const { data: packCards, error } = (await supabase
-      .from('cards')
-      .select('id,pack_id,english_phrase,portuguese_translation,audio_url,created_at')
-      .in('pack_id', packIds)
-      .order('created_at', { ascending: true })) as {
-      data: CardRow[] | null
-      error: { message: string } | null
-    }
-
-    if (error) {
-      console.error('Failed to load pack cards for review modes', { userId, error })
-    } else {
-      packCardsByPackId = (packCards || []).reduce<Record<string, CardRow[]>>((acc, card) => {
-        if (!acc[card.pack_id]) acc[card.pack_id] = []
-        acc[card.pack_id].push(card)
-        return acc
-      }, {})
-    }
-  }
 
   return {
     ...queue,
