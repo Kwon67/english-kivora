@@ -96,7 +96,7 @@ test('guided listening keeps the card visible while advancing', async ({ page, r
   await page.getByTestId('listening-submit').click()
   await expect(page.getByText('Você ouviu perfeitamente!')).toBeVisible()
 
-  const staysVisible = await page.getByRole('button', { name: 'Ir para a próxima' }).evaluate(async button => {
+  const staysVisible = await page.getByRole('button', { name: 'Continuar' }).evaluate(async button => {
     const panel = button.closest('.guided-review-prompt')
     if (!(button instanceof HTMLButtonElement) || !panel) throw new Error('Missing guided review card')
     const until = performance.now() + 400
