@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDayPath, dayPoints, dayStretches, describeDay, lessonName } from './dayPath'
+import { buildDayPath, dayPoints, dayStretches, describeDay, hillShape, hillTop, lessonName, trailShape } from './dayPath'
 import { resolvePrimaryHomeAction, type HomeAssignment } from './primaryAction'
 
 const lesson = (id: string, status = 'pending', name = `Lição ${id}`): HomeAssignment => ({
@@ -37,13 +37,22 @@ describe('the day as a path', () => {
     }
   })
 
-  it('climbs from the foot of the hill to the flag', () => {
-    const size = { width: 358, height: 190, left: 22, right: 318, bottom: 160, top: 66 }
+  it('keeps every stop on the ground, from the foot of the hill to the flag', () => {
+    const size = { width: 358, height: 196, left: 24, right: 318, foot: 136, summit: 66, sway: 23, reach: 0.4 }
     for (const count of [1, 2, 4, 7]) {
       const points = dayPoints(count, size)
-      expect(points.at(-1)).toEqual({ x: 318, y: 66 })
-      expect(dayStretches(points)).toHaveLength(count - 1)
+      expect(points).toHaveLength(count)
+      for (const point of points) {
+        expect(point.y).toBeGreaterThan(hillTop(point.x, size))
+        expect(point.y).toBeLessThan(size.height - 20)
+      }
+      expect(points.at(-1)?.x).toBe(318)
+      const stretches = dayStretches(count, size)
+      expect(stretches).toHaveLength(count - 1)
+      // The line a learner walks goes through the stops themselves.
+      stretches.forEach((d, index) => expect(d.startsWith(`M${points[index].x} ${points[index].y}`)).toBe(true))
     }
+    expect(trailShape(size) + hillShape(hillTop, size)).not.toMatch(/NaN|Infinity/)
   })
 
   it('talks like a person', () => {
