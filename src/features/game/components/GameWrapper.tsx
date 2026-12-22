@@ -846,6 +846,7 @@ export default function GameWrapper({
                 card={currentCard}
                 onCorrect={handleAnswered}
                 onWrong={handleWrong}
+                onSkip={nextStep}
                 onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />
               {isFirstRound ? (
