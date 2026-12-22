@@ -39,7 +39,8 @@ import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ReadingComprehension from '@/features/game/components/ReadingComprehension'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
 import {
-  SPEECH_FALLBACK_NOTICE,
+  SPEECH_FALLBACK_NOTICES,
+  type SpeechUnavailableReason,
   hasSpeechRecognitionSupport,
   resolvePlayableMode,
 } from '@/features/game/lib/speechSupport'
@@ -193,6 +194,7 @@ export default function GameWrapper({
   // Começa otimista e cai para escuta assim que o aparelho prova que não ouve: sem API na
   // montagem, ou microfone negado/ausente no meio da sessão (SpeakingMode avisa).
   const [speechAvailable, setSpeechAvailable] = useState(true)
+  const [speechReason, setSpeechReason] = useState<SpeechUnavailableReason>('unsupported')
   // Na primeira rodada quem não pode falar agora troca para escuta e segue; a lição não trava.
   const [choseToListen, setChoseToListen] = useState(false)
   useEffect(() => {
@@ -293,6 +295,12 @@ export default function GameWrapper({
   function handleCorrect(latencyMs?: number) {
     answerCorrect(currentCard?.id, latencyMs)
     nextStep()
+  }
+
+  /** Na fala o acerto fica na tela até a pessoa seguir: contar o ponto e avançar são dois momentos. */
+  function handleSpokenCorrect(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
+    if (mode !== 'move') answerCorrect(currentCard?.id, latencyMs)
+    if (mode !== 'report') nextStep()
   }
 
   function handleWrong(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
@@ -729,7 +737,7 @@ export default function GameWrapper({
         </div>
         <p className="gm-quiz-count">
           <span className="sr-only">Item {position} de {total}</span>
-          <span aria-hidden="true"><strong>{String(position).padStart(2, '0')}</strong> / {String(total).padStart(2, '0')}</span>
+          <span aria-hidden="true"><strong>{position}</strong> de {total}</span>
         </p>
         <div
           className="gm-quiz-track"
@@ -824,7 +832,7 @@ export default function GameWrapper({
 
           {currentCard && playedMode === 'listening' && (
             <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICE}</p> : null}
+              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICES[speechReason]}</p> : null}
               <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
@@ -833,9 +841,9 @@ export default function GameWrapper({
             <div key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <SpeakingMode
                 card={currentCard}
-                onCorrect={handleCorrect}
+                onCorrect={handleSpokenCorrect}
                 onWrong={handleWrong}
-                onSpeechUnavailable={() => setSpeechAvailable(false)}
+                onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />
               {isFirstRound ? (
                 <div className="gm-actions">

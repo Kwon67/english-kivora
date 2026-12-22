@@ -17,7 +17,7 @@ import { VOICES } from '@/lib/voices'
 import BlitzMissRecap from '@/features/blitz/components/BlitzMissRecap'
 import BlitzCountUpNumber from '@/features/blitz/components/BlitzCountUpNumber'
 import { BLITZ_NOTABLE_SCORE } from '@/features/blitz/lib/blitzScoring'
-import { blitzKicker, blitzPrimaryBtn, blitzSoftBtn } from '@/features/blitz/lib/blitzUi'
+import { blitzPrimaryBtn, blitzSoftBtn } from '@/features/blitz/lib/blitzUi'
 import { getBlitzStudyRecommendation } from '@/features/blitz/lib/blitzRecommendation'
 import { getUniqueBlitzMissCardIds, type BlitzMiss } from '@/features/blitz/lib/blitzMisses'
 import { stagger } from '@/lib/stagger'
@@ -224,7 +224,7 @@ export default function BlitzResult({
     >
       <header className="blitz-result-header">
         <div>
-          <p className={blitzKicker}>Fim de jogo</p>
+          <p className="g-sticker">Fim de jogo</p>
           <Display base="" id="blitz-result-title">{isNewRecord ? 'Novo recorde!' : 'Boa partida!'}</Display>
           <p className="blitz-result-count">
             {cardsAnswered} {cardsAnswered === 1 ? 'desafio respondido' : 'desafios respondidos'}
@@ -245,16 +245,14 @@ export default function BlitzResult({
         {saveStatus === 'pending' && <p role="status" className="blitz-result-detail">Salvando partida…</p>}
         {saveStatus === 'failed' && <p role="alert" className="blitz-result-detail">Salvamento da partida no ranking não confirmado.</p>}
 
-        <div className="blitz-result-note">
-          <div>
-            <h2>{resultTone.title}</h2>
-            <p>{resultTone.description}</p>
-          </div>
-        </div>
+        <section>
+          <h2>{resultTone.title}</h2>
+          <p className="blitz-result-detail">{resultTone.description}</p>
+        </section>
 
         {recommendation && (
           <section className="blitz-result-recommendation">
-            <p className={blitzKicker}>Antes da próxima partida</p>
+            <p className="blitz-result-label">Antes da próxima partida</p>
             <h2>{recommendation.title}</h2>
             <p className="blitz-result-detail">{recommendation.detail}</p>
             <Link href={recommendation.href} className="blitz-result-guide"
@@ -285,25 +283,18 @@ export default function BlitzResult({
 
         {isAiResult && (
           <section className="blitz-result-pack">
-            <p className={blitzKicker}>Pack gerado por IA</p>
-            <h2 className="mt-3 font-heading text-base font-bold text-brand-dark">{aiPack?.name}</h2>
-            <p className="mt-2 font-body text-sm leading-relaxed text-brand-secondary">
-              Este pack foi usado só nesta partida. Salve na biblioteca para praticar depois (com áudio gerado), ou descarte para apagar o draft.
+            <p className="blitz-result-label">Pack gerado por IA</p>
+            <h2>{aiPack?.name}</h2>
+            <p className="blitz-result-detail">
+              Este pack valeu só para esta partida. Salve na biblioteca para praticar depois, com áudio, ou descarte.
             </p>
-
-            <div className="mt-4">
-              <label
-                htmlFor="blitz-save-voice"
-                className="mb-1.5 block font-heading text-2xs font-bold uppercase tracking-widest text-brand-secondary"
-              >
-                Voz para áudio em inglês
-              </label>
+            <label htmlFor="blitz-save-voice" className="blitz-result-voice">
+              <span>Voz do áudio em inglês</span>
               <select
                 id="blitz-save-voice"
                 value={selectedVoice}
                 onChange={(e) => setSelectedVoice(e.target.value)}
                 disabled={isPackPending || Boolean(packMessage)}
-                className="w-full rounded-lg border-2 border-brand-dark bg-bg-primary px-3 py-2 font-body text-sm font-semibold text-brand-dark outline-none focus:bg-white"
               >
                 {VOICES.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -311,37 +302,19 @@ export default function BlitzResult({
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={handleSaveAiPack}
-                disabled={isPackPending || Boolean(packMessage)}
-                className={`${blitzPrimaryBtn} inline-flex justify-center disabled:cursor-not-allowed disabled:opacity-60`}
-              >
-                <Save className="h-4 w-4" />
-                {isPackPending ? 'Salvando com voz...' : 'Salvar na biblioteca'}
+            </label>
+            <div className="blitz-result-actions">
+              <button type="button" onClick={handleSaveAiPack} disabled={isPackPending || Boolean(packMessage)} className={blitzPrimaryBtn}>
+                <Save size={18} aria-hidden="true" />
+                {isPackPending ? 'Salvando com voz' : 'Salvar na biblioteca'}
               </button>
-              <button
-                type="button"
-                onClick={handleDiscardAiPack}
-                disabled={isPackPending || Boolean(packMessage)}
-                className={`${blitzSoftBtn} inline-flex justify-center disabled:cursor-not-allowed disabled:opacity-60`}
-              >
-                <Trash2 className="h-4 w-4" />
+              <button type="button" onClick={handleDiscardAiPack} disabled={isPackPending || Boolean(packMessage)} className={blitzSoftBtn}>
+                <Trash2 size={18} aria-hidden="true" />
                 Descartar pack
               </button>
             </div>
-            {packMessage && (
-              <p role="status" className="mt-3 flex items-center gap-2 font-body text-sm font-semibold text-brand-dark">
-                <CheckCircle2 className="h-4 w-4" />
-                {packMessage}
-              </p>
-            )}
-            {packError && (
-              <p role="alert" className="mt-3 font-body text-sm font-semibold text-error">{packError}</p>
-            )}
+            {packMessage && <p role="status" className="blitz-result-saved"><CheckCircle2 size={18} aria-hidden="true" />{packMessage}</p>}
+            {packError && <p role="alert" className="blitz-result-detail" data-error>{packError}</p>}
           </section>
         )}
 
@@ -358,10 +331,10 @@ export default function BlitzResult({
       </div>
 
       <footer className="blitz-result-footer">
-        {reviewError && <p role="alert" className="mb-2 text-sm font-semibold text-error">{reviewError}</p>}
+        {reviewError && <p role="alert" className="blitz-result-detail" data-error>{reviewError}</p>}
         <div className="blitz-result-actions">
           <button type="button" onClick={() => dismiss(onPlayAgain)} className={blitzPrimaryBtn}>
-            <RotateCcw size={16} aria-hidden="true" />
+            <RotateCcw size={18} aria-hidden="true" />
             Jogar de novo
           </button>
           {missCardIds.length > 0 && canReviewMisses && (
@@ -371,7 +344,7 @@ export default function BlitzResult({
               disabled={isReviewPending || priorityReviewPending}
               className={blitzSoftBtn}
             >
-              <Brain size={16} aria-hidden="true" />
+              <Brain size={18} aria-hidden="true" />
               {isReviewPending ? 'Preparando…' : `Revisar ${missCardIds.length} ${missCardIds.length === 1 ? 'frase' : 'frases'}`}
             </button>
           )}
@@ -380,7 +353,7 @@ export default function BlitzResult({
           {[
             { href: '/blitz/ranking', label: 'Ranking', Icon: Trophy },
             { href: '/blitz', label: 'Início do Blitz', Icon: Zap },
-            { href: '/home', label: 'Home', Icon: Home },
+            { href: '/home', label: 'Início', Icon: Home },
           ].map(({ href, label, Icon }) => (
             <Link
               key={href}

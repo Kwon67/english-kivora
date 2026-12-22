@@ -7,9 +7,8 @@ import { ArrowRight, Headphones } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { evaluateSpeakingAnswer, isPerfectSpeakingPhrase } from '@/features/game/lib/speakingListening'
-import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
 import { feedback } from '@/lib/feedback'
-import { markWords, type MarkedWord } from '@/features/game/lib/markWords'
+import { judgeSpoken, type SpokenResult } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
 
@@ -31,7 +30,7 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
   const [input, setInput] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [isExactAnswer, setIsExactAnswer] = useState(false)
-  const [heard, setHeard] = useState<MarkedWord[]>([])
+  const [judged, setJudged] = useState<SpokenResult | null>(null)
   const [startTime] = useState(() => Date.now())
 
   const englishPhrase = card.english_phrase || card.en || ''
@@ -54,10 +53,9 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
 
     const exact = isPerfectSpeakingPhrase(input, englishPhrase)
     const accepted = exact || evaluateSpeakingAnswer({ expectedPhrase: englishPhrase, transcript: input })
-    const scoreResult = scoreSpeechTranscript(englishPhrase, input)
 
     setIsExactAnswer(accepted)
-    setHeard(accepted ? [] : markWords(englishPhrase, scoreResult.alignment.expected))
+    setJudged(accepted ? null : judgeSpoken(englishPhrase, input))
     setSubmitted(true)
 
     if (accepted) {
@@ -94,15 +92,19 @@ export default function ListeningMode({ card, onCorrect, onWrong, onWrongAnswer,
   }, [submitted, handleNext])
 
   if (submitted) {
+    const other = judged?.verdict === 'other'
     return (
       <AnswerResult
-        tone={isExactAnswer ? 'right' : 'wrong'}
-        title={isExactAnswer ? <>Você ouviu <em>tudo.</em></> : <>Faltou <em>um pedaço.</em></>}
-        phrase={isExactAnswer ? englishPhrase : heard}
-        lang="en"
+        tone="listening"
+        right={isExactAnswer}
+        verdict={judged?.verdict ?? 'right'}
+        title={isExactAnswer ? <>Você ouviu <em>tudo.</em></> : other ? <>Era <em>outra frase.</em></> : <>Faltou <em>um pedaço.</em></>}
+        text={englishPhrase}
+        marks={judged?.marks}
         meaning={card.portuguese_translation || card.pt || undefined}
-        audio={<AudioButton url={card.audio_url} fallbackText={englishPhrase} variant="game" />}
+        audio={<AudioButton className="speech-player" url={card.audio_url} fallbackText={englishPhrase} variant="game" />}
         given={isExactAnswer ? undefined : input.trim()}
+        note={isExactAnswer ? 'Cada palavra chegou.' : other ? 'Ouça de novo acompanhando com os olhos.' : 'Ouça de novo prestando atenção no que está marcado.'}
         onNext={handleNext}
       />
     )

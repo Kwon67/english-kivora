@@ -10,8 +10,7 @@ import { matchTypingAnswer, type TypingAnswerMatchKind } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { feedback } from '@/lib/feedback'
-import { markWords } from '@/features/game/lib/markWords'
-import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
+import { judgeSpoken } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
 
@@ -158,22 +157,25 @@ export default function TypingMode({
   }, [submitted, handleNext])
 
   if (answerResult && !isBlitzVariant) {
+    const right = answerResult === 'exact'
     // Só o inglês tem corretor palavra a palavra; na tradução livre a referência aparece inteira.
-    const phrase = isProduction && answerResult !== 'exact'
-      ? markWords(englishPhrase, scoreSpeechTranscript(englishPhrase, input).alignment.expected)
-      : isProduction ? englishPhrase : referenceAnswer
+    const judged = isProduction && !right ? judgeSpoken(englishPhrase, input) : null
     return (
       <AnswerResult
-        tone={answerResult === 'exact' ? 'right' : answerResult === 'partial' ? 'near' : 'wrong'}
-        title={answerResult === 'exact' ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
-        phrase={phrase}
+        tone="writing"
+        right={right}
+        verdict={right ? 'right' : judged?.verdict === 'other' ? 'other' : 'almost'}
+        title={right ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
+        text={referenceAnswer}
+        marks={judged?.marks}
         lang={isProduction ? 'en' : 'pt-BR'}
         meaning={promptText}
-        audio={<AudioButton url={card.audio_url} fallbackText={englishPhrase} autoPlay={isProduction} variant="game" />}
-        given={answerResult === 'exact' ? undefined : input.trim()}
-        note={answerResult === 'partial'
-          ? isProduction ? 'As palavras estão certas, mas escapou um artigo ou uma letra.' : 'O sentido bate, mas a forma ainda não está exata.'
-          : undefined}
+        audio={<AudioButton className="speech-player" url={card.audio_url} fallbackText={englishPhrase} autoPlay={isProduction} variant="game" />}
+        given={right ? undefined : input.trim()}
+        note={right ? 'Escreveu tudo, do jeito que se diz.'
+          : answerResult === 'partial'
+            ? isProduction ? 'As palavras estão certas, mas escapou um artigo ou uma letra.' : 'O sentido bate, mas a forma ainda não está exata.'
+            : isProduction && judged?.verdict !== 'other' && judged?.marks.some((mark) => !mark.heard) ? 'O que está marcado é o que ainda falta.' : 'Leia a frase com calma. Ela volta logo.'}
         onNext={handleNext}
       />
     )

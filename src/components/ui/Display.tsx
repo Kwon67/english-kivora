@@ -21,8 +21,8 @@ function windows(node: ReactNode, count: { words: number }): ReactNode {
 /**
  * The large serif title of a signed-in page. Its words rise out of a mask one after another, like the home's greeting,
  * but in plain CSS (src/app/refined-motion.css): it plays on the first paint, before any script, and the text is in the
- * HTML. `base` swaps the type class where an area has its own (Blitz). Works in server components. The accessible name is the whole sentence, not one word at a time.
+ * HTML. `base` swaps the type class where an area has its own (Blitz), and `as` its level where the page already has an h1. Works in server components. The accessible name is the whole sentence, not one word at a time.
  */
-export default function Display({ children, className, base = 'gm-display', 'aria-label': label, ...props }: ComponentPropsWithRef<'h1'> & { base?: string }) {
-  return <h1 {...props} aria-label={label ?? plainText(children).replace(/\s+/g, ' ').trim()} className={[base, 'k-display', className].filter(Boolean).join(' ')}>{windows(children, { words: 0 })}</h1>
+export default function Display({ children, className, base = 'gm-display', as: Heading = 'h1', 'aria-label': label, ...props }: ComponentPropsWithRef<'h1'> & { base?: string; as?: 'h1' | 'h2' }) {
+  return <Heading {...props} aria-label={label ?? plainText(children).replace(/\s+/g, ' ').trim()} className={[base, 'k-display', className].filter(Boolean).join(' ')}>{windows(children, { words: 0 })}</Heading>
 }

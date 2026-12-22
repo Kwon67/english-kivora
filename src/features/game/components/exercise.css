@@ -5,7 +5,7 @@
  * sheets with a hairline, olive pills with the arrow in a lime coin. The type sizes are the introduction's
  * (.gm-ob-prompt, .gm-ob-answer, .gm-ob-instruction). Only transform and opacity move.
  * ------------------------------------------------------------------------------------------------------------- */
-.premium-theme .kx, .premium-theme .kx-result { width: 100%; max-width: 46rem; min-width: 0; margin-inline: auto; color: var(--g-ink); font-family: var(--g-sans); text-align: left; }
+.premium-theme .kx { width: 100%; max-width: 46rem; min-width: 0; margin-inline: auto; color: var(--g-ink); font-family: var(--g-sans); text-align: left; }
 .premium-theme .kx { display: grid; gap: clamp(20px, 5.2vw, 28px); }
 .premium-theme .kx :where(p, h2, h3, form) { margin: 0; }
 
@@ -34,13 +34,13 @@
   .premium-theme .kx-go { width: 100%; justify-self: stretch; }
   .premium-theme .kx-go > svg { margin-left: 2px; }
 }
-.premium-theme :is(.kx, .kx-result) :is(button, [role='button'], a, input):focus-visible { outline: 3px solid color-mix(in oklab, var(--focus-ring) 55%, transparent); outline-offset: 3px; }
+.premium-theme .kx :is(button, [role='button'], a, input):focus-visible { outline: 3px solid color-mix(in oklab, var(--focus-ring) 55%, transparent); outline-offset: 3px; }
 
 /* Sound: a paper pill. The listening exercise gives it the stage. */
-.premium-theme :is(.kx, .kx-result) div:has(> [data-audio-play]):has(> [data-audio-speed]) { flex: none; margin: 0; border: 1px solid var(--g-line-strong); background: transparent; }
-.premium-theme :is(.kx, .kx-result) [data-audio-play] { color: var(--g-ink); }
-.premium-theme :is(.kx, .kx-result) [data-audio-play].scale-110 { background: var(--g-lime); color: var(--g-ink); }
-.premium-theme :is(.kx, .kx-result) [data-audio-speed] { color: var(--g-ink); }
+.premium-theme .kx div:has(> [data-audio-play]):has(> [data-audio-speed]) { flex: none; margin: 0; border: 1px solid var(--g-line-strong); background: transparent; }
+.premium-theme .kx [data-audio-play] { color: var(--g-ink); }
+.premium-theme .kx [data-audio-play].scale-110 { background: var(--g-lime); color: var(--g-ink); }
+.premium-theme .kx [data-audio-speed] { color: var(--g-ink); }
 .premium-theme .kx-stage { display: grid; justify-items: center; gap: 16px; padding: clamp(30px, 8vw, 44px) 20px clamp(26px, 7vw, 38px); border-radius: 26px; background: var(--g-sky); }
 .premium-theme .kx-stage div:has(> [data-audio-play]):has(> [data-audio-speed]) { gap: 4px; padding: 7px; border-color: transparent; background: var(--gc-sheet); }
 .premium-theme .kx-stage [data-audio-play] { width: 68px; height: 68px; padding: 0; border-radius: 50%; corner-shape: round; background: var(--g-lime); }
@@ -122,22 +122,6 @@
 /* Reading */
 .premium-theme .kx-passage { max-height: none; padding: clamp(20px, 5.4vw, 30px); border-radius: 22px; background: var(--g-sky); color: var(--g-ink); font: 400 1.1875rem/1.6 var(--g-serif); letter-spacing: -.005em; text-wrap: pretty; }
 
-/* The answer back: the verdict, the phrase and one way forward. The colour says how it went; the phrase says why. */
-.premium-theme .kx-result { display: grid; gap: clamp(18px, 4.8vw, 24px); }
-.premium-theme .kx-result .kx-verdict { margin: 0; color: var(--g-ink); font: 400 clamp(30px, 7.6vw, 42px)/1.08 var(--g-serif); letter-spacing: -.03em; text-wrap: balance; }
-.premium-theme .kx-verdict em { font-style: italic; }
-.premium-theme .kx-sheet { display: grid; gap: 16px; padding: clamp(20px, 5.4vw, 30px); border-radius: 24px; background: #e3f2ae; }
-.premium-theme .kx-result[data-tone='near'] .kx-sheet { background: var(--g-lime-soft); }
-.premium-theme .kx-result[data-tone='wrong'] .kx-sheet { background: #f8e2d6; }
-.premium-theme .kx-sheet p { margin: 0; }
-.premium-theme .kx-sheet .kx-phrase { color: var(--g-ink); font: 400 clamp(28px, 7.4vw, 40px)/1.16 var(--g-serif); letter-spacing: -.028em; overflow-wrap: anywhere; text-wrap: balance; }
-.premium-theme .kx-phrase mark { margin-inline: -.1em; padding: .02em .1em .06em; border-radius: 8px; background: #f3b99c; color: #7c2f1b; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.premium-theme .kx-sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.premium-theme .kx-sheet-row > p { color: var(--g-ink-2); font: 400 1.0625rem/1.4 var(--g-sans); }
-.premium-theme .kx-sheet-row div:has(> [data-audio-play]):has(> [data-audio-speed]) { border-color: color-mix(in oklab, var(--g-ink) 16%, transparent); }
-.premium-theme .kx-given { padding-top: 15px; border-top: 1px solid color-mix(in oklab, var(--g-ink) 12%, transparent); color: var(--g-ink); overflow-wrap: anywhere; }
-.premium-theme .kx-given > span { margin-right: 6px; color: var(--g-ink-2); font: 400 .9375rem/1.5 var(--g-sans); }
-.premium-theme .kx-given > em { font: italic 400 1.25rem/1.35 var(--g-serif); letter-spacing: -.01em; }
 .premium-theme .kx-note { margin: 0; color: var(--g-ink-2); font: 400 1.0625rem/1.55 var(--g-sans); text-wrap: pretty; }
 .premium-theme .kx-note a { color: var(--g-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
@@ -159,9 +143,7 @@
   .premium-theme .kx-answer:active:not(:disabled) { transform: scale(.985); }
   .premium-theme .kx-answer > svg, .premium-theme .kx-line .kx-word, .premium-theme .kx-pair-top > svg { animation: kx-pop .4s var(--g-spring); }
   .premium-theme .kx-pair[data-match-state='error'], .premium-theme .kx-line[data-result='wrong'] { animation: kx-no .42s ease-in-out; }
-  .premium-theme .kx-sheet { animation: kx-rise .55s var(--g-ease) backwards; }
-  .premium-theme .kx-phrase mark { animation: kx-pop .45s var(--g-spring) .22s backwards; display: inline-block; }
-  .premium-theme .kx-note, .premium-theme .kx-result > .kx-go { animation: kx-rise .5s var(--g-ease) .1s backwards; }
+  .premium-theme .kx-note { animation: kx-rise .5s var(--g-ease) .1s backwards; }
   .premium-theme .kx-card-body > * { animation: kx-rise .45s var(--g-ease) backwards; }
   .premium-theme .kx-grades > * { animation: kx-rise .45s var(--g-ease) backwards; }
   @media (hover: hover) {
