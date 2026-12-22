@@ -1,14 +1,13 @@
 'use client'
 
-import './speech.css'
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Mic } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
-import Display from '@/components/ui/Display'
+import { AnswerActions, AnswerFrame, isLongPhrase, PhrasePanel } from '@/features/game/components/AnswerPanel'
 import { useSpeechListener } from '@/features/game/hooks/useSpeechListener'
 import { isBlockingProblem, type SpeechProblem } from '@/features/game/lib/speechListener'
-import { judgeSpoken, markPhrase, spellLikePhrase, type PhraseMark, type SpokenResult } from '@/features/game/lib/spokenForm'
+import { judgeSpoken, markPhrase, spellLikePhrase, type SpokenResult } from '@/features/game/lib/spokenForm'
 import { scoreSpeechTranscript } from '@/features/game/lib/speech-scoring'
 import type { SpeechUnavailableReason } from '@/features/game/lib/speechSupport'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
@@ -68,26 +67,6 @@ function resultCopy({ verdict, marks }: SpokenResult, misses: number) {
     case 'almost': return { title: <>Quase <em>lá.</em></>, note: `O que está marcado soou como outra palavra.${again}` }
     default: return { title: <>Ouvi <em>outra coisa.</em></>, note: `Ouça mais uma vez e repita com calma.${again}` }
   }
-}
-
-function Phrase({ marks, text }: { marks: PhraseMark[]; text: string }) {
-  return (
-    <p className="speech-phrase-en" lang="en" aria-label={text}>
-      {marks.map((mark, index) => {
-        const [from, to] = mark.gap ?? [0, 0]
-        const pieces = mark.gap
-          ? [{ text: mark.text.slice(0, from), heard: true }, { text: mark.text.slice(from, to), heard: false }, { text: mark.text.slice(to), heard: true }]
-          : [{ text: mark.text, heard: mark.heard }]
-        return (
-          <span key={index} aria-hidden="true">
-            <span className="speech-word" style={{ '--w': index } as CSSProperties}>
-              {pieces.filter((piece) => piece.text).map((piece, part) => <span key={part} className="speech-bit" data-heard={piece.heard || undefined}>{piece.text}</span>)}
-            </span>{' '}
-          </span>
-        )
-      })}
-    </p>
-  )
 }
 
 export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpeechUnavailable, variant = 'practice' }: SpeakingModeProps) {
@@ -158,7 +137,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
     start()
   }, [start])
 
-  const isLong = englishPhrase.length > 56
+  const isLong = isLongPhrase(englishPhrase)
   // Numa frase comprida, o que falta já está marcado nela; repetir tudo embaixo só empurra os botões.
   const showHeard = result && !result.accepted && !(isLong && result.verdict === 'missing')
   const listening = phase === 'opening' || phase === 'listening'
@@ -182,36 +161,33 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   const again = () => { onRetry?.(); speak() }
 
   return (
-    <div data-tone="speaking" data-speech={view} data-verdict={result?.verdict} className={`exercise-prompt speech ${isBlitzVariant ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'speech--practice'} mx-auto w-full max-w-[760px]`}>
-      <div className="speech-instructions">
-        <Display as="h2" base="speech-title" key={result ? result.verdict + misses : 'ask'}>{copy ? copy.title : <>Ouça e <em>repita.</em></>}</Display>
-        <div className="speech-listen" ref={phraseRef}>
-          <div className="speech-phrase" data-long={isLong || undefined}>
-            <Phrase marks={marks} text={englishPhrase} />
-            <p className="speech-phrase-pt">{card.portuguese_translation || card.pt}</p>
-          </div>
-          <AudioButton
-            className={isBlitzVariant ? 'blitz-speech-player' : 'speech-player'}
-            url={card.audio_url} fallbackText={englishPhrase}
-            autoPlay={true}
-            variant="game"
-            stopSignal={audioStopSignal}
-            disabled={busy}
-          />
-          {showHeard ? <p className="speech-heard"><span>Eu ouvi</span> <q lang="en">{heardText}</q></p> : null}
-        </div>
-      </div>
+    <AnswerFrame tone="speaking" view={view} verdict={result?.verdict} blitz={isBlitzVariant}>
+      <PhrasePanel
+        ref={phraseRef}
+        titleKey={result ? result.verdict + misses : 'ask'}
+        title={copy ? copy.title : <>Ouça e <em>repita.</em></>}
+        text={englishPhrase}
+        marks={marks}
+        translation={card.portuguese_translation || card.pt}
+        said={showHeard ? { label: 'Eu ouvi', text: heardText } : undefined}
+      >
+        <AudioButton
+          className={isBlitzVariant ? 'blitz-speech-player' : 'speech-player'}
+          url={card.audio_url} fallbackText={englishPhrase}
+          autoPlay={true}
+          variant="game"
+          stopSignal={audioStopSignal}
+          disabled={busy}
+        />
+      </PhrasePanel>
 
       {result && copy ? (
-        <div className="speech-result">
-          <p className="speech-note" role="status">{copy.note}</p>
-          <div className="speech-actions">
-            <button type="button" className="g-pill" onClick={result.accepted ? finish : again}>
-              {result.accepted ? <>Continuar <ArrowRight size={18} aria-hidden="true" /></> : <><Mic size={18} aria-hidden="true" /> Falar de novo</>}
-            </button>
-            <button type="button" className="gm-link" onClick={result.accepted ? again : finish}>{result.accepted ? 'Falar de novo' : 'Seguir assim mesmo'}</button>
-          </div>
-        </div>
+        <AnswerActions note={copy.note}>
+          <button type="button" className="g-pill" onClick={result.accepted ? finish : again}>
+            {result.accepted ? <>Continuar <ArrowRight size={18} aria-hidden="true" /></> : <><Mic size={18} aria-hidden="true" /> Falar de novo</>}
+          </button>
+          <button type="button" className="g-pill g-pill--ghost" onClick={result.accepted ? again : finish}>{result.accepted ? 'Falar de novo' : 'Seguir assim mesmo'}</button>
+        </AnswerActions>
       ) : (
         <div className="speech-record">
           <div>
@@ -237,6 +213,6 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
           ) : null}
         </div>
       )}
-    </div>
+    </AnswerFrame>
   )
 }
