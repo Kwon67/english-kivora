@@ -2,12 +2,10 @@
 import { VOICES, TTS_DEFAULT_VOICE } from '@/lib/voices'
 import { WELCOME_TEXT } from '@/lib/audioRoles'
 import { hasCardAudio } from '@/lib/staticAudio'
-
-import styles from '@/features/admin/components/AdminWorkspace.module.css'
 import DataLoadState from '@/components/ui/DataLoadState'
 
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
-import { useState, useEffect, useTransition, useRef, useMemo } from 'react'
+import { useState, useEffect, useTransition, useRef, useMemo, type CSSProperties } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { createPack, deletePack, createCard, deleteCard, importPackWithCards, updateCard, updatePack, addCardsToExistingPack } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
@@ -21,12 +19,14 @@ import PackLibraryOrganizer from './PackLibraryOrganizer'
 import { analyzeImportCards, type ImportAnalysis } from '@/features/cards/lib/importCards'
 import { notify } from '@/lib/toast'
 import type { Pack, Card } from '@/types/database.types'
-import { groupPacksByFolder } from '@/features/cards/lib/packFolders'
-import { AdminMotionSection } from '@/features/admin/components/AdminMotion'
-import PacksHeader from './PacksHeader'
-import { fieldClass, fieldLabel } from '@/features/admin/lib/adminPacksUi'
-import { ArrowRight, AudioLines, Check, FolderOpen, ListPlus, Lock, Package, PackagePlus, Plus, Sprout, Tag, Trash2, Loader2, BookOpen, Upload, FileText, Edit2, CheckCircle2, AlertCircle, Mic, Play, Users } from 'lucide-react'
-import { stagger } from '@/lib/stagger'
+import '@/features/home/components/week-grove.css'
+import AdminHeader from '@/features/admin/components/AdminHeader'
+import AdminScene from '@/features/admin/motion/AdminScene'
+import { Choice, Step, VoiceChoices } from '@/features/admin/components/AdminForm'
+import ClientLoading from '@/components/loading/ClientLoading'
+import Display from '@/components/ui/Display'
+import { TenLeaves } from '@/features/home/components/WeekGrove'
+import { ArrowLeft, ArrowRight, AudioLines, CircleAlert, FileText, FolderOpen, ListPlus, Loader2, Lock, Mic, PackagePlus, Pencil, Plus, Tag, Trash2, Upload, Users } from 'lucide-react'
 
 type PendingDeleteAction =
   | { type: 'pack'; id: string; name: string }
@@ -75,7 +75,6 @@ export default function PacksPage() {
   const [regenerateVoice, setRegenerateVoice] = useState<string>(TTS_DEFAULT_VOICE)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const selectedPackDetailRef = useRef<HTMLDivElement>(null)
   const regenerateModalRef = useRef<HTMLDivElement>(null)
   
   const [selectedVoice, setSelectedVoice] = useState<string>(TTS_DEFAULT_VOICE)
@@ -168,18 +167,20 @@ export default function PacksPage() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!selectedPack || typeof window === 'undefined') return
-
-    const frame = window.requestAnimationFrame(() => {
-      selectedPackDetailRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
-    })
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [selectedPack])
+  // A pack opens as a page of its own, from the top; going back returns to the same place in the library.
+  const librarySpot = useRef(0)
+  const packIsOpen = Boolean(activePack) && !showImport && !showNewPack && contentView === 'biblioteca'
+  function openPack(packId: string) {
+    librarySpot.current = window.scrollY
+    setSelectedPack(packId)
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  }
+  function closePack() {
+    setSelectedPack(null)
+    setEditingPack(null)
+    setEditingCard(null)
+    requestAnimationFrame(() => window.scrollTo({ top: librarySpot.current, behavior: 'instant' }))
+  }
 
   useEffect(() => {
     if (ttsState?.active) {
@@ -669,217 +670,184 @@ export default function PacksPage() {
   const missingAudioCount = packs.reduce((sum, pack) => sum + (pack.cards || []).filter((card) => !hasCardAudio(card)).length, 0)
 
   const publicPackCount = packs.filter((pack) => pack.is_public).length
-  const folderCount = groupPacksByFolder(packs).length
   const audioHealth = totalCards > 0 ? Math.round(((totalCards - missingAudioCount) / totalCards) * 100) : 100
+  const voiceName = VOICES.find((voice) => voice.id === selectedVoice)?.name
+  const phrases = (count: number) => `${count.toLocaleString('pt-BR')} ${count === 1 ? 'frase' : 'frases'}`
 
-  const telemetry = [
-    { tone: 'grammar', label: 'Packs', value: packs.length.toLocaleString('pt-BR'), icon: Package },
-    { tone: 'vocabulary', label: 'Cards', value: totalCards.toLocaleString('pt-BR'), icon: BookOpen },
-    { tone: 'tutor', label: 'Pastas', value: String(folderCount), icon: Package },
-    { tone: 'reading', label: 'Públicos', value: publicPackCount.toLocaleString('pt-BR'), icon: BookOpen },
-    { tone: 'warning', label: 'Sem áudio', value: missingAudioCount.toLocaleString('pt-BR'), icon: Mic },
-    { tone: 'listening', label: 'Áudio OK', value: `${audioHealth}%`, icon: Mic },
-  ] as const
-
-  if (loadingPacks || packsLoadError) return <DataLoadState title="Conteúdo" loading={loadingPacks} onRetry={() => void loadPacks()} />
+  if (loadingPacks && packs.length === 0) return <ClientLoading label="Abrindo o conteúdo" />
+  if (packsLoadError && packs.length === 0) return <DataLoadState title="Conteúdo" loading={false} onRetry={() => void loadPacks()} />
 
   return (
-    <div className="gm gm--wide gm-admin gm-admin-tools gm-admin-packs" data-granola="admin">
-          <PacksHeader
-            packCount={packs.length}
-            action={<>
-                <button
-                  type="button"
-                  onClick={() => { cancelFileImport(); setShowImport(false); setShowNewPack(!showNewPack) }}
-                  data-testid="open-new-pack"
-                  className="g-pill"
-                >
-                  {showNewPack ? 'Fechar novo pack' : 'Criar pack'}
-                </button>
-                <button type="button" onClick={handleToggleImportPanel} className="gm-link">
-                  {showImport ? 'Fechar importação' : 'Importar frases'}
-                </button>
-            </>}
-          />
+    <div className="gm gm--wide ka" data-granola="admin" data-pack-open={packIsOpen || undefined}>
+      <AdminHeader area="Conteúdo" title="Tudo que eles" mark="praticam." description="Os packs do curso, as frases de cada um e a voz que lê tudo isso.">
+        <button
+          type="button"
+          onClick={() => { cancelFileImport(); setShowImport(false); setShowNewPack(!showNewPack) }}
+          data-testid="open-new-pack"
+          className="g-pill"
+        >
+          <PackagePlus size={18} strokeWidth={1.75} aria-hidden="true" />
+          {showNewPack ? 'Fechar novo pack' : 'Criar pack'}
+        </button>
+        <button type="button" onClick={handleToggleImportPanel} className="gm-link">
+          {showImport ? 'Fechar importação' : 'Importar frases'}
+        </button>
+      </AdminHeader>
 
-        <dl className="gm-stats gm-admin-stats" aria-label="Resumo do conteúdo">
-          {telemetry.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.endsWith('%') ? <>{value.slice(0, -1)}<small>%</small></> : value}</dd></div>)}
-        </dl>
+      <dl className="gm-stats ka-stats" aria-label="Resumo do conteúdo">
+        <div><dt>Packs</dt><dd>{packs.length.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Frases</dt><dd>{totalCards.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Packs públicos</dt><dd>{publicPackCount.toLocaleString('pt-BR')}</dd></div>
+        <div><dt>Frases com áudio</dt><dd>{audioHealth}<small>%</small></dd></div>
+      </dl>
 
-{actionError && (
-          <AdminMotionSection>
-            <div role="alert" className="gm-admin-alert flex items-center gap-3" data-tone="error">
-              <AlertCircle className="h-5 w-5 shrink-0" />
-              {actionError}
-            </div>
-          </AdminMotionSection>
-        )}
+      {actionError && <p role="alert" className="ka-alert"><CircleAlert size={18} aria-hidden="true" />{actionError}</p>}
 
-<WorkspaceSections label="Organização do conteúdo" tabs={[{"id":"biblioteca","label":"Biblioteca","description":"Encontre um pack para organizar e editar suas frases.","icon":"folder","anchors":[]},{"id":"novo","label":"Criar pack","description":"Crie uma coleção com nome, nível e visibilidade.","icon":"book","anchors":[]},{"id":"importar","label":"Importar","description":"Importe arquivos ou texto e revise antes de salvar.","icon":"list","anchors":[]},{"id":"audio","label":"Áudio","description":"Escolha a voz e complete as pronúncias pendentes.","icon":"audio","anchors":[]}]} value={showImport ? "importar" : showNewPack ? "novo" : contentView} onValueChange={changeContentView}>
-<div className="workspace-panel-stack"><div hidden={!!activePack}><AdminMotionSection>
-          <PackLibraryOrganizer
-        packs={packs}
-        selectedPackId={selectedPack}
-        onSelectPack={(packId) => setSelectedPack((current) => (current === packId ? null : packId))}
-        onRefresh={loadPacks}
-          />
-        </AdminMotionSection></div>{activePack && (
-          <AdminMotionSection><button type="button" className="workspace-back-button" onClick={() => setSelectedPack(null)}>← Voltar à biblioteca</button>
-            <div ref={selectedPackDetailRef} className="gc-assign gc-tool gc-pack">
-          <header className="gc-pack-head" data-editing={editingPack === activePack.id ? '' : undefined}>
-            <span className="gc-pack-icon" aria-hidden="true"><Package size={20} strokeWidth={1.6} /></span>
-              {editingPack === activePack.id ? (
-                <div className="gc-pack-edit">
-                  <input
-                    value={packEditForm.name}
-                    onChange={(e) => setPackEditForm({ ...packEditForm, name: e.target.value })}
-                    className={fieldClass}
-                    aria-label="Nome do pack" placeholder="Nome do pack"
-                  />
-                  <div className="gc-pack-edit-row">
-                    <input
-                      value={packEditForm.description}
-                      onChange={(e) => setPackEditForm({ ...packEditForm, description: e.target.value })}
-                      aria-label="Descrição do pack"
-                      placeholder="Descrição"
-                      className={fieldClass}
-                    />
-                    <select
-                      value={packEditForm.level}
-                      onChange={(e) => setPackEditForm({ ...packEditForm, level: e.target.value })}
-                      aria-label="Nível do pack"
-                      className={fieldClass}
-                    >
-                      {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => <option key={level} value={level}>{level}</option>)}
-                    </select>
+      <WorkspaceSections
+        label="Organização do conteúdo"
+        tabs={[
+          { id: 'biblioteca', label: 'Biblioteca', description: '', icon: 'folder', anchors: [] },
+          { id: 'novo', label: 'Criar pack', description: '', icon: 'book', anchors: [] },
+          { id: 'importar', label: 'Importar', description: '', icon: 'list', anchors: [] },
+          { id: 'audio', label: 'Áudio', description: '', icon: 'audio', anchors: [] },
+        ]}
+        value={showImport ? 'importar' : showNewPack ? 'novo' : contentView}
+        onValueChange={changeContentView}
+      >
+        <div>
+          <div hidden={!!activePack}>
+            <PackLibraryOrganizer packs={packs} selectedPackId={selectedPack} onSelectPack={openPack} onRefresh={loadPacks} />
+          </div>
+          {activePack && (
+            <div className="ka-pack">
+              <button type="button" className="gm-back" onClick={closePack}><ArrowLeft size={16} aria-hidden="true" />Voltar à biblioteca</button>
+              <header className="ka-pack-head">
+                {editingPack === activePack.id ? (
+                  <form className="ka-form" onSubmit={(event) => { event.preventDefault(); void handleUpdatePack(activePack.id) }}>
+                    <div className="ka-field">
+                      <label htmlFor="pack-name" className="gm-label">Nome do pack</label>
+                      <input id="pack-name" value={packEditForm.name} onChange={(e) => setPackEditForm({ ...packEditForm, name: e.target.value })} required className="gm-field" />
+                    </div>
+                    <div className="ka-pair ka-pair--narrow">
+                      <div className="ka-field">
+                        <label htmlFor="pack-description" className="gm-label">Descrição do pack</label>
+                        <input id="pack-description" value={packEditForm.description} onChange={(e) => setPackEditForm({ ...packEditForm, description: e.target.value })} className="gm-field" />
+                      </div>
+                      <div className="ka-field">
+                        <label htmlFor="pack-level" className="gm-label">Nível</label>
+                        <select id="pack-level" value={packEditForm.level} onChange={(e) => setPackEditForm({ ...packEditForm, level: e.target.value })} className="gm-field">
+                          {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => <option key={level} value={level}>{level}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="gm-actions">
+                      <button type="submit" disabled={isPending} className="g-pill">{isPending ? 'Salvando…' : 'Salvar'}</button>
+                      <button type="button" onClick={() => setEditingPack(null)} className="gm-link">Cancelar</button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <p className="gm-eyebrow">{[activePack.level || 'Sem nível', activePack.is_public ? 'Público' : 'Privado'].join(' · ')}</p>
+                    <Display as="h2" className="gm-display--md ka-name">{activePack.name}</Display>
+                    <p className="gm-sub">{[activePack.description?.trim().replace(/[.]?$/, '.'), `${phrases(activePack.cards?.length || 0)}.`].filter(Boolean).join(' ')}</p>
+                    <div className="gm-actions">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPack(activePack.id)
+                          setPackEditForm({
+                            name: activePack.name,
+                            description: activePack.description || '',
+                            level: activePack.level || 'B1',
+                          })
+                        }}
+                        className="gm-link"
+                        aria-label={`Editar pack ${activePack.name}`}
+                      >
+                        <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />Editar
+                      </button>
+                      <button type="button" onClick={() => setShowRegenerateTts(activePack.id)} className="gm-link" title="Refazer todas as vozes do pack">
+                        <Mic size={16} strokeWidth={1.75} aria-hidden="true" />Refazer vozes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteAction({ type: 'pack', id: activePack.id, name: activePack.name })}
+                        className="gm-link ka-danger"
+                        aria-label={`Excluir pack ${activePack.name}`}
+                      >
+                        <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />Excluir
+                      </button>
+                    </div>
+                  </>
+                )}
+              </header>
+
+              <form action={handleCreateCard} className="ka-add" aria-labelledby="add-phrase-title">
+                <input type="hidden" name="pack_id" value={activePack.id} />
+                <h3 id="add-phrase-title" className="k-title k-title--sm">Nova <em>frase.</em></h3>
+                <div className="ka-pair">
+                  <div className="ka-field">
+                    <label htmlFor="new-phrase-en" className="gm-label">Em inglês</label>
+                    <input id="new-phrase-en" name="en" lang="en" placeholder="I am waiting here" required className="gm-field" />
+                  </div>
+                  <div className="ka-field">
+                    <label htmlFor="new-phrase-pt" className="gm-label">Tradução</label>
+                    <input id="new-phrase-pt" name="pt" placeholder="Estou esperando aqui" required className="gm-field" />
                   </div>
                 </div>
-              ) : (
-                <div className="gc-pack-copy">
-                  <h2 className="gm-h2">{activePack.name}</h2>
-                  <ul className="gc-pack-facts" role="list">
-                    <li>{activePack.level || 'Sem nível'}</li>
-                    <li>{activePack.cards?.length || 0} {(activePack.cards?.length || 0) === 1 ? 'frase' : 'frases'}</li>
-                  </ul>
-                  {activePack.description && <p className="gc-pack-desc">{activePack.description}</p>}
+                <div className="ka-field">
+                  <label htmlFor="new-phrase-more" className="gm-label">Outras traduções aceitas <small>opcional</small></label>
+                  <input id="new-phrase-more" name="accepted_translations" placeholder="Separadas por ;" className="gm-field" />
                 </div>
-              )}
-            <div className="gc-pack-actions">
-              {editingPack === activePack.id ? (
-                <>
-                  <button type="button" onClick={() => handleUpdatePack(activePack.id)} className="g-pill">
-                    Salvar
-                  </button>
-                  <button type="button" onClick={() => setEditingPack(null)} className="g-pill g-pill--ghost">
-                    Cancelar
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowRegenerateTts(activePack.id)}
-                    className="g-pill g-pill--ghost gc-pack-voices"
-                    title="Refazer todas as vozes do pack"
-                  >
-                    <Mic size={16} strokeWidth={1.7} aria-hidden="true" />
-                    Refazer vozes
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingPack(activePack.id)
-                      setPackEditForm({
-                        name: activePack.name,
-                        description: activePack.description || '',
-                        level: activePack.level || 'B1',
-                      })
-                    }}
-                    className="gc-tool-icon"
-                    aria-label={`Editar pack ${activePack.name}`}
-                  >
-                    <Edit2 size={15} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPendingDeleteAction({ type: 'pack', id: activePack.id, name: activePack.name })
-                    }
-                    className="gc-assign-icon-button"
-                    aria-label={`Excluir pack ${activePack.name}`}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
-                </>
-              )}
-            </div>
-          </header>
+                <button type="submit" disabled={isPending} className="g-pill">
+                  {isPending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                  Adicionar frase
+                </button>
+              </form>
 
-          <form action={handleCreateCard} className="gc-pack-add">
-            <input type="hidden" name="pack_id" value={activePack.id} />
-            <div className="gc-pack-add-head">
-              <span className="gc-assign-num" aria-hidden="true"><Plus size={16} strokeWidth={2} /></span>
-              <h3 className="gc-assign-title">Adicionar frase</h3>
-            </div>
-            <div className="gc-pack-add-fields">
-              <input name="en" aria-label="Frase em inglês" placeholder="Inglês" required className={fieldClass} />
-              <input name="pt" aria-label="Tradução em português" placeholder="Tradução" required className={fieldClass} />
-              <input
-                name="accepted_translations"
-                aria-label="Outras traduções aceitas"
-                placeholder="Outras traduções aceitas, separadas por ;"
-                className={fieldClass}
+              <PackCardsOrganizer
+                key={activePack.id}
+                cards={activePack.cards || []}
+                editingCardId={editingCard}
+                editForm={editForm}
+                onEditFormChange={setEditForm}
+                onStartEdit={(card) => {
+                  setEditingCard(card.id)
+                  setEditForm({
+                    en: card.english_phrase || '',
+                    pt: card.portuguese_translation || '',
+                    acceptedTranslations: formatAcceptedTranslations(card.accepted_translations),
+                  })
+                }}
+                onCancelEdit={() => setEditingCard(null)}
+                onSaveEdit={(cardId) => void handleUpdateCard(cardId)}
+                onRegenerateTts={(cardId, phrase) => void regenerateSingleCardTts(cardId, phrase)}
+                onDelete={(card) =>
+                  setPendingDeleteAction({
+                    type: 'card',
+                    id: card.id,
+                    name: card.english_phrase || card.en || 'card',
+                  })
+                }
               />
-              <button type="submit" disabled={isPending} className="g-pill">
-                {isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} strokeWidth={2} aria-hidden="true" />}
-                Adicionar
-              </button>
             </div>
-          </form>
+          )}
+        </div>
 
-          <PackCardsOrganizer
-            cards={activePack.cards || []}
-            editingCardId={editingCard}
-            editForm={editForm}
-            onEditFormChange={setEditForm}
-            onStartEdit={(card) => {
-              setEditingCard(card.id)
-              setEditForm({
-                en: card.english_phrase || '',
-                pt: card.portuguese_translation || '',
-                acceptedTranslations: formatAcceptedTranslations(card.accepted_translations),
-              })
-            }}
-            onCancelEdit={() => setEditingCard(null)}
-            onSaveEdit={(cardId) => void handleUpdateCard(cardId)}
-            onRegenerateTts={(cardId, phrase) => void regenerateSingleCardTts(cardId, phrase)}
-            onDelete={(card) =>
-              setPendingDeleteAction({
-                type: 'card',
-                id: card.id,
-                name: card.english_phrase || card.en || 'card',
-              })
-            }
-          />
-            </div>
-          </AdminMotionSection>
-        )}</div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-            <form onSubmit={handleCreatePack} className="gc-assign gc-tool">
-          <div className="gm-admin-section-head">
-            <p className="gm-eyebrow">Novo pack</p>
-            <h2 className="gm-h2">Criar um <em>pack.</em></h2>
-            <p className="gm-note">Dê um nome, escolha o nível e quem pode usar. As frases você adiciona depois, dentro do pack.</p>
-          </div>
-          <ol className="gc-assign-steps" role="list">
-            <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true"><Tag size={16} strokeWidth={1.75} /></span>
-              <div className="gc-assign-body">
-                <h3 className="gc-assign-title">Nome e nível</h3>
-                <div className="gc-tool-pair">
-                  <input name="name" aria-label="Nome do pack" placeholder="Nome do pack" required className={fieldClass} />
-                  <select aria-label="Nível CEFR do pack" name="difficulty" className={fieldClass}>
-                    <option value="">Nível CEFR</option>
+        <form onSubmit={handleCreatePack} className="ka-tool">
+          <h2 className="k-title k-title--sm">Criar um <em>pack.</em></h2>
+          <p className="k-line">Nome, nível e quem pode usar. As frases entram depois, dentro dele.</p>
+          <ol className="ka-steps">
+            <Step icon={Tag} title="Nome e nível">
+              <div className="ka-pair ka-pair--narrow">
+                <div className="ka-field">
+                  <label htmlFor="create-pack-name" className="gm-label">Nome do pack</label>
+                  <input id="create-pack-name" name="name" placeholder="No aeroporto" required className="gm-field" />
+                </div>
+                <div className="ka-field">
+                  <label htmlFor="create-pack-level" className="gm-label">Nível</label>
+                  <select id="create-pack-level" name="difficulty" className="gm-field">
+                    <option value="">Escolha</option>
                     <option value="A1">A1 · Iniciante</option>
                     <option value="A2">A2 · Básico</option>
                     <option value="B1">B1 · Intermediário</option>
@@ -888,48 +856,30 @@ export default function PacksPage() {
                     <option value="C2">C2 · Proficiente</option>
                   </select>
                 </div>
-                <input name="description" aria-label="Descrição do pack" placeholder="Descrição (opcional)" className={fieldClass} />
               </div>
-            </li>
-            <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true"><Users size={16} strokeWidth={1.75} /></span>
-              <fieldset className="gc-assign-body gc-assign-modes">
-                <legend className="gc-assign-title">Quem pode usar</legend>
-                <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
-                  <label className="gc-assign-mode" data-on={newPackVisibility === 'public' || undefined}>
-                    <input type="radio" name="visibility" value="public" checked={newPackVisibility === 'public'} onChange={() => setNewPackVisibility('public')} className="sr-only" />
-                    <span className="gc-assign-mode-icon" aria-hidden="true"><Users size={18} strokeWidth={1.7} /></span>
-                    <span className="gc-assign-mode-copy"><strong>Todos os membros</strong><small>Aparece no Blitz de todo mundo</small></span>
-                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
-                  </label>
-                  <label className="gc-assign-mode" data-on={newPackVisibility === 'private' || undefined}>
-                    <input type="radio" name="visibility" value="private" checked={newPackVisibility === 'private'} onChange={() => setNewPackVisibility('private')} className="sr-only" />
-                    <span className="gc-assign-mode-icon" aria-hidden="true"><Lock size={18} strokeWidth={1.7} /></span>
-                    <span className="gc-assign-mode-copy"><strong>Só você</strong><small>Fica privado no seu Blitz</small></span>
-                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
-                  </label>
-                </div>
-              </fieldset>
-            </li>
+              <div className="ka-field">
+                <label htmlFor="create-pack-description" className="gm-label">Descrição <small>opcional</small></label>
+                <input id="create-pack-description" name="description" placeholder="Do check-in ao portão de embarque" className="gm-field" />
+              </div>
+            </Step>
+            <Step icon={Users} title="Quem pode usar">
+              <div className="ka-choices" role="radiogroup" aria-label="Quem pode usar">
+                <Choice name="visibility" value="public" icon={Users} title="Todos os membros" note="Aparece no Blitz de todo mundo" checked={newPackVisibility === 'public'} onChoose={() => setNewPackVisibility('public')} />
+                <Choice name="visibility" value="private" icon={Lock} title="Só você" note="Fica privado no seu Blitz" checked={newPackVisibility === 'private'} onChoose={() => setNewPackVisibility('private')} />
+              </div>
+            </Step>
           </ol>
-          <div className="gm-actions gc-tool-actions">
+          <div className="gm-actions">
             <button type="submit" disabled={isPending} className="g-pill">
               {isPending ? 'Criando…' : 'Criar pack'}<ArrowRight size={18} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setShowNewPack(false)} className="gm-link">
-              Cancelar
-            </button>
+            <button type="button" onClick={() => setShowNewPack(false)} className="gm-link">Cancelar</button>
           </div>
-            </form>
-          </AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-            <div className="gc-assign gc-tool">
-          <div className="gm-admin-section-head">
-            <p className="gm-eyebrow">Importação</p>
-            <h2 className="gm-h2">Importar <em>frases.</em></h2>
-            <p className="gm-note">Envie um arquivo ou cole as frases com a tradução ao lado. Você confere uma prévia antes de salvar.</p>
-          </div>
+        </form>
 
+        <div className="ka-tool">
+          <h2 className="k-title k-title--sm">Importar <em>frases.</em></h2>
+          <p className="k-line">Mande um arquivo ou cole as frases com a tradução ao lado. Você confere tudo antes de salvar.</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -937,366 +887,170 @@ export default function PacksPage() {
             className="hidden"
             onChange={handleImportFileSelection}
           />
-
-          <ol className="gc-assign-steps" role="list">
-            <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true"><FileText size={16} strokeWidth={1.75} /></span>
-              <div className="gc-assign-body">
-                <h3 className="gc-assign-title">De onde vêm</h3>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={importLoading}
-                  className="gc-drop"
-                >
-                  <span className="gc-drop-icon" aria-hidden="true">
-                    {importLoading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} strokeWidth={1.7} />}
-                  </span>
-                  <span className="gc-drop-copy">
-                    <strong>{importLoading ? 'Lendo o arquivo…' : 'Escolher arquivo'}</strong>
-                    <small>.apkg do Anki, .json, .csv ou .txt</small>
-                  </span>
-                  <ArrowRight className="gc-drop-arrow" size={16} aria-hidden="true" />
-                </button>
-
-                <p className="gc-tool-or"><span>ou cole as frases</span></p>
-                <label htmlFor="admin-packs-import-text" className={fieldLabel}>Frases coladas</label>
+          <ol className="ka-steps">
+            <Step icon={FileText} title="De onde vêm">
+              <button type="button" onClick={() => fileInputRef.current?.click()} disabled={importLoading} className="ka-drop">
+                {importLoading ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Upload size={22} strokeWidth={1.6} aria-hidden="true" />}
+                <span><strong>{importLoading ? 'Lendo o arquivo…' : 'Escolher arquivo'}</strong><small>.apkg do Anki, .json, .csv ou .txt</small></span>
+              </button>
+              <div className="ka-field">
+                <label htmlFor="admin-packs-import-text" className="gm-label">Ou cole as frases aqui</label>
                 <textarea
                   id="admin-packs-import-text"
                   ref={textareaRef}
-                  rows={6}
+                  rows={5}
                   placeholder={`hello there | olá\nI am waiting here | estou esperando aqui`}
-                  className={fieldClass}
+                  className="gm-field"
                 />
-                <p className="gm-note">
-                  Uma frase por linha, no formato <code>inglês | tradução</code>, <code>inglês, tradução</code> ou separadas por tabulação.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleTextImport}
-                  disabled={importLoading}
-                  className="g-pill g-pill--ghost gc-tool-start"
-                >
-                  <FileText size={16} strokeWidth={1.7} aria-hidden="true" />
-                  Ler texto colado
-                </button>
+                <p className="ka-hint">Uma por linha: <code>inglês | tradução</code>, <code>inglês, tradução</code> ou separadas por tabulação.</p>
               </div>
-            </li>
+              <button type="button" onClick={handleTextImport} disabled={importLoading} className="g-pill g-pill--ghost g-pill--small">Ler texto colado</button>
+            </Step>
 
-            <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true"><FolderOpen size={16} strokeWidth={1.75} /></span>
-              <fieldset className="gc-assign-body gc-assign-modes">
-                <legend className="gc-assign-title">Para onde vão</legend>
-                <div className="gc-assign-mode-grid gc-tool-two" {...stagger({ variant: 'pop', delay: 80, step: 60 })}>
-                  <label className="gc-assign-mode" data-on={importMode === 'new' || undefined}>
-                    <input type="radio" name="import_mode" value="new" checked={importMode === 'new'} onChange={() => setImportMode('new')} className="sr-only" />
-                    <span className="gc-assign-mode-icon" aria-hidden="true"><PackagePlus size={18} strokeWidth={1.7} /></span>
-                    <span className="gc-assign-mode-copy"><strong>Criar novo pack</strong><small>Usa o nome e a descrição do arquivo</small></span>
-                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
-                  </label>
-                  <label className="gc-assign-mode" data-on={importMode === 'existing' || undefined}>
-                    <input
-                      type="radio"
-                      name="import_mode"
-                      value="existing"
-                      checked={importMode === 'existing'}
-                      onChange={() => {
-                        setImportMode('existing')
-                        if (!selectedPackForImport && activePack) {
-                          setSelectedPackForImport(activePack.id)
-                        }
-                      }}
-                      className="sr-only"
-                    />
-                    <span className="gc-assign-mode-icon" aria-hidden="true"><ListPlus size={18} strokeWidth={1.7} /></span>
-                    <span className="gc-assign-mode-copy"><strong>Pack que já existe</strong><small>Tira vazias e repetidas antes</small></span>
-                    <span className="gc-assign-mode-check" aria-hidden="true"><Check size={12} strokeWidth={2.4} /></span>
-                  </label>
-                </div>
-
-                {importMode === 'existing' && (
-                  <div className="gc-tool-field gc-tool-sub">
-                    <label htmlFor="admin-packs-field-1" className={fieldLabel}>Pack de destino</label>
-                    <select id="admin-packs-field-1"
-                      value={selectedPackForImport}
-                      onChange={(e) => setSelectedPackForImport(e.target.value)}
-                      className={fieldClass}
-                    >
-                      <option value="">Escolha um pack</option>
-                      {packs.map((pack) => (
-                        <option key={pack.id} value={pack.id}>
-                          {pack.name} ({pack.cards?.length || 0} frases)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {importMode === 'new' && (
-                  <div className="gc-tool-field gc-tool-sub">
-                    <p className={fieldLabel}>Quem pode usar</p>
-                    <div className="gc-assign-quick" role="group" aria-label="Quem pode usar o pack importado">
-                      <button type="button" aria-pressed={importPackVisibility === 'public'} onClick={() => setImportPackVisibility('public')}>Todos os membros</button>
-                      <button type="button" aria-pressed={importPackVisibility === 'private'} onClick={() => setImportPackVisibility('private')}>Só você</button>
-                    </div>
-                  </div>
-                )}
-              </fieldset>
-            </li>
-
-            <li className="gc-assign-step">
-              <span className="gc-assign-num" aria-hidden="true"><AudioLines size={16} strokeWidth={1.75} /></span>
-              <div className="gc-assign-body">
-                <h3 className="gc-assign-title">Áudio</h3>
-                <div className="gc-assign-timer" data-on={autoGenerateTts || undefined}>
-                  <label className="gc-switch">
-                    <input type="checkbox" role="switch" checked={autoGenerateTts} onChange={(e) => setAutoGenerateTts(e.target.checked)} />
-                    <span className="gc-switch-track" aria-hidden="true"><span className="gc-switch-knob" /></span>
-                    <span className="gc-switch-copy">
-                      <strong>Gerar áudio depois de importar</strong>
-                      <small>{autoGenerateTts ? 'Usa a voz escolhida na aba Áudio.' : 'As frases entram sem áudio.'}</small>
-                    </span>
-                  </label>
-                </div>
+            <Step icon={FolderOpen} title="Para onde vão">
+              <div className="ka-choices" role="radiogroup" aria-label="Para onde vão as frases">
+                <Choice name="import_mode" value="new" icon={PackagePlus} title="Criar novo pack" note="Usa o nome e a descrição do arquivo" checked={importMode === 'new'} onChoose={() => setImportMode('new')} />
+                <Choice
+                  name="import_mode" value="existing" icon={ListPlus} title="Pack que já existe" note="Tira vazias e repetidas antes" checked={importMode === 'existing'}
+                  onChoose={() => {
+                    setImportMode('existing')
+                    if (!selectedPackForImport && activePack) setSelectedPackForImport(activePack.id)
+                  }}
+                />
               </div>
-            </li>
+              {importMode === 'existing' ? (
+                <div className="ka-field ka-reveal">
+                  <label htmlFor="admin-packs-field-1" className="gm-label">Pack de destino</label>
+                  <select id="admin-packs-field-1" value={selectedPackForImport} onChange={(e) => setSelectedPackForImport(e.target.value)} className="gm-field">
+                    <option value="">Escolha um pack</option>
+                    {packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.name} ({phrases(pack.cards?.length || 0)})</option>)}
+                  </select>
+                </div>
+              ) : (
+                <div className="ka-field ka-reveal">
+                  <p className="gm-label">Quem pode usar</p>
+                  <div className="ka-quick" role="group" aria-label="Quem pode usar o pack importado">
+                    <button type="button" aria-pressed={importPackVisibility === 'public'} onClick={() => setImportPackVisibility('public')}>Todos os membros</button>
+                    <button type="button" aria-pressed={importPackVisibility === 'private'} onClick={() => setImportPackVisibility('private')}>Só você</button>
+                  </div>
+                </div>
+              )}
+            </Step>
+
+            <Step icon={AudioLines} title="Áudio">
+              <label className="ka-switch">
+                <span><strong>Gerar áudio depois de importar</strong><small>{autoGenerateTts ? `Com a voz ${voiceName}, escolhida na aba Áudio.` : 'As frases entram sem áudio.'}</small></span>
+                <input type="checkbox" role="switch" checked={autoGenerateTts} onChange={(e) => setAutoGenerateTts(e.target.checked)} className="sr-only" />
+                <span className="ka-switch-track" aria-hidden="true"><span className="ka-switch-thumb" data-elastic-thumb /></span>
+              </label>
+            </Step>
           </ol>
 
-          {importError && (
-            <div role="alert" className="gm-admin-alert" data-tone="error">
-              {importError}
-            </div>
-          )}
+          {importError && <p role="alert" className="ka-alert"><CircleAlert size={18} aria-hidden="true" />{importError}</p>}
 
           {importPreview && importAnalysis && (
-            <>
-              <dl className="gm-stats gm-admin-stats gc-import-stats" aria-label="Resumo da prévia">
-                <div><dt>Linhas lidas</dt><dd>{importAnalysis.totalInput}</dd></div>
-                <div><dt>Válidas</dt><dd>{importAnalysis.validCount}</dd></div>
-                <div><dt>Repetidas</dt><dd>{importAnalysis.duplicateWithinImportCount + importAnalysis.duplicateAgainstExistingCount}</dd></div>
-                <div><dt>Vazias</dt><dd>{importAnalysis.emptyCount}</dd></div>
-                <div><dt>Longas</dt><dd>{importAnalysis.longCardCount}</dd></div>
-              </dl>
-
-              {importAnalysis.validCards.length > 0 && (
-                <div className="gc-tool-list">
-                  <div className="gc-tool-list-head"><h3>Amostra</h3><span className="gm-head-meta">{Math.min(importAnalysis.validCards.length, 5)} primeiras</span></div>
-                  <div className="gm-rows">
+            <AdminScene key={`${importPreview.source}-${importPreview.name}-${importPreview.cards.length}`} play="panel">
+              <section className="k-scene ka-preview" data-tone="lime" aria-labelledby="preview-title">
+                <h3 id="preview-title" className="k-title k-title--sm" data-part>
+                  {importMode === 'existing' ? <>Vão para <em>{selectedImportPack?.name || 'um pack'}</em></> : <>Novo pack <em>{importPreview.name}</em></>}
+                </h3>
+                <p className="k-line" data-part>{[
+                  `${phrases(importAnalysis.validCount)} ${importAnalysis.validCount === 1 ? 'pronta' : 'prontas'}`,
+                  importMode === 'new' ? importPackVisibility === 'public' ? 'para todos os membros' : 'só para você' : null,
+                ].filter(Boolean).join(', ')}.{importPreview.description && importMode === 'new' ? ` ${importPreview.description}` : ''}</p>
+                <dl className="ka-preview-facts" aria-label="Resumo da prévia" data-part>
+                  <div><dt>Linhas lidas</dt><dd>{importAnalysis.totalInput}</dd></div>
+                  <div><dt>Repetidas</dt><dd>{importAnalysis.duplicateWithinImportCount + importAnalysis.duplicateAgainstExistingCount}</dd></div>
+                  <div><dt>Vazias</dt><dd>{importAnalysis.emptyCount}</dd></div>
+                  <div><dt>Longas</dt><dd>{importAnalysis.longCardCount}</dd></div>
+                </dl>
+                {importAnalysis.validCards.length > 0 && (
+                  <ul className="ka-sample" aria-label="Amostra das primeiras frases" data-part>
                     {importAnalysis.validCards.slice(0, 5).map((card, index) => (
-                      <div key={`${card.en}-${card.pt}-${index}`} className="gm-row gm-row--plain gc-tool-row">
-                        <div className="gm-row-copy">
-                          <span className="gm-row-title">{card.en}</span>
-                          <span className="gm-row-meta">{card.pt}</span>
-                        </div>
-                      </div>
+                      <li key={`${card.en}-${card.pt}-${index}`}><span lang="en">{card.en}</span><small>{card.pt}</small></li>
                     ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="gc-next gc-assign-summary">
-                <span className="gc-next-label">Prévia da importação</span>
-                <h2>
-                  {importMode === 'existing'
-                    ? <>Adicionar em <em>{selectedImportPack?.name || 'um pack'}</em></>
-                    : <>Novo pack <em>{importPreview.name}</em></>}
-                </h2>
-                {importPreview.description && importMode === 'new' && <p className="gc-import-desc">{importPreview.description}</p>}
-                <ul className="gc-assign-facts" role="list">
-                  <li><FileText size={15} aria-hidden="true" />{importPreview.source}</li>
-                  <li><CheckCircle2 size={15} aria-hidden="true" />{importAnalysis.validCount} {importAnalysis.validCount === 1 ? 'frase válida' : 'frases válidas'}</li>
-                  {importMode === 'new' && <li><Users size={15} aria-hidden="true" />{importPackVisibility === 'public' ? 'Todos os membros' : 'Só você'}</li>}
-                </ul>
-                <div className="gm-actions">
-                  <button
-                    type="button"
-                    onClick={confirmImport}
-                    disabled={isPending || importLoading || importAnalysis.validCount === 0}
-                    className="g-pill"
-                  >
-                    {isPending ? 'Salvando…' : importMode === 'existing' ? 'Adicionar frases' : 'Criar pack importado'}
-                    <ArrowRight size={18} aria-hidden="true" />
+                  </ul>
+                )}
+                <div className="gm-actions" data-part>
+                  <button type="button" onClick={confirmImport} disabled={isPending || importLoading || importAnalysis.validCount === 0} className="g-pill">
+                    {isPending ? 'Salvando…' : importMode === 'existing' ? 'Adicionar frases' : 'Criar pack importado'}<ArrowRight size={18} aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={clearImportPreview}
-                    disabled={isPending || importLoading}
-                    className="gm-link"
-                  >
-                    Limpar prévia
-                  </button>
+                  <button type="button" onClick={clearImportPreview} disabled={isPending || importLoading} className="gm-link">Limpar prévia</button>
                 </div>
-                <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-              </div>
-            </>
+              </section>
+            </AdminScene>
           )}
-            </div>
-          </AdminMotionSection></div>
-<div className="workspace-panel-stack"><AdminMotionSection>
-          <div className="gc-assign gc-tool">
-        <div className="gm-admin-section-head">
-          <p className="gm-eyebrow">Áudio</p>
-          <h2 className="gm-h2">Voz das <em>frases.</em></h2>
-          <p className="gm-note">A voz escolhida aqui é usada nas frases novas e nos áudios que estão faltando.</p>
         </div>
 
-        <ol className="gc-assign-steps" role="list">
-          <li className="gc-assign-step">
-            <span className="gc-assign-num" aria-hidden="true"><Mic size={16} strokeWidth={1.75} /></span>
-            <div className="gc-assign-body">
-              <h3 className="gc-assign-title">Voz padrão</h3>
-              <label htmlFor="admin-packs-voice" className={fieldLabel}>Voz dos áudios</label>
-              <div className="gc-voice">
-                <select
-                  id="admin-packs-voice"
-                  aria-label="Voz dos áudios"
-                  value={selectedVoice}
-                  onChange={(e) => setSelectedVoice(e.target.value)}
-                  className={fieldClass}
-                >
-                  {VOICES.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={handlePreviewVoice}
-                  disabled={previewingVoice}
-                  aria-label="Pré-visualizar voz"
-                  className="gc-voice-play"
-                >
-                  {previewingVoice ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
-          </li>
-        </ol>
+        <div className="ka-tool">
+          <h2 className="k-title k-title--sm">A voz <em>das frases.</em></h2>
+          <p className="k-line">{missingAudioCount > 0
+            ? `${phrases(totalCards - missingAudioCount)} já ${totalCards - missingAudioCount === 1 ? 'tem' : 'têm'} áudio. ${missingAudioCount === 1 ? 'Falta 1' : `Faltam ${missingAudioCount.toLocaleString('pt-BR')}`}.`
+            : 'Todas as frases já têm áudio. Quando entrar uma sem, ela aparece aqui.'}</p>
+          <div className="ka-health" role="img" aria-label={`${audioHealth}% das frases com áudio`}><TenLeaves filled={Math.round(audioHealth / 10)} /></div>
 
-        {missingAudioCount > 0 ? (
-          <div className="gc-next gc-assign-summary">
-            <span className="gc-next-label">Áudios pendentes</span>
-            <h2>{missingAudioCount} {missingAudioCount === 1 ? 'frase' : 'frases'} <em>sem áudio.</em></h2>
-            <ul className="gc-assign-facts" role="list">
-              <li><Mic size={15} aria-hidden="true" />{VOICES.find((v) => v.id === selectedVoice)?.name}</li>
-            </ul>
+          <VoiceChoices name="default-voice" value={selectedVoice} previewing={previewingVoice} onChange={setSelectedVoice} onPreview={handlePreviewVoice} />
+          <p className="ka-hint">Vale para as frases novas e para os áudios que faltam.</p>
+
+          {missingAudioCount > 0 && (
             <div className="gm-actions">
               <button type="button" onClick={generateAllMissingTts} disabled={ttsState?.active} className="g-pill">
-                Gerar áudios<ArrowRight size={18} aria-hidden="true" />
+                Gerar {missingAudioCount === 1 ? '1 áudio' : `${missingAudioCount.toLocaleString('pt-BR')} áudios`}<ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
-            <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-          </div>
-        ) : (
-          <div className="gm-empty gc-tool-empty">
-            <CheckCircle2 size={18} aria-hidden="true" />
-            <p>Todas as frases já têm áudio.<span>Quando entrar uma frase sem áudio, ela aparece aqui.</span></p>
-          </div>
-        )}
-          </div>
-        </AdminMotionSection></div>
-</WorkspaceSections>
+          )}
+        </div>
+      </WorkspaceSections>
 
-{ttsState?.active && (
-          <ModalPortal
-            closeOnBackdrop={false}
-            className="fixed inset-0 z-[99999] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-brand-dark/15 p-4 backdrop-blur-2xl"
-          >
+      {ttsState?.active && (
+        <ModalPortal
+          closeOnBackdrop={false}
+          className="fixed inset-0 z-[99999] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-brand-dark/15 p-4 backdrop-blur-2xl"
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="tts-progress-title" data-granola="dialog" className="gm-dialog ka-dialog relative my-auto w-full max-w-sm">
+            <span className="ka-wave" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <i key={index} style={{ '--i': index } as CSSProperties} />)}</span>
+            <h2 id="tts-progress-title" className="gm-dialog-title">Gerando <em>áudio.</em></h2>
+            <p className="gm-dialog-copy">Deixe esta aba aberta até terminar.</p>
+            {ttsState.currentPhrase && <p key={ttsState.currentPhrase} className="ka-reading" lang="en">{ttsState.currentPhrase}</p>}
             <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="tts-progress-title"
-              data-granola="dialog"
-              className="gm-dialog gm-tts-dialog relative my-auto w-full max-w-sm"
+              className="ka-progress"
+              role="progressbar"
+              aria-label="Progresso dos áudios"
+              aria-valuemin={0}
+              aria-valuemax={ttsState.totalCount}
+              aria-valuenow={ttsState.currentCount}
             >
-              <span className="gm-tts-spinner" aria-hidden="true"><Loader2 size={18} className="animate-spin" /></span>
-              <h2 id="tts-progress-title" className="gm-dialog-title">Gerando <em>áudio.</em></h2>
-              <p className="gm-dialog-copy">Deixe esta aba aberta até terminar.</p>
-              {ttsState.currentPhrase && (
-                <p className="gm-tts-phrase">“{ttsState.currentPhrase}”</p>
-              )}
-              <div
-                className="gm-tts-meter"
-                role="progressbar"
-                aria-label="Progresso dos áudios"
-                aria-valuemin={0}
-                aria-valuemax={ttsState.totalCount}
-                aria-valuenow={ttsState.currentCount}
-              >
-                <span style={{ transform: `scaleX(${ttsState.totalCount ? ttsState.currentCount / ttsState.totalCount : 0})` }} />
-              </div>
-              <p className="gm-tts-count">{ttsState.currentCount} de {ttsState.totalCount}</p>
+              <span style={{ transform: `scaleX(${ttsState.totalCount ? ttsState.currentCount / ttsState.totalCount : 0})` }} />
             </div>
-          </ModalPortal>
-        )}
+            <p className="ka-hint">{ttsState.currentCount} de {ttsState.totalCount}{ttsState.failedCount > 0 ? ` · ${ttsState.failedCount} sem resposta` : ''}</p>
+          </div>
+        </ModalPortal>
+      )}
 
-{showRegenerateTts && (
-          <ModalPortal
-            onClose={closeRegenerate}
-            className="fixed inset-0 z-[99998] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-brand-dark/15 p-4 backdrop-blur-2xl"
-          >
-            <div
-              ref={regenerateModalRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="regenerate-tts-title"
-              data-granola="dialog"
-              className="gm-dialog relative my-auto w-full max-w-md"
-            >
-              <h2 id="regenerate-tts-title" className="gm-dialog-title">Refazer <em>vozes.</em></h2>
-              <p className="gm-dialog-copy">
-                Os áudios de todas as frases deste pack serão gerados de novo, no lugar dos atuais.
-              </p>
-
-              <label htmlFor="admin-packs-regenerate-voice" className="gm-tts-label">Voz</label>
-              <div className="gm-tts-voice">
-                <select
-                  id="admin-packs-regenerate-voice"
-                  value={regenerateVoice}
-                  onChange={(e) => setRegenerateVoice(e.target.value)}
-                >
-                  {VOICES.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={(e) => handlePreviewVoice(e, regenerateVoice)}
-                  disabled={previewingVoice}
-                  aria-label="Pré-visualizar voz"
-                  className="gm-tts-play"
-                >
-                  {previewingVoice ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                </button>
-              </div>
-
-              <div className="gm-dialog-actions">
-                <button type="button" onClick={closeRegenerate} className="g-pill g-pill--ghost g-pill--small">
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => regenerateAllTtsForPack(showRegenerateTts)}
-                  className="g-pill g-pill--small g-pill--ink"
-                >
-                  <Mic size={16} strokeWidth={1.7} aria-hidden="true" /> Refazer vozes
-                </button>
-              </div>
+      {showRegenerateTts && (
+        <ModalPortal
+          onClose={closeRegenerate}
+          className="fixed inset-0 z-[99998] flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain bg-brand-dark/15 p-4 backdrop-blur-2xl"
+        >
+          <div ref={regenerateModalRef} role="dialog" aria-modal="true" aria-labelledby="regenerate-tts-title" data-granola="dialog" className="gm-dialog ka-dialog relative my-auto w-full max-w-md">
+            <h2 id="regenerate-tts-title" className="gm-dialog-title">Refazer <em>vozes.</em></h2>
+            <p className="gm-dialog-copy">Os áudios de todas as frases deste pack serão gerados de novo, no lugar dos atuais.</p>
+            <VoiceChoices name="regenerate-voice" value={regenerateVoice} previewing={previewingVoice} onChange={setRegenerateVoice} onPreview={handlePreviewVoice} />
+            <div className="gm-dialog-actions">
+              <button type="button" onClick={closeRegenerate} className="g-pill g-pill--ghost g-pill--small">Cancelar</button>
+              <button type="button" onClick={() => regenerateAllTtsForPack(showRegenerateTts)} className="g-pill g-pill--small">Refazer vozes</button>
             </div>
-          </ModalPortal>
-        )}
+          </div>
+        </ModalPortal>
+      )}
 
-{pendingDeleteAction && (
-          <ConfirmDialog
-          surfaceClassName={styles.dialog}
-          title={pendingDeleteAction.type === 'pack' ? 'Excluir pack' : 'Excluir card'}
+      {pendingDeleteAction && (
+        <ConfirmDialog
+          title={pendingDeleteAction.type === 'pack' ? 'Excluir pack' : 'Excluir frase'}
           description={
             pendingDeleteAction.type === 'pack'
-              ? `Isso apagará "${pendingDeleteAction.name}" e todos os cards do pack.`
-              : `Excluir o card "${pendingDeleteAction.name}"?`
+              ? `Isso apagará "${pendingDeleteAction.name}" e todas as frases dele.`
+              : `Excluir a frase "${pendingDeleteAction.name}"?`
           }
           confirmLabel="Excluir"
           onCancel={() => setPendingDeleteAction(null)}
@@ -1308,7 +1062,7 @@ export default function PacksPage() {
             void handleDeleteCard(pendingDeleteAction.id)
           }}
         />
-        )}
+      )}
     </div>
   )
 }

@@ -62,7 +62,6 @@ export default function ModalPortal({
       <div
         ref={content}
         data-granola="dialog"
-        className={workspace === 'admin' ? 'admin-premium-shell' : undefined}
         style={{ display: 'contents' }}
       >
         {children}

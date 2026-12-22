@@ -1,6 +1,5 @@
 /* ---------------------------------------------------------------------------------------------------------------
- * One type scale for every student screen, taken from the way in and the introduction. Student workspace only: the
- * admin keeps its own.
+ * One type scale for every signed-in screen, the student's and the admin's, taken from the way in and the introduction.
  *
  *   Titles, phrases and figures  serif 400
  *   What the app says            sans  1.0625rem (lead), 1rem (text), .9375rem (secondary)
@@ -9,7 +8,7 @@
  *
  * It loads after the page styles and has their weight, so the sizes that used to be set one by one end here.
  * ------------------------------------------------------------------------------------------------------------- */
-.premium-theme [data-kivora-workspace='learning'] .gm {
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
   /* Small facts: counts, days, levels, states, places in a list. */
   & :is(
     .gm-head-meta, .gm-row-index, .gm-row-tags > *, .gm-tag, .gm-severity, .gm-row-end--stack small, .gm-row-count small, .gm-row-score small, .gm-setting-mark,
@@ -90,9 +89,9 @@
 .premium-theme .subscription-alert a svg { width: 17px; height: 17px; }
 
 /* A main action that can't be used yet looks the same everywhere: the paper's own tone, not a washed-out green. */
-.premium-theme [data-kivora-workspace='learning'] [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled { border-color: var(--g-line); background: var(--gc-wash); color: var(--g-muted); opacity: 1; }
-.premium-theme [data-kivora-workspace='learning'] [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled > svg:last-child { background: var(--gc-sheet); color: var(--g-muted); }
-.premium-theme [data-kivora-workspace='learning'] .gm .gm-row-details .gm-row-meta { white-space: nowrap; }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled { border-color: var(--g-line); background: var(--gc-wash); color: var(--g-muted); opacity: 1; }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled > svg:last-child { background: var(--gc-sheet); color: var(--g-muted); }
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .gm-row-details .gm-row-meta { white-space: nowrap; }
 
 /* A lesson's details, over the page. */
 .premium-theme .learning-path-popover.learning-path-popover { width: min(320px, calc(100vw - 32px)); padding: 20px 22px 22px; border: 1px solid var(--g-line); border-radius: 22px; corner-shape: round; background: var(--g-sheet); color: var(--g-ink); font-family: var(--g-sans); box-shadow: 0 24px 48px -32px rgb(29 32 25 / .45); }
@@ -101,8 +100,8 @@
 
 /* On a phone the action of a long practice goes under its name, so the name keeps the whole line. */
 @media (max-width: 479px) {
-  .premium-theme [data-kivora-workspace='learning'] .gm.gm-practice .gm-row { grid-template-columns: 34px minmax(0, 1fr); row-gap: 12px; padding-block: 18px; }
-  .premium-theme [data-kivora-workspace='learning'] .gm.gm-practice .gm-row > :nth-child(3) { grid-column: 2; justify-self: start; }
+  .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm.gm-practice .gm-row { grid-template-columns: 34px minmax(0, 1fr); row-gap: 12px; padding-block: 18px; }
+  .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm.gm-practice .gm-row > :nth-child(3) { grid-column: 2; justify-self: start; }
 }
 
 /* Blitz titles and leads, as on every other page. */

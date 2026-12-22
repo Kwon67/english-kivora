@@ -1,5 +1,5 @@
-import PageLoadingSkeleton from '@/components/ui/PageLoadingSkeleton'
+import PageLoading from '@/components/loading/PageLoading'
 
 export default function Loading() {
-  return <PageLoadingSkeleton />
+  return <PageLoading label="Abrindo o conteúdo" />
 }

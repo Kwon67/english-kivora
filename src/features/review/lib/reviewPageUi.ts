@@ -8,11 +8,6 @@ import {
   homeShellClass,
   homeSmallPillClass,
 } from '@/lib/homeStyles'
-import {
-  adminDashboardMetricStripBar,
-  adminDashboardMetricStripPct,
-  adminDashboardMetricStripTrack,
-} from '@/features/admin/lib/adminDashboardUi'
 
 export const reviewFrostedSurface = 'home-frosted-surface home-frosted-surface-soft'
 export const reviewFrostedSubtle = 'home-frosted-subtle'
@@ -32,9 +27,12 @@ export const reviewPrimaryBtn = `${homePrimaryButton} px-5 py-2.5 text-sm font-b
 export const reviewIconBox = homeIconBox
 
 export const reviewRetentionStrip = `flex w-full min-w-0 flex-col gap-2.5 overflow-hidden md:flex-row md:items-center md:justify-between ${landingRadiusLg} ${reviewFrostedSubtle} border border-brand-dark px-4 py-3 md:gap-4`
-export const reviewRetentionStripTrack = adminDashboardMetricStripTrack
-export const reviewRetentionStripBar = adminDashboardMetricStripBar
-export const reviewRetentionStripPct = adminDashboardMetricStripPct
+export const reviewRetentionStripTrack =
+  'flex w-full min-w-0 items-center gap-2.5 md:w-36 md:shrink-0 md:flex-none'
+export const reviewRetentionStripBar =
+  'h-2 min-w-0 flex-1 overflow-hidden rounded-full border border-brand-dark bg-bg-card'
+export const reviewRetentionStripPct =
+  'w-9 shrink-0 text-right font-heading text-sm font-bold tabular-nums text-brand-dark'
 
 export const reviewTelemetryBand = `grid grid-cols-3 gap-1.5 sm:gap-2 lg:grid-cols-6 ${landingRadiusLg} ${reviewFrostedSurface} border border-brand-dark p-2 sm:gap-3 sm:p-3`
 
