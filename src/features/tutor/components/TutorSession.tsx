@@ -1,6 +1,5 @@
 'use client'
 
-import { hushSounds } from '@/lib/sound/player'
 import Display from '@/components/ui/Display'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { restoreTutorDraft, type TutorMessage as Message } from '@/features/tutor/lib/tutorDraft'
@@ -297,7 +296,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
 
     earRef.current = {
       closesItself,
-      listen() { hushSounds(); restarts = 0; waited = false; listen() },
+      listen() { restarts = 0; waited = false; listen() },
       tap() {
         if (!open) return
         if (said) {

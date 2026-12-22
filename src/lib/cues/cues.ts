@@ -1,3 +1,4 @@
+import '@/features/explore/components/bamboo.css'
 import { gsap } from '@/lib/gsap'
 import { SIGNATURE, WRONG } from '@/lib/sound/score'
 import { dropLeaf, growAlmost, growBud, growSignature, growSprig, sheet } from './sprig'
@@ -25,7 +26,7 @@ type Cue = { target: Element; svg: SVGSVGElement; room: Room; until: number; tim
 
 /** O quanto cada desenho ocupa em volta do ponto em que toca a resposta, em pixels no tamanho 1. */
 const SPRIG: Shape = { left: 40, right: 43, height: 114 }
-const BUD: Shape = { left: 24, right: 30, height: 54 }
+const BUD: Shape = { left: 29, right: 29, height: 40 }
 const LEAF: Shape = { left: 36, right: 36, height: 84 }
 /** Onde o ✓ e o X ficam, a partir da borda direita da resposta. */
 const MARK_INSET = 31

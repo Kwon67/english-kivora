@@ -1,5 +1,6 @@
 import { gsap } from '@/lib/gsap'
-import { BAMBOO, leafPath, ribPath, sagFor } from '@/lib/bambooLeaf'
+import { SEGMENT_H } from '@/features/explore/lib/bambooGeometry'
+import { culmBand, culmHalf, leafShape, ringBand } from '@/features/explore/lib/bambooShapes'
 import { NEAR, RIGHT, SIGNATURE, WRONG } from '@/lib/sound/score'
 
 /**
@@ -7,6 +8,8 @@ import { NEAR, RIGHT, SIGNATURE, WRONG } from '@/lib/sound/score'
  *
  * Certo: um broto de bambu nasce ali e cada folha abre numa nota. Quase: a segunda folha para no meio. Errado: a resposta
  * se dobra como bambu e volta, e uma folha desce e pousa no lugar onde o broto nasceria.
+ *
+ * O desenho é o do bambu da home (bambooShapes, cores em bamboo.css): reto, e cada folha tem o seu par do outro lado.
  *
  * As montagens abaixo só desenham e devolvem a linha do tempo; quem toca, posiciona e recolhe é cues.ts. Os tempos vêm
  * da partitura, então cada folha chega com o som dela. Só transform e opacidade se movem.
@@ -26,32 +29,45 @@ export function sheet(size: number) {
   return { svg, stage: node('g', { transform: `scale(${size})` }, svg) }
 }
 
-type LeafSpot = { x: number; y: number; rot: number; len: number; tone: 0 | 1 | 2 }
+/** Where the leaf leaves the stem, its angle (0 right, -90 up), how far its tip falls, length and tone. */
+type LeafSpot = { x?: number; y: number; degrees: number; droop: number; len: number; tone: 1 | 2 | 3 }
 
-function leaf(parent: Element, { x, y, rot, len, tone }: LeafSpot) {
-  const place = node('g', { transform: `translate(${x} ${y}) rotate(${rot})` }, parent)
-  const moving = node('g', {}, place)
-  const sag = sagFor(rot)
-  node('path', { d: leafPath(len, sag), fill: BAMBOO.leaves[tone] }, moving)
-  node('path', { d: ribPath(len, sag), fill: 'none', stroke: BAMBOO.rib, 'stroke-width': 1.3, 'stroke-linecap': 'round', opacity: 0.75 }, moving)
+function leaf(parent: Element, { x = 0, y, degrees, droop, len, tone }: LeafSpot) {
+  const moving = node('g', {}, node('g', { transform: `translate(${x} ${y})` }, parent))
+  const shape = leafShape(len, degrees, droop, len * 0.165)
+  node('path', { d: shape.full, class: `kb-lit-leaf${tone}` }, moving)
+  node('path', { d: shape.shade, class: `kb-lit-fold${tone}` }, moving)
   gsap.set(moving, { svgOrigin: '0 0' })
   return moving
 }
 
-/** Low leaf, high leaf, tip, and a fourth that only a streak earns. */
-const LEAVES: LeafSpot[] = [
-  { x: 1.5, y: -47, rot: 206, len: 45, tone: 0 },
-  { x: 3.4, y: -60, rot: -24, len: 43, tone: 1 },
-  { x: 5.4, y: -76, rot: -74, len: 37, tone: 2 },
-  { x: 0.4, y: -25, rot: -30, len: 31, tone: 0 },
+/** The two leaves of a node, the exact mirror of each other. */
+const pair = (x: number, y: number, up: number, droop: number, len: number, tone: 1 | 2 | 3): [LeafSpot, LeafSpot] => [
+  { x: -x, y, degrees: 180 + up, droop, len, tone }, { x, y, degrees: -up, droop, len, tone },
 ]
 
-function cane(parent: Element) {
+const [LEFT, RIGHT_LEAF] = pair(2.2, -55, 34, 44, 43, 1)
+const TIP: LeafSpot = { y: -77, degrees: -90, droop: 0, len: 33, tone: 2 }
+/** A second pair, that only a streak earns. */
+const STREAK = pair(2.8, -29, 30, 40, 31, 3)
+
+/** Joints from the ground up, the same ones of the bamboo on the home, `width` pixels wide, ending in a thin point. */
+function culm(parent: Element, width: number, joint: number, joints: number, tip: number) {
   const stem = node('g', {}, parent)
-  node('path', { d: 'M-3.2 4C-2.8 -26 -1 -54 4 -78L6.4 -77.4C2.6 -53 2.4 -26 3 4Z', fill: BAMBOO.culm }, stem)
-  node('path', { d: 'M-3.2 4C-2.8 -26 -1 -54 4 -78L4.9 -77.8C.6 -53 -.9 -26 -1.1 4Z', fill: BAMBOO.shade }, stem)
-  for (const [x, y, w, rot] of [[0, -24, 8.4, 2], [2, -47, 7.4, 6]] as const) {
-    node('rect', { x: x - w / 2, y: y - 1.5, width: w, height: 3, rx: 1.5, fill: BAMBOO.node, transform: `rotate(${rot} ${x} ${y})` }, stem)
+  const unit = width / (2 * culmHalf(0, SEGMENT_H / 2))
+  const top = culmHalf(joints - 1, SEGMENT_H) * unit * 0.86
+  const y = -joint * joints
+  node('path', { d: `M${-top} ${y}L-.7 ${y - tip}H.7L${top} ${y}Z`, class: 'kb-lit-culm' }, stem)
+  node('path', { d: `M${-top} ${y}L-.7 ${y - tip}H-.3L${-top * 0.42} ${y}Z`, class: 'kb-lit-shade' }, stem)
+  for (let index = 0; index < joints; index++) {
+    const place = node('g', { transform: `translate(0 ${-joint * index}) scale(${unit} ${joint / SEGMENT_H})` }, stem)
+    node('path', { d: culmBand(index, -1, 1), class: 'kb-lit-culm' }, place)
+    node('path', { d: culmBand(index, -1, -0.42), class: 'kb-lit-shade' }, place)
+  }
+  for (let index = 1; index <= joints; index++) {
+    const half = culmHalf(index - 1, SEGMENT_H) * unit + 0.5
+    node('path', { d: ringBand(half - 0.5, 2.1, 1.6), class: 'kb-lit-bloom', transform: `translate(0 ${-joint * index})` }, stem)
+    node('path', { d: ringBand(half, 0, 2.6), class: 'kb-lit-ring', transform: `translate(0 ${-joint * index})` }, stem)
   }
   gsap.set(stem, { svgOrigin: '0 0' })
   return stem
@@ -68,7 +84,7 @@ function unfurl(timeline: gsap.core.Timeline, target: Element, at: number, fold:
 function rise(timeline: gsap.core.Timeline, stage: Element) {
   const plant = node('g', {}, stage)
   gsap.set(plant, { svgOrigin: '0 0' })
-  const stem = cane(plant)
+  const stem = culm(plant, 7.6, 27, 2, 25)
   timeline
     .fromTo(stem, { scaleY: 0, scaleX: 0.6 }, { scaleY: 1.07, scaleX: 1, duration: 0.11, ease: 'power3.out' }, 0)
     .to(stem, { scaleY: 1, duration: 0.3, ease: 'sine.out' }, 0.11)
@@ -80,21 +96,19 @@ function rise(timeline: gsap.core.Timeline, stage: Element) {
 export function growSprig(stage: Element, streak: number) {
   const timeline = gsap.timeline()
   const plant = rise(timeline, stage)
-  const [low, high, tip, extra] = LEAVES
-  unfurl(timeline, leaf(plant, low), RIGHT.open, 58)
-  unfurl(timeline, leaf(plant, high), RIGHT.open + 0.04, -58)
-  unfurl(timeline, leaf(plant, tip), RIGHT.open + 0.09, -40)
-  if (streak >= 2) unfurl(timeline, leaf(plant, extra), RIGHT.second, -62)
+  if (streak >= 2) STREAK.forEach((spot, side) => unfurl(timeline, leaf(plant, spot), RIGHT.second, side ? -62 : 62))
+  unfurl(timeline, leaf(plant, TIP), RIGHT.open + 0.09, -40)
+  unfurl(timeline, leaf(plant, LEFT), RIGHT.open, 58)
+  unfurl(timeline, leaf(plant, RIGHT_LEAF), RIGHT.open + 0.04, -58)
   return timeline
 }
 
 export function growAlmost(stage: Element) {
   const timeline = gsap.timeline()
   const plant = rise(timeline, stage)
-  const [low, high] = LEAVES
-  unfurl(timeline, leaf(plant, low), NEAR.open, 58)
+  unfurl(timeline, leaf(plant, LEFT), NEAR.open, 58)
   // The second one starts to open, stops half way and waits there.
-  const shy = leaf(plant, high)
+  const shy = leaf(plant, RIGHT_LEAF)
   timeline
     .fromTo(shy, { scale: 0, rotation: -70 }, { scale: 0.5, rotation: -34, duration: 0.24, ease: 'power3.out' }, NEAR.half - 0.08)
     .to(shy, { rotation: -27, duration: 0.16, ease: 'sine.inOut', yoyo: true, repeat: 3 }, NEAR.half + 0.24)
@@ -107,9 +121,10 @@ export function dropLeaf(stage: Element, drop = 74) {
   const path = node('g', {}, stage)
   const sway = node('g', {}, path)
   const turn = node('g', {}, sway)
-  const body = node('g', { transform: 'translate(-22 0)' }, turn)
-  node('path', { d: leafPath(44, 0.1), fill: BAMBOO.leaves[1] }, body)
-  node('path', { d: ribPath(44, 0.1), fill: 'none', stroke: BAMBOO.rib, 'stroke-width': 1.3, 'stroke-linecap': 'round', opacity: 0.75 }, body)
+  const body = node('g', { transform: 'translate(-22 -2)' }, turn)
+  const shape = leafShape(44, -4, 18, 8)
+  node('path', { d: shape.full, class: 'kb-lit-leaf1' }, body)
+  node('path', { d: shape.shade, class: 'kb-lit-fold1' }, body)
   gsap.set(turn, { svgOrigin: '0 0' })
   const fall = WRONG.land
   timeline
@@ -132,14 +147,13 @@ export function growBud(stage: Element) {
   const timeline = gsap.timeline()
   const plant = node('g', {}, stage)
   gsap.set(plant, { svgOrigin: '0 0' })
-  const stem = node('g', {}, plant)
-  node('path', { d: 'M-2.4 4C-2 -10 -.6 -22 2.4 -32L4.4 -31.4C2.4 -21 2.2 -10 2.4 4Z', fill: BAMBOO.culm }, stem)
-  gsap.set(stem, { svgOrigin: '0 0' })
+  const stem = culm(plant, 5.6, 20, 1, 13)
   timeline
     .fromTo(stem, { scaleY: 0 }, { scaleY: 1, duration: 0.16, ease: 'power3.out' }, 0)
     .fromTo(plant, { rotation: -9 }, { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.42)' }, 0)
-  unfurl(timeline, leaf(plant, { x: 2.6, y: -29, rot: -38, len: 33, tone: 1 }), 0.1, -56)
-  unfurl(timeline, leaf(plant, { x: 0.4, y: -17, rot: 212, len: 27, tone: 0 }), 0.17, 56)
+  const [left, right] = pair(1.8, -21, 40, 44, 28, 1)
+  unfurl(timeline, leaf(plant, right), 0.1, -56)
+  unfurl(timeline, leaf(plant, left), 0.17, 56)
   return timeline
 }
 
@@ -147,11 +161,10 @@ export function growBud(stage: Element) {
 export function growSignature(stage: Element) {
   const timeline = gsap.timeline()
   const plant = rise(timeline, stage)
-  const [low, high, tip, extra] = LEAVES
-  unfurl(timeline, leaf(plant, low), SIGNATURE.ki + 0.05, 58)
-  unfurl(timeline, leaf(plant, high), SIGNATURE.vo, -58)
-  unfurl(timeline, leaf(plant, tip), SIGNATURE.ra, -44)
-  unfurl(timeline, leaf(plant, extra), SIGNATURE.ra + 0.05, -62)
+  STREAK.forEach((spot, side) => unfurl(timeline, leaf(plant, spot), SIGNATURE.ra + 0.05, side ? -62 : 62))
+  unfurl(timeline, leaf(plant, TIP), SIGNATURE.ra, -44)
+  unfurl(timeline, leaf(plant, LEFT), SIGNATURE.ki + 0.05, 58)
+  unfurl(timeline, leaf(plant, RIGHT_LEAF), SIGNATURE.vo, -58)
   timeline
     .to(plant, { scaleY: 0.92, duration: 0.09, ease: 'power2.in' }, SIGNATURE.ra - 0.09)
     .to(plant, { scaleY: 1, duration: 0.9, ease: 'elastic.out(1, 0.36)' }, SIGNATURE.ra)

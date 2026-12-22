@@ -1,4 +1,4 @@
-import { hushSounds } from '@/lib/sound/player'
+import { withSoundsHushed } from '@/lib/sound/player'
 
 export function getMicrophoneErrorMessage(error: unknown) {
   if (!(error instanceof DOMException)) {
@@ -86,7 +86,6 @@ export function releasePrewarmedMicrophone() {
 }
 
 export async function requestMicrophoneAccess() {
-  hushSounds()
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new DOMException('Microfone não suportado neste navegador.', 'NotSupportedError')
   }
@@ -94,6 +93,8 @@ export async function requestMicrophoneAccess() {
   // Release any held stream so Web Speech / MediaRecorder can capture cleanly.
   releasePrewarmedMicrophone()
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: PREWARM_AUDIO_CONSTRAINTS })
-  stream.getTracks().forEach((track) => track.stop())
+  await withSoundsHushed(async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: PREWARM_AUDIO_CONSTRAINTS })
+    stream.getTracks().forEach((track) => track.stop())
+  })
 }
