@@ -24,21 +24,23 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
   if (error && !['PGRST116','22P02'].includes(error.code)) throw new Error('Não foi possível carregar este pack. Tente novamente.')
   if (!pack) notFound()
 
-  const { data: cards, error: sampleError } = await supabase
-    .from('cards')
-    .select('english_phrase, portuguese_translation')
-    .eq('pack_id', pack.id)
-    .limit(5)
-
   const today = getAppDateString()
-  const { data: assignments } = await supabase
-    .from('assignments')
-    .select('id,pack_id,game_mode,status,assigned_by,assigned_date,created_at,reward_badge_id')
-    .eq('user_id', user.id)
-    .eq('pack_id', pack.id)
+  const [{ data: cards, error: sampleError }, { data: assignments }, curriculumState] = await Promise.all([
+    supabase
+      .from('cards')
+      .select('english_phrase, portuguese_translation')
+      .eq('pack_id', pack.id)
+      .limit(5),
+    supabase
+      .from('assignments')
+      .select('id,pack_id,game_mode,status,assigned_by,assigned_date,created_at,reward_badge_id')
+      .eq('user_id', user.id)
+      .eq('pack_id', pack.id),
+    getCurriculumState(user.id),
+  ])
 
   const isSubscribed = isPackInRoutine(assignments || [], pack.id, today)
-  const lockReason = getPackLockReason(pack.level, getCurriculumGate((await getCurriculumState(user.id)).currentLevel))
+  const lockReason = getPackLockReason(pack.level, getCurriculumGate(curriculumState.currentLevel))
   const folderLabel = getPackFolderLabel(pack)
 
   const status = lockReason

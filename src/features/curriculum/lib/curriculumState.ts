@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import { isLearnerCefrLevel, type LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { createAdminClient } from '@/lib/supabase/server'
 import { logger } from '@/lib/logger'
@@ -21,8 +23,11 @@ const EMPTY_STATE: CurriculumState = { currentLevel: 'A1', passed: new Map(), la
  *
  * Qualquer falha cai para o A1: errar para baixo custa conteúdo fácil por um dia; errar para cima
  * pularia exatamente a prova que a regra existe para exigir.
+ *
+ * `cache` vale só dentro de uma requisição (nunca entre alunos ou visitas): a mesma página pede este
+ * estado em três ou quatro lugares e agora lê o banco uma vez.
  */
-export async function getCurriculumState(userId: string): Promise<CurriculumState> {
+export const getCurriculumState = cache(async (userId: string): Promise<CurriculumState> => {
   const admin = createAdminClient()
   if (!admin) return EMPTY_STATE
 
@@ -48,4 +53,4 @@ export async function getCurriculumState(userId: string): Promise<CurriculumStat
   const lastFailed = (data || []).find((row) => row.level === currentLevel && !row.passed)
 
   return { currentLevel, passed, lastFailedAt: lastFailed?.submitted_at ?? null }
-}
+})

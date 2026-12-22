@@ -141,8 +141,7 @@ export default async function HomePage({
     logger.error('Failed to materialize scheduled review releases', { userId: user.id, error })
   })
 
-  // The day's plan must exist before the numbers are read, or the first visit of the day shows an empty plan.
-  const dailyPlan = await withTimeout(
+  const dailyPlanPromise = withTimeout(
     ensureDailyPlanForUser(user.id, user.user_metadata).catch((error) => {
       logger.error('Failed to ensure daily plan', { userId: user.id, error })
       return null
@@ -154,7 +153,7 @@ export default async function HomePage({
   const today = getAppDateString()
   const evidenceSince = getAppDayStartUtcIso(shiftAppDate(today, -(HEATMAP_WEEKS_FULL * 7 + 6)))
 
-  const [profileResult, assignmentsResult, streakResult, reviewStats, problemWordsCount, blitzBest, cefrProfile, curriculumState, curriculumPacks, studyDays] = await Promise.all([
+  const loadNumbers = () => Promise.all([
     rows<HomeProfile>(supabase.from('profiles').select('username,role,created_at').eq('id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeProfile>>, null as unknown as HomeProfile),
     // Lessons assigned by the teacher or the daily routine: today's plan, the next lesson and the level's progress.
     rows<HomeAssignment[]>(supabase.from('assignments')
@@ -173,6 +172,11 @@ export default async function HomePage({
     // Study days: every game answer and every review in the last 13 weeks, the same source as Progresso's heatmap.
     withTimeout(loadStudyEvidence(supabase, user.id, evidenceSince).then(aggregateStudyDays), QUERY_TIMEOUT_MS, [] as StudyDay[]).catch(() => [] as StudyDay[]),
   ])
+  // The numbers are read while the plan is checked, because on almost every visit the plan is already there.
+  // When this visit is the one that creates it, they are read again, so the first visit never shows an empty plan.
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadNumbers()])
+  const [profileResult, assignmentsResult, streakResult, reviewStats, problemWordsCount, blitzBest, cefrProfile, curriculumState, curriculumPacks, studyDays] =
+    dailyPlan?.created ? await loadNumbers() : firstRead
 
   const profile = profileResult.data
   const allAssignments = assignmentsResult.data || []
@@ -320,7 +324,7 @@ export default async function HomePage({
           <p>{dailyTotal > 0 ? `${dailyDone} de ${dailyTotal} feitos entre lições e revisões de hoje.` : 'Nada agendado para hoje.'}</p>
         </div>
         <div className="gm-actions">
-          <Link href={action.href} prefetch={false} className="g-pill" data-testid="continue-learning">
+          <Link href={action.href} className="g-pill" data-testid="continue-learning">
             {action.label}<ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link href="/today" prefetch={false} className="gm-link">Situação do dia</Link>

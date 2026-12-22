@@ -25,18 +25,31 @@ export async function proxy(request: NextRequest) {
     pathname === '/contato' ||
     pathname === '/terms'
 
+  // On an ordinary page the session check starts together with the block lookup, so a page change does not
+  // wait for one and then the other. Nothing is answered before the block lookup is back.
+  const ordinaryPage = !pathname.startsWith('/api/') &&
+    !isSuspiciousProEscalationPath(pathname) && !isSuspiciousScannerPath(pathname)
+  const session = ordinaryPage ? updateSession(request) : null
+  session?.catch(() => undefined)
+
   if (!publicMarketingPath && ip !== 'unknown') {
     const block = await getSecurityBlock('ip', ip)
     if (block.blocked) {
-      return NextResponse.json(
+      const blockedResponse = NextResponse.json(
         { error: 'Request blocked' },
         {
           status: 429,
           headers: { 'Retry-After': String(block.retryAfterSeconds) },
         },
       )
+      // The parallel check may have rotated the session cookie; losing it here would sign the person out.
+      const checked = await session?.catch(() => null)
+      for (const cookie of checked?.cookies.getAll() ?? []) blockedResponse.cookies.set(cookie)
+      return blockedResponse
     }
   }
+
+  if (session) return await session
 
   if (isSuspiciousProEscalationPath(pathname)) {
     const attempt = await consumeRateLimit('pro_escalation_probe_ip', ip, 3, 15 * 60)
