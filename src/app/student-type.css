@@ -1,0 +1,66 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * One type scale for every student screen, taken from the way in and the introduction. Student workspace only: the
+ * admin keeps its own.
+ *
+ *   Titles, phrases and figures  serif 400
+ *   What the app says            sans  1.0625rem (lead), 1rem (text), .9375rem (secondary)
+ *   Small facts                  sans  .875rem, never smaller, never capitals
+ *   Typewriter caps              only the page's badge and the bar of a window, as on the way in
+ *
+ * It loads after the page styles and has their weight, so the sizes that used to be set one by one end here.
+ * ------------------------------------------------------------------------------------------------------------- */
+.premium-theme [data-kivora-workspace='learning'] .gm {
+  /* Small facts: counts, days, levels, states, places in a list. */
+  & :is(
+    .gm-head-meta, .gm-row-index, .gm-row-tags > *, .gm-tag, .gm-severity, .gm-row-end--stack small, .gm-row-count small, .gm-row-score small, .gm-setting-mark,
+    .gm-grades span, .gm-bands > a, .gm-today-save, .gm-room-eyebrow, .tutor-message-heading > span, .tutor-composer-meta, .tutor-retry, .gm-filter-chips > button small,
+    .gm-generate-summary, .gm-portfolio-levels strong, .gm-error-index, .gm-error-time, .gm-score-mark > span, .gm-choice-key, .gm-ipa,
+    .gc-tray-label, .gc-tray-count, .gc-levels-legend, .gc-level small, .gc-practice-steps-count, .gc-practice-next-tag, .gc-day, .gc-tool-tag, .gc-tool-or,
+    .gc-tool-progress small, .gc-pack-facts li, .gc-pack-facts li:first-child, .gc-folder-copy em, .gc-card-num, .gc-card-noaudio, .gc-card-edit-field > span, .blitz-standing-place,
+    .k-card-tag, .gm-tts-count, .gm-tts-label, .study-heatmap-detail .workspace-eyebrow, .kx-count, .kx-pair-top
+  ) { font-family: var(--g-sans); font-size: .875rem; font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+
+  & .gc-mode[data-badge]::after { font: 600 .8125rem/1 var(--g-sans); letter-spacing: 0; text-transform: none; }
+
+  /* Secondary lines. */
+  & :is(
+    .gm-stats dt, .gm-figures dt, .gm-figures p, .gm-prompt-label, .gm-unit-head small, .gm-today-line, .gm-practice-storage, .gm-label-row small, .gm-hint, .gm-mypack-meta, .gm-translation small,
+    .gm-sense-pt span, .gm-choice-hint, .gm-portfolio-answers dt, .gm-badge-mark, .gm-errors-intro, .gm-problem-meta, .gm-feedback, .gm-quiz-kind, .gm-guided-details dt,
+    .gm-play-title p, .gc-mode small, .gc-tray .gm-review-instruction, .gc-switch-copy small, .gc-pick-copy small, .gc-tool-people li, .gc-drop-copy small, .gc-folder-copy small, .k-word-pack,
+    .gm-date-filter .gm-label, .gm-row-end--stack
+  ) { font-size: .9375rem; line-height: 1.45; letter-spacing: 0; }
+  & :is(.gm-stats small, .gm-quiz-keys, .gm-guided-steps > li, .gm-credit) { font-size: .875rem; }
+
+  /* The study calendar. */
+  & .study-heatmap p, & .study-heatmap-skills, & .study-heatmap-method p { font: 400 .9375rem/1.55 var(--g-sans); }
+  & :is(.study-heatmap-weekday, .study-heatmap-legend) { color: var(--g-muted); font: 400 .8125rem/1.3 var(--g-sans); }
+  & .study-heatmap-grid button { font: 500 .9375rem/1 var(--g-sans); }
+  & .study-heatmap-results dt { color: var(--g-muted); font: 400 .9375rem/1.4 var(--g-sans); }
+  & .study-heatmap-month h3 { font: 400 1.375rem/1.1 var(--g-serif); letter-spacing: -.02em; }
+
+  /* Right answers by kind of practice. */
+  & .gm-skill-bars { display: grid; gap: 20px; margin-top: 18px; }
+  & .gm-skill-bars > li { padding: 0; }
+  & .gm-skill-bars > li > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--g-ink); font: 400 1rem/1.4 var(--g-sans); }
+  & .gm-skill-bars small { margin-left: 6px; color: var(--g-muted); font-size: .875rem; }
+  & .gm-skill-bars strong { font: 400 1.5rem/1 var(--g-serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  & .gm-skill-track { height: 8px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: var(--g-lime-soft); }
+  & .gm-skill-fill { width: 100%; height: 100%; border-radius: inherit; background: var(--g-olive); transform-origin: 0 50%; }
+
+  /* What was written in context. */
+  & .gm-context-history :is(details p, details h3) { margin-top: 10px; }
+  & .gm-context-history details p { color: var(--g-ink-2); font: 400 1rem/1.55 var(--g-sans); }
+  & .gm-context-history details .gm-context-answer { color: var(--g-ink); font: 400 1.1875rem/1.45 var(--g-serif); }
+}
+
+/* About the plan: the same white card as the site's notices, with a dry icon. */
+.premium-theme .subscription-alert {
+  display: flex; align-items: flex-start; gap: 14px; width: min(100% - 32px, 46rem); margin: 12px auto 0; padding: 18px 20px; border: 1px solid var(--g-line); border-radius: 22px;
+  background: var(--g-sheet); color: var(--g-ink); font-family: var(--g-sans); box-shadow: none;
+}
+.premium-theme .subscription-alert > svg { flex: none; width: 24px; height: 24px; color: var(--g-olive); stroke-width: 1.6; }
+.premium-theme .subscription-alert[data-grace] > svg { color: #a2482f; }
+.premium-theme .subscription-alert p { margin: 0; color: var(--g-muted); font: 400 1rem/1.5 var(--g-sans); text-wrap: pretty; }
+.premium-theme .subscription-alert .subscription-alert-title { margin-bottom: 4px; color: var(--g-ink); font: 400 1.375rem/1.15 var(--g-serif); letter-spacing: -.02em; }
+.premium-theme .subscription-alert a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--g-ink); font: 600 1rem/1 var(--g-sans); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; }
+.premium-theme .subscription-alert a svg { width: 17px; height: 17px; }

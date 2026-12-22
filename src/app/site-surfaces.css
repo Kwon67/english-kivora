@@ -3,14 +3,13 @@ body.premium-theme,
 .premium-theme :is(.premium-app, .admin-premium-shell, .home-mobile-optimized, .game-shell, main#main-content, main.landing-light, main.premium-auth, main[data-kivora-workspace="offline"]) {
   background: var(--paper-background);
 }
-.premium-theme :is(.premium-auth-form, .workspace-feedback, .subscription-alert) {
+.premium-theme :is(.premium-auth-form, .workspace-feedback) {
   background: #fffef8;
   border: 1px solid var(--kivora-line);
   border-radius: var(--workspace-radius);
   corner-shape: squircle;
   padding: var(--workspace-surface-padding, clamp(16px, 3vw, 28px));
 }
-.premium-theme .subscription-alert { border-inline-start: 4px solid var(--brand-yellow); }
 .premium-theme .workspace-feedback-actions { gap: 12px; }
 .premium-theme :is(.premium-kicker, .section-kicker, .workspace-eyebrow, .product-kicker) {
   font-family: var(--font-kivora-mono), monospace;

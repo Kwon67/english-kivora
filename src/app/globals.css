@@ -18,6 +18,7 @@
 @import "./plan-dialog.css";
 @import "./refined-motion.css";
 @import "./notice.css";
+@import "./student-type.css"; /* the type scale of every student screen */
 @import "./focus-ring.css"; /* last: focus look for the whole site */
 
 @source "../";
