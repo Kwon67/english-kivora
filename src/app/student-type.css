@@ -31,6 +31,12 @@
   ) { font-size: .9375rem; line-height: 1.45; letter-spacing: 0; }
   & :is(.gm-stats small, .gm-quiz-keys, .gm-guided-steps > li, .gm-credit) { font-size: .875rem; }
 
+  /* Figures side by side stand on one line even when a label takes two. */
+  & .gm-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
+  & .gm-stats:not(.gm-stats--two) dt { font-size: .875rem; }
+  /* The three dots of the guided review's window. */
+  & .gm-review-exercise.gm-guided-stage::before { opacity: 1; }
+
   /* The study calendar. */
   & .study-heatmap p, & .study-heatmap-skills, & .study-heatmap-method p { font: 400 .9375rem/1.55 var(--g-sans); }
   & :is(.study-heatmap-weekday, .study-heatmap-legend) { color: var(--g-muted); font: 400 .8125rem/1.3 var(--g-sans); }
@@ -64,3 +70,24 @@
 .premium-theme .subscription-alert .subscription-alert-title { margin-bottom: 4px; color: var(--g-ink); font: 400 1.375rem/1.15 var(--g-serif); letter-spacing: -.02em; }
 .premium-theme .subscription-alert a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--g-ink); font: 600 1rem/1 var(--g-sans); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; }
 .premium-theme .subscription-alert a svg { width: 17px; height: 17px; }
+
+/* A main action that can't be used yet looks the same everywhere: the paper's own tone, not a washed-out green. */
+.premium-theme [data-kivora-workspace='learning'] [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled { border-color: var(--g-line); background: var(--gc-wash); color: var(--g-muted); opacity: 1; }
+.premium-theme [data-kivora-workspace='learning'] [data-granola] :is(.g-pill, .product-primary):not(.g-pill--ghost):disabled > svg:last-child { background: var(--gc-sheet); color: var(--g-muted); }
+.premium-theme [data-kivora-workspace='learning'] .gm .gm-row-details .gm-row-meta { white-space: nowrap; }
+
+/* What opens over the page: the day's plan and a lesson's details. */
+.premium-theme .tsp {
+  & :is(.tsp-label, .tsp-tags > span, .tsp-num) { font: 500 .875rem/1.3 var(--g-sans); letter-spacing: 0; text-transform: none; }
+  & .tsp-text { font-size: 1rem; }
+  & .tsp-resource-text { font-size: .9375rem; line-height: 1.5; }
+}
+.premium-theme .learning-path-popover.learning-path-popover { width: min(320px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--g-line); border-radius: 22px; background: var(--g-sheet); color: var(--g-ink); font-family: var(--g-sans); box-shadow: 0 24px 48px -32px rgb(29 32 25 / .45); }
+.premium-theme .learning-path-popover p { color: var(--g-muted); font: 400 .9375rem/1.5 var(--g-sans); letter-spacing: 0; text-transform: none; }
+.premium-theme .learning-path-popover h3 { color: var(--g-ink); font: 400 1.5rem/1.15 var(--g-serif); letter-spacing: -.02em; }
+
+/* Blitz titles and leads, as on every other page. */
+.premium-theme .blitz-arena .blitz-display em, .premium-theme .blitz-result h1 em { position: relative; z-index: 0; display: inline-block; color: var(--g-olive); font-style: italic; letter-spacing: -.03em; }
+.premium-theme .blitz-arena .blitz-display em::after { content: ''; position: absolute; z-index: -1; left: -.05em; right: -.02em; bottom: .1em; height: .3em; border-radius: 2px; background: var(--g-lime); transform-origin: left center; }
+.premium-theme .blitz-arena .blitz-sub { color: var(--g-ink-2); line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) { .premium-theme .blitz-arena .blitz-display em::after { animation: gm-mark 1s var(--g-ease) .55s backwards; } }

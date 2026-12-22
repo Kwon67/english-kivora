@@ -473,7 +473,7 @@ export default function BlitzClient({
     return (
       <BlitzShell>
         <div className="blitz-play-empty">
-          <h1 className="blitz-display">Faltam frases</h1>
+          <h1 className="blitz-display">Faltam <em>frases.</em></h1>
           <p className="blitz-sub">Ainda não há frases suficientes para montar a partida. Conclua uma lição e volte aqui.</p>
         </div>
       </BlitzShell>

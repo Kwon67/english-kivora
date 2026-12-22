@@ -85,7 +85,7 @@ export default function BlitzLanding({
 
       <header className="blitz-intro">
         <p className="blitz-eyebrow">Blitz · Faixa {faixaLabel}</p>
-        <Display base="blitz-display" id="blitz-entry-title">Rodadas rápidas de inglês.</Display>
+        <Display base="blitz-display" id="blitz-entry-title">Rodadas rápidas <em>de inglês.</em></Display>
         <p className="blitz-sub">Três vidas, combos até 5x e frases no seu nível.</p>
       </header>
 

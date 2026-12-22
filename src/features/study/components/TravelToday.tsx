@@ -38,7 +38,7 @@ export default function TravelToday({ userId, persistenceEnabled = false, initia
   const lesson = TRAVEL_LESSONS[episode]
   return <div data-testid="travel-unit-status" className="contents">
     <TodaySession key={lesson.id} userId={userId} level="A2" displayBand={TRAVEL_UNIT.band} lesson={lesson}
-      eyebrow={`${TRAVEL_UNIT.title} · ${Math.min(episode + 1, 3)}/3 episódios${episode === 3 ? ' · transferência' : ''}`}
+      eyebrow={episode === 3 ? 'Viagem · situação nova' : `Viagem · ${episode + 1} de 3`}
       notice={storageError ? <p className="gm-note" role="status">O navegador não guardou a sequência. Você pode continuar, mas copie seus textos antes de sair.</p> : null}
       initialDraft={initialDrafts[lesson.id]} persistenceEnabled={persistenceEnabled} onComplete={record}
       completion={<div className="gm-today-next">

@@ -58,7 +58,7 @@ export default async function BlitzRankingPage() {
 
         <header className="blitz-intro">
           <p className="blitz-eyebrow">Últimos 7 dias</p>
-          <Display base="blitz-display">Melhores da semana.</Display>
+          <Display base="blitz-display">Melhores <em>da semana.</em></Display>
           <p className="blitz-sub">Vale a melhor partida de cada jogador. O combo decide o desempate.</p>
           <Link href="/blitz/play" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
             Jogar Blitz <ArrowRight size={17} aria-hidden="true" />

@@ -110,7 +110,7 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
         tone="writing"
         right={isRight}
         verdict={isRight ? 'right' : 'almost'}
-        title={isRight ? <>Frase <em>certa.</em></> : <>Quase <em>nessa ordem.</em></>}
+        title={isRight ? <>Frase <em>certa.</em></> : <>Troque <em>a ordem.</em></>}
         text={targetSentence}
         marks={isRight ? undefined : markPhrase(targetSentence, built.join(' '))}
         meaning={prompt}
