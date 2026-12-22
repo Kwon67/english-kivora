@@ -154,7 +154,7 @@ export const CHARACTER_ART: Record<KivoraCharacterId, { background: string; art:
             <path d={dome({ t: 55, m: 69.5, b: 82.5, w: 23, top: 14.5, above: 9, below: 8.5, bottom: 13.5 })} fill="#c08a60" />
             <g data-p="look">
               <g data-c="eyes">
-                {[36, 64].map((x) => <g key={x} data-p="eye"><path d={`M${x - 4.7} 47.5a4.7 4.7 0 0 0 9.4 0z`} fill={INK} /><path d={`M${x - 6} 47H${x + 6}`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" /></g>)}
+                {[36, 64].map((x) => <g key={x} data-p="eye"><path d={`M${x - 4.7} 47.5a4.7 4.7 0 0 0 9.4 0z`} fill={INK} /><path d={`M${x - 6} 47H${x + 6}`} stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" /><circle cx={x + 1.5} cy="49.7" r="1.3" fill={PAPER} opacity="0" data-p="glint" /></g>)}
               </g>
             </g>
             <Both><ellipse cx="43" cy="62.5" rx="3.2" ry="2.3" fill="#5a3722" /></Both>

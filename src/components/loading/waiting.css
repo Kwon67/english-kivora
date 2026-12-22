@@ -25,7 +25,7 @@
 .k-wait[data-mate='tucano'] { --k-eyes: 44px; }
 .k-wait[data-mate='sapo'] { --k-eyes: 32.5px; }
 .k-wait :is([data-p], [data-c]) { transform-origin: 0 0; }
-.k-wait :is([data-p='brows'], [data-p='edge']) { opacity: 1; }
+.k-wait :is([data-p='brows'], [data-p='edge'], [data-p='glint']) { opacity: 1; }
 .k-wait [data-p='face'] { transform: translateY(var(--k-up)); }
 .k-wait [data-p='look'] { transform: translateY(var(--k-gaze)); }
 .k-wait [data-p='ear'] { transform: translateY(2.6px); }
