@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BAMBOO_LEVELS, type BambooProgress } from '@/features/explore/lib/bambooProgress'
 import { CULM_X, GROUND_Y, LABEL_X, SEGMENT_H, STAGE } from '@/features/explore/lib/bambooGeometry'
-import { culmBand, culmHalf, leafShape, ringBand, twigPath, twigPoint, type LeafShape } from '@/features/explore/lib/bambooShapes'
+import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
 import BambooPanda from './BambooPanda'
+import { Culm, LeafBlade, Ring, sprig, type Layer, type Leaf, type Sprig, type SprigPlan } from './BambooParts'
 import './bamboo.css'
 
 /**
@@ -20,29 +21,6 @@ const START = 0.35
 const SEG_DUR = 0.46
 const LEAF_STEP = 0.07
 export const FALLING_LEAVES = 22
-
-type Layer = 'dim' | 'lit'
-/** `tone` 1 is the leaf nearest the light, 3 the one furthest back. x and y are where it leaves the twig. */
-type Leaf = { x: number; y: number; len: number; shape: LeafShape; tone: 1 | 2 | 3 }
-type Sprig = { ox: number; oy: number; twig: string; leaves: Leaf[] }
-
-/** t: place on the twig (1 is its end), then angle, droop, length and tone. Back to front. */
-type LeafPlan = [t: number, degrees: number, droop: number, length: number, tone: 1 | 2 | 3]
-type SprigPlan = { side: -1 | 1; bend: [number, number]; to: [number, number]; leaves: LeafPlan[]; thick?: number }
-
-/** A twig grows from the axil of its node, right above the ring, on one side. Plans are written for the right side. */
-function sprig(half: number, { side, bend, to, leaves, thick = 5 }: SprigPlan): Sprig {
-  const from: [number, number] = [side * (half - thick * 0.5), -5.5]
-  const b: [number, number] = [side * (half + bend[0]), bend[1]]
-  const end: [number, number] = [side * (half + to[0]), to[1]]
-  return {
-    ox: from[0], oy: from[1], twig: twigPath(from, b, end, thick, 1.8),
-    leaves: leaves.map(([t, degrees, droop, len, tone]) => {
-      const [x, y] = twigPoint(from, b, end, t)
-      return { x, y, len, tone, shape: leafShape(len, side === 1 ? degrees : 180 - degrees, droop) }
-    }),
-  }
-}
 
 /** The sprigs climb the culm on alternate sides, one node each. The panda's node has none on its side. */
 const PLANS: SprigPlan[][] = [
@@ -70,41 +48,6 @@ const GRASS = [[-20, 22, -9], [-29, 30, -15], [-39, 17, -13], [21, 26, 11], [31,
 const bladePath = ([x, h, lean]: readonly [number, number, number]) => `M${x - 3.4} 5Q${x - 2.4 + lean * 0.2} ${-h * 0.6} ${x + lean} ${-h}Q${x + 3.4 + lean * 0.3} ${-h * 0.45} ${x + 3.4} 5Z`
 
 const FALL_SHAPES = [leafShape(34, -8, 20), leafShape(40, -10, 26), leafShape(30, -6, 14)]
-
-function LeafBlade({ leaf, layer }: { leaf: Leaf; layer: Layer }) {
-  return (
-    <g transform={`translate(${leaf.x.toFixed(2)} ${leaf.y.toFixed(2)})`}>
-      <g data-k="leaf" data-l={leaf.len}>
-        <path d={leaf.shape.full} className={`kb-${layer}-leaf${leaf.tone}`} />
-        <path d={leaf.shape.shade} className={`kb-${layer}-fold${leaf.tone}`} />
-      </g>
-    </g>
-  )
-}
-
-/** Light from the right: a shaded edge on the left, a long glint and a short one on the right. */
-function Culm({ index, height = SEGMENT_H, layer }: { index: number; height?: number; layer: Layer }) {
-  const glint = culmHalf(index, SEGMENT_H / 2) * 0.52
-  return (
-    <>
-      <path d={culmBand(index, -1, 1, height)} className={`kb-${layer}-culm`} />
-      <path d={culmBand(index, -1, -0.42, height)} className={`kb-${layer}-shade`} />
-      {height > 60 ? <path d={`M${glint} ${-height + 27}V${-Math.max(36, height * 0.42)}`} className={`kb-${layer}-glint`} /> : null}
-      {height > 60 ? <path d={`M${glint} ${-Math.max(27, height * 0.42 - 9)}v3`} className={`kb-${layer}-glint`} /> : null}
-    </>
-  )
-}
-
-/** A node: the pale bloom under it, the scar and the ridge, each a ring at the width of the culm there. */
-function Ring({ half, scale = 1, layer }: { half: number; scale?: number; layer: Layer }) {
-  return (
-    <>
-      <path d={ringBand(half - 2.4 * scale, 6.2 * scale, 5.2 * scale)} className={`kb-${layer}-bloom`} />
-      <path d={ringBand(half - 1 * scale, 0, 7.6 * scale)} className={`kb-${layer}-ring`} />
-      <path d={ringBand(half - 1 * scale, -1.2 * scale, 2.2 * scale, -0.3, 0.8)} className={`kb-${layer}-ridge`} />
-    </>
-  )
-}
 
 /** Início e fim do crescimento de cada gomo: os cheios levam SEG_DUR, o atual leva a parte dele. */
 function growTimeline(fractions: number[]) {
