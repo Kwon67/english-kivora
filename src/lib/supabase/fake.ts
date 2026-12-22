@@ -37,7 +37,17 @@ const base: Record<string, any[]> = {
   blitz_runs: Array.from({ length: 6 }, (_, i) => ({ id: `b${i}`, user_id: USER.id, score: 90 + i * 34, max_combo: 4 + i, created_at: iso(-i) })),
   level_exam_attempts: [], pro_entitlements: [], billing_provider_links: [], billing_checkout_sessions: [], context_practice_attempts: [], push_subscriptions: [], user_cefr_assessments: [], security_blocks: [],
 }
+const NOVO = [['Good morning!', 'Bom dia!'], ['How are you?', 'Como você está?'], ['Excuse me.', 'Com licença.'], ['I am a student.', 'Eu sou estudante.'], ['She is my sister.', 'Ela é minha irmã.'], ['Are you tired?', 'Você está cansado?'], ['You are right.', 'Você tem razão.'], ['The food is hot.', 'A comida está quente.'], ["I'm ready to go.", 'Estou pronto pra ir.'], ["It's very late.", 'Está muito tarde.']]
+function novo(state: string) {
+  const step = state === 'novo2' ? 2 : state === 'novo3' ? 3 : 1
+  const pack = { ...packs[0], name: 'Cumprimentos e cortesia' }
+  const its = NOVO.map(([en, pt], i) => { const id = `39990${String(i).padStart(3, '0')}-0000-4000-8000-000000000000`; return { id, card_id: id, pack_id: pack.id, english_phrase: en, portuguese_translation: pt, audio_url: null, created_at: iso(-80 + i), curriculum_position: i, packs: pack } })
+  const rv = step === 1 ? [] : its.slice(0, 5).map((card, i) => ({ id: `n${i}`, user_id: USER.id, card_id: card.id, pack_id: pack.id, review_date: new Date().toISOString(), next_review_date: new Date(Date.now() + 5 * 60000).toISOString(), interval_days: 0, ease_factor: 2.5, repetitions: 0, learning_step: 1, lapses: 0, quality: 4, total_reviews: 1, first_reviewed_at: new Date().toISOString(), cards: card, packs: pack }))
+  const lesson = { ...assignments[0], id: '49990000-0000-4000-8000-000000000000', pack_id: pack.id, packs: pack, assigned_date: day(0), created_at: iso(0), status: step === 3 ? 'completed' : 'pending', game_mode: 'flashcard' }
+  return { ...base, packs: [pack, ...packs.slice(1)], cards: [...its, ...cards.filter(c => c.pack_id !== pack.id)], card_reviews: rv, assignments: [lesson], game_sessions: [], study_review_events: [], blitz_runs: [], user_streaks: [], profiles: [{ ...base.profiles[0], created_at: iso(0) }] }
+}
 function tables(state: string) {
+  if (state.startsWith('novo')) return novo(state)
   if (state === 'vazio') return { ...base, card_reviews: [], game_sessions: [], study_review_events: [], blitz_runs: [], packs, cards: cards.filter(c => c.packs.is_public), assignments: assignments.map(a => ({ ...a, status: 'completed', assigned_date: day(-3) })) }
   if (state === 'pro') return { ...base, pro_entitlements: [{ user_id: USER.id, status: 'active', current_period_end: iso(20), grace_period_ends_at: null, revoked_at: null, metadata: {} }], billing_provider_links: [{ user_id: USER.id, provider: 'abacatepay', provider_subscription_id: 'x' }] }
   if (state === 'admin') return { ...base, profiles: [{ ...base.profiles[0], role: 'admin' }] }
@@ -50,7 +60,7 @@ class Q {
   select() { return this } insert() { this.write = true; return this } upsert() { return this.insert() } update() { return this.insert() } delete() { return this.insert() }
   eq(c, v) { return this.k(c, x => x === v) } neq(c, v) { return this.k(c, x => x !== v) } in(c, v) { return this.k(c, x => v.includes(x)) }
   gte(c, v) { return this.k(c, x => x >= v) } gt(c, v) { return this.k(c, x => x > v) } lte(c, v) { return this.k(c, x => x <= v) } lt(c, v) { return this.k(c, x => x < v) }
-  is(c, v) { return this.k(c, x => (x ?? null) === v) } not() { return this } or() { return this } ilike() { return this } like() { return this } contains() { return this } filter() { return this } match() { return this } overlaps() { return this } textSearch() { return this } returns() { return this } abortSignal() { return this }
+  is(c, v) { return this.k(c, x => (x ?? null) === v) } not() { return this } or() { return this } ilike() { return this } like(c, v) { return v.endsWith('%') ? this.k(c, x => String(x).startsWith(v.slice(0, -1))) : this } contains() { return this } filter() { return this } match() { return this } overlaps() { return this } textSearch() { return this } returns() { return this } abortSignal() { return this }
   order(c, o: any = {}) { const s = o.ascending === false ? -1 : 1; this.rows.sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * s); return this }
   limit(n) { this.n = this.n || this.rows.length; this.rows = this.rows.slice(0, n); return this }
   range(a, b) { this.n = this.rows.length; this.rows = this.rows.slice(a, b + 1); return this }
