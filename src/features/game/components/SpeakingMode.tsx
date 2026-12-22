@@ -158,7 +158,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSkip
   )
   const copy = result ? resultCopy(result, misses) : null
   const status = phase === 'opening' ? 'Abrindo o microfone'
-    : phase === 'checking' ? 'Conferindo'
+    : phase === 'checking' || leaving ? 'Conferindo'
       : phase === 'listening' ? (heard ? 'Estou ouvindo' : quiet ? 'Ainda não ouvi nada' : 'Pode falar')
         : 'Toque e fale quando quiser'
   const finish = () => {
