@@ -54,6 +54,7 @@ export default function WorkspaceNavigation({ username, character, isAdmin, work
 
   return <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
     <header className="workspace-navigation" data-testid="workspace-navigation" data-workspace={workspace}>
+      <span className="workspace-veil" aria-hidden="true" />
       <a href="#main-content" className="workspace-skip-link">Pular para o conteúdo</a>
       <div className="workspace-navigation-bar">
         <WorkspaceLink href={admin ? '/admin/dashboard' : '/home'} className="workspace-navigation-brand" aria-label={admin ? 'Kivora — administração' : 'Kivora — início'}>
@@ -104,6 +105,7 @@ export default function WorkspaceNavigation({ username, character, isAdmin, work
 
     </header>
     {!admin && <nav className="stitch-mobile-nav workspace-navigation-dock" aria-label="Navegação rápida">
+      <span className="workspace-veil" aria-hidden="true" />
       <div className="workspace-dock-items" {...stagger({ variant: 'pop', delay: 120, step: 45 })}>
         {primary.map(item => <div key={item.href}>{destination(item, true)}</div>)}
         {overflow.length > 0 && <SheetTrigger asChild><button onClick={event => { drawerTrigger.current = event.currentTarget }} className="workspace-dock-link" aria-label="Abrir mais opções" data-current={moreActive || undefined}><MoreHorizontal size={21} strokeWidth={1.5} /><span>Mais</span></button></SheetTrigger>}

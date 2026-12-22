@@ -1,0 +1,26 @@
+/* The one thing to do now (NextStep.tsx): the way in's own words and button, straight on the page. No box, no dark block. */
+.premium-theme .gm .k-next { position: relative; }
+.premium-theme .gm .k-next-tag {
+  display: inline-block; padding: 7px 10px 6px; border-radius: 3px; background: var(--g-lime); color: var(--g-ink);
+  font: 500 .75rem/1 var(--g-mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2.5deg);
+}
+.premium-theme [data-kivora-workspace] .gm .k-next-title, .premium-theme .gm .k-next-title {
+  max-width: 17ch; margin-top: 16px; color: var(--g-ink); font: 400 clamp(32px, 8.4vw, 50px)/1.04 var(--g-serif); letter-spacing: -.034em; text-wrap: balance; overflow-wrap: anywhere;
+}
+.premium-theme .gm .k-next-title em { position: relative; z-index: 0; display: inline-block; color: var(--g-olive); font-style: italic; letter-spacing: -.03em; }
+.premium-theme .gm .k-next-title em::after { content: ''; position: absolute; z-index: -1; left: -.05em; right: -.02em; bottom: .08em; height: .3em; border-radius: 2px; background: var(--g-lime); transform-origin: left center; }
+.premium-theme .gm .k-next-copy { max-width: 32em; margin-top: 12px; color: var(--g-ink-2); font: 400 1.0625rem/1.55 var(--g-sans); text-wrap: pretty; }
+.premium-theme .gm .k-next .gm-actions { gap: 10px 12px; margin-top: 24px; }
+.premium-theme .gm > * + .k-next--page { margin-top: 34px; }
+@media (max-width: 640px) {
+  .premium-theme .gm .k-next .gm-actions > .g-pill { flex: 1 1 100%; justify-content: space-between; min-height: 56px; padding-left: 24px; font-size: 1.0625rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-next-tag { animation: k-tag .8s var(--g-spring) .3s backwards; }
+  .premium-theme .gm .k-next .k-next-title .k-word > span { animation-delay: calc(.38s + min(var(--w), 9) * 58ms); }
+  .premium-theme .gm .k-next .k-next-title ~ * { animation: k-rise .8s var(--g-ease) .56s backwards; }
+  .premium-theme .gm .k-next .k-next-title ~ .gm-actions { animation-delay: .66s; }
+  .premium-theme .gm .k-next-title em::after { animation: gm-mark .9s var(--g-ease) .95s backwards; }
+  :root:active-view-transition .premium-theme .gm .k-next :is(.k-next-tag, .k-next-title ~ *, .k-word > span) { animation-play-state: paused; }
+}
+@keyframes k-tag { from { transform: rotate(-14deg) scale(.4); opacity: 0; } }

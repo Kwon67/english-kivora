@@ -23,7 +23,7 @@ import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { createClient } from '@/lib/supabase/server'
-import { getAppDateString, shiftAppDate } from '@/lib/timezone'
+import { getAppDateString, getAppTimeString, shiftAppDate } from '@/lib/timezone'
 import { withTimeout } from '@/lib/withTimeout'
 import { logger } from '@/lib/logger'
 import {
@@ -67,6 +67,8 @@ import {
   getLearningPlanMemory,
   recordLearningPlanSnapshot,
 } from '@/features/learning-profile/lib/learningPlanHistory'
+import { dayTimeFor } from '@/features/home/lib/homeSummary'
+import { buildDayPath, describeDay } from '@/features/home/lib/dayPath'
 import TodaysStudyButton from '@/features/learning-profile/components/TodaysStudyButton'
 
 /* Narrower and shorter than the old p-6/w-280 tile: these are glanceable stats, so on mobile two
@@ -331,7 +333,7 @@ export default async function HomePage({
     return (
       <div className="gm" data-granola="courses">
         <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} />
+        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} time={dayTimeFor(Number(getAppTimeString().slice(0, 2)))} />
         <NavWayfindingHint />
       </div>
     )
@@ -368,10 +370,15 @@ export default async function HomePage({
     streakStatus,
     hasPendingReviews,
     reviewDue: reviewStats.totalDue,
+    reviewNew: reviewStats.newCards,
     nextAssignment,
     showBlitzCta,
     blitzBestScore,
     incompleteBlitzQuestCount,
+  })
+  const dayPath = buildDayPath({ reviewed: completedReviewsToday, due: reviewStats.totalDue, fresh: reviewStats.newCards, lessons: assignments, actionHref: primaryAction.href })
+  const dayLine = describeDay({
+    reviewed: completedReviewsToday, due: reviewStats.totalDue, lessonsDone: completedCount, lessonsLeft: pendingCount, streak, streakStatus,
   })
   // Uma decisão por vez: o secundário aponta para outra área do app, nunca para o mesmo
   // destino do botão principal (a checagem de href acontece no JSX).
@@ -453,7 +460,8 @@ export default async function HomePage({
       <DashboardOverview
         username={profile?.username ?? null}
         level={learningPath.currentLevel}
-        completionRate={completionRate}
+        day={dayPath}
+        dayLine={dayLine}
         streak={streak}
         due={reviewStats.totalDue}
         reviewed={completedReviewsToday}

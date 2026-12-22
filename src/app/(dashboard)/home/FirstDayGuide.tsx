@@ -1,6 +1,9 @@
 'use client'
 
 import Display from '@/components/ui/Display'
+import NextStep from '@/components/ui/NextStep'
+import DayScene, { type DayTime } from '@/features/home/components/DayScene'
+import { firstDayPath } from '@/features/home/lib/dayPath'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Brain, Check, PenLine, type LucideIcon } from 'lucide-react'
@@ -14,6 +17,8 @@ const STEP_ICONS: Record<string, LucideIcon> = { learn: BookOpen, practice: PenL
 type FirstDayGuideProps = {
   plan: FirstDayPlan
   firstName?: string | null
+  /** A luz sobre a colina, pela hora do dia. */
+  time: DayTime
   /** O personagem do membro, ao lado do título. */
   companion?: ReactNode
 }
@@ -26,28 +31,29 @@ function toDisplayName(name: string | null | undefined): string | null {
 }
 
 /**
- * Uma ação por vez. Os passos feitos e os travados continuam visíveis, mais claros, para o usuário
+ * Uma ação por vez, no mesmo desenho do Início: a colina do dia com os três passos e o que fazer agora no chão dela. Os passos feitos e os travados continuam visíveis, mais claros, para o usuário
  * enxergar que existe um fim, sem disputar atenção com o passo atual.
  */
-export default function FirstDayGuide({ plan, firstName, companion }: FirstDayGuideProps) {
+export default function FirstDayGuide({ plan, firstName, time, companion }: FirstDayGuideProps) {
   const { steps, nextStep, doneCount, totalMinutes } = plan
-  const progress = doneCount / steps.length
   const displayName = toDisplayName(firstName)
 
   return <>
     <header className="kh-hero--mate" data-testid="first-day-guide">
       <p className="gm-eyebrow">Dia 1 · {doneCount} de {steps.length} passos</p>
       <Display>{displayName ? <>{displayName}, seus primeiros <em>{totalMinutes} minutos.</em></> : <>Seus primeiros <em>{totalMinutes} minutos.</em></>}</Display>
-      <p className="gm-sub">Três passos curtos, um de cada vez. No fim do terceiro você já sentiu o método funcionando, e não precisa decidir mais nada hoje.</p>
-      {nextStep && <div className="gm-actions">
-        <Link href={nextStep.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill" data-testid="first-day-cta">{nextStep.cta}<ArrowRight size={18} aria-hidden="true" /></Link>
-      </div>}
+      <p className="gm-sub">Três passos curtos, um de cada vez.</p>
       {companion}
     </header>
 
+    {nextStep ? <DayScene path={firstDayPath(plan)} time={time} label={`Seu primeiro dia: ${doneCount} de ${steps.length} passos feitos`}>
+      <NextStep id="first-day-step" tag={doneCount === 0 ? 'Comece por aqui' : doneCount === steps.length - 1 ? 'Último passo' : 'Próximo passo'} title={nextStep.title} copy={nextStep.description}>
+        <Link href={nextStep.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill" data-testid="first-day-cta">{nextStep.cta}<ArrowRight size={18} aria-hidden="true" /></Link>
+      </NextStep>
+    </DayScene> : null}
+
     <section aria-label="Passos do primeiro dia">
-      <div className="gm-meter" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
-      <ol className="gm-rows gm-rows--flush">
+      <ol className="gm-rows gm-rows--paper">
         {steps.map(step => {
           const state = step.done ? 'done' : nextStep?.id === step.id ? 'current' : step.locked ? 'locked' : 'open'
           return <li key={step.id} className="gm-row" data-state={state}>
