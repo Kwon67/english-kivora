@@ -1,5 +1,5 @@
-/* Seu progresso (/history): every block straight on the paper, a hairline between one and the next. */
-.premium-theme [data-kivora-workspace='learning'] .gm.gm-history {
+/* Seu progresso (/history) and a member's page in the admin (/admin/members/[userId]): every block straight on the paper, a hairline between one and the next. */
+.premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm.gm-history {
   & .gm-blocks { gap: 0; }
   & .gm-blocks > :not(.gm-blocks), & .gm-blocks > :first-child:not(.gm-blocks) { padding: 34px 0; border: 0; border-radius: 0; background: none; }
   & .gm-blocks > :first-child:not(.gm-blocks) { padding-top: 6px; }
@@ -31,5 +31,5 @@
   & .study-heatmap-method { margin-top: 20px; padding: 0; border-block: 1px solid var(--g-line); border-radius: 0; background: none; }
 }
 @media (min-width: 768px) {
-  .premium-theme [data-kivora-workspace='learning'] .gm.gm-history .study-heatmap-detail { padding: 0 0 0 28px; border: 0; }
+  .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm.gm-history .study-heatmap-detail { padding: 0 0 0 28px; border: 0; }
 }

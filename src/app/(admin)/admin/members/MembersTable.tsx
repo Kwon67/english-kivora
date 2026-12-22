@@ -1,14 +1,13 @@
 'use client'
 
-
 import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
 import DeleteMemberButton from '../dashboard/DeleteMemberButton'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import { adminWhen } from '@/features/admin/lib/adminWhen'
 import {
-  formatAppDateTime,
   getAppDateString,
   shiftAppDate,
 } from '@/lib/timezone'
@@ -61,31 +60,25 @@ export default function MembersTable({
     })
   }, [members, query, roleFilter])
 
-  const formatSeen = (value: string | null) =>
-    value
-      ? `último acesso ${formatAppDateTime(value, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`
-      : 'ainda não acessou'
-
   return (
-    <section id="diretorio" aria-labelledby="directory-title" className="scroll-mt-4">
-      <div className="gm-section-head">
-        <h2 id="directory-title" className="gm-h2">Diretório</h2>
-        <span className="gm-head-meta" aria-live="polite">{filteredMembers.length} de {members.length}</span>
-      </div>
+    <section id="diretorio" aria-labelledby="directory-title" className="ka-anchor">
+      <h2 id="directory-title" className="k-title k-title--sm">Todos <em>os membros.</em></h2>
+      <p className="k-line" aria-live="polite">{filteredMembers.length === members.length
+        ? `${members.length} ${members.length === 1 ? 'pessoa' : 'pessoas'}, em ordem alfabética.`
+        : `${filteredMembers.length} de ${members.length} ${members.length === 1 ? 'pessoa' : 'pessoas'}.`}</p>
 
-      <div className="gm-admin-search">
-        <label className="gm-admin-search-field">
-          <Search size={17} aria-hidden="true" />
+      <div className="ka-toolbar">
+        <label className="ka-search">
+          <Search size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Buscar membros por nome ou email mascarado"
             placeholder="Buscar nome ou e-mail"
             type="search"
-            className="gm-field"
           />
         </label>
-        <div className="gm-filter-chips" role="group" aria-label="Filtrar por perfil">
+        <div className="ka-quick" role="group" aria-label="Filtrar por perfil">
           {roleFilters.map((filter) => (
             <button key={filter.value} type="button" onClick={() => setRoleFilter(filter.value)} aria-pressed={roleFilter === filter.value}>
               {filter.label}
@@ -95,9 +88,10 @@ export default function MembersTable({
       </div>
 
       {filteredMembers.length > 0 ? (
-        <WorkspaceList key={`${query}-${roleFilter}`} pageSize={6} as="ol" className="gm-rows gm-admin-rows">
+        <WorkspaceList key={`${query}-${roleFilter}`} pageSize={8} as="ol" className="gm-rows gm-rows--paper ka-list">
           {filteredMembers.map(member => {
             const recent = isRecentlyActive(member.last_seen_at)
+            const days = member.currentStreak === 1 ? 'dia' : 'dias'
             return (
               <li key={member.id} className="gm-row gm-row--plain">
                 <span className="gm-row-copy">
@@ -108,19 +102,18 @@ export default function MembersTable({
                     aria-label={`Ver perfil e histórico de ${member.username}`}
                   >
                     {member.username}
-                    {recent ? <span className="gm-admin-presence" title="Ativo nos últimos 7 dias"><span className="sr-only"> · ativo recentemente</span></span> : null}
+                    {recent ? <span className="ka-presence" title="Ativo nos últimos 7 dias"><span className="sr-only"> · ativo recentemente</span></span> : null}
                   </Link>
-                  <span className="gm-row-meta">
-                    {member.role === 'admin' ? 'Admin' : 'Aluno'} · {member.emailMasked || 'e-mail não informado'} · {formatSeen(member.last_seen_at)}
-                  </span>
+                  <span className="gm-row-meta">{member.role === 'admin' ? 'Admin' : 'Aluno'} · {member.last_seen_at ? `visto ${adminWhen(member.last_seen_at)}` : 'ainda não entrou'}</span>
+                  <span className="gm-row-meta ka-mail">{member.emailMasked || 'e-mail não informado'}</span>
                 </span>
-                <span className="gm-row-end gm-row-end--stack">
-                  <span className="gm-admin-streak" title={`Recorde: ${member.longestStreak} ${member.longestStreak === 1 ? 'dia' : 'dias'}`}>
-                    <strong>{member.currentStreak}</strong> {member.currentStreak === 1 ? 'dia' : 'dias'}
+                <span className="gm-row-end">
+                  <span className="ka-figure" title={`Recorde: ${member.longestStreak} ${member.longestStreak === 1 ? 'dia' : 'dias'}`}>
+                    {member.currentStreak}<small> {days}</small>
                   </span>
-                  {member.role !== 'admin' ? (
-                    <DeleteMemberButton userId={member.id} username={member.username || ''} buttonClassName="gm-link gm-link--danger gm-admin-remove" />
-                  ) : null}
+                  {member.role !== 'admin'
+                    ? <DeleteMemberButton userId={member.id} username={member.username || ''} iconOnly />
+                    : <span className="ka-icon-space" aria-hidden="true" />}
                 </span>
               </li>
             )
@@ -128,8 +121,8 @@ export default function MembersTable({
         </WorkspaceList>
       ) : (
         <div className="gm-empty">
-          <h3 className="gm-h2">Nenhum membro <em>encontrado.</em></h3>
-          <p className="gm-note" aria-live="polite">Ajuste a busca ou os filtros para ver outros resultados.</p>
+          <h3 className="gm-h2">Ninguém <em>por aqui.</em></h3>
+          <p className="gm-note" aria-live="polite">Tente outro nome ou volte o filtro para Todos.</p>
         </div>
       )}
     </section>

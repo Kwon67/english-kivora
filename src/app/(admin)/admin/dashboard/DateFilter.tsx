@@ -6,25 +6,24 @@ export default function DateFilter({ value }: { value: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const otherParams = [...searchParams].filter(([name]) => name !== 'date')
+  const action = `${pathname}#desempenho`
 
   const hiddenFields = otherParams.map(([name, param], index) => (
     <input key={`${name}-${index}`} type="hidden" name={name} value={param} />
   ))
 
   return (
-    <div className="gm-admin-filter">
-      <form action={pathname} method="get">
+    <div className="ka-filter">
+      <form action={action} method="get" className="gm-date-filter">
         {hiddenFields}
-        <label>
-          <span className="gm-admin-label">Data do desempenho</span>
-          <input key={value} name="date" type="date" aria-label="Filtrar desempenho por data" defaultValue={value} required className="gm-admin-field" />
-        </label>
+        <label className="gm-label" htmlFor="admin-day">Ver as lições de um dia</label>
+        <input key={value} id="admin-day" name="date" type="date" defaultValue={value} required className="gm-field" />
         <button type="submit" className="g-pill g-pill--ghost g-pill--small">Filtrar</button>
       </form>
       {value && (
-        <form action={pathname} method="get">
+        <form action={action} method="get">
           {hiddenFields}
-          <button type="submit" className="gm-link">Limpar</button>
+          <button type="submit" className="gm-link">Limpar data</button>
         </form>
       )}
     </div>

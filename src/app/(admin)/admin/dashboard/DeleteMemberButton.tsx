@@ -1,24 +1,20 @@
 'use client'
 
-import styles from '@/features/admin/components/AdminWorkspace.module.css'
-
 import { useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
 import { deleteMember } from '@/app/actions'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { dangerBtn } from '@/features/admin/lib/adminUi'
 import { notify } from '@/lib/toast'
 
 export default function DeleteMemberButton({
   userId,
   username,
-  buttonClassName = dangerBtn,
   iconOnly = false,
 }: {
   userId: string
   username: string
-  buttonClassName?: string
+  /** A quiet trash icon, for a row of the members' list. */
   iconOnly?: boolean
 }) {
   const router = useRouter()
@@ -50,30 +46,27 @@ export default function DeleteMemberButton({
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      {error && (
-        <p role="alert" className="font-body text-xs font-semibold text-error">{error}</p>
-      )}
+    <span className="ka-remove">
+      {error && <span role="alert" className="ka-remove-error">{error}</span>}
       <button
         type="button"
         onClick={(event) => { event.currentTarget.focus(); setConfirmOpen(true) }}
         disabled={pending}
-        className={`${buttonClassName} ${iconOnly ? 'px-2 py-2' : 'px-3 py-1.5 text-xs'}`}
+        className={iconOnly ? 'ka-icon ka-icon--danger' : 'g-pill g-pill--ghost g-pill--small ka-danger'}
         title={`Remover ${username}`}
       >
-        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-        {iconOnly ? <span className="sr-only">{pending ? 'Removendo…' : 'Remover'}</span> : pending ? 'Removendo…' : 'Remover'}
+        <Trash2 size={17} strokeWidth={1.7} aria-hidden="true" />
+        {iconOnly ? <span className="sr-only">{pending ? 'Removendo…' : 'Remover'} {username}</span> : pending ? 'Removendo…' : 'Remover membro'}
       </button>
       {confirmOpen && (
         <ConfirmDialog
-          surfaceClassName={styles.dialog}
           title="Remover membro"
-          description={`Tem certeza que deseja remover "${username}"? Os dados e as atribuições do membro serão apagados. Esta ação não pode ser desfeita.`}
+          description={`Tem certeza que deseja remover "${username}"? Os dados e as lições dele serão apagados. Esta ação não pode ser desfeita.`}
           confirmLabel="Remover"
           onCancel={() => setConfirmOpen(false)}
           onConfirm={handleConfirm}
         />
       )}
-    </div>
+    </span>
   )
 }

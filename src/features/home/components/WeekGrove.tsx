@@ -63,14 +63,14 @@ export function Shoot({ joints }: { joints: number }) {
 }
 
 /** The week as seven shoots of bamboo: the more the learner answered that day, the taller it grew. A day off is a seed in the ground. */
-export default function WeekGrove({ week, total }: { week: WeekBar[]; total: number }) {
+export default function WeekGrove({ week, total, label }: { week: WeekBar[]; total: number; /** What a screen reader hears first, when the week isn't the reader's own. */ label?: string }) {
   const most = Math.max(1, ...week.map(day => day.count))
   // Three answers in the whole week are a small shoot, not a tall one: the tallest grows with how much was answered.
   const tallest = most >= 20 ? MAX_JOINTS : most >= 10 ? 4 : most >= 5 ? 3 : 2
   return (
     <>
       <ShootPieces />
-      <ol className="kw" style={{ '--kw-plot': `${Math.round(tallest * STEP) + 48}px` } as CSSProperties} aria-label={`Sua semana: ${total} ${total === 1 ? 'resposta' : 'respostas'}`}>
+      <ol className="kw" style={{ '--kw-plot': `${Math.round(tallest * STEP) + 48}px` } as CSSProperties} aria-label={`${label ?? 'Sua semana'}: ${total} ${total === 1 ? 'resposta' : 'respostas'}`}>
         {week.map((day, index) => {
           const joints = day.count > 0 ? Math.max(1, Math.ceil(day.count / most * tallest)) : 0
           return (

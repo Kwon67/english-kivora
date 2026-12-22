@@ -1,8 +1,15 @@
 import { WorkspaceList } from '@/components/ui/WorkspacePagination'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BarChart3, Library, Sprout, Users } from 'lucide-react'
+import { ArrowRight, BarChart3, Library, Users, Wand2 } from 'lucide-react'
 import DateFilter from './DateFilter'
-import AdminDashboardHeader from './AdminDashboardHeader'
+import AdminDashboardRealtime from './AdminDashboardRealtime'
+import AdminBand from '@/features/admin/components/AdminBand'
+import AdminHeader from '@/features/admin/components/AdminHeader'
+import AdminScene from '@/features/admin/motion/AdminScene'
+import WeekGrove from '@/features/home/components/WeekGrove'
+import { adminWhen } from '@/features/admin/lib/adminWhen'
+import { buildWeekBars } from '@/features/home/lib/homeSummary'
+import { stagger } from '@/lib/stagger'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
 import { summarizeRecentAccuracy } from '@/features/admin/lib/recentAccuracy'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
@@ -10,9 +17,9 @@ import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import {
   formatAppDate,
-  formatAppDateTime,
   getAppDateString,
   getAppDayStartUtcIso,
+  getAppWeekday,
   shiftAppDate,
 } from '@/lib/timezone'
 import type {
@@ -56,11 +63,8 @@ function getLatestSession(sessions: GameSession[] = []) {
   )
 }
 
-
-function getCompletionPct(completed: number, total: number) {
-  if (total <= 0) return 0
-  return Math.round((completed / total) * 100)
-}
+/** Said after "foi", Sunday first. */
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
 export default async function AdminDashboard({
   searchParams,
@@ -87,7 +91,6 @@ export default async function AdminDashboard({
   const todayLabel = formatAppDate(new Date(), {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
   })
 
   const { date: filterDate } = await searchParams
@@ -235,69 +238,81 @@ export default async function AdminDashboard({
     .sort((a, b) => b.correct - a.correct)
     .slice(0, 3)
 
-
+  const activity: Record<string, number> = {}
+  for (const session of typedRecentSessions) {
+    const day = getAppDateString(session.completed_at)
+    activity[day] = (activity[day] ?? 0) + session.correct_answers + session.wrong_answers
+  }
+  const week = buildWeekBars(activity, today)
+  const weekTotal = week.reduce((sum, day) => sum + day.count, 0)
+  const busiest = week.reduce((best, day) => day.count > best.count ? day : best, week[0])
 
   const withTasks = memberRows.filter((row) => row.hasAny)
   const withoutTasks = memberRows.filter((row) => !row.hasAny)
-  const periodLabel = activeDate
-    ? formatAppDate(`${activeDate}T12:00:00Z`, { day: '2-digit', month: 'long', year: 'numeric' })
-    : 'Últimas lições do plano automático'
-  const tools = [
-    { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências.', icon: Users },
-    { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e importações.', icon: Library },
-    { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção e precisão.', icon: BarChart3 },
-  ]
   const pendingToday = todayAssignments.length - todayCompleted
-  const nextKicker = todayAssignments.length > 0 ? `Hoje · ${completionRate}% concluído` : 'Hoje'
-  const nextTitle = todayAssignments.length === 0
-    ? 'Ninguém tem lição no plano de hoje ainda.'
+  const lessons = (count: number) => `${count} ${count === 1 ? 'lição' : 'lições'}`
+  const dayNote = todayAssignments.length === 0
+    ? 'As lições aparecem aqui assim que alguém abrir o Kivora hoje.'
     : pendingToday === 0
-      ? `Todas as ${todayAssignments.length} lições do plano de hoje foram feitas.`
-      : `${todayCompleted} de ${todayAssignments.length} lições do plano automático feitas hoje.`
+      ? `${todayAssignments.length === 1 ? 'A única lição do dia foi feita' : `Todas as ${lessons(todayAssignments.length)} foram feitas`}.`
+      : `${todayCompleted} de ${lessons(todayAssignments.length)} ${todayAssignments.length === 1 ? 'feita' : 'feitas'}. ${pendingToday === 1 ? 'Falta' : 'Faltam'} ${pendingToday}.`
+  const topScore = spotlight[0]?.correct ?? 0
+  const tools = [
+    { href: '/admin/members', title: 'Membros', meta: 'Perfis, acessos e sequências', icon: Users },
+    { href: '/admin/packs', title: 'Conteúdo', meta: 'Packs, frases e áudios', icon: Library },
+    { href: '/admin/reports', title: 'Relatórios', meta: 'Retenção, ranking e PDF', icon: BarChart3 },
+    { href: '/generate', title: 'Gerador IA', meta: 'Material novo de estudo', icon: Wand2 },
+  ]
 
   return (
-    <div className="gm gm--wide gm-admin gm-admin-overview" data-granola="admin">
-      <AdminDashboardHeader todayLabel={todayLabel} />
+    <div className="gm gm--wide ka" data-granola="admin">
+      <AdminDashboardRealtime />
+      <AdminHeader area={`Visão geral · ${todayLabel}`} live title="O Kivora" mark="hoje." description="Quem estudou, quanto falta do plano do dia e quem está puxando a turma." />
 
-      <div className="gc-next">
-        <span className="gc-next-label">{nextKicker}</span>
-        <h2>{nextTitle}</h2>
-        <div className="gm-actions">
-          <Link href="/admin/reports" transitionTypes={navForwardTransitionTypes} className="g-pill">Ver relatórios<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/admin/members" transitionTypes={navForwardTransitionTypes} className="gm-link">Ver membros</Link>
-        </div>
-        <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-      </div>
+      <AdminBand
+        id="plano-title"
+        value={todayAssignments.length > 0 ? completionRate : null}
+        title={todayAssignments.length > 0 ? 'do plano' : 'Ninguém começou'}
+        mark={todayAssignments.length > 0 ? 'de hoje.' : 'ainda.'}
+        note={dayNote}
+      >
+        <Link href="/admin/reports" transitionTypes={navForwardTransitionTypes} className="g-pill">Ver relatórios<ArrowRight size={18} aria-hidden="true" /></Link>
+        <Link href="/admin/members" transitionTypes={navForwardTransitionTypes} className="gm-link">Ver membros</Link>
+      </AdminBand>
 
-      <dl className="gm-stats gm-admin-stats" aria-label="Resumo de hoje">
-        <div><dt>Conclusão hoje</dt><dd>{completionRate}<small>%</small></dd></div>
-        <div><dt>Lições hoje</dt><dd>{todayAssignments.length > 0 ? <>{todayCompleted}<small>/{todayAssignments.length}</small></> : '—'}</dd></div>
-        <div><dt>Acertos em 30 dias</dt><dd>{totalCorrect.toLocaleString('pt-BR')}</dd></div>
-        <div><dt>Membros</dt><dd>{memberCount}</dd></div>
+      <dl className="gm-stats ka-stats" aria-label="Resumo de hoje">
         <div><dt>Ativos hoje</dt><dd>{activeToday}</dd></div>
         <div><dt>Em progresso</dt><dd>{inProgressCount}</dd></div>
+        <div><dt>Membros</dt><dd>{memberCount}</dd></div>
+        <div><dt>Acertos em 30 dias</dt><dd>{totalCorrect.toLocaleString('pt-BR')}</dd></div>
       </dl>
 
-      <section id="desempenho" aria-labelledby="desempenho-title" className="scroll-mt-4">
-        <div className="gm-section-head">
-          <h2 id="desempenho-title" className="gm-h2">Como estão <em>os alunos.</em></h2>
-          <span className="gm-head-meta">{periodLabel}</span>
-        </div>
+      <section aria-labelledby="semana-title">
+        <h2 id="semana-title" className="k-title k-title--sm">A semana <em>da turma.</em></h2>
+        <p className="k-line">{weekTotal > 0
+          ? `${weekTotal.toLocaleString('pt-BR')} ${weekTotal === 1 ? 'resposta' : 'respostas'} em 7 dias. ${busiest.isToday ? 'Hoje é o dia mais cheio.' : `O dia mais cheio foi ${WEEKDAYS[getAppWeekday(`${busiest.date}T15:00:00Z`)]}.`}`
+          : 'Ninguém respondeu nada nos últimos 7 dias.'}</p>
+        <AdminScene play="week"><WeekGrove week={week} total={weekTotal} label="A semana dos alunos" /></AdminScene>
+      </section>
+
+      <section id="desempenho" aria-labelledby="desempenho-title" className="ka-anchor">
+        <h2 id="desempenho-title" className="k-title k-title--sm">Como estão <em>os alunos.</em></h2>
+        <p className="k-line">{activeDate
+          ? `Lições de ${formatAppDate(`${activeDate}T12:00:00Z`, { day: 'numeric', month: 'long', year: 'numeric' })}.`
+          : 'As últimas lições do plano de cada um.'}</p>
         <DateFilter value={activeDate ?? ''} />
         {withTasks.length > 0 ? (
-          <WorkspaceList as="ol" pageSize={6} className="gm-rows gm-admin-rows">
+          <WorkspaceList as="ol" pageSize={6} className="gm-rows gm-rows--paper">
             {withTasks.map(row => {
               const total = row.totalCorrect + row.totalWrong
               const pct = total > 0 ? Math.round((row.totalCorrect / total) * 100) : null
-              const progress = getCompletionPct(row.completedAssignments, row.totalAssignments) / 100
+              const progress = row.completedAssignments / row.totalAssignments
               const meta = [
-                `${row.completedAssignments} de ${row.totalAssignments} lições`,
                 pct === null ? null : `${pct}% de acerto`,
-                row.bestStreak > 0 ? `sequência ${row.bestStreak}` : null,
-                row.lastCompletedAt ? `última em ${formatAppDateTime(row.lastCompletedAt)}` : null,
+                row.lastCompletedAt ? `última ${adminWhen(row.lastCompletedAt)}` : 'nenhuma lição feita',
               ].filter(Boolean).join(' · ')
               return (
-                <li key={row.memberId} className="gm-row gm-row--plain" data-state={row.allCompleted ? 'done' : undefined}>
+                <li key={row.memberId} className="gm-row gm-row--plain">
                   <span className="gm-row-copy">
                     <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row-cover gm-row-title">{row.username}</Link>
                     <span className="gm-row-meta">{meta}</span>
@@ -306,7 +321,7 @@ export default async function AdminDashboard({
                     </span>
                   </span>
                   <span className="gm-row-end">
-                    <span className="gm-admin-state" data-done={row.allCompleted || undefined}>{row.allCompleted ? 'Finalizado' : `${row.completedAssignments}/${row.totalAssignments}`}</span>
+                    <span className="ka-figure" aria-label={`${row.completedAssignments} de ${lessons(row.totalAssignments)}`}>{row.completedAssignments}<small>/{row.totalAssignments}</small></span>
                     <ArrowRight size={16} className="gm-row-arrow" aria-hidden="true" />
                   </span>
                 </li>
@@ -315,16 +330,16 @@ export default async function AdminDashboard({
           </WorkspaceList>
         ) : (
           <div className="gm-empty">
-            <h3 className="gm-h2">Nenhuma lição <em>no período.</em></h3>
-            <p className="gm-note">O plano automático aparece aqui quando os alunos abrem o app. Escolha outra data para ver o desempenho.</p>
+            <h3 className="gm-h2">Nenhuma lição <em>{activeDate ? 'nesse dia.' : 'por enquanto.'}</em></h3>
+            <p className="gm-note">{activeDate ? 'Escolha outra data ou limpe o filtro.' : 'O plano de cada aluno aparece aqui quando ele abre o app.'}</p>
           </div>
         )}
         {withoutTasks.length > 0 ? (
-          <details className="gm-fold">
+          <details className="gm-fold ka-fold">
             <summary>Sem lições no período <span className="gm-head-meta">{withoutTasks.length}</span></summary>
-            <ul className="gm-admin-names">
+            <ul className="ka-names">
               {withoutTasks.map((row) => (
-                <li key={row.memberId}><Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-link">{row.username}</Link></li>
+                <li key={row.memberId}><Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes}>{row.username}</Link></li>
               ))}
             </ul>
           </details>
@@ -333,23 +348,19 @@ export default async function AdminDashboard({
 
       {spotlight.length > 0 ? (
         <section aria-labelledby="destaques-title">
-          <div className="gm-section-head">
-            <h2 id="destaques-title" className="gm-h2">Quem está <em>na frente.</em></h2>
-            <span className="gm-head-meta">Acertos em 30 dias</span>
-          </div>
-          <ol className="gm-rows">
-            {spotlight.map((row, index) => {
+          <h2 id="destaques-title" className="k-title k-title--sm">Quem está <em>na frente.</em></h2>
+          <p className="k-line">Acertos nos últimos 30 dias.</p>
+          <ol className="ka-bars">
+            {spotlight.map(row => {
               const total = row.correct + row.wrong
               const pct = total > 0 ? Math.round((row.correct / total) * 100) : 0
               return (
-                <li key={row.memberId}>
-                  <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes} className="gm-row" data-state={index === 0 ? 'current' : undefined}>
-                    <span className="gm-row-index" aria-hidden="true">{index + 1}º</span>
-                    <span className="gm-row-copy">
-                      <span className="gm-row-title">{row.username}</span>
-                      <span className="gm-row-meta">{pct}% de acerto{row.bestStreak > 0 ? ` · melhor sequência ${row.bestStreak}` : ''}</span>
-                    </span>
-                    <span className="gm-row-end"><span className="gm-row-score">{row.correct}</span> {row.correct === 1 ? 'acerto' : 'acertos'}</span>
+                <li key={row.memberId} className="ka-bar">
+                  <Link href={`/admin/members/${row.memberId}`} transitionTypes={navForwardTransitionTypes}>
+                    <span className="ka-bar-name">{row.username}</span>
+                    <span className="ka-figure">{row.correct.toLocaleString('pt-BR')}</span>
+                    <span className="ka-bar-line" aria-hidden="true"><span className="ka-bar-fill" style={{ transform: `scaleX(${row.correct / topScore})` }} /></span>
+                    <span className="ka-bar-meta">{pct}% de acerto{row.bestStreak > 0 ? ` · ${row.bestStreak} seguidas` : ''}</span>
                   </Link>
                 </li>
               )
@@ -359,14 +370,13 @@ export default async function AdminDashboard({
       ) : null}
 
       <section aria-labelledby="atalhos-title">
-        <div className="gm-section-head"><h2 id="atalhos-title" className="gm-h2">Atalhos</h2></div>
-        <nav className="gc-modes gc-modes--four" aria-label="Ferramentas de gestão">
-          {tools.map((tool) => (
-            <Link key={tool.href} href={tool.href} transitionTypes={navForwardTransitionTypes} className="gc-mode">
-              <span className="gc-mode-icon" aria-hidden="true"><tool.icon size={19} strokeWidth={1.7} /></span>
-              <strong>{tool.title}</strong>
-              <small>{tool.meta}</small>
-              <ArrowUpRight size={16} aria-hidden="true" />
+        <h2 id="atalhos-title" className="k-title k-title--sm">Para <em>cuidar de tudo.</em></h2>
+        <nav className="ka-tools" aria-label="Ferramentas de gestão" {...stagger({ mode: 'view', step: 60 })}>
+          {tools.map(({ icon: Icon, ...tool }) => (
+            <Link key={tool.href} href={tool.href} transitionTypes={navForwardTransitionTypes}>
+              <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+              <span><strong>{tool.title}</strong><small>{tool.meta}</small></span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           ))}
         </nav>

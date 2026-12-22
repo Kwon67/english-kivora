@@ -1,31 +1,20 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  ChevronDown,
-  Edit2,
-  Folder,
-  FolderOpen,
-  Mic,
-  Save,
-  Search,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { ChevronDown, Mic, Pencil, Search, Trash2, VolumeX } from 'lucide-react'
 import AudioButton from '@/components/ui/AudioButton'
 import { usePublishedAudio } from '@/lib/usePublishedAudio'
 import { hasCardAudio } from '@/lib/staticAudio'
 import { formatAcceptedTranslations } from '@/features/cards/lib/cardTranslations'
-import { fieldClass } from '@/features/admin/lib/adminPacksUi'
 import type { Card } from '@/types/database.types'
 
 const CARDS_PER_FOLDER = 20
 
 function CardRecording({ url, text }: { url?: string | null; text: string }) {
   const premium = usePublishedAudio(text)
-  if (url || premium.url) return <AudioButton url={url} fallbackText={text} className="gc-card-audio" variant="tile" />
+  if (url || premium.url) return <AudioButton url={url} fallbackText={text} variant="tile" />
   if (premium.loading) return null
-  return <span className="gc-card-noaudio">Sem áudio</span>
+  return <span className="ka-mute" role="img" aria-label="Sem áudio" title="Sem áudio"><VolumeX size={17} strokeWidth={1.7} aria-hidden="true" /></span>
 }
 
 type CardEditForm = {
@@ -36,15 +25,15 @@ type CardEditForm = {
 
 type PackCardFolder = {
   id: string
-  label: string
   rangeLabel: string
-  startIndex: number
   cards: Card[]
 }
 
 type PackCardsOrganizerProps = {
   cards: Card[]
   editingCardId: string | null
+  /** A save is on its way: the edit form waits for it. */
+  saving?: boolean
   editForm: CardEditForm
   onEditFormChange: (form: CardEditForm) => void
   onStartEdit: (card: Card) => void
@@ -69,9 +58,7 @@ function buildFolders(cards: Card[]): PackCardFolder[] {
 
     folders.push({
       id: `folder-${start}`,
-      label: `Pasta ${Math.floor(index / CARDS_PER_FOLDER) + 1}`,
-      rangeLabel: `${start}–${end}`,
-      startIndex: index,
+      rangeLabel: start === end ? `${start}` : `${start} a ${end}`,
       cards: chunk,
     })
   }
@@ -97,6 +84,7 @@ function matchesSearch(card: Card, query: string) {
 export default function PackCardsOrganizer({
   cards,
   editingCardId,
+  saving = false,
   editForm,
   onEditFormChange,
   onStartEdit,
@@ -190,109 +178,79 @@ export default function PackCardsOrganizer({
     )
   }
 
+  const allOpen = filteredFolders.length > 0 && filteredFolders.every((folder) => expandedFolders[folder.id])
+
   const renderCardRow = (card: Card) => {
-    const isEditing = editingCardId === card.id
     const english = card.english_phrase || card.en || ''
     const portuguese = card.portuguese_translation || card.pt || ''
 
-    if (isEditing) {
+    if (editingCardId === card.id) {
       return (
-        <div key={card.id} className="gc-card-row gc-card-edit">
-          <div className="gc-card-edit-fields">
-            <label className="gc-card-edit-field">
-              <span>Inglês</span>
-              <input
-                value={editForm.en}
-                onChange={(event) => onEditFormChange({ ...editForm, en: event.target.value })}
-                className={fieldClass}
-              />
-            </label>
-            <label className="gc-card-edit-field">
-              <span>Tradução</span>
-              <input
-                value={editForm.pt}
-                onChange={(event) => onEditFormChange({ ...editForm, pt: event.target.value })}
-                className={fieldClass}
-              />
-            </label>
-            <label className="gc-card-edit-field">
-              <span>Outras traduções aceitas</span>
+        <li key={card.id} className="ka-phrase ka-phrase--edit">
+          <form className="ka-form" onSubmit={(event) => { event.preventDefault(); onSaveEdit(card.id) }}>
+            <div className="ka-pair">
+              <label className="ka-field">
+                <span className="gm-label">Em inglês</span>
+                <input lang="en" value={editForm.en} onChange={(event) => onEditFormChange({ ...editForm, en: event.target.value })} className="gm-field" />
+              </label>
+              <label className="ka-field">
+                <span className="gm-label">Tradução</span>
+                <input value={editForm.pt} onChange={(event) => onEditFormChange({ ...editForm, pt: event.target.value })} className="gm-field" />
+              </label>
+            </div>
+            <label className="ka-field">
+              <span className="gm-label">Outras traduções aceitas</span>
               <input
                 value={editForm.acceptedTranslations}
-                onChange={(event) =>
-                  onEditFormChange({ ...editForm, acceptedTranslations: event.target.value })
-                }
-                placeholder="separadas por ;"
-                className={fieldClass}
+                onChange={(event) => onEditFormChange({ ...editForm, acceptedTranslations: event.target.value })}
+                placeholder="Separadas por ;"
+                className="gm-field"
               />
             </label>
-            <div className="gc-card-edit-actions">
-              <button type="button" onClick={() => onSaveEdit(card.id)} className="g-pill g-pill--small" aria-label="Salvar card">
-                <Save size={15} aria-hidden="true" /> Salvar
-              </button>
-              <button type="button" onClick={onCancelEdit} className="g-pill g-pill--ghost g-pill--small" aria-label="Cancelar edição do card">
-                <X size={15} aria-hidden="true" /> Cancelar
-              </button>
+            <div className="gm-actions">
+              <button type="submit" disabled={saving} className="g-pill g-pill--small" aria-label="Salvar card">{saving ? 'Salvando…' : 'Salvar'}</button>
+              <button type="button" onClick={onCancelEdit} className="gm-link" aria-label="Cancelar edição do card">Cancelar</button>
             </div>
-          </div>
-        </div>
+          </form>
+        </li>
       )
     }
 
     return (
-      <div key={card.id} className="gc-card-row">
-        <div className="gc-card-copy">
-          <p className="gc-card-en">
-            <span>{english}</span>
-            <CardRecording url={card.audio_url} text={english} />
-          </p>
-          <p className="gc-card-pt">{portuguese}</p>
+      <li key={card.id} className="ka-phrase">
+        <span className="ka-phrase-voice"><CardRecording url={card.audio_url} text={english} /></span>
+        <div className="ka-phrase-copy">
+          <p lang="en">{english}</p>
+          <p>{portuguese}</p>
         </div>
-        <div className="gc-card-actions">
-          <button
-            type="button"
-            onClick={() => onRegenerateTts(card.id, english)}
-            className="gc-card-icon"
-            title="Refazer voz"
-            aria-label={`Refazer voz do card ${english}`}
-          >
-            <Mic size={15} strokeWidth={1.6} aria-hidden="true" />
+        <div className="ka-phrase-actions">
+          <button type="button" onClick={() => onRegenerateTts(card.id, english)} className="ka-icon" title="Refazer voz" aria-label={`Refazer voz do card ${english}`}>
+            <Mic size={17} strokeWidth={1.7} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => onStartEdit(card)}
-            className="gc-card-icon"
-            aria-label={`Editar card ${english}`}
-          >
-            <Edit2 size={15} strokeWidth={1.6} aria-hidden="true" />
+          <button type="button" onClick={() => onStartEdit(card)} className="ka-icon" title="Editar" aria-label={`Editar card ${english}`}>
+            <Pencil size={17} strokeWidth={1.7} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => onDelete(card)}
-            className="gc-card-icon gc-card-icon--danger"
-            aria-label={`Excluir card ${english}`}
-          >
-            <Trash2 size={15} strokeWidth={1.6} aria-hidden="true" />
+          <button type="button" onClick={() => onDelete(card)} className="ka-icon ka-icon--danger" title="Excluir" aria-label={`Excluir card ${english}`}>
+            <Trash2 size={17} strokeWidth={1.7} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </li>
     )
   }
 
   return (
-    <section className="gc-cards" aria-labelledby="pack-cards-title">
-      <div className="gc-cards-head">
-        <div>
-          <h3 id="pack-cards-title" className="gc-assign-title">Frases do pack</h3>
-          <p className="gc-cards-meta">
-            {sortedCards.length} {sortedCards.length === 1 ? 'frase' : 'frases'} em pastas de {CARDS_PER_FOLDER}
-            {missingAudioCount > 0 && <> · <strong>{missingAudioCount} sem áudio</strong></>}
-          </p>
-        </div>
+    <section className="ka-phrases" aria-labelledby="pack-cards-title">
+      <h3 id="pack-cards-title" className="k-title k-title--sm">As <em>frases.</em></h3>
+      <p className="k-line" aria-live="polite">{isSearching
+        ? `${visibleCardCount} ${visibleCardCount === 1 ? 'frase encontrada' : 'frases encontradas'}.`
+        : sortedCards.length === 0
+          ? 'Este pack ainda não tem nenhuma. A primeira entra pelo formulário acima.'
+          : `${sortedCards.length} ${sortedCards.length === 1 ? 'frase' : 'frases'}, ${missingAudioCount > 0 ? `${missingAudioCount} sem áudio` : 'todas com áudio'}.`}</p>
 
-        <div className="gc-cards-tools">
-          <label className="gc-search">
-            <Search size={16} aria-hidden="true" />
+      {sortedCards.length > 0 && (
+        <div className="ka-toolbar">
+          <label className="ka-search">
+            <Search size={18} strokeWidth={1.75} aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -302,73 +260,37 @@ export default function PackCardsOrganizer({
             />
           </label>
           {!isSearching && filteredFolders.length > 1 && (
-            <div className="gc-assign-quick" role="group" aria-label="Pastas">
-              <button type="button" onClick={expandAll}>Abrir todas</button>
-              <button type="button" onClick={collapseAll}>Fechar todas</button>
-            </div>
+            <button type="button" onClick={allOpen ? collapseAll : expandAll} className="gm-link">{allOpen ? 'Fechar todas' : 'Abrir todas'}</button>
           )}
         </div>
-      </div>
+      )}
 
-      {sortedCards.length === 0 ? (
-        <div className="gm-empty gc-tool-empty">
-          <p>Este pack ainda não tem frases.<span>Use o formulário acima para adicionar a primeira.</span></p>
+      {sortedCards.length === 0 ? null : visibleCardCount === 0 ? (
+        <div className="gm-empty">
+          <h4 className="gm-h2">Nenhuma frase <em>assim.</em></h4>
+          <p className="gm-note">Tente outra palavra, em inglês ou em português.</p>
         </div>
-      ) : visibleCardCount === 0 ? (
-        <div className="gm-empty gc-tool-empty">
-          <p>Nenhuma frase encontrada.<span>Tente outra palavra, em inglês ou em português.</span></p>
-        </div>
-      ) : isSearching ? (
-        <div className="gc-folder" data-open="">
-          <div className="gc-folder-toggle gc-folder-toggle--static">
-            <span className="gc-folder-icon" aria-hidden="true"><Search size={16} /></span>
-            <span className="gc-folder-copy">
-              <strong>Resultados da busca</strong>
-              <small>{visibleCardCount} {visibleCardCount === 1 ? 'frase encontrada' : 'frases encontradas'}</small>
-            </span>
-          </div>
-          <div className="gc-folder-list">
-            {filteredFolders.flatMap((folder) =>
-              folder.cards.map((card) => {
-                return renderCardRow(card)
-              })
-            )}
-          </div>
-        </div>
+      ) : isSearching || folders.length === 1 ? (
+        <ul className="ka-phrase-list">{filteredFolders.flatMap((folder) => folder.cards.map(renderCardRow))}</ul>
       ) : (
-        <div className="gc-folders">
+        <div className="ka-folders">
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
             const folderMissingAudio = folder.cards.filter((card) => !hasCardAudio(card)).length
-            const FolderIcon = isExpanded ? FolderOpen : Folder
 
             return (
-              <div key={folder.id} className="gc-folder" data-open={isExpanded ? '' : undefined}>
-                <button
-                  type="button"
-                  onClick={() => toggleFolder(folder.id)}
-                  className="gc-folder-toggle"
-                  aria-expanded={isExpanded}
-                >
-                  <span className="gc-folder-icon" aria-hidden="true"><FolderIcon size={16} strokeWidth={1.6} /></span>
-                  <span className="gc-folder-copy">
-                    <strong>{folder.label} <em>· {folder.rangeLabel}</em></strong>
-                    <small>
-                      {folder.cards.length} {folder.cards.length === 1 ? 'frase' : 'frases'}
-                      {folderMissingAudio > 0 && <> · {folderMissingAudio} sem áudio</>}
-                    </small>
-                  </span>
-                  <ChevronDown className="gc-folder-chevron" size={18} aria-hidden="true" />
-                </button>
-
-                {isExpanded && (
-                  <div className="gc-folder-list">
-                    {folder.cards.map((card) => {
-                      return renderCardRow(card)
-                    })}
-                  </div>
-                )}
-              </div>
+              <section key={folder.id} className="ka-folder" data-open={isExpanded || undefined}>
+                <div className="ka-folder-head">
+                  <button type="button" onClick={() => toggleFolder(folder.id)} className="ka-folder-toggle ka-folder-toggle--plain" aria-expanded={isExpanded}>
+                    <span>
+                      <strong>Frases {folder.rangeLabel}</strong>
+                      {folderMissingAudio > 0 && <small>{folderMissingAudio} sem áudio</small>}
+                    </span>
+                    <ChevronDown className="ka-chevron" size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                {isExpanded && <ul className="ka-phrase-list ka-folder-body">{folder.cards.map(renderCardRow)}</ul>}
+              </section>
             )
           })}
         </div>

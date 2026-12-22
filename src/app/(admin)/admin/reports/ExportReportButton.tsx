@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import { FileDown, Loader2 } from 'lucide-react'
 import type jsPDF from 'jspdf'
-import { adminReportsPrimaryBtn } from '@/features/admin/lib/adminReportsUi'
-import { BRAND_PRIMARY, BRAND_PRIMARY_LIGHT, BRAND_PRIMARY_CONTAINER } from '@/lib/brandColors'
+import { notify } from '@/lib/toast'
 
 interface MemberRow {
   id: string
@@ -26,11 +25,13 @@ interface ExportReportButtonProps {
   totalGoodReviews: number
 }
 
-const BRAND_DARK = BRAND_PRIMARY
-const BRAND_ACCENT_LIGHT = BRAND_PRIMARY_LIGHT
-const TEXT_DARK = BRAND_PRIMARY
-const TEXT_MUTED = '#62665C'
-const BORDER_COLOR = '#D8D8D0'
+/** The site's own paper, ink and greens (granola-app.css); a PDF can't read the stylesheet. */
+const PAPER = '#fbfaf5'
+const INK = '#1d2019'
+const MUTED = '#676d5d'
+const OLIVE = '#40552f'
+const LIME = '#d6ee7c'
+const LINE = '#e4e1d5'
 
 export default function ExportReportButton({
   memberRows,
@@ -58,231 +59,106 @@ export default function ExportReportButton({
       const pageWidth = doc.internal.pageSize.getWidth()
       const pageHeight = doc.internal.pageSize.getHeight()
       const margin = 20
-      const contentWidth = pageWidth - margin * 2
-      let y = margin
+      const right = pageWidth - margin
+      const contentWidth = right - margin
 
-      // ── Header bar ──
-      doc.setFillColor(BRAND_DARK)
-      doc.rect(0, 0, pageWidth, 38, 'F')
+      const write = (text: string, x: number, y: number, { size = 10, color = INK, font = 'helvetica', style = 'normal', align = 'left' }: {
+        size?: number; color?: string; font?: 'helvetica' | 'times'; style?: 'normal' | 'bold' | 'italic'; align?: 'left' | 'right'
+      } = {}) => {
+        doc.setFont(font, style).setFontSize(size).setTextColor(color)
+        doc.text(text, x, y, { align })
+        return doc.getTextWidth(text)
+      }
+      const rule = (y: number) => { doc.setDrawColor(LINE).setLineWidth(0.25).line(margin, y, right, y) }
+      const paper = () => { doc.setFillColor(PAPER).rect(0, 0, pageWidth, pageHeight, 'F') }
+      /** A serif heading whose last words sit under the highlighter, as on the site. */
+      const heading = (lead: string, mark: string, y: number, size: number) => {
+        doc.setFont('times', 'normal').setFontSize(size)
+        const start = margin + doc.getTextWidth(`${lead} `)
+        doc.setFont('times', 'italic')
+        const width = doc.getTextWidth(mark)
+        doc.setFillColor(LIME).rect(start - 0.4, y - size * 0.045, width + 0.6, size * 0.095, 'F')
+        write(lead, margin, y, { size, font: 'times' })
+        write(mark, start, y, { size, font: 'times', style: 'italic', color: OLIVE })
+      }
 
-      // Brand name
-      doc.setTextColor('#ffffff')
-      doc.setFontSize(22)
-      doc.setFont('helvetica', 'bold')
-      doc.text('Kivora Inglês', margin, 16)
-
-      // Subtitle
-      doc.setFontSize(9)
-      doc.setFont('helvetica', 'normal')
-      doc.setTextColor(BRAND_PRIMARY_LIGHT)
-      doc.text('Daily Fluency Lab', margin, 23)
-
-      // Report title on the right
-      doc.setTextColor('#ffffff')
-      doc.setFontSize(14)
-      doc.setFont('helvetica', 'bold')
-      doc.text('Relatório de Membros', pageWidth - margin, 16, { align: 'right' })
-
-      // Date
-      doc.setFontSize(8)
-      doc.setFont('helvetica', 'normal')
-      doc.setTextColor(BRAND_PRIMARY_LIGHT)
       const now = new Date()
-      const dateStr = now.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-      })
-      const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      doc.text(`Gerado em ${dateStr} às ${timeStr}`, pageWidth - margin, 23, { align: 'right' })
+      const date = now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+      const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
-      // Period badge
-      doc.setFillColor(BRAND_PRIMARY_CONTAINER)
-      doc.roundedRect(pageWidth - margin - 52, 27, 52, 7, 2, 2, 'F')
-      doc.setTextColor(BRAND_PRIMARY)
-      doc.setFontSize(7)
-      doc.setFont('helvetica', 'bold')
-      doc.text('ÚLTIMOS 30 DIAS', pageWidth - margin - 26, 31.5, { align: 'center' })
+      paper()
+      write('Kivora English', margin, 18, { size: 10, style: 'bold' })
+      write(`${date}, ${time}`, right, 18, { size: 9, color: MUTED, align: 'right' })
+      heading('O que eles', 'aprenderam.', 38, 32)
+      write('Relatório dos últimos 30 dias, por aluno.', margin, 47, { size: 11, color: MUTED })
 
-      y = 48
-
-      // ── Summary metrics ──
-      doc.setTextColor(BRAND_DARK)
-      doc.setFontSize(11)
-      doc.setFont('helvetica', 'bold')
-      doc.text('Resumo Consolidado', margin, y)
-      y += 3
-
-      // Divider line
-      doc.setDrawColor(BRAND_DARK)
-      doc.setLineWidth(0.5)
-      doc.line(margin, y, margin + contentWidth, y)
-      y += 6
-
-      // Metric cards
-      const metrics = [
-        { label: 'EQUIPE ATIVA', value: String(totalMembers), sub: 'Membros monitorados' },
-        { label: 'CARDS REVISTOS HOJE', value: String(todayReviews), sub: 'Último estado por pessoa' },
-        { label: 'NOTA MÉDIA SRS', value: totalReviews ? `${averageQuality.toFixed(1)}/5` : '-', sub: totalReviews ? `${successRate}% com nota 3 ou mais` : 'Sem dados' },
-        { label: 'MAIOR REPETIÇÃO', value: String(bestRepetition), sub: 'Ciclo máximo' },
+      // The figures, side by side between two hairlines.
+      const figures = [
+        { label: 'Notas 3 ou mais', value: totalReviews ? `${successRate}%` : '-' },
+        { label: 'Nota média', value: totalReviews ? `${averageQuality.toFixed(1).replace('.', ',')}/5` : '-' },
+        { label: 'Revisados hoje', value: String(todayReviews) },
+        { label: 'Alunos', value: String(totalMembers) },
       ]
-
-      const cardWidth = (contentWidth - 9) / 4
-      metrics.forEach((metric, i) => {
-        const cx = margin + i * (cardWidth + 3)
-
-        // Card background
-        doc.setFillColor(BRAND_ACCENT_LIGHT)
-        doc.roundedRect(cx, y, cardWidth, 22, 2, 2, 'F')
-
-        // Label
-        doc.setTextColor(BRAND_DARK)
-        doc.setFontSize(6.5)
-        doc.setFont('helvetica', 'bold')
-        doc.text(metric.label, cx + cardWidth / 2, y + 5.5, { align: 'center' })
-
-        // Value
-        doc.setTextColor(TEXT_DARK)
-        doc.setFontSize(14)
-        doc.setFont('helvetica', 'bold')
-        doc.text(metric.value, cx + cardWidth / 2, y + 13, { align: 'center' })
-
-        // Subtitle
-        doc.setTextColor(TEXT_MUTED)
-        doc.setFontSize(6)
-        doc.setFont('helvetica', 'normal')
-        doc.text(metric.sub, cx + cardWidth / 2, y + 18, { align: 'center' })
+      rule(57)
+      figures.forEach((figure, index) => {
+        const x = margin + index * (contentWidth / figures.length)
+        write(figure.label, x, 65, { size: 9, color: MUTED })
+        write(figure.value, x, 76, { size: 24, font: 'times' })
       })
+      rule(83)
 
-      y += 30
-
-      // ── Additional stats row ──
-      const statItems = [
-        { label: 'Cards acompanhados', value: totalReviews.toLocaleString('pt-BR') },
-        { label: 'Cards com nota 3 ou mais', value: totalGoodReviews.toLocaleString('pt-BR') },
-        { label: 'Notas SRS 3 ou mais', value: totalReviews ? `${successRate}%` : '-' },
+      const details = [
+        ['Cards acompanhados', totalReviews.toLocaleString('pt-BR')],
+        ['Cards com nota 3 ou mais', totalGoodReviews.toLocaleString('pt-BR')],
+        ['Maior repetição de um card', String(bestRepetition)],
       ]
-
-      doc.setFillColor('#f9fafb')
-      doc.roundedRect(margin, y, contentWidth, 12, 2, 2, 'F')
-
-      const statWidth = contentWidth / 3
-      statItems.forEach((stat, i) => {
-        const sx = margin + i * statWidth
-        doc.setTextColor(TEXT_MUTED)
-        doc.setFontSize(6.5)
-        doc.setFont('helvetica', 'normal')
-        doc.text(stat.label, sx + statWidth / 2, y + 4.5, { align: 'center' })
-        doc.setTextColor(TEXT_DARK)
-        doc.setFontSize(9)
-        doc.setFont('helvetica', 'bold')
-        doc.text(stat.value, sx + statWidth / 2, y + 9.5, { align: 'center' })
-
-        // Vertical separator
-        if (i < 2) {
-          doc.setDrawColor(BORDER_COLOR)
-          doc.setLineWidth(0.2)
-          doc.line(sx + statWidth, y + 2, sx + statWidth, y + 10)
-        }
+      details.forEach(([label, value], index) => {
+        const y = 91 + index * 9
+        write(label, margin, y, { size: 10 })
+        write(value, right, y, { size: 13, font: 'times', align: 'right' })
+        rule(y + 3)
       })
 
-      y += 20
+      heading('Aluno por', 'aluno.', 132, 20)
 
-      // ── Member detail table ──
-      doc.setTextColor(BRAND_DARK)
-      doc.setFontSize(11)
-      doc.setFont('helvetica', 'bold')
-      doc.text('Detalhamento por Membro', margin, y)
-      y += 3
-
-      doc.setDrawColor(BRAND_DARK)
-      doc.setLineWidth(0.5)
-      doc.line(margin, y, margin + contentWidth, y)
-      y += 3
-
-      const tableHead = [['Membro', 'Cards', 'Nota Média SRS', 'Notas 3 ou mais', 'Maior Repetição']]
-      const tableBody = memberRows.map((row) => [
-        row.username,
-        String(row.reviews),
-        row.reviews ? `${row.averageQuality.toFixed(1)} / 5` : '-',
-        row.reviews ? `${row.goodRate}%` : '-',
-        String(row.bestRepetition),
-      ])
-
+      const painted = new Set([1])
       autoTable(doc, {
-        startY: y,
-        head: tableHead,
-        body: tableBody,
-        margin: { left: margin, right: margin },
+        startY: 138,
+        head: [['Aluno', 'Cards', 'Nota média', 'Nota 3 ou mais', 'Maior repetição']],
+        body: memberRows.map((row) => [
+          row.username,
+          String(row.reviews),
+          row.reviews ? row.averageQuality.toFixed(1).replace('.', ',') : '-',
+          row.reviews ? `${row.goodRate}%` : '-',
+          String(row.bestRepetition),
+        ]),
+        margin: { left: margin, right: margin, top: 22, bottom: 24 },
         theme: 'plain',
-        styles: {
-          fontSize: 8.5,
-          cellPadding: { top: 4, bottom: 4, left: 4, right: 4 },
-          textColor: TEXT_DARK,
-          lineColor: BORDER_COLOR,
-          lineWidth: 0.2,
-        },
-        headStyles: {
-          fillColor: BRAND_DARK,
-          textColor: '#ffffff',
-          fontSize: 7.5,
-          fontStyle: 'bold',
-          cellPadding: { top: 5, bottom: 5, left: 4, right: 4 },
-        },
-        alternateRowStyles: {
-          fillColor: '#f9fafb',
-        },
+        styles: { font: 'helvetica', fontSize: 10, textColor: INK, cellPadding: { top: 3.4, bottom: 3.4, left: 0, right: 2 }, lineColor: LINE, lineWidth: { bottom: 0.25 } },
+        headStyles: { fontSize: 8.5, fontStyle: 'normal', textColor: MUTED },
         columnStyles: {
-          0: { fontStyle: 'bold', cellWidth: 45 },
-          1: { halign: 'center', cellWidth: 25 },
-          2: { halign: 'center', cellWidth: 35 },
-          3: { halign: 'center', cellWidth: 25 },
-          4: { halign: 'center', cellWidth: 30 },
+          0: { font: 'times', fontSize: 12.5, cellWidth: 62 },
+          1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' },
         },
-        didDrawPage: () => {
-          // Footer on every page
-          const footerY = pageHeight - 10
-          doc.setDrawColor(BORDER_COLOR)
-          doc.setLineWidth(0.3)
-          doc.line(margin, footerY - 3, pageWidth - margin, footerY - 3)
-
-          doc.setTextColor(TEXT_MUTED)
-          doc.setFontSize(7)
-          doc.setFont('helvetica', 'normal')
-          doc.text('Kivora Inglês — Relatório de Membros', margin, footerY)
-          doc.text(
-            `Página ${doc.getNumberOfPages()}`,
-            pageWidth - margin,
-            footerY,
-            { align: 'right' }
-          )
-        },
+        didParseCell: ({ section, column, cell }) => { if (section === 'head' && column.index > 0) cell.styles.halign = 'right' },
+        // Every new page gets the paper under it before the rows are drawn.
+        willDrawPage: ({ pageNumber }) => { if (!painted.has(pageNumber)) { painted.add(pageNumber); paper() } },
       })
 
-      // ── Final page: methodology note ──
-      const finalY = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y
-      const noteY = Math.min(finalY + 12, pageHeight - 40)
+      let y = ((doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 138) + 12
+      if (y > pageHeight - 40) { doc.addPage(); paper(); y = 26 }
+      write('Como ler', margin, y, { size: 9, style: 'bold' })
+      const notes = [
+        'A nota vai de 0 a 5 e usa o último estado de cada card por pessoa. Não soma todas as tentativas.',
+        'Ela é um sinal de revisão, não mede proficiência nem certifica nível CEFR. Um traço indica ausência de dados.',
+      ]
+      notes.forEach((line, index) => { write(line, margin, y + 5.5 + index * 4.6, { size: 9, color: MUTED }) })
 
-      if (noteY < pageHeight - 35) {
-        doc.setFillColor('#f9fafb')
-        doc.roundedRect(margin, noteY, contentWidth, 18, 2, 2, 'F')
-
-        doc.setTextColor(BRAND_DARK)
-        doc.setFontSize(7)
-        doc.setFont('helvetica', 'bold')
-        doc.text('NOTA METODOLÓGICA', margin + 5, noteY + 5)
-
-        doc.setTextColor(TEXT_MUTED)
-        doc.setFontSize(6.5)
-        doc.setFont('helvetica', 'normal')
-        const noteLines = [
-          'Último estado SRS por card e pessoa no período; não soma todas as tentativas. Sem dados: traço.',
-          'Nota SRS de 0 a 5: sinal de revisão, não medida de proficiência ou certificação CEFR.',
-          'Período: dados consolidados dos últimos 30 dias a partir da data de geração.',
-        ]
-        noteLines.forEach((line, i) => {
-          doc.text(line, margin + 5, noteY + 9 + i * 3.2)
-        })
+      const pages = doc.getNumberOfPages()
+      for (let page = 1; page <= pages; page++) {
+        doc.setPage(page)
+        write('Kivora English', margin, pageHeight - 12, { size: 8, color: MUTED })
+        write(`Página ${page} de ${pages}`, right, pageHeight - 12, { size: 8, color: MUTED, align: 'right' })
       }
 
       // Save
@@ -290,23 +166,15 @@ export default function ExportReportButton({
       doc.save(filename)
     } catch (err) {
       console.error('PDF export failed', err)
+      notify.error('Não foi possível gerar o PDF. Tente novamente.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleExport}
-      disabled={loading}
-      className={`${adminReportsPrimaryBtn} shrink-0 disabled:opacity-50`}
-    >
-      {loading ? (
-        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
-      ) : (
-        <FileDown className="h-4 w-4" strokeWidth={1.8} />
-      )}
+    <button type="button" onClick={handleExport} disabled={loading} className="g-pill">
+      {loading ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <FileDown size={18} strokeWidth={1.75} aria-hidden="true" />}
       {loading ? 'Gerando PDF…' : 'Exportar PDF'}
     </button>
   )
