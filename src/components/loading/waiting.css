@@ -5,6 +5,7 @@
  * comes up after half a second. One turn of the wheel is a day: sun on the first half, moon on the second, and the eyes
  * cross the sky with them. Only transform and opacity move. Under prefers-reduced-motion it is a still picture.
  * ------------------------------------------------------------------------------------------------------------- */
+.k-wait { --k-sky: clamp(216px, calc(100svh - 500px), 320px); }
 .premium-theme .gm.k-loading > * + * { margin-top: 28px; }
 .premium-theme .gm .k-bar { height: 13px; border-radius: 999px; corner-shape: round; background: #ebe9df; }
 .premium-theme .gm .k-bar--badge { width: 128px; height: 28px; }
@@ -15,8 +16,13 @@
 .premium-theme .gm .k-bar--title + .k-bar--line { margin-top: 24px; }
 .premium-theme .gm .k-bar--line:last-child:not(:nth-child(4)) { width: min(58%, 21rem); }
 
+/* The home's header also holds the companion, so on a phone its words start lower and end lower. */
+@media (max-width: 639px) {
+  .premium-theme .gm.k-loading--home > header { padding: 31px 0 15px; }
+  .premium-theme .k-loading--home .k-wait { --k-sky: clamp(200px, calc(100svh - 546px), 320px); }
+}
+
 .premium-theme .k-wait-sky {
-  --k-sky: clamp(216px, calc(100svh - 500px), 320px);
   position: relative; isolation: isolate; height: var(--k-sky); overflow: hidden;
   border-radius: 22px; background: var(--g-sky);
 }
