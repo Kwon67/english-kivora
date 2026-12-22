@@ -67,7 +67,7 @@ export default async function BlitzRankingPage() {
 
         <dl className="blitz-stats blitz-stats--three" {...stagger({ mode: 'view', variant: 'pop', step: 70 })}>
           <div><dt>Sua posição</dt><dd>{myRank ? `#${myRank.rank}` : '—'}</dd></div>
-          <div><dt>Participantes</dt><dd>{leaderboard.length}</dd></div>
+          <div><dt>Jogadores</dt><dd>{leaderboard.length}</dd></div>
           <div><dt>Média</dt><dd>{averageScore}<small> pts</small></dd></div>
         </dl>
 
