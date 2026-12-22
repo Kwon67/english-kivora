@@ -21,7 +21,8 @@
   pointer-events: none;
 }
 @media (max-width: 47.99rem) {
-  .kb-svg { height: clamp(460px, 66svh, 600px); }
+  /* A folga em cima é da fala do panda, que fica no canto e não pode cobrir a ponta do bambu. */
+  .kb-svg { height: clamp(460px, 66svh, 600px); margin-top: 44px; }
 }
 
 /* A área de toque cobre a cena inteira. O dedo ainda rola a página; toque duplo não dá zoom nem seleciona nada. */
@@ -72,28 +73,37 @@
   .premium-theme .kb-reveal .kb-says { top: 27%; right: calc(clamp(24px, 6%, 56px) + 256px); left: auto; border-radius: 16px 16px 5px; transform-origin: 100% 100%; }
 }
 
-/* Apagado ------------------------------------------------------------------------------------------------------ */
-.kb-culm-base { fill: #bdd6a6; }
-.kb-shade-base { fill: #abc793; }
-.kb-node-base { fill: #93b27c; }
-.kb-leaf-base { fill: #b1cd9a; }
-.kb-rib-base { fill: none; stroke: #9dbb87; stroke-width: 1.5; stroke-linecap: round; }
-.kb-branch-base { fill: none; stroke: #9dbb87; stroke-width: 4; stroke-linecap: round; }
+/* Apagado: o mesmo desenho em verde claro ------------------------------------------------------------------------ */
+.kb-dim-culm { fill: #a7cd88; }
+.kb-dim-shade { fill: #8fba72; }
+.kb-dim-ring { fill: #76a35f; }
+.kb-dim-ridge { fill: #9fc883; }
+.kb-dim-bloom { fill: #d6eac4; }
+.kb-dim-twig { fill: #7dab64; }
+.kb-dim-glint { fill: none; stroke: #cde6b4; stroke-width: 4; stroke-linecap: round; }
+.kb-dim-leaf1 { fill: #9cc081; }
+.kb-dim-fold1 { fill: #86ad6d; }
+.kb-dim-leaf2 { fill: #8cb374; }
+.kb-dim-fold2 { fill: #789f62; }
+.kb-dim-leaf3 { fill: #a9c896; }
+.kb-dim-fold3 { fill: #97b985; }
 
 /* Verde -------------------------------------------------------------------------------------------------------- */
 .kb-ground { fill: #c6dc7a; }
-.kb-tuft { fill: #a9c45a; }
-.kb-culm { fill: #84ad45; }
-.kb-shade { fill: #6d9636; }
-.kb-shine { fill: #c4e07f; }
-.kb-node { fill: #40552f; }
-.kb-node-line { fill: #5b7d34; }
-.kb-leaf--1 { fill: #5b8a33; }
-.kb-leaf--2 { fill: #74a23e; }
-.kb-leaf--3 { fill: #40552f; }
-.kb-rib { fill: none; stroke: #c4e07f; stroke-width: 1.4; stroke-linecap: round; opacity: .7; }
-.kb-branch { fill: none; stroke: #5b7d34; stroke-width: 4; stroke-linecap: round; }
-.kb-branch--thin { stroke-width: 2.6; }
+.kb-grass { fill: #9dbf4e; }
+.kb-lit-culm { fill: #8ab545; }
+.kb-lit-shade { fill: #6f9a35; }
+.kb-lit-ring { fill: #4b7330; }
+.kb-lit-ridge { fill: #7fa83f; }
+.kb-lit-bloom { fill: #c3dd86; }
+.kb-lit-twig { fill: #5f8a33; }
+.kb-lit-glint { fill: none; stroke: #cfe88d; stroke-width: 4; stroke-linecap: round; }
+.kb-lit-leaf1 { fill: #79ab3c; }
+.kb-lit-fold1 { fill: #5f9130; }
+.kb-lit-leaf2 { fill: #5f9334; }
+.kb-lit-fold2 { fill: #4a7a2a; }
+.kb-lit-leaf3 { fill: #94bd55; }
+.kb-lit-fold3 { fill: #7ea645; }
 
 /* Nomes dos níveis --------------------------------------------------------------------------------------------- */
 .kb-label-text {

@@ -22,6 +22,21 @@ const CLIMB_SECONDS = 2.7
 const DEG = 180 / Math.PI
 type Falling = { node: SVGGElement; on: boolean; x: number; y: number; vx: number; vy: number; turn: number; spin: number; phase: number; age: number; ground: number }
 
+/** Something that hangs from the culm. The longer it is, the slower it answers. `reach` is as far as it ever turns. */
+type Sway = { node: SVGGElement; pivot: string; pace: number; damping: number; drag: number; reach: number; turn: number; speed: number; drawn: number }
+const sway = (node: SVGGElement, pace: number, damping: number, drag: number, reach: number): Sway => (
+  { node, pivot: `${node.dataset.x ?? 0} ${node.dataset.y ?? 0}`, pace, damping, drag, reach, turn: 0, speed: 0, drawn: 0 }
+)
+const swayStep = (part: Sway, push: number, dt: number) => {
+  part.speed += (-part.pace * part.pace * (part.turn + push * part.drag) - 2 * part.damping * part.pace * part.speed) * dt
+  part.turn += part.speed * dt
+}
+const swayDraw = (part: Sway) => {
+  if (Math.abs(part.turn - part.drawn) < 0.0008) return
+  part.drawn = part.turn
+  part.node.setAttribute('transform', `rotate(${(Math.tanh(part.turn / part.reach) * part.reach * DEG).toFixed(2)} ${part.pivot})`)
+}
+
 /**
  * O bambu fica no fim da home, então ele cresce e o panda sobe quando aparecem na tela. Depois, cada toque é um tapa:
  * o bambu balança, caem folhas e o panda se agarra. A física está em bambooSim.ts; aqui ela vira atributos do svg.
@@ -48,7 +63,9 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
     const all = (name: string) => [...element.querySelectorAll<SVGGElement>(`[data-k='${name}']`)]
     const one = (name: string) => element.querySelector<SVGGElement>(`[data-k='${name}']`)
     const segments = all('segment')
-    const sprigs = all('sprig')
+    // Each twig and each leaf is a spring of its own, so they trail behind the culm and settle one after the other.
+    const sprigs = all('sprig').map((node, i) => sway(node, 12.5 + (i % 3) * 1.5, 0.3, 0.13, 0.3))
+    const leaves = all('leaf').map((node, i) => sway(node, 720 / (Number(node.dataset.l) + (i % 4) * 5), 0.17, 0.2, 0.5))
     const panda = one('panda'), swing = one('swing'), head = one('head'), gasp = one('gasp'), sweat = one('sweat')
     const armLow = one('arm-low'), armTop = one('arm-top'), legFar = one('leg-far'), legNear = one('leg-near')
     const eyes = panda?.querySelector<SVGGElement>("[data-c='eyes']")
@@ -59,8 +76,6 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
     let climb = 1
     let running = false
     let onScreen = false
-    let sprigBend = 0
-    let sprigV = 0
     let blinkAt = 2
     let slipsSeen = 0
     let said: Line = 'hint'
@@ -124,7 +139,9 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
           leaf.node.setAttribute('opacity', Math.max(0, left).toFixed(2))
           if (left <= 0) leaf.on = false
         }
-        leaf.node.setAttribute('transform', `translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.turn.toFixed(1)})`)
+        // It tumbles: seen flat, then almost on its edge.
+        const tilt = leaf.y < leaf.ground ? Math.cos(leaf.age * 3.4 + leaf.phase) ** 2 : 1
+        leaf.node.setAttribute('transform', `translate(${leaf.x.toFixed(1)} ${leaf.y.toFixed(1)}) rotate(${leaf.turn.toFixed(1)}) scale(1 ${(0.45 + 0.55 * tilt).toFixed(2)})`)
       }
       return any
     }
@@ -132,11 +149,8 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
     function draw() {
       const { bend, fear, time } = sim
       for (let i = 0; i < SEGMENTS; i++) segments[i]?.setAttribute('transform', `rotate(${(bend * BEND_SHARE[i] * DEG).toFixed(3)})`)
-      sprigs.forEach((sprig, i) => {
-        const x = Number(sprig.dataset.x ?? 0)
-        const turn = sprigBend * (1 + (i % 3) * 0.24) * DEG
-        sprig.setAttribute('transform', `rotate(${turn.toFixed(2)} ${x} 0)`)
-      })
+      sprigs.forEach(swayDraw)
+      leaves.forEach(swayDraw)
 
       // Hand over hand: each reach is a quick pull and a rest.
       const pulls = 6
@@ -186,15 +200,18 @@ export default function BambooPlay({ children }: { children: ReactNode }) {
       const dt = Math.min(delta / 1000, 0.1)
       if (climb < 1) climb = Math.min(1, climb + dt / CLIMB_SECONDS)
       stepBamboo(sim, dt)
-      sprigV += (-150 * (sprigBend + sim.bendV * 0.13) - 9 * sprigV) * dt
-      sprigBend += sprigV * dt
-      const leaves = drawLeaves(dt)
+      const steps = Math.ceil(dt / 0.02)
+      for (let step = 0; step < steps; step++) {
+        for (const part of sprigs) swayStep(part, sim.bendV, dt / steps)
+        for (const part of leaves) swayStep(part, sim.bendV, dt / steps)
+      }
+      const inTheAir = drawLeaves(dt)
       talk()
       draw()
       const talking = said !== 'hint' && said !== 'again'
-      if (climb >= 1 && !leaves && !talking && bambooIsStill(sim) && Math.abs(sprigBend) < 0.004) {
+      if (climb >= 1 && !inTheAir && !talking && bambooIsStill(sim) && leaves.every((leaf) => Math.abs(leaf.turn) < 0.004 && Math.abs(leaf.speed) < 0.03)) {
         settleBamboo(sim)
-        sprigBend = sprigV = 0
+        for (const part of [...sprigs, ...leaves]) part.turn = part.speed = 0
         blinkAt = sim.time + 1
         draw()
         stop()
