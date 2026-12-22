@@ -11,6 +11,8 @@ import RouteLoadingSkeleton, { Skeleton, SkeletonText } from '@/components/ui/Ro
 interface GameClientProps {
   cards: Card[]
   gameMode: GameMode
+  /** Formato de cada frase na primeira rodada. Null = um formato só, o da lição. */
+  modeByCard?: Record<string, GameMode> | null
   assignmentId: string
   packName: string
   packDescription?: string
@@ -26,6 +28,7 @@ interface GameClientProps {
 export default function GameClient({
   cards,
   gameMode,
+  modeByCard = null,
   assignmentId,
   packName,
   packDescription = '',
@@ -45,7 +48,10 @@ export default function GameClient({
 
     // If we're already on this assignment and mode, don't reset.
     // This allows resuming after F5.
-    if (storeAssignmentId === assignmentId && useGameStore.getState().gameMode === gameMode) {
+    // An untouched intro is not progress: it takes the fresh configuration.
+    const stored = useGameStore.getState()
+    const untouched = stored.phase === 'intro' && JSON.stringify(stored.modeByCard) !== JSON.stringify(modeByCard)
+    if (storeAssignmentId === assignmentId && stored.gameMode === gameMode && !untouched) {
       if (!useGameStore.getState().resultSubmissionId) useGameStore.setState({ resultSubmissionId: wordId() })
       return
     }
@@ -57,13 +63,14 @@ export default function GameClient({
       // The server supplies the teaching sequence. Choices and SRS reviews still randomize independently.
       cards,
       gameMode,
+      modeByCard,
       assignmentId,
       packName,
       packDescription,
       packCategory,
       typingDirection,
     })
-  }, [assignmentId, cards, gameMode, hasHydrated, initializationKey, packCategory, packDescription, packName, setConfig, storeAssignmentId, typingDirection])
+  }, [assignmentId, cards, gameMode, hasHydrated, initializationKey, modeByCard, packCategory, packDescription, packName, setConfig, storeAssignmentId, typingDirection])
 
   const ready = hasHydrated && storeAssignmentId === assignmentId && storeCardsCount > 0
 

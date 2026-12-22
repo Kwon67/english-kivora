@@ -1,41 +1,49 @@
 import { describe, expect, it } from 'vitest'
 import {
   FIRST_DAY_NEW_CARDS,
-  countRecalledToday,
+  FIRST_DAY_RECALLS,
+  firstDayInputFrom,
+  firstPracticeHref,
   getFirstDayPlan,
   type FirstDayInput,
 } from '@/features/onboarding/lib/firstDayPlan'
 
 const freshUser: FirstDayInput = {
-  isRecentSignup: true,
+  studiedBefore: false,
   hasAssignedPack: true,
   introducedToday: 0,
-  dailyCardsReviewed: 0,
+  unseenPhrases: 9,
+  recalledToday: 0,
+  learningToday: 0,
   totalReviews: 0,
-  pendingAssignments: 1,
   completedAssignments: 0,
 }
 
+const learned: FirstDayInput = {
+  ...freshUser,
+  introducedToday: FIRST_DAY_NEW_CARDS,
+  unseenPhrases: 4,
+  learningToday: FIRST_DAY_NEW_CARDS,
+  totalReviews: FIRST_DAY_NEW_CARDS,
+}
+
+const step = (input: FirstDayInput, id: string) => getFirstDayPlan(input).steps.find((item) => item.id === id)
+
 describe('quando o guia aparece', () => {
-  it('aparece para quem acabou de sair do onboarding com um pack', () => {
+  it('aparece para quem nunca estudou e já tem um pack', () => {
     expect(getFirstDayPlan(freshUser).active).toBe(true)
   })
 
-  it('não aparece para conta antiga', () => {
-    expect(getFirstDayPlan({ ...freshUser, isRecentSignup: false }).active).toBe(false)
+  it('não recomeça o Dia 1 para quem já estudou em outro dia', () => {
+    expect(getFirstDayPlan({ ...freshUser, studiedBefore: true }).active).toBe(false)
   })
 
-  it('não aparece para quem pulou o pack — esse caso é do checklist de escolher pack', () => {
+  it('não aparece sem pack — esse caso é do checklist de escolher pack', () => {
     expect(getFirstDayPlan({ ...freshUser, hasAssignedPack: false }).active).toBe(false)
   })
 
   it('some sozinho quando os três passos terminam', () => {
-    const plan = getFirstDayPlan({
-      ...freshUser,
-      introducedToday: FIRST_DAY_NEW_CARDS,
-      dailyCardsReviewed: FIRST_DAY_NEW_CARDS + 3,
-      completedAssignments: 1,
-    })
+    const plan = getFirstDayPlan({ ...learned, completedAssignments: 1, recalledToday: FIRST_DAY_RECALLS })
     expect(plan.complete).toBe(true)
     expect(plan.active).toBe(false)
     expect(plan.nextStep).toBeNull()
@@ -50,49 +58,67 @@ describe('uma ação por vez', () => {
   it('só libera o primeiro passo no começo', () => {
     const plan = getFirstDayPlan(freshUser)
     expect(plan.nextStep?.id).toBe('learn')
-    expect(plan.steps.filter((step) => !step.locked)).toHaveLength(1)
+    expect(plan.steps.filter((item) => !item.locked)).toHaveLength(1)
   })
 
   it('libera os seguintes depois de aprender', () => {
-    const plan = getFirstDayPlan({ ...freshUser, introducedToday: FIRST_DAY_NEW_CARDS, dailyCardsReviewed: FIRST_DAY_NEW_CARDS })
-    expect(plan.steps.every((step) => !step.locked)).toBe(true)
+    const plan = getFirstDayPlan(learned)
+    expect(plan.steps.every((item) => !item.locked)).toBe(true)
     expect(plan.nextStep?.id).toBe('practice')
   })
 
-  it('nunca aponta para um passo travado', () => {
-    const plan = getFirstDayPlan(freshUser)
-    expect(plan.nextStep?.locked).toBe(false)
+  it('um pack com menos de cinco frases não prende ninguém no primeiro passo', () => {
+    expect(step({ ...freshUser, introducedToday: 3, unseenPhrases: 0, learningToday: 3 }, 'learn')?.done).toBe(true)
+    expect(step({ ...freshUser, introducedToday: 3, unseenPhrases: 2, learningToday: 3 }, 'learn')?.done).toBe(false)
   })
 })
 
-describe('o passo de revisão não pode se marcar sozinho', () => {
-  it('continua pendente quando o usuário só aprendeu cards novos', () => {
-    // A armadilha: dailyCardsReviewed inclui as estreias. Medir por ele daria o passo como feito
-    // no mesmo instante em que a pessoa aprendeu a primeira frase.
-    const plan = getFirstDayPlan({
-      ...freshUser,
-      introducedToday: FIRST_DAY_NEW_CARDS,
-      dailyCardsReviewed: FIRST_DAY_NEW_CARDS,
-    })
-    expect(plan.steps.find((step) => step.id === 'recall')?.done).toBe(false)
+describe('o último passo', () => {
+  it('continua pendente quando o usuário só aprendeu frases novas', () => {
+    expect(step(learned, 'recall')?.done).toBe(false)
   })
 
-  it('completa quando uma frase volta pela escada e é respondida de novo', () => {
-    const plan = getFirstDayPlan({
-      ...freshUser,
-      introducedToday: FIRST_DAY_NEW_CARDS,
-      dailyCardsReviewed: FIRST_DAY_NEW_CARDS + 1,
-    })
-    expect(plan.steps.find((step) => step.id === 'recall')?.done).toBe(true)
+  it('completa quando as frases voltam e são lembradas', () => {
+    expect(step({ ...learned, recalledToday: FIRST_DAY_RECALLS - 1 }, 'recall')?.done).toBe(false)
+    expect(step({ ...learned, recalledToday: FIRST_DAY_RECALLS }, 'recall')?.done).toBe(true)
   })
 
-  it('countRecalledToday nunca fica negativo', () => {
-    expect(countRecalledToday({ introducedToday: 5, dailyCardsReviewed: 2 })).toBe(0)
+  it('não manda para uma revisão vazia quem achou tudo fácil', () => {
+    // "Fácil" gradua a frase para daqui a 4 dias: nada volta hoje.
+    expect(step({ ...learned, learningToday: 0 }, 'recall')?.done).toBe(true)
+    expect(getFirstDayPlan({ ...learned, learningToday: 0, completedAssignments: 1 }).active).toBe(false)
   })
 })
 
 describe('a promessa de tempo', () => {
   it('soma cinco minutos, que é o que o card anuncia', () => {
     expect(getFirstDayPlan(freshUser).totalMinutes).toBe(5)
+  })
+})
+
+describe('firstDayInputFrom', () => {
+  const progress = { introducedBefore: 0, introducedToday: 0, unseenInRoutine: 9, recalledToday: 0, learningToday: 0, totalReviews: 0 }
+  const base = { progress, hasAssignedPack: true, today: '2026-12-22' }
+
+  it('conta parada há dias, sem nenhum estudo, ainda recebe o guia', () => {
+    const input = firstDayInputFrom({ ...base, assignments: [{ status: 'pending', assigned_date: '2026-11-24' }, { status: 'pending', assigned_date: '2026-12-22' }] })
+    expect(getFirstDayPlan(input).active).toBe(true)
+  })
+
+  it('lição concluída ou frase conhecida em outro dia encerra o primeiro dia', () => {
+    expect(firstDayInputFrom({ ...base, assignments: [{ status: 'completed', assigned_date: '2026-12-21' }] }).studiedBefore).toBe(true)
+    expect(firstDayInputFrom({ ...base, progress: { ...progress, introducedBefore: 1 }, assignments: [] }).studiedBefore).toBe(true)
+  })
+
+  it('sem conseguir ler as revisões, não chuta que é o primeiro dia', () => {
+    expect(getFirstDayPlan(firstDayInputFrom({ ...base, assignments: [], progressUnavailable: true })).active).toBe(false)
+  })
+})
+
+describe('firstPracticeHref', () => {
+  it('usa a lição de hoje e, sem ela, qualquer lição aberta', () => {
+    expect(firstPracticeHref([{ id: 'hoje' }], [{ id: 'velha', status: 'pending' }])).toBe('/play/hoje')
+    expect(firstPracticeHref([], [{ id: 'feita', status: 'completed' }, { id: 'velha', status: 'pending' }])).toBe('/play/velha')
+    expect(firstPracticeHref([], [])).toBeUndefined()
   })
 })

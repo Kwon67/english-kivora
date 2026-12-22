@@ -9,6 +9,13 @@ import { createClient } from '@/lib/supabase/server'
 import { withTimeout } from '@/lib/withTimeout'
 import ReviewClient, { DueCard } from '@/features/review/components/ReviewClient'
 import GuidedReviewClient from '@/features/review/components/GuidedReviewClient'
+import type { ReviewRestProps } from '@/features/review/components/ReviewRest'
+import { FIRST_DAY_LEARN_AHEAD_MINUTES } from '@/features/review/lib/reviewQueue'
+import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
+import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
+import { firstDayInputFrom, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+import { getAppDateString } from '@/lib/timezone'
 import type { Card } from '@/types/database.types'
 
 export const maxDuration = 180
@@ -33,8 +40,14 @@ const EMPTY_REVIEW_QUEUE: ReviewQueuePayload = {
   newCardsLimit: 10,
   sessionLimit: 10,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
   packCardsByPackId: {},
 }
+
+type LessonRow = { id: string; status: string; assigned_date: string; assigned_by: string; game_mode: string; packs: { name: string } | null }
 
 async function loadReviewQueue(
   queuePromise: Promise<ReviewQueuePayload>
@@ -105,21 +118,67 @@ export default async function ReviewPage({
   const targetedCardIds = targetedSource ? parseReviewCardIds(params?.cards) : []
   const isTargetedReview = targetedCardIds.length > 0
 
+  const loadLessons = async (): Promise<LessonRow[]> => {
+    const { data } = await supabase.from('assignments')
+      .select('id,status,assigned_date,assigned_by,game_mode,packs(name)')
+      .eq('user_id', user.id)
+      .order('assigned_date', { ascending: true })
+      .order('created_at', { ascending: true })
+    return ((data ?? []) as unknown as LessonRow[]).filter(row => isPlayableAssignmentGameMode(row.game_mode))
+  }
+  const buildQueue = async (learnAheadMinutes?: number) => {
+    const perfil = await getLearnerCefrProfile(supabase, user.id, user.user_metadata)
+    return buildReviewSessionPayload(
+      supabase as unknown as Parameters<typeof buildReviewSessionPayload>[0],
+      user.id,
+      perfil.level,
+      { learnAheadMinutes }
+    )
+  }
   const queuePromise = isTargetedReview
     ? buildTargetedReviewSessionPayload(
         supabase as unknown as Parameters<typeof buildTargetedReviewSessionPayload>[0],
         user.id,
         targetedCardIds
       )
-    : getLearnerCefrProfile(supabase, user.id, user.user_metadata).then((perfil) =>
-        buildReviewSessionPayload(
-          supabase as unknown as Parameters<typeof buildReviewSessionPayload>[0],
-          user.id,
-          perfil.level
-        )
-      )
+    : buildQueue()
 
-  const { status: loadStatus, queue, errorMessage: loadErrorMessage } = await loadReviewQueue(queuePromise)
+  const lessonsPromise: Promise<LessonRow[]> = isTargetedReview
+    ? Promise.resolve([])
+    : withTimeout(loadLessons(), QUERY_TIMEOUT_MS, []).catch(() => [])
+  const [loaded, loadedLessons] = await Promise.all([loadReviewQueue(queuePromise), lessonsPromise])
+  const { status: loadStatus, errorMessage: loadErrorMessage } = loaded
+  let queue = loaded.queue
+  let lessons = loadedLessons
+
+  const today = getAppDateString()
+  if (!isTargetedReview && loadStatus === 'ok' && queue.dueCards.length === 0 && !lessons.some(lesson => lesson.assigned_date === today)) {
+    // An empty queue before today's plan exists proves nothing. Whoever opens Revisão first (a new
+    // account, or the first visit of the day) gets the plan made now, and the queue read again.
+    const plan = await withTimeout(ensureDailyPlanForUser(user.id, user.user_metadata).catch(() => null), QUERY_TIMEOUT_MS, null)
+    if (plan?.created) {
+      const [reloaded, refreshedLessons] = await Promise.all([loadReviewQueue(buildQueue()), withTimeout(loadLessons(), QUERY_TIMEOUT_MS, lessons).catch(() => lessons)])
+      if (reloaded.status === 'ok') queue = reloaded.queue
+      lessons = refreshedLessons
+    }
+  }
+
+  const pendingToday = lessons.filter(lesson => isAssignmentInDailyPlan(lesson, today) && !isAssignmentCompleted(lesson.status))
+  const neverFinished = !lessons.some(lesson => isAssignmentCompleted(lesson.status))
+  const nextLesson = pendingToday[0] ?? (neverFinished ? lessons[0] : undefined)
+  const firstDayPlan = getFirstDayPlan(firstDayInputFrom({
+    progress: queue,
+    progressUnavailable: isTargetedReview || loadStatus !== 'ok',
+    assignments: lessons,
+    hasAssignedPack: lessons.length > 0,
+    today,
+    practiceHref: nextLesson ? `/play/${nextLesson.id}` : undefined,
+  }))
+  if (firstDayPlan.active && firstDayPlan.nextStep?.id === 'recall') {
+    // The last step of the first day is to meet the phrases again; it never waits on a clock.
+    const early = await loadReviewQueue(buildQueue(FIRST_DAY_LEARN_AHEAD_MINUTES))
+    if (early.status === 'ok') queue = early.queue
+  }
 
   const initialDueCards = queue.dueCards as unknown as DueCard[]
   const packCardsByPackId = (queue.packCardsByPackId || {}) as Record<string, Card[]>
@@ -128,19 +187,49 @@ export default async function ReviewPage({
       ? 'Revisão do Blitz'
       : targetedSource === 'problem'
         ? 'Revisão de dificuldades'
-        : undefined
+        : firstDayPlan.active
+          ? firstDayPlan.nextStep?.id === 'recall' ? 'As frases voltaram' : 'Suas primeiras frases'
+          : undefined
 
-  const Client = params?.mode === 'guided' ? GuidedReviewClient : ReviewClient
+  // The first day has a single round; once it is played, the guide itself says what comes next.
+  const roundPlayed = firstDayPlan.active && firstDayPlan.steps.some(step => step.id === 'practice' && step.done)
+  const rest: ReviewRestProps = {
+    firstDay: firstDayPlan.active,
+    nextLesson: nextLesson && !roundPlayed ? { href: `/play/${nextLesson.id}`, name: nextLesson.packs?.name ?? null } : null,
+    nextDueAt: queue.nextDueAt,
+    dueTomorrow: queue.dueTomorrow,
+    neverStudied: queue.introducedBefore === 0 && queue.introducedToday === 0,
+  }
+  if (params?.mode === 'guided') {
+    // Nobody is asked to type a phrase they have never seen: on the first day it is shown first.
+    const guidedCards = firstDayPlan.active
+      ? initialDueCards.map(card => card.isNew ? { ...card, reviewModes: ['flashcard' as const] } : card)
+      : initialDueCards
+    return (
+      <GuidedReviewClient
+        userId={user.id}
+        initialDueCards={guidedCards}
+        initialStats={buildInitialStats(initialDueCards, queue.sessionLimit || 0)}
+        packCardsByPackId={packCardsByPackId}
+        sessionTitle={targetedSessionTitle}
+        disableStoredSessionRestore={isTargetedReview}
+        initialLoadStatus={loadStatus}
+        loadErrorMessage={loadErrorMessage}
+        rest={rest}
+      />
+    )
+  }
   return (
-    <Client
+    <ReviewClient
       userId={user.id}
       initialDueCards={initialDueCards}
       initialStats={buildInitialStats(initialDueCards, queue.sessionLimit || 0)}
       packCardsByPackId={packCardsByPackId}
       sessionTitle={targetedSessionTitle}
-      disableStoredSessionRestore={isTargetedReview}
+      disableStoredSessionRestore={isTargetedReview || firstDayPlan.active}
       initialLoadStatus={loadStatus}
       loadErrorMessage={loadErrorMessage}
+      rest={rest}
     />
   )
 }
