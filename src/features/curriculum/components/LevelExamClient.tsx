@@ -1,10 +1,12 @@
 'use client'
 
 import ScoreScene from '@/components/scenes/ScoreScene'
+import LessonSong from '@/components/song/LessonSong'
+import { examSong } from '@/lib/sound/song'
 import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ArrowLeft, ArrowRight, Check, Ear, ListChecks, Loader2, PenLine, Trophy, X } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
@@ -18,6 +20,7 @@ import type { PublicExamQuestion } from '@/features/curriculum/lib/levelExam'
 import AudioButton from '@/components/ui/AudioButton'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { stagger } from '@/lib/stagger'
+import { placeAtStart } from '@/lib/placeAtStart'
 
 type LevelExamClientProps = {
   level: LearnerCefrLevel
@@ -67,6 +70,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
     if (phase.name === 'running' && phase.questions[phase.index]?.kind !== 'typing') {
       questionHeading.current?.focus({ preventScroll: true })
     }
+    if (phase.name === 'running') placeAtStart(document.querySelector('.gm-quiz'))
     if (phase.name === 'result') resultHeading.current?.focus()
   }, [phase])
 
@@ -156,7 +160,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
   const answered = running.index + (current.trim() ? 1 : 0)
 
   return (
-    <div className="gm gm-quiz" data-granola="exam" aria-busy={isPending}>
+    <div className="gm gm-quiz" data-granola="exam" data-study-focus="" aria-busy={isPending}>
       <header className="gm-quiz-top">
         <p className="gm-eyebrow">Prova final · {props.level}</p>
         <p className="gm-quiz-count">
@@ -385,9 +389,11 @@ function ExamResult({
   const percent = Math.round((result.score / result.total) * 100)
   const passPercent = Math.round((passMark / questionCount) * 100)
   const mistakes = result.review.filter((item) => !item.correct)
+  const song = useMemo(() => examSong(result.review.map((item) => item.correct)), [result.review])
 
   return (
     <div className="gm gm-exam-page gm-exam-result" data-granola="exam" data-passed={result.passed}>
+      <LessonSong steps={song} ending={result.passed ? 'signature' : 'rest'} />
       <header>
         <p className="gm-eyebrow">Resultado da prova · {level}</p>
         <Display className="gm-display--md" ref={headingRef} tabIndex={-1}>

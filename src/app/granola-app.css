@@ -261,7 +261,11 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
  * a bolder progress bar, a lighter panel on phones.
  * ------------------------------------------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-  .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: calc(112px + var(--app-rest-bottom)); }
+  /* While an exercise or a Blitz round is on, the tab bar is gone: the space kept for it goes too, or a page that fits would still scroll.
+     34px is the room the iPhone's home indicator takes. */
+  html[data-zen-mode='1'] .premium-theme .premium-app #main-content:has(.gm-play[data-phase='playing'], .blitz-match) { padding-bottom: 34px; }
+  html[data-zen-mode='1'] .premium-theme .premium-app :is(.gm-play[data-phase='playing'], .blitz-arena:has(.blitz-match)) { padding-bottom: 0; }
 }
 
 /* The sticker already names the session, so the line keeps only the count and the pause. */
@@ -399,3 +403,11 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
 .premium-theme .pwa-notice-dismiss::after { content: ''; position: absolute; inset: -6px; }
 .premium-theme .pwa-notice-dismiss:hover { background: var(--g-lime-soft); }
 .premium-theme .pwa-notice-dismiss:active { transform: scale(.9); }
+
+/* Answering is one thing at a time: on a phone the menu and the tab bar step aside while a session is open
+   ([data-study-focus]), and the lesson already has its X, so the path above it leaves too. */
+@media (max-width: 767px) {
+  html:has([data-study-focus]) :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
+  html:has([data-study-focus]) { --app-mobile-nav-height: 0px !important; --app-bottom-chrome: var(--app-safe-bottom) !important; }
+  html:has(.gm-play[data-phase='playing']) nav:has(> .workspace-breadcrumb) { display: none; }
+}

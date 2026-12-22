@@ -14,11 +14,13 @@
 @import "./granola-cards.css";
 @import "./stagger.css";
 @import "./elastic.css";
-@import "./burst.css";
+@import "../lib/cues/cues.css";
 @import "./plan-dialog.css";
 @import "./refined-motion.css";
 @import "./notice.css";
 @import "./student-type.css"; /* the type scale of every student screen */
+@import "./student-paper.css"; /* headings and figures without boxes */
+@import "./chrome-veil.css"; /* nothing shows behind the clock or under the dock */
 @import "./focus-ring.css"; /* last: focus look for the whole site */
 
 @source "../";
@@ -171,6 +173,9 @@
   --app-topbar-height: var(--workspace-mobile-header);
   --app-mobile-nav-height: 0px;
   --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* In Safari the inset above goes from 0 to 34px as its bar shrinks, in the middle of a scroll. Whatever takes part in the
+     flow of the page uses this one, which never changes: only the installed app has the home indicator over the page. */
+  --app-rest-bottom: 0px;
   --app-bottom-chrome: var(--app-safe-bottom);
   --app-floating-offset: 1rem;
   --app-pwa-notice-offset: var(--app-floating-offset);
@@ -258,6 +263,7 @@
   --color-input: var(--color-border);
   --color-ring: var(--color-primary);
 }
+@media (display-mode: standalone) { :root { --app-rest-bottom: env(safe-area-inset-bottom, 0px); } }
 
 /*
  * Stable fallbacks for the two semantic radius utilities. Tailwind also

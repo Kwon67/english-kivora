@@ -1,0 +1,22 @@
+/* The week as seven shoots and right answers as ten leaves (WeekGrove.tsx). Straight on the paper, flat colours. */
+.premium-theme .gm .kw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 26px; }
+/* The ground they grow from. */
+.premium-theme .gm .kw::before { content: ''; position: absolute; left: 0; right: 0; bottom: 30px; height: 2px; border-radius: 2px; background: #c6dc7a; transform-origin: 0 50%; }
+.premium-theme .gm .kw > li { display: grid; grid-template-rows: var(--kw-plot, 156px) 30px; justify-items: center; }
+/* A week with nothing yet is only the ground and its seeds, not a tall empty space. */
+.premium-theme .gm .kw:not(:has(.kw-stalk)) > li { grid-template-rows: 34px 30px; }
+.premium-theme .gm .kw-plot { position: relative; display: block; width: 100%; height: 100%; }
+/* The shoots are drawn from the level bamboo's own pieces (BambooParts.tsx), so there is one bamboo on the site. */
+.premium-theme .gm .kw-pieces { position: absolute; }
+.premium-theme .gm .kw-stalk { position: absolute; bottom: 0; left: 50%; margin-left: -22px; overflow: visible; transform-origin: 50% 100%; }
+.premium-theme .gm .kw-seed { position: absolute; bottom: -3px; left: calc(50% - 5px); width: 10px; height: 7px; border-radius: 8px 8px 3px 3px; background: #c6dc7a; }
+.premium-theme .gm .kw-count { position: absolute; left: 0; right: 0; color: var(--g-muted); font: 500 .875rem/1 var(--g-sans); font-variant-numeric: tabular-nums; text-align: center; }
+.premium-theme .gm .kw li[data-today] .kw-count { color: var(--g-ink); }
+.premium-theme .gm .kw-day { align-self: end; padding: 3px 7px; border-radius: 3px; color: var(--g-muted); font: 500 .875rem/1.2 var(--g-sans); }
+.premium-theme .gm .kw li[data-today] .kw-day { background: var(--g-lime); color: var(--g-ink); }
+
+.premium-theme .gm .kw-ten { display: flex; gap: 3px; }
+.premium-theme .gm .kw-ten-leaf { flex: 0 1 34px; min-width: 0; height: auto; overflow: visible; fill: #dfe6c4; }
+.premium-theme .gm .kw-ten-fold { fill: #d2dbb2; }
+.premium-theme .gm .kw-ten-leaf--on { fill: #79ab3c; }
+.premium-theme .gm .kw-ten-leaf--on .kw-ten-fold { fill: #5f9130; }

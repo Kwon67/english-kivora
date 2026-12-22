@@ -2,8 +2,7 @@
 
 import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
@@ -19,6 +18,7 @@ import {
 } from '@/features/review/lib/learningSteps'
 import { getDueCards, refreshReviewQueue, submitCardReview } from '@/app/actions'
 import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import './review-session.css'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import ReviewModePractice from '@/features/review/components/ReviewModePractice'
 import AudioButton from '@/components/ui/AudioButton'
@@ -31,6 +31,7 @@ import {
   type PracticeOutcome,
 } from '@/features/review/lib/practiceOutcome'
 import { getPackReviewLabel } from '@/features/cefr/lib/cefrLevels'
+import { useSessionForms } from '@/features/cards/lib/meaning/useSessionForms'
 import {
   getReviewSwipeVisual,
   resolveReviewSwipeQuality,
@@ -299,6 +300,7 @@ export default function ReviewClient({
 
   const activeCard = dueCards[0]
   const activeReviewModes = getCardReviewModes(activeCard)
+  useSessionForms(dueCards.map((card) => card.cards))
   const activeReviewMode = activeReviewModes[currentModeIndex] ?? 'flashcard'
   const allowedGrades = allowedGradesAfterPractice(practiceOutcome)
   // Card maduro que chegou à nota sem prática PONTUADA nesta revisão (fora da vez de produção): o
@@ -382,43 +384,9 @@ export default function ReviewClient({
   ])
 
   useEffect(() => {
-    if (dueCards.length > 0 || completedCount === 0 ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const duration = 3000
-    const animationEnd = Date.now() + duration
-    let disposed = false
-    let interval = 0
-
-    void import('canvas-confetti').then(({ default: confetti }) => {
-      if (disposed) return
-      // Follow-through: the marked word of the title bounces and rings spread from it.
-      burstFollowThrough({ target: document.querySelector('.gm-guided .gm-display em') })
-      interval = window.setInterval(() => {
-        const remaining = animationEnd - Date.now()
-        if (remaining <= 0) {
-          window.clearInterval(interval)
-          return
-        }
-        for (const edge of [0.1, 0.7]) {
-          void confetti({
-            startVelocity: 30,
-            spread: 360,
-            ticks: 60,
-            zIndex: 0,
-            disableForReducedMotion: true,
-            colors: CELEBRATION_COLORS,
-            particleCount: 50 * (remaining / duration),
-            origin: { x: edge + Math.random() * 0.2, y: Math.random() - 0.2 },
-          })
-        }
-      }, 250)
-    })
-
-    return () => {
-      disposed = true
-      window.clearInterval(interval)
-    }
+    if (dueCards.length > 0 || completedCount === 0) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-guided .gm-display em')), 120)
+    return () => window.clearTimeout(timer)
   }, [dueCards.length, completedCount])
 
 	  useEffect(() => {
@@ -543,6 +511,8 @@ export default function ReviewClient({
 
       submissionLock.current = true
       setIsLoading(true)
+      if (practiceOutcome && practiceOutcome !== 'unscored') feedback.click()
+      else feedback.recall(quality > 0, quality >= 4)
 
       // Combo Logic
       if (quality === 5) {
@@ -860,7 +830,7 @@ export default function ReviewClient({
   }
 
   return (
-    <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review">
+    <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review" data-study-focus="">
       <div className="gm-session">
         <div className="gm-session-top">
           <p className="gm-eyebrow">{sessionTitle === 'Revisão curta' ? 'Prática guiada' : sessionTitle}</p>
@@ -987,13 +957,9 @@ export default function ReviewClient({
                     </button>
                   ))}
                 </div>
-                <p className="gm-review-save" role="status">
-                  {isLoading
-                    ? 'Salvando resposta…'
-                    : visibleQualityButtons.length === qualityButtons.length
-                      ? 'Deslize para a esquerda se errou, para a direita se foi fácil.'
-                      : 'Sua resposta define quando esta frase volta.'}
-                </p>
+                {isLoading || visibleQualityButtons.length === qualityButtons.length ? <p className="gm-review-save" role="status">
+                  {isLoading ? 'Salvando resposta…' : 'Deslize para a esquerda se errou, para a direita se foi fácil.'}
+                </p> : null}
               </>
             ) : (
               <button type="button" onClick={() => setShowAnswer(true)} className="g-pill gm-review-reveal">

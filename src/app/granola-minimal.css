@@ -424,7 +424,7 @@
 .premium-theme .gm-row-tags { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--g-muted); font: 500 .75rem/1.3 var(--g-mono); letter-spacing: .01em; }
 .premium-theme .gm-row-tags > span:first-child { color: var(--g-olive); }
 
-/* The room keeps its fixed height (set in learning-workspace.css); this only changes how it reads. */
+/* The room. On a wide screen its height comes from learning-workspace.css; on a phone it is pinned, below. */
 .premium-theme .gm-room { max-width: 44rem; background: transparent; color: var(--g-ink); font-family: var(--g-sans); }
 .premium-theme .gm-room .tutor-room-header { gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--g-line); }
 .premium-theme .gm-room .tutor-back { min-height: 44px; padding: 0; gap: 6px; border-radius: 0; color: var(--g-muted); font: 500 .9375rem/1 var(--g-sans); }
@@ -474,6 +474,19 @@
 .premium-theme .gm-room .tutor-composer-meta, .premium-theme .gm-room .tutor-retry { color: var(--g-muted); font: 500 .75rem/1.5 var(--g-mono); letter-spacing: .01em; }
 .premium-theme .gm-room .tutor-retry { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
 .premium-theme .gm-room .tutor-error { color: #a2482f; font-size: .875rem; }
+
+/* On a phone the room is pinned between the top pill and the dock, by the same edges they use. The page under it has nothing to
+   scroll, so Safari's bar stays put, and if it does change size, the three move as one. Only the messages scroll. With the
+   keyboard open TutorSession gives the room the free space above it (--tutor-keyboard-top, --tutor-keyboard-room). */
+@media (max-width: 767px) and (min-height: 441px) {
+  .premium-theme .gm-room.tutor-room {
+    position: fixed; z-index: 1; inset: calc(max(10px, env(safe-area-inset-top, 0px)) + 62px) 0 calc(max(10px, env(safe-area-inset-bottom, 0px)) + 68px);
+    width: auto; max-width: none; height: auto; min-height: 0; margin: 0; padding-inline: var(--workspace-gutter, 1rem);
+  }
+  .premium-theme .gm-room.tutor-room[data-keyboard] { inset-block: var(--tutor-keyboard-top) auto; height: var(--tutor-keyboard-room); }
+  html:has(.gm-room.tutor-room) { overscroll-behavior-y: none; }
+  html:has(.gm-room.tutor-room) .premium-app { height: 100svh; min-height: 0; padding-block: 0; overflow: clip; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .gm-room .tutor-turn:last-child { animation: g-rise .5s var(--g-ease) backwards; }
@@ -544,10 +557,10 @@
 .premium-theme .gm-collection .gm-stats { --gm-cols: 3; }
 .premium-theme .gm-search--submit input { padding-right: 116px; }
 .premium-theme .gm-search--submit > button {
-  width: auto; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--g-ink); color: var(--g-paper);
+  width: auto; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--g-olive); color: var(--g-paper);
   font: 500 .875rem/1 var(--g-sans);
 }
-.premium-theme .gm-search--submit > button:hover { background: var(--g-ink); opacity: .88; }
+.premium-theme .gm-search--submit > button:hover { background: var(--g-olive); opacity: .88; }
 .premium-theme .gm-results > * + * { margin-top: 22px; }
 .premium-theme .gm-results .gm-section-head { padding-bottom: 0; flex-wrap: wrap; }
 .premium-theme .gm-results-meta { display: inline-flex; align-items: baseline; gap: 18px; }
@@ -980,7 +993,6 @@
   .premium-theme .gm-switch::after { transition: opacity .25s var(--g-ease); }
   .premium-theme .gm-switch:active:not(:disabled) .gm-switch-thumb { scale: 1.15; }
   .premium-theme .gm-mfa-steps, .premium-theme .gm-delete-confirm { animation: gm-unfold .5s var(--g-ease) backwards; }
-  .premium-theme .gm-dialog { animation: gm-land .45s var(--g-spring) backwards; }
 }
 
 /* Onboarding wizard (/onboarding) ----------------------------------------------------------------------------- */
@@ -1198,12 +1210,6 @@
 @keyframes gm-pop { 40% { transform: scale(1.12); } }
 
 /* Charts inside minimal pages: flat landing tones, hairline legend, values behind a quiet link. */
-.premium-theme .gm .gm-split { height: 10px; gap: 3px; margin-block: 18px; border-radius: 0; background: transparent; }
-.premium-theme .gm .gm-split > span { border-radius: 3px; transform-origin: left center; }
-.premium-theme .gm .gm-split-legend { display: block; border-top: 1px solid var(--g-line); }
-.premium-theme .gm .gm-split-legend > li { min-height: 48px; padding: 10px 0; border-bottom: 1px solid var(--g-line); color: var(--g-ink-2); font-size: .9375rem; }
-.premium-theme .gm .gm-split-legend > li > span > span { width: 10px; height: 10px; border-radius: 3px; }
-.premium-theme .gm .gm-split-legend strong { color: var(--g-ink); font: 400 1.125rem/1 var(--g-serif); }
 .premium-theme .gm .gm-chart-values > summary {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--g-ink); font-weight: 500; list-style: none;
   text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--g-line-strong);
@@ -1286,6 +1292,13 @@
   :root:active-view-transition .premium-theme :is(.gm-quiz-body, .gm-score-mark) { animation-play-state: paused; }
 }
 @keyframes gm-quiz-in { from { opacity: 0; transform: translate3d(18px, 0, 0); } }
+
+/* On a phone the question, the answers and the button share the screen. */
+@media (max-width: 767px) {
+  .premium-theme .gm-quiz { --gm-gap: 24px; padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+  .premium-theme .gm-quiz-body > * + * { margin-top: 20px; }
+  .premium-theme .gm-quiz > .gm-quiz-actions { position: sticky; z-index: 3; bottom: 0; margin-top: 18px; padding-block: 10px calc(env(safe-area-inset-bottom, 0px) + 8px); background: var(--g-paper); }
+}
 
 /* Lesson player (/play) ---------------------------------------------------------------------------------------- */
 .premium-theme .gm-play[data-phase='playing'] { --gm-gap: 28px; padding-top: clamp(12px, 3vw, 28px); }
@@ -1404,14 +1417,8 @@
   .premium-theme .gm-guided-stage::before { transition: opacity .25s var(--g-ease); }
   .premium-theme .gm-guided-card { transition: transform .35s var(--g-spring); }
   .premium-theme .gm-guided-card, .premium-theme .gm-mode { animation: g-rise .6s var(--g-ease) backwards; }
-  .premium-theme .gm-review-answer > p { animation: gm-reveal .55s var(--g-ease) both; }
-  .premium-theme .gm-grades > button { animation: g-rise .5s var(--g-ease) both; }
-  .premium-theme .gm-grades > button:nth-child(2) { animation-delay: .05s; }
-  .premium-theme .gm-grades > button:nth-child(3) { animation-delay: .1s; }
-  .premium-theme .gm-grades > button:nth-child(4) { animation-delay: .15s; }
 }
 @keyframes gm-step-on { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
-@keyframes gm-reveal { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
 /* Status screens (404, offline, a route that failed) --------------------------------------------------------- */
 .premium-theme .gm-status { position: relative; padding-inline: clamp(20px, 5vw, 28px); padding-top: clamp(40px, 10vw, 96px); }

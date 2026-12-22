@@ -230,7 +230,7 @@
   .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
     & .gm-grades > button:nth-child(3) { padding-left: 16px; }
     & .gm-grades > button:nth-child(n + 3) { border-top: 1px solid transparent; }
-    & .gm-review-exercise > .gm-tabs:first-child { position: static; margin-bottom: 4px; }
+    & .gm-review-exercise > .gm-tabs:first-child { position: static; inset: auto; margin-bottom: 4px; }
     & .gm-review-exercise > .gm-tabs:first-child + * { margin-top: 18px; }
     & .gm-row { gap: 12px; min-height: 72px; }
     & .gm-row-arrow { padding: 7px; }
@@ -363,21 +363,19 @@
   & .blitz-eyebrow::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g-yellow); }
   & .blitz-display { margin-top: 16px; }
 
-  /* Setup: a dark game card, the mode switch as a segmented control, the start pill in paper with the lime coin. */
-  & .blitz-setup { position: relative; overflow: hidden; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-ink); color: var(--g-paper); }
-  & .blitz-entry-modes { display: inline-flex; gap: 2px; padding: 4px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--g-paper) 10%, transparent); }
-  & .blitz-entry-modes .blitz-mode-option {
-    min-height: 38px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; color: color-mix(in oklab, var(--g-paper) 70%, transparent);
-  }
-  & .blitz-entry-modes .blitz-mode-option.blitz-mode-active { background: var(--g-paper); color: var(--g-ink); }
-  & .blitz-entry-mode-detail { margin-top: 18px; color: color-mix(in oklab, var(--g-paper) 82%, transparent); }
-  & .blitz-setup .blitz-play-cta { margin-top: 22px; border-color: var(--g-lime); background: var(--g-lime); color: var(--g-ink); }
-  & .blitz-setup .blitz-notice { color: var(--g-paper); }
+  /* Setup: a light stage in the introduction's lime, the mode switch as a segmented control, the olive start pill. */
+  & .blitz-setup { position: relative; overflow: hidden; padding: var(--gc-pad); border-radius: var(--gc-r); background: var(--g-lime-soft); color: var(--g-ink); }
+  & .blitz-entry-modes { display: inline-flex; gap: 2px; padding: 4px; border: 0; border-radius: 999px; background: var(--gc-sheet); }
+  & .blitz-entry-modes .blitz-mode-option { min-height: 38px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; color: var(--g-ink-2); }
+  & .blitz-entry-modes .blitz-mode-option.blitz-mode-active { background: var(--g-olive-cta); color: #fff; }
+  & .blitz-entry-mode-detail { margin-top: 18px; color: var(--g-ink-2); }
+  & .blitz-setup .blitz-play-cta { margin-top: 22px; }
+  & .blitz-setup .blitz-notice { color: var(--g-ink); }
 
-  & .blitz-stats { gap: 10px; padding-top: 0; border-top: 0; }
-  & .blitz-stats > div { padding: 16px 16px 18px; border: 1px solid var(--g-line); border-radius: var(--gc-r-md); background: var(--gc-sheet); }
-  & .blitz-stats dt { display: flex; align-items: center; gap: 8px; }
-  & .blitz-stats dd { margin-top: 12px; }
+  /* Figures between hairlines, as on the result. */
+  & .blitz-stats { gap: 0; padding-block: 18px; border-block: 1px solid var(--g-line); }
+  & .blitz-stats > div { padding: 0; border: 0; background: none; }
+  & .blitz-stats dd { margin-top: 8px; }
 
   & .blitz-text-link {
     display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--g-line); border-radius: 999px;
@@ -666,7 +664,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px 0 12px; border: 1px solid var(--g-line); border-radius: 16px;
     background: var(--gc-sheet); color: var(--g-ink); font: 500 1.0625rem/1.2 var(--g-sans); text-align: left; opacity: 1;
   }
-  & .gc-chips button:hover:not(:disabled) { border-color: var(--g-ink); }
+  @media (hover: hover) { & .gc-chips button:hover:not(:disabled) { border-color: color-mix(in oklab, var(--g-olive) 45%, transparent); } }
   & .gc-key { display: grid; place-items: center; flex: none; color: var(--g-muted); line-height: 0; }
   & .gc-chips button[aria-pressed='true'] { border-color: transparent; background: color-mix(in oklab, var(--gc-sheet) 55%, transparent); color: var(--g-muted); }
   & .gc-chips button[aria-pressed='true'] .gc-key { color: var(--g-olive); }
@@ -753,32 +751,14 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   & .gc-level:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
   & .gc-levels .gm-note { margin-top: 10px; }
 
-  & .gc-practice-next { margin-top: 22px; }
-  & .gc-practice-next-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-  & .gc-practice-next-tag {
-    display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1px solid color-mix(in oklab, var(--g-paper) 32%, transparent);
-    border-radius: 999px; color: var(--g-paper); font: 500 .75rem/1 var(--g-sans);
-  }
-  & .gc-practice-next h2 { max-width: 22ch; }
-  & .gc-practice-next h2 em { color: var(--g-lime); font-style: italic; }
-  & .gc-practice-next-copy {
-    position: relative; z-index: 1; max-width: 46ch; margin-top: 12px; color: color-mix(in oklab, var(--g-paper) 82%, transparent);
-    font-size: .9375rem; line-height: 1.5;
-  }
-  & .gc-practice-steps { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-  & .gc-practice-steps-count { flex: none; color: color-mix(in oklab, var(--g-paper) 82%, transparent); font: 500 .6875rem/1 var(--g-mono); letter-spacing: .06em; text-transform: uppercase; }
-  & .gc-practice-steps-bar { display: grid; flex: 1; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; max-width: 200px; }
-  & .gc-practice-steps-bar i { height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--g-paper) 18%, transparent); transform-origin: left center; }
-  & .gc-practice-steps-bar i[data-state='done'] { background: var(--g-lime); }
-  & .gc-practice-steps-bar i[data-state='current'] { background: var(--g-paper); }
-  & .gc-practice-next .gm-actions { margin-top: 22px; }
+  & .gc-practice-steps { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+  & .gc-practice-steps > .k-stops { flex: 0 1 180px; margin-top: 0; }
+  & .gc-practice-steps-count { color: var(--g-muted); }
 }
 @media (max-width: 430px) {
   .premium-theme [data-kivora-workspace='learning'] .gm-practice {
     & .gc-level { min-height: 50px; }
     & .gc-level strong { font-size: .875rem; }
-    & .gc-practice-steps { flex-wrap: wrap; gap: 10px; }
-    & .gc-practice-steps-bar { flex-basis: 100%; max-width: none; }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -787,11 +767,6 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
     & .gc-level { transition: color .2s var(--g-ease); }
     & .gc-level strong { transition: transform .35s var(--g-spring); }
     & .gc-level:active strong { transform: scale(.9); transition-duration: .1s; }
-    & .gc-practice-next-copy { animation: gc-land .6s var(--g-ease) .18s backwards; }
-    & .gc-practice-steps-bar i { animation: gc-draw .7s var(--g-ease) backwards; }
-    & .gc-practice-steps-bar i:nth-child(1) { animation-delay: .3s; }
-    & .gc-practice-steps-bar i:nth-child(2) { animation-delay: .38s; }
-    & .gc-practice-steps-bar i:nth-child(n + 3) { animation-delay: .46s; }
   }
 }
 @keyframes gc-draw { from { opacity: 0; transform: scaleX(0); } }

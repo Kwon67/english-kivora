@@ -1,4 +1,5 @@
-import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
+import { gradeEnglishAnswer } from '@/features/cards/lib/meaning/gradeAnswer'
+import { samePhrase, saysTheSameInEnglish, saysTheSameInPortuguese } from '@/features/cards/lib/meaning/sameMeaning'
 import { EXAM_MIN_SKILL_RATIO, EXAM_QUESTION_COUNT, isExamPassing } from './curriculum'
 
 /**
@@ -94,13 +95,14 @@ function pickCardsAcrossPacks(cards: ExamCard[], count: number, rng: () => numbe
 function buildOptions(
   correct: string,
   pool: string[],
-  rng: () => number
+  rng: () => number,
+  isAlsoRight: (option: string) => boolean = () => false
 ): string[] | null {
   const seen = new Set([normalizeOption(correct)])
   const distractors: string[] = []
   for (const candidate of shuffle(pool, rng)) {
     const key = normalizeOption(candidate)
-    if (!key || seen.has(key)) continue
+    if (!key || seen.has(key) || isAlsoRight(candidate)) continue
     seen.add(key)
     distractors.push(candidate)
     if (distractors.length >= OPTIONS_PER_QUESTION - 1) break
@@ -117,7 +119,6 @@ export function buildLevelExam(
   const usable = cards.filter((card) => card.en.trim() && card.pt.trim())
   const picked = pickCardsAcrossPacks(usable, count, rng)
   const englishPool = usable.map((card) => card.en)
-  const portuguesePool = usable.map((card) => card.pt)
 
   // Distribui os formatos pela proporção e embaralha a ordem para não haver blocos previsíveis.
   const kinds: ExamQuestionKind[] = []
@@ -139,7 +140,11 @@ export function buildLevelExam(
 
     const englishAnswer = kind === 'pt_en' || kind === 'listening'
     const answer = englishAnswer ? card.en : card.pt
-    const options = buildOptions(answer, englishAnswer ? englishPool : portuguesePool, rng)
+    // Na escuta vale o que foi dito, palavra por palavra; nas outras, uma opção com o mesmo sentido também estaria certa.
+    const isAlsoRight = (option: string) => kind === 'en_pt' ? saysTheSameInPortuguese(option, card.pt, card.en)
+      : kind === 'pt_en' && saysTheSameInEnglish(option, card.en, card.pt)
+    const pool = kind === 'en_pt' ? usable.filter((other) => !samePhrase(other.en, card.en)).map((other) => other.pt) : englishPool
+    const options = buildOptions(answer, pool, rng, isAlsoRight)
     // Nível com pouquíssimas frases diferentes: cai para escrita, que não precisa de alternativas.
     if (!options) {
       questions.push({ ...base, kind: 'typing', prompt: card.pt, answer: card.en })
@@ -169,13 +174,13 @@ export function toPublicQuestion(question: KeyedExamQuestion): PublicExamQuestio
 }
 
 /**
- * Múltipla escolha: a alternativa exata. Escrita: o corretor de produção do jogo, aceitando o
+ * Múltipla escolha: a alternativa exata. Escrita: o corretor do jogo, aceitando a mesma ideia dita de outro jeito e o
  * "quase" (um erro de digitação em palavra longa, um artigo) — numa prova de nível, um typo em
  * "restaurant" não deve valer o mesmo que não saber a frase.
  */
 export function isExamAnswerCorrect(question: KeyedExamQuestion, given: string | undefined): boolean {
   if (!given?.trim()) return false
-  if (question.kind === 'typing') return matchEnglishAnswer(given, question.answer) !== 'wrong'
+  if (question.kind === 'typing') return gradeEnglishAnswer(given, question.answer, question.prompt).kind !== 'wrong'
   return given === question.answer
 }
 

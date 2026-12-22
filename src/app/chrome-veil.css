@@ -1,0 +1,18 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * The top bar and the dock are pills floating over the page. The page used to show around them: titles behind the phone's
+ * clock, cards between the dock and the edge. A veil in the paper's own colour closes what is above the middle of the top
+ * pill and below the middle of the dock, so the page slides under each one and is gone. Flat colour, no blur, no gradient.
+ *
+ * Student screens only. Both are fixed, as wide as the screen and touch its edge: that is also what Safari looks at to colour its own bars.
+ * ------------------------------------------------------------------------------------------------------------- */
+.workspace-veil { display: none; }
+.premium-theme [data-kivora-workspace='learning'] .workspace-navigation > .workspace-veil {
+  display: block; position: fixed; z-index: -1; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 10px + 64px); background: var(--g-paper); pointer-events: none;
+}
+@media (max-width: 760px) { .premium-theme [data-kivora-workspace='learning'] .workspace-navigation > .workspace-veil { height: calc(env(safe-area-inset-top, 0px) + 10px + 58px); } }
+.premium-theme [data-kivora-workspace='learning'] .workspace-navigation-dock > .workspace-veil {
+  display: block; position: absolute; z-index: -1; inset: auto 0 0; height: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 32px); background: var(--g-paper);
+}
+.premium-theme [data-kivora-workspace='learning'] .workspace-dock-items { background: var(--g-sheet); }
+/* Lying down there is no room for a fixed bar, so it scrolls with the page and the veil goes with it. */
+@media (max-height: 440px) and (max-width: 1023px) { .premium-theme [data-kivora-workspace='learning'] .workspace-navigation > .workspace-veil { display: none; } }

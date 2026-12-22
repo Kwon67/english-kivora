@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StudyDay } from '@/features/study/lib/studyQuality'
-import { buildBehavior, buildWeekBars, describeBehavior, greetingFor, heatLevel, toActivityMap } from './homeSummary'
+import { buildBehavior, buildWeekBars, describePace, describeWeek, greetingFor, heatLevel, toActivityMap } from './homeSummary'
 
 const day = (date: string, correct: number, wrong = 0, selfReviews = 0): StudyDay => ({
   date, correct, wrong, selfReviews, selfRemembered: selfReviews, activities: 1, skills: [],
@@ -25,13 +25,19 @@ describe('home summary', () => {
   it('says plainly when there was no study this week', () => {
     const behavior = buildBehavior([day('2026-11-20', 5)], today)
     expect(behavior.trend).toBe('idle')
-    expect(describeBehavior(behavior, 0)).toMatch(/Nenhum estudo nos últimos 7 dias/)
-    expect(describeBehavior(buildBehavior([], today), 0)).toMatch(/primeiro estudo/)
+    expect(describeWeek(behavior, 0, 4).title).toBe('Sua semana começa hoje.')
+    expect(describePace(behavior)).toBeNull()
   })
 
-  it('builds the sentence only from the numbers', () => {
-    const behavior = buildBehavior([day('2026-12-09', 18, 2), day('2026-12-08', 10), day('2026-12-01', 30)], today)
-    expect(describeBehavior(behavior, 3)).toBe('3 dias seguidos, e você estudou em 2 dias desta semana. Acertou 97% nos últimos 30 dias. Ritmo igual ao da semana passada.')
+  it('builds the week headline and its pace only from the numbers', () => {
+    const behavior = buildBehavior([day('2026-12-09', 18, 2), day('2026-12-08', 10), day('2026-12-01', 24)], today)
+    expect(describeWeek(behavior, 3, 11)).toEqual({ title: '3 dias sem parar.', mark: 'sem parar.', note: 'Seu recorde é de 11 dias.' })
+    expect(describeWeek(behavior, 3, 3).note).toMatch(/recorde/)
+    expect(describePace(behavior)).toBe('30 respostas em 7 dias, 6 a mais que na semana passada.')
+    for (const streak of [0, 1, 2]) {
+      const { title, mark } = describeWeek(behavior, streak, 5)
+      expect(title.endsWith(mark)).toBe(true)
+    }
   })
 
   it('maps interactions to the same heat levels as Progresso', () => {

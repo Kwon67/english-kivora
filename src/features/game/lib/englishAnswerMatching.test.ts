@@ -39,6 +39,11 @@ describe('matchEnglishAnswer (produção PT → EN)', () => {
     })
   })
 
+  it('palavra que existe não passa por erro de digitação de outra', () => {
+    expect(matchEnglishAnswer('I am very hired', 'I am very tired.', new Set(['hired']))).toBe('wrong')
+    expect(matchEnglishAnswer('She drinks orenge juice', 'She drinks orange juice.', new Set(['hired']))).toBe('partial')
+  })
+
   describe('reprova', () => {
     it('negação removida ou acrescentada — "not" nunca é opcional nem aproximado', () => {
       expect(matchEnglishAnswer('I know', 'I do not know.')).toBe('wrong')

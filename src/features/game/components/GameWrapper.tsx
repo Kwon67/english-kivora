@@ -1,6 +1,7 @@
 'use client'
 
 import ScoreScene from '@/components/scenes/ScoreScene'
+import LessonSong from '@/components/song/LessonSong'
 import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -38,6 +39,7 @@ import ListeningMode from '@/features/game/components/ListeningMode'
 import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ReadingComprehension from '@/features/game/components/ReadingComprehension'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
+import { useSessionForms } from '@/features/cards/lib/meaning/useSessionForms'
 import {
   SPEECH_FALLBACK_NOTICES,
   type SpeechUnavailableReason,
@@ -52,6 +54,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
+import { lessonSong } from '@/lib/sound/song'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
 import type { GameMode } from '@/types/database.types'
@@ -212,6 +216,7 @@ export default function GameWrapper({
   const isMixedRound = isFirstRound && roundModes.size > 1
   // Na primeira rodada cada frase traz o próprio formato; nas outras, a lição inteira tem um só.
   const gameMode = (currentCard && modeByCard?.[currentCard.id]) || lessonMode
+  useSessionForms(activeQueue.slice(activeStep), lessonMode === 'typing' || roundModes.has('typing'))
   const totalAnswered = correct + wrong
   const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0
   const progress = activeQueue.length > 0 ? ((activeStep + 1) / activeQueue.length) * 100 : 0
@@ -271,6 +276,11 @@ export default function GameWrapper({
     return () => setZenMode(false)
   }, [setZenMode])
 
+  // O próximo item começa pelo começo. Conferir a resposta não mexe na página.
+  useEffect(() => {
+    placeAtStart(document.querySelector(".gm-play[data-phase='playing']"))
+  }, [activeStep, currentCard?.id])
+
   useEffect(() => {
     setTimeout(() => setTimerState(timerConfig), 0)
   }, [timerConfig])
@@ -284,6 +294,20 @@ export default function GameWrapper({
 
     return () => window.clearInterval(interval)
   }, [hasTimer, timerStarted])
+
+  // Cada acerto toca a próxima nota da mesma melodia, também depois de sair no meio e voltar.
+  useEffect(() => { feedback.tune(correct) }, [correct])
+  const song = useMemo(
+    () => lessonSong({ correctIds: correctLog, missedIds: errorLog.map((entry) => entry.cardId), correct }),
+    [correctLog, errorLog, correct],
+  )
+  // Os dois reforços do fim fecham com o motivo do Kivora, na palavra marcada do título.
+  const extraRoundDone = isErrorReviewComplete || isAdaptiveComplete
+  useEffect(() => {
+    if (!extraRoundDone) return
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-play .gm-display em')), 450)
+    return () => window.clearTimeout(timer)
+  }, [extraRoundDone])
 
   function formatRemaining(ms: number) {
     const totalSeconds = Math.ceil(ms / 1000)
@@ -307,7 +331,6 @@ export default function GameWrapper({
   }
 
   function handleWrong(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
-    feedback.error()
     answerWrong(currentCard?.id, latencyMs, mode)
   }
 
@@ -634,6 +657,7 @@ export default function GameWrapper({
   if (phase === 'result') {
     return (
       <GameShell>
+        <LessonSong steps={song} />
         <header aria-busy={saving}>
           <p className="gm-eyebrow">{saving ? 'Salvando resultado' : saveError ? 'Resultado pendente' : 'Rodada concluída'} · {packName}</p>
           <Display className="gm-display--md" ref={resultHeading} tabIndex={-1}>
@@ -846,6 +870,7 @@ export default function GameWrapper({
                 card={currentCard}
                 onCorrect={handleAnswered}
                 onWrong={handleWrong}
+                onSkip={nextStep}
                 onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />
               {isFirstRound ? (

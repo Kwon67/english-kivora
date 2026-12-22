@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useEffectEvent } from 'react'
 
 import type { AudioVoice } from '@/lib/audioRoles'
 import { usePublishedAudio } from '@/lib/usePublishedAudio'
+import { AUDIO_STOP_EVENT } from '@/lib/audioEvents'
 
 /** Endpoint que sintetiza a frase na hora, quando o card não tem áudio gravado. */
 export function ttsFallbackUrl(text: string | null | undefined,voice:AudioVoice='lauren'): string | null {
@@ -35,7 +36,7 @@ interface AudioButtonProps {
   onPlaybackStarted?: () => void
 }
 
-export const AUDIO_STOP_EVENT = 'kivora:stop-audio'
+export { AUDIO_STOP_EVENT }
 export const AUDIO_SPEED_EVENT = 'kivora:speed-audio'
 
 export default function AudioButton({

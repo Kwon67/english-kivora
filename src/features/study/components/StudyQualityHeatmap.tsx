@@ -22,7 +22,7 @@ export default function StudyQualityHeatmap({ days, today, since }: { days: Stud
   const offset = (first.getUTCDay() + 6) % 7
   const accuracy = selectedDay ? studyAccuracy(selectedDay.correct, selectedDay.wrong) : null
   function navigate(delta: number) { const next = moveMonth(month, delta); setMonth(next); setSelected(days.filter(day => day.date.startsWith(next)).at(-1)?.date ?? `${next}-01`) }
-  return <section className="study-heatmap" aria-label="Heatmap da qualidade de estudo">
+  return <section className="study-heatmap" aria-label="Calendário da qualidade de estudo">
     <div className="study-heatmap-heading"><div><p className="workspace-eyebrow">Estudo por dia</p><h2>Qualidade e constância</h2><p>Selecione uma data para ver os resultados.</p></div><CalendarDays aria-hidden /></div>
     <div className="study-heatmap-layout">
       <div className="study-heatmap-calendar">
@@ -33,10 +33,10 @@ export default function StudyQualityHeatmap({ days, today, since }: { days: Stud
           {Array.from({ length: count }, (_, i) => {
             const date = `${month}-${String(i + 1).padStart(2, '0')}`
             const day = days.find(d => d.date === date)
-            return <button type="button" key={date} data-date={date} data-tone={tone(day)} aria-pressed={selected === date} aria-controls={detailId} aria-label={`${label(date)}: ${day ? studyQuality(day.correct, day.wrong) : 'Sem registro'}`} disabled={date > today || date < since} onClick={() => setSelected(date)}>{i + 1}{day && <span className="study-heatmap-dot" aria-hidden />}</button>
+            return <button type="button" key={date} data-date={date} data-tone={tone(day)} aria-pressed={selected === date} aria-controls={detailId} aria-label={`${label(date)}: ${day ? studyQuality(day.correct, day.wrong) : 'Sem registro'}`} disabled={date > today || date < since} onClick={() => setSelected(date)}>{i + 1}</button>
           })}
         </div>
-        <div className="study-heatmap-legend">{[['empty','Sem registro'],['initial','Amostra inicial / autoavaliação'],['reinforce','Reforço'],['growing','Consolidação'],['strong','Bom domínio']].map(([value,text]) => <span key={value}><i data-tone={value} aria-hidden />{text}</span>)}</div>
+        <div className="study-heatmap-legend">{[['empty','Sem registro'],['initial','Poucas respostas'],['reinforce','Reforço'],['growing','Consolidação'],['strong','Bom domínio']].map(([value,text]) => <span key={value}><i data-tone={value} aria-hidden />{text}</span>)}</div>
       </div>
       <div className="study-heatmap-detail" id={detailId} aria-live="polite" aria-atomic="true">
         <p className="workspace-eyebrow">{label(selected)}</p><h3>{selectedDay ? studyQuality(selectedDay.correct, selectedDay.wrong) : 'Sem estudo registrado'}</h3>
@@ -44,6 +44,6 @@ export default function StudyQualityHeatmap({ days, today, since }: { days: Stud
         {selectedDay ? <><p>{selectedDay.correct} acertos e {selectedDay.wrong} erros em respostas avaliadas.</p>{selectedDay.skills.length > 0 && <ul className="study-heatmap-skills">{selectedDay.skills.map(s => <li key={s.skill}><span>{SKILL_LABELS[s.skill]}</span><strong>{Math.round(100 * s.correct / s.total)}% <small>({s.total} respostas)</small></strong></li>)}</ul>}{selectedDay.selfReviews > 0 && <p>{selectedDay.selfReviews} respostas autoavaliadas, com {selectedDay.selfRemembered} marcadas como lembradas. Não entram no percentual de acertos.</p>}</> : <p>Ausência de registro não significa erro ou desempenho baixo.</p>}
       </div>
     </div>
-    <details className="study-heatmap-method"><summary>Como interpretar este heatmap</summary><p>Qualidade é um indicador de acerto do dia, não uma certificação de nível: a partir de 5 respostas, 80% ou mais indica bom domínio; 60–79%, consolidação; abaixo de 60%, reforço. Com menos respostas, a amostra é inicial. Respostas parcialmente corretas seguem a avaliação da atividade e contam como acerto. Datas usam o horário de São Paulo.</p><p>Partidas anteriores continuam disponíveis. O registro diário completo das revisões começa nesta atualização; o histórico antigo das revisões não permite reconstruir todos os dias. Janela exibida: {label(since)} até hoje.</p></details>
+    <details className="study-heatmap-method"><summary>Como ler este calendário</summary><p>Qualidade é um indicador de acerto do dia, não uma certificação de nível: a partir de 5 respostas, 80% ou mais indica bom domínio; 60–79%, consolidação; abaixo de 60%, reforço. Com menos respostas, a amostra é inicial. Respostas parcialmente corretas seguem a avaliação da atividade e contam como acerto. Datas usam o horário de São Paulo.</p><p>Partidas anteriores continuam disponíveis. O registro diário completo das revisões começa nesta atualização; o histórico antigo das revisões não permite reconstruir todos os dias. Janela exibida: {label(since)} até hoje.</p></details>
   </section>
 }

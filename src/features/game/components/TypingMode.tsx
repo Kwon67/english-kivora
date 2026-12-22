@@ -1,15 +1,13 @@
 'use client'
 
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useCallback, useEffect } from 'react'
 import { ArrowRight, PenLine } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
-import { matchEnglishAnswer } from '@/features/game/lib/englishAnswerMatching'
-import { matchTypingAnswer, type TypingAnswerMatchKind } from '@/lib/utils'
+import { explainMeaning } from '@/features/cards/lib/meaning/explainChange'
+import { gradeEnglishAnswer, gradePortugueseAnswer, prepareGrading, type AnswerGrade } from '@/features/cards/lib/meaning/gradeAnswer'
+import type { TypingAnswerMatchKind } from '@/lib/utils'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
-import { feedback } from '@/lib/feedback'
 import { judgeSpoken, markPhrase } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
@@ -61,43 +59,32 @@ export default function TypingMode({
     ? englishPhrase
     : getCardTypingTranslations(card)[0]
   const [input, setInput] = useState('')
-  const [answerResult, setAnswerResult] =
-    useState<TypingAnswerMatchKind | null>(null)
+  const [grade, setGrade] = useState<AnswerGrade | null>(null)
   const [startTime] = useState(() => Date.now())
 
-  const submitted = answerResult !== null
+  const answerResult = grade?.kind ?? null
+  const submitted = grade !== null
 
-  const triggerConfetti = useCallback(async () => {
-    const { default: confetti } = await import('canvas-confetti')
-    confetti({
-      disableForReducedMotion: true,
-      particleCount: 80,
-      spread: 60,
-      origin: { y: 0.7 },
-      colors: CELEBRATION_COLORS,
-    })
-    burstFollowThrough({ origin: { y: 0.7 } })
-  }, [])
+  useEffect(() => prepareGrading(englishPhrase), [englishPhrase])
 
   const handleSubmit = useCallback(
     (event?: React.FormEvent) => {
       event?.preventDefault()
       if (submitted || !input.trim()) return
 
-      const result = isProduction
-        ? matchEnglishAnswer(input, englishPhrase)
-        : matchTypingAnswer(input, getCardTypingTranslations(card))
+      const graded = isProduction
+        ? gradeEnglishAnswer(input, englishPhrase, portuguesePhrase)
+        : gradePortugueseAnswer(input, getCardTypingTranslations(card), englishPhrase)
+      const result = graded.kind
 
-      setAnswerResult(result)
+      setGrade(graded)
       onResult?.(result)
       const latencyMs = Date.now() - startTime
 
       if (isBlitzVariant) {
         if (result === 'exact') {
-          feedback.success()
           onCorrect(latencyMs, 'move')
         } else {
-          feedback.error()
           if (isProduction && result === 'wrong') onWrongAnswer?.(input)
           onWrong(latencyMs, 'move')
         }
@@ -105,14 +92,8 @@ export default function TypingMode({
       }
 
       if (result === 'exact') {
-        triggerConfetti()
-        feedback.success()
         onCorrect(undefined, 'report')
-      } else if (result === 'partial') {
-        feedback.click()
-        onWrong(undefined, 'report')
       } else {
-        feedback.error()
         onWrong(undefined, 'report')
       }
     },
@@ -120,11 +101,11 @@ export default function TypingMode({
       isBlitzVariant,
       isProduction,
       englishPhrase,
+      portuguesePhrase,
       submitted,
       input,
       card,
       startTime,
-      triggerConfetti,
       onCorrect,
       onWrong,
       onResult,
@@ -156,8 +137,10 @@ export default function TypingMode({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [submitted, handleNext])
 
-  if (answerResult && !isBlitzVariant) {
-    const right = answerResult === 'exact'
+  if (grade && !isBlitzVariant) {
+    const right = grade.kind === 'exact'
+    // O que mudou o sentido, dito em cima da frase da lição.
+    const reason = isProduction || right ? null : explainMeaning(grade.changes, referenceAnswer, input)
     // Só o inglês tem corretor palavra a palavra; na tradução livre a referência aparece inteira.
     const judged = isProduction && !right ? { verdict: judgeSpoken(englishPhrase, input).verdict, marks: markPhrase(englishPhrase, input) } : null
     return (
@@ -165,16 +148,19 @@ export default function TypingMode({
         tone="writing"
         right={right}
         verdict={right ? 'right' : judged?.verdict === 'other' ? 'other' : 'almost'}
-        title={right ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
+        cue={answerResult === 'partial' ? 'almost' : 'wrong'}
+        title={grade.otherWay ? <>Certo, <em>do seu jeito.</em></> : right ? <>Frase <em>certa.</em></> : answerResult === 'partial' ? <>Quase <em>lá.</em></> : <>Ainda <em>não.</em></>}
         text={referenceAnswer}
         marks={judged?.marks}
         lang={isProduction ? 'en' : 'pt-BR'}
         meaning={promptText}
         audio={<AudioButton className="speech-player" url={card.audio_url} fallbackText={englishPhrase} autoPlay={isProduction} variant="game" />}
-        given={right ? undefined : input.trim()}
-        note={right ? 'Escreveu tudo, do jeito que se diz.'
+        given={right && !grade.otherWay ? undefined : input.trim()}
+        note={grade.otherWay ? 'O sentido é o mesmo, e conta como acerto. A frase de cima é a da lição.'
+          : right ? 'Escreveu tudo, do jeito que se diz.'
           : answerResult === 'partial'
-            ? isProduction ? 'As palavras estão certas, mas escapou um artigo ou uma letra.' : 'O sentido bate, mas a forma ainda não está exata.'
+            ? isProduction ? 'As palavras estão certas, mas escapou um artigo ou uma letra.' : 'O sentido está certo, só escapou uma letra.'
+            : reason ? reason
             : isProduction && judged?.verdict !== 'other' && judged?.marks.some((mark) => !mark.heard) ? 'O que está marcado é o que ainda falta.' : 'Leia a frase com calma. Ela volta logo.'}
         onNext={handleNext}
       />

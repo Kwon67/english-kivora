@@ -3,7 +3,7 @@ import HomeMotion from '@/features/home/components/HomeMotion'
 import Link from 'next/link'
 import { Suspense, type CSSProperties } from 'react'
 import { redirect } from 'next/navigation'
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, MessageCircle, RotateCcw, Sprout, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle, RotateCcw, Zap } from 'lucide-react'
 import { type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
@@ -36,7 +36,9 @@ import {
 import {
   buildBehavior,
   buildWeekBars,
-  describeBehavior,
+  dayTimeFor,
+  describePace,
+  describeWeek,
   greetingFor,
   heatLevel,
   toActivityMap,
@@ -45,6 +47,10 @@ import { createClient } from '@/lib/supabase/server'
 import { APP_TIME_ZONE, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
 import { withTimeout } from '@/lib/withTimeout'
 import { logger } from '@/lib/logger'
+import NextStep from '@/components/ui/NextStep'
+import DayScene from '@/features/home/components/DayScene'
+import WeekGrove, { TenLeaves } from '@/features/home/components/WeekGrove'
+import { buildDayPath, describeDay } from '@/features/home/lib/dayPath'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
@@ -120,10 +126,10 @@ function rows<T>(query: PromiseLike<Rows<T>>, fallback: T): Promise<Rows<T>> {
 }
 
 /**
- * Início: the first screen of the signed-in app. One glance tells the student how they are doing (a sentence and
- * four numbers), what to do next (the olive card, with today's plan as a meter), where the level stands, and how the
- * week went (bars). The 12-week calendar stays folded until asked for. Every number is the student's own; the
- * comment beside each query says where it comes from.
+ * Início: the first screen of the signed-in app. The greeting stands over the day's hill (DayScene): the path shows what is
+ * done and what is left, and the ground carries the one thing to do now. Below, straight on the paper, the week as bamboo
+ * shoots with the streak, right answers as ten leaves, and the 12-week calendar folded until asked for. The level is the
+ * bamboo at the end. Every number is the student's own; the comment beside each query says where it comes from.
  */
 export default async function HomePage({
   searchParams,
@@ -166,7 +172,7 @@ export default async function HomePage({
       // Lessons assigned by the teacher or the daily routine: today's plan, the next lesson and the level's progress.
       rows<HomeAssignment[]>(db.from('assignments')
         .select('id,pack_id,assigned_date,created_at,status,game_mode,assigned_by,packs(name,description,level),badges(name,icon_name)')
-        .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }) as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
+        .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }).order('id') as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
       // Streak: user_streaks, the same row the streak reminders use.
       rows<HomeStreak>(db.from('user_streaks').select('current_streak,longest_streak,last_activity_date,streak_frozen_until').eq('user_id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeStreak>>, null as unknown as HomeStreak),
       // Review queue: phrases due now and phrases reviewed today (card_reviews).
@@ -230,7 +236,7 @@ export default async function HomePage({
     return (
       <div className="gm" data-granola="courses">
         <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} companion={companion('lesson')} />
+        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} time={dayTimeFor(appHour())} companion={companion('lesson')} />
       </div>
     )
   }
@@ -251,6 +257,7 @@ export default async function HomePage({
     streakStatus,
     hasPendingReviews: reviewStats.totalDue > 0,
     reviewDue: reviewStats.totalDue,
+    reviewNew: reviewStats.newCards,
     nextAssignment: pendingAssignments[0],
     showBlitzCta: dailyPercent === 100 || dailyTotal === 0 || streakStatus === 'risk' || incompleteBlitzQuestCount > 0,
     blitzBestScore,
@@ -264,7 +271,6 @@ export default async function HomePage({
     passedLevels: curriculumState.passed,
     currentLevel: curriculumState.currentLevel,
   })
-  const pathPercent = percent(path.doneCount, path.totalCount)
   // O bambu usa exatamente o mesmo nível e as mesmas lições do topo da página. Se a leitura das provas
   // não respondeu a tempo, ele não aparece, para nunca mostrar um nível que não é o do membro.
   // O verde também sobe a cada frase estudada do nível, não só quando uma lição inteira fecha.
@@ -281,23 +287,25 @@ export default async function HomePage({
   const activity = toActivityMap(studyDays)
   const behavior = buildBehavior(studyDays, today)
   const week = buildWeekBars(activity, today)
-  const weekMax = Math.max(1, ...week.map(day => day.count))
   const heatmap = buildHeatmapModel(activity, HEATMAP_WEEKS_FULL, today)
   const firstName = displayName(profile?.username)
-
-  const tiles = [
-    { label: 'Dias seguidos', value: streak, note: longestStreak > streak ? `Recorde: ${longestStreak}` : streak > 0 ? 'Seu recorde' : 'Comece hoje', href: '/history' },
-    { label: 'Para revisar', value: reviewStats.totalDue, note: reviewStats.totalDue > 0 ? 'Revisar agora' : 'Revisão em dia', href: '/review' },
-    { label: 'Acerto em 30 dias', value: behavior.accuracy30 ?? '—', unit: behavior.accuracy30 !== null ? '%' : '', note: behavior.answers30 > 0 ? `${behavior.answers30.toLocaleString('pt-BR')} respostas` : 'Sem respostas ainda', href: '/history' },
-    { label: 'Dias ativos', value: behavior.activeDays30, note: 'Nos últimos 30 dias', href: '/history' },
-  ]
 
   const modes = [
     { href: '/review', cast: 'review', title: 'Revisar', meta: reviewStats.totalDue > 0 ? `${reviewStats.totalDue} ${reviewStats.totalDue === 1 ? 'frase esperando' : 'frases esperando'}` : 'Revisão em dia', icon: RotateCcw, badge: reviewStats.totalDue > 0 ? String(reviewStats.totalDue > 99 ? '99+' : reviewStats.totalDue) : undefined },
     { href: '/tutor', cast: 'talk', title: 'Conversar', meta: 'Voz ou texto com IA', icon: MessageCircle, badge: undefined },
     { href: '/blitz', cast: 'blitz', title: 'Jogar Blitz', meta: blitzBestScore > 0 ? `Recorde de ${blitzBestScore} pontos` : 'Um desafio rápido', icon: Zap, badge: undefined },
   ] as const
-  const ActionIcon = action.icon
+  // Today's walk: what was done, what the button opens and what is left. An older lesson only joins when it is the next one.
+  const next = pendingAssignments[0]
+  const walk = next && !todaysAssignments.includes(next) ? [next, ...todaysAssignments] : todaysAssignments
+  const dayPath = buildDayPath({ reviewed: reviewedToday, due: reviewStats.totalDue, fresh: reviewStats.newCards, lessons: walk, actionHref: action.href })
+  const dayLine = describeDay({
+    reviewed: reviewedToday, due: reviewStats.totalDue, lessonsDone: todaysDone,
+    lessonsLeft: walk.length - todaysDone, streak, streakStatus,
+  })
+  const weekLine = describeWeek(behavior, streak, longestStreak)
+  const paceLine = describePace(behavior)
+  const inTen = behavior.accuracy30 !== null && behavior.answers30 >= 10 ? Math.round(behavior.accuracy30 / 10) : null
   const cast = practiceCast(character)
   const moment: HomeMoment = reviewStats.totalDue > 0 ? 'review' : streakStatus === 'risk' ? 'risk' : pendingAssignments[0] ? 'lesson' : 'done'
 
@@ -307,134 +315,78 @@ export default async function HomePage({
       <HomeRealtime />
       <Suspense fallback={null}><HomeNotice /></Suspense>
 
-      <header className="kh-hero kh-hero--mate">
+      <header id="trilha" className="kh-hero kh-hero--mate">
         <p className="gm-eyebrow">Início · Nível {path.currentLevel}</p>
         <h1 className="gm-display">{`${greetingFor(appHour())}${firstName ? ',' : '.'}`}{firstName ? <>{' '}<br /><em>{firstName}.</em></> : null}</h1>
-        <p className="kh-summary" data-trend={behavior.trend}>{describeBehavior(behavior, streak)}</p>
+        <p className="kh-summary">{dayLine}</p>
         {companion(moment)}
       </header>
 
-      <section className="gc-next kh-next" aria-labelledby="kh-next-title">
-        <span className="gc-next-label">{kicker}</span>
-        <h2 id="kh-next-title">{action.title}</h2>
-        <p className="kh-next-desc">{action.description}</p>
-        <div className="kh-day">
-          <div className="kh-day-head"><span>Plano de hoje</span><strong>{dailyPercent}%</strong></div>
-          <div className="kh-day-track" role="progressbar" aria-label="Plano de hoje concluído" aria-valuemin={0} aria-valuemax={100} aria-valuenow={dailyPercent}>
-            <span style={{ transform: `scaleX(${dailyPercent / 100})` }} />
-          </div>
-          <p>{dailyTotal > 0 ? `${dailyDone} de ${dailyTotal} feitos entre lições e revisões de hoje.` : 'Nada agendado para hoje.'}</p>
-        </div>
-        <div className="gm-actions">
+      <DayScene path={dayPath} time={dayTimeFor(appHour())} label={dailyTotal > 0 ? `Seu dia: ${dailyDone} de ${dailyTotal} feitos` : 'Seu dia'}>
+        <NextStep id="kh-next-title" tag={kicker} title={action.title} mark={action.mark} copy={action.description}>
           <Link href={action.href} className="g-pill" data-testid="continue-learning">
             {action.label}<ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link href="/today" prefetch={false} className="gm-link">Situação do dia</Link>
-        </div>
-        <ActionIcon className="kh-next-mark" strokeWidth={1} aria-hidden="true" />
-        <Sprout className="gc-next-leaf" strokeWidth={1} aria-hidden="true" />
-      </section>
+          <Link href="/today" prefetch={false} className="gm-link">Praticar uma situação real</Link>
+        </NextStep>
+      </DayScene>
 
       {isRecentSignup && !hasAssignedPack ? <OnboardingChecklist variant="panel" showTertiary /> : null}
 
-      <dl className="gm-stats kh-tiles" aria-label="Seus números">
-        {tiles.map(tile => (
-          <div key={tile.label} className="kh-tile">
-            <dt>{tile.label}</dt>
-            <dd>{tile.value}{tile.unit ? <small>{tile.unit}</small> : null}</dd>
-            <dd className="kh-tile-note"><Link href={tile.href} prefetch={false}>{tile.note}</Link></dd>
-          </div>
-        ))}
-      </dl>
+      <section className="kh-week" data-kh-block aria-labelledby="kh-week-title">
+        <h2 id="kh-week-title" className="k-title">{weekLine.title.slice(0, -weekLine.mark.length)}<em>{weekLine.mark}</em></h2>
+        <p className="k-line">{weekLine.note}</p>
+        <WeekGrove week={week} total={behavior.interactions7} />
+        <p className="k-line k-line--foot">{paceLine ? <>{paceLine} </> : null}<Link href="/history" prefetch={false}>Ver meu progresso</Link></p>
+      </section>
 
-      <div className="kh-grid">
-        <section className="gc-card kh-week" data-kh-block aria-labelledby="kh-week-title">
-          <div className="gm-section-head">
-            <h2 id="kh-week-title">Sua semana</h2>
-            <span className="gm-head-meta">{behavior.activeDays7} de 7 dias</span>
-          </div>
-          <ol className="kh-bars" aria-label={`Atividade dos últimos 7 dias: ${behavior.interactions7} interações`}>
-            {week.map((day, index) => (
-              <li key={day.date} data-today={day.isToday || undefined} data-empty={day.count === 0 || undefined} style={{ '--kh-i': index } as CSSProperties}>
-                <span className="kh-bar-count">{day.count}</span>
-                <span className="kh-bar" title={`${day.count} ${day.count === 1 ? 'interação' : 'interações'} em ${formatHeatmapDisplayDate(day.date)}`}>
-                  <span style={{ transform: `scaleY(${day.count > 0 ? Math.max(0.08, day.count / weekMax) : 0.04})` }} />
-                </span>
-                <span className="kh-bar-day">{day.isToday ? 'Hoje' : day.label}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="gm-note">
-            {behavior.interactions7.toLocaleString('pt-BR')} {behavior.interactions7 === 1 ? 'interação' : 'interações'} nos últimos 7 dias
-            {behavior.interactionsPrev7 > 0 ? `, contra ${behavior.interactionsPrev7.toLocaleString('pt-BR')} na semana anterior.` : '.'}
-          </p>
-        </section>
+      <div className="kh-facts" data-kh-block>
+        {inTen !== null ? (
+          <section className="kh-ten" aria-labelledby="kh-ten-title">
+            <h2 id="kh-ten-title" className="k-title k-title--sm">Você acerta <em>{inTen} em cada 10.</em></h2>
+            <TenLeaves filled={inTen} />
+            <p className="k-line">Nas suas {behavior.answers30.toLocaleString('pt-BR')} respostas dos últimos 30 dias.</p>
+          </section>
+        ) : null}
 
-        <section id="trilha" className="gc-card kh-progress scroll-mt-4" data-kh-block aria-labelledby="kh-progress-title">
-          <div className="gm-section-head">
-            <h2 id="kh-progress-title">Seu progresso</h2>
-            <span className="gm-head-meta">Nível {path.currentLevel}</span>
-          </div>
-          <div className="kh-meter-row">
-            <div className="kh-meter-head"><span>Trilha {path.currentLevel}</span><strong>{path.doneCount} de {path.totalCount} lições</strong></div>
-            <div className="gm-meter" role="progressbar" aria-label={`Lições concluídas no nível ${path.currentLevel}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pathPercent}>
-              <span style={{ transform: `scaleX(${pathPercent / 100})` }} />
+        <details className="kh-fold">
+          <summary>
+            <span className="kh-fold-text"><strong>Calendário de estudo</strong><small>{behavior.activeDays30 >= 30 ? 'Você estudou em todos os últimos 30 dias' : behavior.activeDays30 > 0 ? `Você estudou em ${behavior.activeDays30} ${behavior.activeDays30 === 1 ? 'dia' : 'dias'} dos últimos 30` : 'Seus dias de estudo aparecem aqui'}</small></span>
+            <ChevronDown className="kh-fold-chevron" size={18} aria-hidden="true" />
+          </summary>
+          <div className="kh-fold-body">
+            <div className="kh-heat-scroll">
+              <div className="kh-heat" role="img" aria-label={`Calendário de atividade: ${heatmap.stats.activeDays} dias ativos e ${heatmap.stats.totalInteractions} respostas nas últimas ${HEATMAP_WEEKS_FULL} semanas.`} style={{ '--kh-weeks': HEATMAP_WEEKS_FULL } as CSSProperties}>
+                <span aria-hidden="true" />
+                {heatmap.monthLabels.map((label, index) => <span key={`m-${index}`} className="kh-heat-month" aria-hidden="true">{label}</span>)}
+                {Array.from({ length: 7 }, (_, weekday) => [
+                  <span key={`d-${weekday}`} className="kh-heat-day" aria-hidden="true">{weekday % 2 === 0 ? HEATMAP_WEEKDAY_ROW_LABELS[weekday] : ''}</span>,
+                  ...heatmap.grid.map((column, weekIndex) => {
+                    const cell = column[weekday]
+                    return (
+                      <span
+                        key={`c-${weekday}-${weekIndex}`}
+                        className="kh-cell"
+                        data-level={cell.isFuture ? undefined : heatLevel(cell.count)}
+                        data-future={cell.isFuture || undefined}
+                        title={cell.date ? `${cell.count} ${cell.count === 1 ? 'resposta' : 'respostas'} em ${formatHeatmapDisplayDate(cell.date)}` : undefined}
+                        style={{ '--kh-c': weekIndex } as CSSProperties}
+                      />
+                    )
+                  }),
+                ])}
+              </div>
+            </div>
+            <div className="kh-heat-foot">
+              <span>{heatmap.stats.bestCount > 0 ? `Melhor dia: ${formatHeatmapDisplayDate(heatmap.stats.bestDate)}, com ${heatmap.stats.bestCount} respostas.` : 'Seu melhor dia aparece aqui.'}</span>
+              <span className="kh-legend" aria-hidden="true">Menos {[0, 1, 2, 3, 4].map(level => <i key={level} data-level={level} />)} Mais</span>
+            </div>
+            <div className="gm-inline-links">
+              <Link href="/history" prefetch={false} className="gm-link">Ver progresso completo</Link>
             </div>
           </div>
-          <div className="kh-meter-row">
-            <div className="kh-meter-head">
-              <span>{cefrProfile.level ? `Nível estimado ${cefrProfile.level}` : 'Nível estimado'}</span>
-              <strong>{cefrProfile.assessing ? 'Em observação' : cefrProfile.nextLevel ? `${cefrPercent}% rumo ao ${cefrProfile.nextLevel}` : 'Nível máximo'}</strong>
-            </div>
-            <div className="gm-meter" role="progressbar" aria-label="Progresso rumo ao próximo nível estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={cefrPercent}>
-              <span style={{ transform: `scaleX(${cefrPercent / 100})` }} />
-            </div>
-          </div>
-          <div className="gm-inline-links">
-            <Link href="/courses" prefetch={false} className="gm-link">{pendingAssignments.length > 0 ? 'Continuar a trilha' : 'Ver trilha'}</Link>
-            {problemWordsCount > 0 ? <Link href="/problem-words" prefetch={false} className="gm-link">{problemWordsCount} {problemWordsCount === 1 ? 'termo difícil' : 'termos difíceis'}</Link> : null}
-          </div>
-        </section>
+        </details>
       </div>
-
-      <details className="kh-fold" data-kh-block>
-        <summary>
-          <span className="kh-fold-icon" aria-hidden="true"><CalendarDays size={19} strokeWidth={1.6} /></span>
-          <span className="kh-fold-text"><strong>Calendário de estudo</strong><small>{heatmap.stats.activeDays} dias ativos nas últimas {HEATMAP_WEEKS_FULL} semanas</small></span>
-          <ChevronDown className="kh-fold-chevron" size={18} aria-hidden="true" />
-        </summary>
-        <div className="kh-fold-body">
-          <div className="kh-heat-scroll">
-            <div className="kh-heat" role="img" aria-label={`Calendário de atividade: ${heatmap.stats.activeDays} dias ativos e ${heatmap.stats.totalInteractions} interações nas últimas ${HEATMAP_WEEKS_FULL} semanas.`} style={{ '--kh-weeks': HEATMAP_WEEKS_FULL } as CSSProperties}>
-              <span aria-hidden="true" />
-              {heatmap.monthLabels.map((label, index) => <span key={`m-${index}`} className="kh-heat-month" aria-hidden="true">{label}</span>)}
-              {Array.from({ length: 7 }, (_, weekday) => [
-                <span key={`d-${weekday}`} className="kh-heat-day" aria-hidden="true">{weekday % 2 === 0 ? HEATMAP_WEEKDAY_ROW_LABELS[weekday] : ''}</span>,
-                ...heatmap.grid.map((column, weekIndex) => {
-                  const cell = column[weekday]
-                  return (
-                    <span
-                      key={`c-${weekday}-${weekIndex}`}
-                      className="kh-cell"
-                      data-level={cell.isFuture ? undefined : heatLevel(cell.count)}
-                      data-future={cell.isFuture || undefined}
-                      title={cell.date ? `${cell.count} ${cell.count === 1 ? 'interação' : 'interações'} em ${formatHeatmapDisplayDate(cell.date)}` : undefined}
-                      style={{ '--kh-c': weekIndex } as CSSProperties}
-                    />
-                  )
-                }),
-              ])}
-            </div>
-          </div>
-          <div className="kh-heat-foot">
-            <span>{heatmap.stats.bestCount > 0 ? `Melhor dia: ${formatHeatmapDisplayDate(heatmap.stats.bestDate)}, com ${heatmap.stats.bestCount} interações.` : 'Seu melhor dia aparece aqui.'}</span>
-            <span className="kh-legend" aria-hidden="true">Menos {[0, 1, 2, 3, 4].map(level => <i key={level} data-level={level} />)} Mais</span>
-          </div>
-          <div className="gm-inline-links">
-            <Link href="/history" prefetch={false} className="gm-link">Ver progresso completo</Link>
-          </div>
-        </div>
-      </details>
 
       <section aria-labelledby="kh-modes-title" data-kh-block>
         <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
@@ -451,18 +403,21 @@ export default async function HomePage({
         </nav>
       </section>
 
-      {bamboo ? (
-        <section className="gc-card kh-bamboo" data-kh-block aria-labelledby="kh-bamboo-title">
-          <div className="kh-bamboo-text">
-            <div className="gm-section-head">
-              <h2 id="kh-bamboo-title">Seu bambu</h2>
-              <span className="gm-head-meta">{bamboo.complete ? 'Topo' : `Nível ${bamboo.currentLevel}`}</span>
-            </div>
-            <p className="gm-note">Cada nível que você conclui pinta o bambu de verde. O Bambu já subiu para te esperar: toque para balançar.</p>
+      <section className={bamboo ? 'kh-bamboo' : 'kh-level'} data-kh-block aria-labelledby="kh-bamboo-title">
+        <div className="kh-bamboo-text">
+          <h2 id="kh-bamboo-title" className="k-title">Seu bambu está no <em>{path.currentLevel}.</em></h2>
+          <p className="k-line">
+            {path.totalCount > 0 ? `${path.doneCount} de ${path.totalCount} lições feitas. ` : ''}
+            {cefrProfile.assessing || !cefrProfile.level ? 'Cada frase que você estuda faz ele crescer.'
+              : cefrProfile.nextLevel ? `Pelas suas respostas, seu nível é ${cefrProfile.level}${cefrPercent > 0 ? `, com ${cefrPercent}% do caminho até o ${cefrProfile.nextLevel}` : ` e o próximo é o ${cefrProfile.nextLevel}`}.` : `Pelas suas respostas, seu nível é ${cefrProfile.level}, o mais alto.`}
+          </p>
+          <div className="gm-inline-links">
+            <Link href="/courses" prefetch={false} className="gm-link">{pendingAssignments.length > 0 ? 'Continuar a trilha' : 'Ver trilha'}</Link>
+            {problemWordsCount > 0 ? <Link href="/problem-words" prefetch={false} className="gm-link">{problemWordsCount} {problemWordsCount === 1 ? 'termo difícil' : 'termos difíceis'}</Link> : null}
           </div>
-          <BambooPlay><BambooLevels progress={bamboo} /></BambooPlay>
-        </section>
-      ) : null}
+        </div>
+        {bamboo ? <BambooPlay><BambooLevels progress={bamboo} /></BambooPlay> : null}
+      </section>
     </HomeMotion>
   )
 }

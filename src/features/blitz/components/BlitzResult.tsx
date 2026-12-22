@@ -2,8 +2,7 @@
 
 import Display from '@/components/ui/Display'
 import { publicFonts } from '@/components/public/publicFonts'
-import { CELEBRATION_COLORS } from '@/lib/brandColors'
-import { burstFollowThrough } from '@/lib/celebrate'
+import { feedback } from '@/lib/feedback'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -182,28 +181,8 @@ export default function BlitzResult({
 
   useEffect(() => {
     if (!isNewRecord && !unlockedBadges?.length) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    let cancelled = false
-    let resetConfetti: (() => void) | undefined
-    void import('canvas-confetti').then(({ default: confetti }) => {
-      if (cancelled) return
-      const celebrate = confetti.create(undefined, { resize: true, useWorker: false })
-      resetConfetti = celebrate.reset
-      void celebrate({
-        disableForReducedMotion: true,
-        particleCount: 26,
-        spread: 52,
-        startVelocity: 26,
-        origin: { y: 0.65 },
-        colors: CELEBRATION_COLORS,
-      })
-      burstFollowThrough({ origin: { y: 0.65 }, target: document.querySelector('.blitz-result-count') })
-    })
-    return () => {
-      cancelled = true
-      resetConfetti?.()
-    }
+    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.blitz-result-count')), 420)
+    return () => window.clearTimeout(timer)
   }, [isNewRecord, unlockedBadges?.length])
 
   const rewardMessages = [
