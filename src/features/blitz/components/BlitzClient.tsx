@@ -22,6 +22,7 @@ import { saveBlitzRun } from '@/app/actions'
 import type { BlitzAiPackDraft } from '@/app/actions'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
 import { useUIStore } from '@/store/uiStore'
 import {
   BLITZ_LIVES,
@@ -154,6 +155,10 @@ export default function BlitzClient({
     setZenMode(true)
     return () => setZenMode(false)
   }, [setZenMode])
+
+  useEffect(() => {
+    placeAtStart(document.querySelector('.blitz-match'))
+  }, [currentCard?.id, currentMode])
 
   useEffect(() => {
     const snapshot = loadBlitzResultSnapshot(userId)

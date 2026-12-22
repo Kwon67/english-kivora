@@ -18,6 +18,7 @@ import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { recordReturn, type ReviewReturn } from '../lib/returnBuckets'
 import ReturnTimeline from './ReturnTimeline'
 import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
 import LessonSong from '@/components/song/LessonSong'
 import { recordAnswer, reviewSong, type Answered } from '@/lib/sound/song'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -125,8 +126,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
   // it had to be scrolled: the next one is placed at its beginning in the very frame it appears.
   useLayoutEffect(() => {
     if (!lastRated.current || !screen.current) return
-    const top = screen.current.getBoundingClientRect().top - (parseFloat(getComputedStyle(screen.current).scrollMarginTop) || 0)
-    if (top < -1) window.scrollTo({ top: window.scrollY + top, behavior: 'instant' })
+    placeAtStart(screen.current)
     // Focus moves with the phrase, without scrolling.
     const card = screen.current.querySelector<HTMLElement>('.rv-card[data-state="active"]')
     ;(card?.querySelector<HTMLElement>('.gc-write-field input') ?? card?.querySelector<HTMLElement>('.gm-review-reveal'))?.focus({ preventScroll: true })

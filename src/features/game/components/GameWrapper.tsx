@@ -53,6 +53,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
+import { placeAtStart } from '@/lib/placeAtStart'
 import { lessonSong } from '@/lib/sound/song'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
@@ -272,6 +273,11 @@ export default function GameWrapper({
     setZenMode(true)
     return () => setZenMode(false)
   }, [setZenMode])
+
+  // O próximo item começa pelo começo. Conferir a resposta não mexe na página.
+  useEffect(() => {
+    placeAtStart(document.querySelector(".gm-play[data-phase='playing']"))
+  }, [activeStep, currentCard?.id])
 
   useEffect(() => {
     setTimeout(() => setTimerState(timerConfig), 0)

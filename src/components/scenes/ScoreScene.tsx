@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import Dial from './Dial'
+import Percent from './Percent'
 import { countIn, useScene } from './useScene'
 
 type Props = {
@@ -15,21 +15,21 @@ type Props = {
   celebrate?: boolean
 }
 
-/** The result of a round or an exam: the dial fills to the score, then the facts land beside it. */
+/** The result of a round or an exam: the figure counts up while its line fills, then the facts land. */
 export default function ScoreScene({ value, title, note, facts, mark, celebrate = false }: Props) {
   const root = useRef<HTMLElement>(null)
 
   useScene(root, (timeline, select) => {
     timeline
-      .from(select('.k-dial-tick[data-on]'), { opacity: 0, duration: 0.22, ease: 'none', stagger: 0.022 }, 0.1)
+      .from(select('.k-percent-fill'), { xPercent: -100, x: 0, duration: 1.1, ease: 'power3.out' }, 0.1)
       .from(select('.k-score-fact'), { y: 14, opacity: 0, duration: 0.6, stagger: 0.08, clearProps: 'transform,opacity' }, 0.35)
-    if (mark !== undefined) timeline.from(select('.k-dial-mark'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 0.8)
-    countIn(timeline, select('.k-dial-value')[0] as Element | undefined, value, 0.1)
+    if (mark !== undefined) timeline.from(select('.k-percent-mark'), { scaleY: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 0.8)
+    countIn(timeline, select('.k-percent-value')[0] as Element | undefined, value, 0.1)
   })
 
   return (
     <section ref={root} className="k-scene k-scene--split k-score" data-tone={celebrate ? 'lime' : 'sand'} data-live data-own-motion aria-label={`${title}: ${value}%`}>
-      <Dial value={value} mark={mark} />
+      <Percent value={value} mark={mark} />
       <div>
         <h2 className="k-scene-title">{title}</h2>
         <p className="k-scene-note">{note}</p>

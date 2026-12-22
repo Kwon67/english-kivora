@@ -20,6 +20,7 @@ import type { PublicExamQuestion } from '@/features/curriculum/lib/levelExam'
 import AudioButton from '@/components/ui/AudioButton'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { stagger } from '@/lib/stagger'
+import { placeAtStart } from '@/lib/placeAtStart'
 
 type LevelExamClientProps = {
   level: LearnerCefrLevel
@@ -69,6 +70,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
     if (phase.name === 'running' && phase.questions[phase.index]?.kind !== 'typing') {
       questionHeading.current?.focus({ preventScroll: true })
     }
+    if (phase.name === 'running') placeAtStart(document.querySelector('.gm-quiz'))
     if (phase.name === 'result') resultHeading.current?.focus()
   }, [phase])
 
@@ -158,7 +160,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
   const answered = running.index + (current.trim() ? 1 : 0)
 
   return (
-    <div className="gm gm-quiz" data-granola="exam" aria-busy={isPending}>
+    <div className="gm gm-quiz" data-granola="exam" data-study-focus="" aria-busy={isPending}>
       <header className="gm-quiz-top">
         <p className="gm-eyebrow">Prova final · {props.level}</p>
         <p className="gm-quiz-count">

@@ -1286,6 +1286,13 @@
 }
 @keyframes gm-quiz-in { from { opacity: 0; transform: translate3d(18px, 0, 0); } }
 
+/* On a phone the question, the answers and the button share the screen. */
+@media (max-width: 767px) {
+  .premium-theme .gm-quiz { --gm-gap: 24px; padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+  .premium-theme .gm-quiz-body > * + * { margin-top: 20px; }
+  .premium-theme .gm-quiz > .gm-quiz-actions { position: sticky; z-index: 3; bottom: 0; margin-top: 18px; padding-block: 10px calc(env(safe-area-inset-bottom, 0px) + 8px); background: var(--g-paper); }
+}
+
 /* Lesson player (/play) ---------------------------------------------------------------------------------------- */
 .premium-theme .gm-play[data-phase='playing'] { --gm-gap: 28px; padding-top: clamp(12px, 3vw, 28px); }
 .premium-theme .gm-play-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 14px; }

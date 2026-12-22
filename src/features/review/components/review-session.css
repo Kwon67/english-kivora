@@ -109,11 +109,9 @@
 @keyframes rv-rise { from { transform: translate3d(0, 9px, 0) scale(.955); } }
 @keyframes rv-queue { from { transform: translate3d(0, 18px, 0) scale(.905); } }
 
-/* On a phone the session is the whole screen: the menu and the tab bar step aside until the X. ----------------- */
+/* On a phone the session is the whole screen: the menu and the tab bar step aside until the X (granola-app.css). ---- */
 .premium-theme .gm.gm-review:has(.rv-screen) { overflow-x: clip; overflow-clip-margin: 0; }
 @media (max-width: 767px) {
-  html:has([data-study-focus]) :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
-  html:has([data-study-focus]) .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .premium-theme .gm.gm-review[data-study-focus] { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); margin-inline: calc(-1 * var(--workspace-gutter, 1rem)); padding-inline: var(--workspace-gutter, 1rem); width: auto; }
   .premium-theme .gm .rv-screen { gap: 12px; min-height: calc(100svh - env(safe-area-inset-top, 0px) - 18px); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 10px); }
   .premium-theme .gm .rv-screen .gm-session { gap: 8px; }
