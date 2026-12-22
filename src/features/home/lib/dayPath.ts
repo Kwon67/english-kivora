@@ -86,27 +86,80 @@ export function describeDay({ reviewed, due, lessonsDone, lessonsLeft, streak, s
 }
 
 export type DayPoint = { x: number; y: number }
-export type DaySize = { width: number; height: number; left: number; right: number; bottom: number; top: number }
+/** `foot` is how high the ground is before the climb and `summit` how high it gets, both measured from the top. `reach` is how far the land goes past each side, in widths of the drawing. */
+export type DaySize = { width: number; height: number; left: number; right: number; foot: number; summit: number; sway: number; reach: number }
 
-/** The path climbs from the foot of the hill to the flag on top of it, swaying a little on the way. */
+const round = (value: number) => Math.round(value * 10) / 10
+const bell = (at: number, centre: number, spread: number) => Math.exp(-(((at - centre) / spread) ** 2))
+
+/** The top of the hill in the learner's day. The trail is measured from it, so no stop can ever float off the ground. */
+export function hillTop(x: number, size: DaySize) {
+  const at = x / size.width
+  return size.foot - (size.foot - size.summit) * bell(at, 0.89, at < 0.89 ? 0.44 : 0.8)
+}
+
+/** A lower hill further away, on the other side of the climb. */
+export function farHillTop(x: number, size: DaySize) {
+  const at = x / size.width
+  const rise = size.foot - size.summit
+  return size.foot + 6 - rise * (0.72 * bell(at, 0.16, 0.42) + 0.5 * bell(at, -0.92, 0.4) + 0.95 * bell(at, 1.95, 0.42))
+}
+
+/**
+ * Where the trail is, from the foot of the hill (0) to the flag on top of it (1). It winds, and calms down near the top.
+ * Below 0 it is the stretch that comes in from the side of the screen.
+ */
+function trailAt(at: number, size: DaySize): DayPoint {
+  const x = size.left + (size.right - size.left) * at
+  const climb = Math.max(0, at)
+  const wind = 0.55 * (1 - climb) + Math.sin(climb * Math.PI) * (0.95 - 0.7 * Math.sin(climb * Math.PI * 3 + 0.5))
+  const depth = 8 + size.sway * (at < 0 ? wind + 0.3 * (1 - Math.cos(at * 5)) : wind)
+  return { x, y: hillTop(x, size) + depth }
+}
+
 export function dayPoints(count: number, size: DaySize): DayPoint[] {
-  const round = (value: number) => Math.round(value * 10) / 10
-  if (count === 1) return [{ x: size.right, y: size.top }]
   return Array.from({ length: count }, (_, index) => {
-    const at = index / (count - 1)
-    const sway = Math.sin(at * Math.PI * 2) * (size.bottom - size.top) * 0.2
-    return { x: round(size.left + (size.right - size.left) * at), y: round(size.bottom - (size.bottom - size.top) * at + sway) }
+    const { x, y } = trailAt(count === 1 ? 1 : index / (count - 1), size)
+    return { x: round(x), y: round(y) }
   })
 }
 
-/** One curve per stretch, so each can be drawn on its own as the learner walks it. */
-export function dayStretches(points: DayPoint[]): string[] {
-  return points.slice(1).map((to, index) => {
+/** A smooth line through points that are already close together. */
+function smooth(points: DayPoint[]) {
+  return points.slice(1).reduce((line, to, index) => {
     const from = points[index]
     const before = points[index - 1] ?? from
     const after = points[index + 2] ?? to
-    const c1 = { x: from.x + (to.x - before.x) / 6, y: from.y + (to.y - before.y) / 6 }
-    const c2 = { x: to.x - (after.x - from.x) / 6, y: to.y - (after.y - from.y) / 6 }
-    return `M${from.x} ${from.y}C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${to.x} ${to.y}`
+    return `${line}C${round(from.x + (to.x - before.x) / 6)} ${round(from.y + (to.y - before.y) / 6)} ${round(to.x - (after.x - from.x) / 6)} ${round(to.y - (after.y - from.y) / 6)} ${round(to.x)} ${round(to.y)}`
+  }, `M${round(points[0].x)} ${round(points[0].y)}`)
+}
+
+const spread = (from: number, to: number, steps: number) => Array.from({ length: steps + 1 }, (_, index) => from + (to - from) * index / steps)
+
+/** One curve per stretch between two stops, so each can be drawn on its own as the learner walks it. */
+export function dayStretches(count: number, size: DaySize): string[] {
+  const steps = Math.max(4, Math.ceil(24 / Math.max(1, count - 1)))
+  return Array.from({ length: Math.max(0, count - 1) }, (_, index) =>
+    smooth(spread(index / (count - 1), (index + 1) / (count - 1), steps).map(at => trailAt(at, size))))
+}
+
+/** The trail itself: a strip of paper, wide at the learner's feet and narrow at the top. It comes in from off the screen. */
+export function trailShape(size: DaySize): string {
+  const middle = [...spread(-1.2 * size.reach, -0.05, Math.ceil(12 * size.reach)), ...spread(0, 1, 24)].map(at => ({ at, ...trailAt(at, size) }))
+  const sides = middle.map((point, index) => {
+    const before = middle[index - 1] ?? point
+    const after = middle[index + 1] ?? point
+    const length = Math.hypot(after.x - before.x, after.y - before.y) || 1
+    const half = 4.5 + 8 * (1 - Math.max(0, point.at))
+    const across = { x: -(after.y - before.y) / length * half, y: (after.x - before.x) / length * half }
+    return [{ x: point.x + across.x, y: point.y + across.y }, { x: point.x - across.x, y: point.y - across.y }]
   })
+  return `${smooth(sides.map(side => side[0]))}L${smooth(sides.map(side => side[1]).reverse()).slice(1)}Z`
+}
+
+/** A hill as one flat shape. It runs past both sides of the drawing, so wide screens never see where it ends. */
+export function hillShape(top: (x: number, size: DaySize) => number, size: DaySize): string {
+  const from = round(-size.width * size.reach)
+  const to = size.width * (1 + size.reach)
+  return `${smooth(spread(from, to, Math.ceil(12 * (1 + 2 * size.reach))).map(x => ({ x, y: top(x, size) })))}V${size.height}H${from}Z`
 }

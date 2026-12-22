@@ -14,9 +14,15 @@
 .premium-theme .gm > .kd-lead + .kd { margin-top: 4px; }
 
 .premium-theme .gm .kd-land { position: relative; z-index: 1; overflow: clip; overflow-clip-margin: 0; }
-.premium-theme .gm .kd-land > svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 84%; }
+/* Both hills are drawn on the same grid as the trail and spill over its sides, so the trail is on the ground at any width. */
+.premium-theme .gm :is(.kd-far, .kd-hill) { position: absolute; inset: 0 0 auto; width: min(100% - 32px, 44rem); margin-inline: auto; }
+.premium-theme .gm :is(.kd-far, .kd-hill) > svg { width: 100%; height: auto; overflow: visible; }
 .premium-theme .gm .kd-far { fill: var(--kd-far); }
-.premium-theme .gm .kd-near { fill: var(--kd-ground); }
+.premium-theme .gm .kd-near { position: relative; }
+.premium-theme .gm .kd-hill { fill: var(--kd-ground); }
+.premium-theme .gm .kd-trail { fill: var(--g-paper); }
+.premium-theme .gm .kd .kd-wide { display: block; }
+.premium-theme .gm .kd .kd-compact { display: none; }
 
 /* Sun by day, moon and three stars by night. */
 .premium-theme .gm .kd-sky { position: absolute; inset: 0; width: min(100% - 32px, 44rem); margin-inline: auto; }
@@ -29,11 +35,10 @@
 .premium-theme .gm .kd[data-time='night'] .kd-orb::after { content: ''; position: absolute; left: 34%; top: -14%; width: 88%; height: 88%; border-radius: 50%; background: var(--g-paper); }
 
 .premium-theme .gm .kd-walk { position: relative; width: min(100% - 32px, 44rem); margin-inline: auto; }
-.premium-theme .gm .kd-line { display: block; width: 100%; height: auto; overflow: visible; }
+.premium-theme .gm .kd-line { width: 100%; height: auto; overflow: visible; }
 .premium-theme .gm .kd-line path { fill: none; stroke-linecap: round; }
 .premium-theme .gm .kd-ahead { stroke: color-mix(in oklab, var(--g-olive) 34%, var(--kd-ground)); stroke-width: 3; stroke-dasharray: .1 9; }
 .premium-theme .gm .kd-walked { stroke: var(--g-olive); stroke-width: 5; stroke-dasharray: 1; }
-.premium-theme .gm .kd-line--compact { display: none; }
 
 .premium-theme .gm .kd-stops { position: absolute; inset: 0; }
 .premium-theme .gm .kd-stops > li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
@@ -62,7 +67,7 @@
 /* What the touched stop is, in the same bubble the characters speak from. */
 .premium-theme .gm .kd-says { position: absolute; left: var(--x); top: var(--y); z-index: 3; display: flex; align-items: flex-end; justify-content: center; width: 0; height: 0; pointer-events: none; }
 .premium-theme .gm .kd-says > span {
-  position: relative; flex: none; width: max-content; max-width: 210px; margin-bottom: 28px; padding: 8px 13px 9px; border-radius: 14px; background: #fff; color: var(--g-ink); font: 400 1rem/1.2 var(--g-serif); letter-spacing: -.01em;
+  position: relative; flex: none; width: max-content; max-width: 210px; margin-bottom: 28px; padding: 8px 13px 9px; border-radius: 14px; background: #fff; box-shadow: 0 8px 22px -10px rgb(64 85 47 / .35); color: var(--g-ink); font: 400 1rem/1.2 var(--g-serif); letter-spacing: -.01em;
   transform-origin: 50% 100%; text-align: center; text-wrap: balance;
 }
 .premium-theme .gm .kd-says > span::after { content: ''; position: absolute; top: calc(100% - 6px); left: calc(50% - 6px); width: 11px; height: 11px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
@@ -78,17 +83,16 @@
 .premium-theme .gm .kd-says[data-end] > span::after { top: auto; bottom: 10px; left: auto; right: -4px; }
 
 /* The ground: what to do now stands on it. */
-.premium-theme .gm .kd-ground { position: relative; padding: 14px max(16px, 50% - 22rem) 34px; background: var(--kd-ground); }
+.premium-theme .gm .kd-ground { position: relative; margin-top: -1px; padding: 14px max(16px, 50% - 22rem) 34px; background: var(--kd-ground); }
 .premium-theme .gm .kd-ground::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 13px; background: inherit; clip-path: var(--g-torn); }
 .premium-theme .gm .kd-ground .gm-actions > .gm-link { background: transparent; border-color: color-mix(in oklab, var(--g-olive) 26%, transparent); }
 
 @media (max-width: 47.99rem) {
-  .premium-theme .gm .kd-line--wide { display: none; }
-  .premium-theme .gm .kd-line--compact { display: block; }
+  .premium-theme .gm .kd .kd-wide { display: none; }
+  .premium-theme .gm .kd .kd-compact { display: block; }
   .premium-theme .gm :is(.kd-stops > li, .kd-says) { left: var(--cx); top: var(--cy); }
   .premium-theme .gm .kd-orb { left: 9%; top: 22%; width: 46px; height: 46px; }
-  .premium-theme .gm .kd-land > svg.kd-near { width: 172%; left: -46%; }
-  .premium-theme .gm .kd-land > svg.kd-far { width: 210%; left: -30%; }
+  .premium-theme .gm .kd-flag { left: -4.4px; width: 35px; height: 45.5px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

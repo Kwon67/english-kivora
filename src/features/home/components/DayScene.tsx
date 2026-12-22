@@ -5,12 +5,16 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { finishFocusedMotion } from '@/components/motion/finishFocusedMotion'
-import { dayPoints, dayStretches, type DayPath, type DaySize } from '../lib/dayPath'
+import { dayPoints, dayStretches, farHillTop, hillShape, hillTop, trailShape, type DayPath, type DaySize } from '../lib/dayPath'
 
 export type DayTime = 'morning' | 'afternoon' | 'night'
 
-const WIDE: DaySize = { width: 704, height: 236, left: 26, right: 640, bottom: 196, top: 74 }
-const COMPACT: DaySize = { width: 358, height: 190, left: 22, right: 318, bottom: 160, top: 66 }
+const WIDE: DaySize = { width: 704, height: 236, left: 30, right: 640, foot: 166, summit: 70, sway: 30, reach: 2 }
+const COMPACT: DaySize = { width: 358, height: 196, left: 24, right: 318, foot: 136, summit: 66, sway: 23, reach: 0.4 }
+// The land never changes, so it is worked out once.
+const LAND = [{ name: 'wide', size: WIDE }, { name: 'compact', size: COMPACT }].map(({ name, size }) => ({
+  name, box: `0 0 ${size.width} ${size.height}`, far: hillShape(farHillTop, size), near: hillShape(hillTop, size), trail: trailShape(size),
+}))
 
 const at = (value: number, whole: number) => `${(value / whole) * 100}%`
 
@@ -26,9 +30,9 @@ function Sprout() {
 }
 
 function Path({ count, reached, size, name }: { count: number; reached: number; size: DaySize; name: string }) {
-  const stretches = dayStretches(dayPoints(count, size))
+  const stretches = dayStretches(count, size)
   return (
-    <svg className={`kd-line kd-line--${name}`} data-size={name} viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true">
+    <svg className={`kd-line kd-${name}`} data-size={name} viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true">
       {stretches.map((d, index) => <path key={index} d={d} className="kd-ahead" />)}
       {stretches.slice(0, reached).map((d, index) => <path key={index} d={d} pathLength={1} className="kd-walked" />)}
     </svg>
@@ -140,25 +144,27 @@ export default function DayScene({ path, time, label, children }: { path: DayPat
     <div ref={root} className="kd" data-time={time} data-own-motion onFocusCapture={finishFocusedMotion}>
       <div className="kd-land">
         <div className="kd-sky" aria-hidden="true"><span className="kd-orb" /><i /><i /><i /></div>
-        <svg className="kd-far" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 128C150 60 330 34 520 74C690 110 800 150 960 128C1120 106 1260 60 1440 96V220H0Z" /></svg>
-        <svg className="kd-near" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 172C260 168 470 158 690 116C850 86 960 44 1100 42C1230 40 1330 74 1440 92V220H0Z" /></svg>
-        <div className="kd-walk">
-          <Path count={stops.length} reached={reached} size={WIDE} name="wide" />
-          <Path count={stops.length} reached={reached} size={COMPACT} name="compact" />
-          <ol className="kd-stops" aria-label={label}>
-            {stops.map((stop, index) => (
-              <li key={stop.key} style={place(index)}>
-                {index < reached ? <Sprout /> : null}
-                {stop.kind === 'end' ? <svg className="kd-flag" viewBox="0 0 40 52" aria-hidden="true"><path d="M5 51V3" className="kd-pole" /><path d="M5 4C14 0 21 9 35 4L30 14L35 25C21 29 14 20 5 24Z" className="kd-cloth" data-done={done || undefined} /></svg> : null}
-                <button type="button" className="kd-stop" data-state={stop.state} data-kind={stop.kind} aria-pressed={picked === index} aria-current={index === reached ? 'step' : undefined}
-                  aria-label={`${stop.name}${stop.state === 'done' ? ', feito' : index === reached && !done ? ', você está aqui' : ''}`} onClick={() => setPicked(index)}>
-                  {index === reached ? <><span className="kd-ring" aria-hidden="true" /><span className="kd-ring" aria-hidden="true" /></> : null}
-                  {stop.state === 'done' || (stop.kind === 'end' && done) ? <Check size={14} strokeWidth={2.8} aria-hidden="true" /> : <i aria-hidden="true" />}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className="kd-says" style={place(picked in stops ? picked : reached)} data-edge={picked === 0 ? 'left' : picked >= stops.length - 2 && stops.length > 2 ? 'right' : undefined} data-end={spoken.kind === 'end' || undefined} aria-live="polite"><span key={`${picked}${route}`}>{bubble}</span></p>
+        <div className="kd-far" aria-hidden="true">{LAND.map(({ name, box, far }) => <svg key={name} className={`kd-${name}`} viewBox={box}><path d={far} /></svg>)}</div>
+        <div className="kd-near">
+          <div className="kd-hill" aria-hidden="true">{LAND.map(({ name, box, near, trail }) => <svg key={name} className={`kd-${name}`} viewBox={box}><path d={near} /><path d={trail} className="kd-trail" /></svg>)}</div>
+          <div className="kd-walk">
+            <Path count={stops.length} reached={reached} size={WIDE} name="wide" />
+            <Path count={stops.length} reached={reached} size={COMPACT} name="compact" />
+            <ol className="kd-stops" aria-label={label}>
+              {stops.map((stop, index) => (
+                <li key={stop.key} style={place(index)}>
+                  {index < reached ? <Sprout /> : null}
+                  {stop.kind === 'end' ? <svg className="kd-flag" viewBox="0 0 40 52" aria-hidden="true"><path d="M5 51V3" className="kd-pole" /><path d="M5 4C14 0 21 9 35 4L30 14L35 25C21 29 14 20 5 24Z" className="kd-cloth" data-done={done || undefined} /></svg> : null}
+                  <button type="button" className="kd-stop" data-state={stop.state} data-kind={stop.kind} aria-pressed={picked === index} aria-current={index === reached ? 'step' : undefined}
+                    aria-label={`${stop.name}${stop.state === 'done' ? ', feito' : index === reached && !done ? ', você está aqui' : ''}`} onClick={() => setPicked(index)}>
+                    {index === reached ? <><span className="kd-ring" aria-hidden="true" /><span className="kd-ring" aria-hidden="true" /></> : null}
+                    {stop.state === 'done' || (stop.kind === 'end' && done) ? <Check size={14} strokeWidth={2.8} aria-hidden="true" /> : <i aria-hidden="true" />}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="kd-says" style={place(picked in stops ? picked : reached)} data-edge={picked === 0 ? 'left' : picked >= stops.length - 2 && stops.length > 2 ? 'right' : undefined} data-end={spoken.kind === 'end' || undefined} aria-live="polite"><span key={`${picked}${route}`}>{bubble}</span></p>
+          </div>
         </div>
       </div>
       <div className="kd-ground">{children}</div>
