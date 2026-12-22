@@ -1,27 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import '@/components/onboarding/first-steps.css'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Compass, Home, Route, X } from 'lucide-react'
 import { trackUxEvent } from '@/lib/uxAnalytics'
 
 const STORAGE_KEY = 'kivora_wayfinding_glossary_v1'
 
 const hints = [
-  {
-    Icon: Home,
-    title: 'Início',
-    description: 'Dashboard com seu próximo passo do dia.',
-  },
-  {
-    Icon: Route,
-    title: 'Trilha',
-    description: 'No Início: cada lição é uma bolinha e a atual mostra onde você parou.',
-  },
-  {
-    Icon: Compass,
-    title: 'Explorar',
-    description: 'Catálogo para descobrir e adicionar novos packs.',
-  },
+  { Icon: Home, title: 'Início', description: 'O que fazer agora e como foi a sua semana.' },
+  { Icon: Route, title: 'Trilha', description: 'Suas lições em ordem, e onde você parou.' },
+  { Icon: Compass, title: 'Explorar', description: 'Packs novos para quando quiser variar.' },
 ] as const
 
 export default function NavWayfindingHint() {
@@ -51,46 +40,17 @@ export default function NavWayfindingHint() {
   if (!visible) return null
 
   return (
-    <section
-      role="note"
-      aria-label="Guia de navegação"
-      className="relative z-10 mb-6 overflow-hidden rounded-container border border-border-muted/20 bg-card p-4 shadow-[0_12px_34px_rgba(28, 25, 21,0.10)] sm:p-5"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-2xs font-black uppercase tracking-[0.14em] text-primary">
-            Como navegar
-          </p>
-          <p className="mt-1 text-sm text-text-muted">
-            Três áreas principais do app — use o menu superior para alternar entre elas.
-          </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {hints.map((hint) => {
-              const Icon = hint.Icon
-              return (
-                <div
-                  key={hint.title}
-                  className="rounded-xl border border-border-muted/18 bg-surface-container-low px-3 py-2.5"
-                >
-                  <div className="flex items-center gap-2">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={1.5} />
-                    <span className="text-xs font-bold text-text">{hint.title}</span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-text-muted">{hint.description}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={dismiss}
-          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-label border border-border-muted/20 bg-card px-3 py-1.5 text-xs font-bold text-text-muted transition-colors hover:text-primary"
-        >
-          <X className="h-3.5 w-3.5" />
-          Entendi
-        </button>
-      </div>
+    <section role="note" aria-label="Guia de navegação" className="k-start k-start--sheet k-start--map">
+      <button type="button" onClick={dismiss} className="k-start-close" aria-label="Entendi, fechar o guia"><X size={20} strokeWidth={1.6} aria-hidden="true" /></button>
+      <h2>Onde fica <em>cada coisa.</em></h2>
+      <ul className="k-start-steps">
+        {hints.map(({ Icon, title, description }, index) => (
+          <li key={title} style={{ '--i': index } as CSSProperties}>
+            <Icon aria-hidden="true" />
+            <div><strong>{title}</strong><span>{description}</span></div>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

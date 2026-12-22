@@ -2,7 +2,8 @@ import WorkspaceNavigationSkeleton from '@/components/navigation/WorkspaceNaviga
 import Navbar from '@/components/layout/Navbar'
 import type { NavbarProfile } from '@/components/layout/Navbar'
 import { createClient } from '@/lib/supabase/server'
-import { readLearnerProfile } from '@/features/profile/lib/learnerProfile'
+import RememberMate from '@/components/loading/RememberMate'
+import { readLearnerProfile, suggestCharacter } from '@/features/profile/lib/learnerProfile'
 import { withTimeout } from '@/lib/withTimeout'
 
 const AUTH_TIMEOUT_MS = 5_000
@@ -38,9 +39,12 @@ export async function DashboardChrome() {
     return <DashboardChromeFallback />
   }
 
+  const learner = readLearnerProfile(user.user_metadata)
+
   return (
     <>
-      <Navbar profile={profile as NavbarProfile} learner={readLearnerProfile(user.user_metadata)} />
+      <Navbar profile={profile as NavbarProfile} learner={learner} />
+      <RememberMate character={learner.character ?? suggestCharacter(user.id)} />
     </>
   )
 }

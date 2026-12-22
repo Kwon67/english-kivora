@@ -1,4 +1,5 @@
 'use client'
+import Display from '@/components/ui/Display'
 import AudioButton from '@/components/ui/AudioButton'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -32,13 +33,13 @@ export default function PracticePath({userId,packs,packsUnavailable=false,initia
   const anchor=document.createElement('a');anchor.href=url;anchor.download=`kivora-pratica-${level}.json`;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),0)
  }
  return <div className="gm gm-practice" data-granola="practice">
-  {!unit?<header><p className="gm-eyebrow">Faixa {level} · três situações</p><h1 className="gm-display" ref={sequenceHeading} tabIndex={-1}>Prática por <em>competências.</em></h1><p className="gm-sub">Leia, escreva, converse e aplique o que aprendeu em três situações por faixa.</p></header>
+  {!unit?<header><p className="gm-eyebrow">Faixa {level} · três situações</p><Display ref={sequenceHeading} tabIndex={-1}>Prática por <em>competências.</em></Display><p className="gm-sub">Leia, escreva, converse e aplique o que aprendeu em três situações por faixa.</p></header>
    :<button type="button" className="gm-back" onClick={()=>{setSelected(null);setFollowup(false)}}><ArrowLeft size={16} aria-hidden="true" />Voltar à sequência</button>}
   {storageFailed&&<p role="alert" className="product-error">Não foi possível guardar o progresso neste navegador. Copie suas respostas antes de sair.</p>}
   {!unit?<PracticeSequence level={level} records={records} ready={ready} onLevelChange={setLevel} onOpen={open} onExport={exportPortfolio}/>:<>
    {!followup?<TodaySession key={`${unit.lesson.id}:${attempt}`} userId={`${userId}:competency`} level={unit.level} lesson={unit.lesson} eyebrow={`Competências · ${unit.level}`} initialDraft={record.today} onComplete={today=>update({today})} completion={<div className="gm-today-next"><button type="button" className="g-pill" onClick={()=>setFollowup(true)}>Responder e transmitir<ArrowRight size={18} aria-hidden="true" /></button></div>}/>
    :<section className="gm-practice-followup" aria-labelledby="followup-title">
-    <header><p className="gm-eyebrow">Competências · {unit.level} · {unit.lesson.title}</p><h1 id="followup-title" className="gm-display gm-display--md" ref={followupHeading} tabIndex={-1}>Responder e transmitir</h1><p className="gm-sub">Continue a conversa por escrito. Suas respostas ficam salvas neste navegador.</p></header>
+    <header><p className="gm-eyebrow">Competências · {unit.level} · {unit.lesson.title}</p><Display className="gm-display--md" id="followup-title" ref={followupHeading} tabIndex={-1}>Responder e transmitir</Display><p className="gm-sub">Continue a conversa por escrito. Suas respostas ficam salvas neste navegador.</p></header>
     <div className="gm-practice-card">
      <p className="gm-prompt-label">Conversa · réplica 1</p>
      <p className="gm-today-copy">Agora o interlocutor escreve:</p>

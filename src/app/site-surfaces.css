@@ -3,14 +3,13 @@ body.premium-theme,
 .premium-theme :is(.premium-app, .admin-premium-shell, .home-mobile-optimized, .game-shell, main#main-content, main.landing-light, main.premium-auth, main[data-kivora-workspace="offline"]) {
   background: var(--paper-background);
 }
-.premium-theme :is(.premium-auth-form, .workspace-feedback, .subscription-alert) {
+.premium-theme :is(.premium-auth-form, .workspace-feedback) {
   background: #fffef8;
   border: 1px solid var(--kivora-line);
   border-radius: var(--workspace-radius);
   corner-shape: squircle;
   padding: var(--workspace-surface-padding, clamp(16px, 3vw, 28px));
 }
-.premium-theme .subscription-alert { border-inline-start: 4px solid var(--brand-yellow); }
 .premium-theme .workspace-feedback-actions { gap: 12px; }
 .premium-theme :is(.premium-kicker, .section-kicker, .workspace-eyebrow, .product-kicker) {
   font-family: var(--font-kivora-mono), monospace;
@@ -26,24 +25,6 @@ body.premium-theme,
   color: var(--kivora-ink);
 }
 .premium-theme .premium-auth-fields { gap: 12px; }
-.premium-theme .kivora-toast[data-sonner-toast] {
-  --notice-accent: var(--landing-primary);
-  background: var(--landing-surface);
-  color: var(--landing-text-primary);
-  border: 1px solid var(--landing-border-strong);
-  border-inline-start: 4px solid var(--notice-accent);
-  border-radius: 16px;
-  corner-shape: round;
-  font: 400 .875rem/1.45 var(--landing-sans), sans-serif;
-  padding-inline-end: 48px !important;
-}
-.kivora-toast[data-sonner-toast] [data-title] { font: 500 1.25rem/1.2 var(--landing-serif), Georgia, serif; }
-.kivora-toast[data-sonner-toast] [data-description] { color: var(--landing-text-secondary); }
-.kivora-toast[data-sonner-toast] [data-icon] { background: transparent; border: 0; color: var(--notice-accent); }
-.kivora-toast[data-sonner-toast] [data-close-button] { background: var(--landing-surface); color: var(--landing-primary); border-color: var(--landing-control-border); }
-.premium-theme .kivora-toast[data-type="error"] { --notice-accent: var(--landing-error); }
-.premium-theme .kivora-toast[data-type="warning"] { --notice-accent: #775826; }
-.premium-theme .kivora-toast[data-type="info"] { --notice-accent: #38616a; }
 
 .premium-theme [data-kivora-workspace] :is(.workspace-section-tabs button, .workspace-button, .premium-primary, .study-add) {
   border-radius: var(--workspace-inset-radius);

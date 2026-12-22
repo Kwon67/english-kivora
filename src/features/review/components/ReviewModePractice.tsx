@@ -10,7 +10,7 @@ import ListeningMode from '@/features/game/components/ListeningMode'
 import MatchingGame from '@/features/game/components/MatchingGame'
 import AudioButton from '@/components/ui/AudioButton'
 import { worstPracticeOutcome, type PracticeOutcome } from '@/features/review/lib/practiceOutcome'
-import { SPEECH_FALLBACK_NOTICE, hasSpeechRecognitionSupport, resolvePlayableMode } from '@/features/game/lib/speechSupport'
+import { SPEECH_FALLBACK_NOTICES, hasSpeechRecognitionSupport, resolvePlayableMode, type SpeechUnavailableReason } from '@/features/game/lib/speechSupport'
 import type { Card, GameMode } from '@/types/database.types'
 
 type ReviewModePracticeProps = {
@@ -129,6 +129,7 @@ export default function ReviewModePractice({
   // Fala sem reconhecimento de voz vira escuta (speechSupport.ts) — a mesma frase, digitada em vez
   // de repetida — em lugar de um card sem saída ou de um erro que a pessoa não cometeu.
   const [speechAvailable, setSpeechAvailable] = useState(true)
+  const [speechReason, setSpeechReason] = useState<SpeechUnavailableReason>('unsupported')
   useEffect(() => {
     if (!hasSpeechRecognitionSupport()) setTimeout(() => setSpeechAvailable(false), 0)
   }, [])
@@ -141,7 +142,7 @@ export default function ReviewModePractice({
 
   return (
     <div className="review-mode-practice gm-mode">
-      {isSpeechFallback ? <p className="gm-note">{SPEECH_FALLBACK_NOTICE}</p> : null}
+      {isSpeechFallback ? <p className="gm-note">{SPEECH_FALLBACK_NOTICES[speechReason]}</p> : null}
 
       {mode === 'flashcard' ? (
         <ReviewFlashcardPractice card={card} direction={typingDirection} onComplete={() => advance('unscored')} />
@@ -184,7 +185,7 @@ export default function ReviewModePractice({
         <SpeakingMode
           key={`review-speaking-${card.id}`}
           card={card}
-          onSpeechUnavailable={() => setSpeechAvailable(false)}
+          onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
           onCorrect={(_, advanceMode) => {
             record('correct')
             if (shouldAdvance(advanceMode)) advance()

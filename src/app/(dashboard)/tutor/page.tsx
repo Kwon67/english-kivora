@@ -1,8 +1,10 @@
+import Display from '@/components/ui/Display'
 import Link from 'next/link'
 import { ArrowUpRight, Briefcase, Coffee, Handshake, Heart, MessageSquareQuote, Plane, Presentation, Scale, Wrench, type LucideIcon } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { TUTOR_SCENARIOS } from '@/features/tutor/lib/scenarios'
 import { topicIcon } from '@/lib/topicIcon'
+import TalkPreview from '@/features/tutor/components/TalkPreview'
 import TopicMark from '@/components/ui/TopicMark'
 import { createClient } from '@/lib/supabase/server'
 import { getProAccess } from '@/features/billing/lib/proGate'
@@ -34,7 +36,7 @@ export default async function TutorPage() {
     <div className="gm gm-tutor" data-granola="tutor">
       <header>
         <p className="gm-eyebrow">Conversação com IA · Pro</p>
-        <h1 className="gm-display">Converse em <em>inglês.</em></h1>
+        <Display>Converse em <em>inglês.</em></Display>
         <p className="gm-sub">Pratique por voz ou texto em situações do dia a dia e do trabalho. O tutor responde, corrige com leveza e deixa uma dica a cada turno.</p>
         {isPro ? null : (
           <div className="gm-actions">
@@ -46,6 +48,7 @@ export default async function TutorPage() {
           {groups.map(group => <a key={group.id} className="gm-link" href={`#tutor-${group.id}`}>{group.label}</a>)}
         </nav>
       </header>
+      <TalkPreview />
       {groups.map(group => {
         const scenarios = TUTOR_SCENARIOS.filter(scenario => scenario.group === group.id)
         return (

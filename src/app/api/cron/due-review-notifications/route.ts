@@ -76,7 +76,8 @@ export async function GET(request: Request) {
           !isAssignmentCompleted(assignment.status)
       ).length
 
-    if (summary.totalDue <= 0) {
+    // Someone who never answered a phrase has nothing overdue; the daily plan push already invites them.
+    if (summary.totalDue <= 0 || summary.totalReviews === 0) {
       skipped += userSubscriptions.length
       continue
     }

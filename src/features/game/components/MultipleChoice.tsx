@@ -3,15 +3,14 @@
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
-import { Check, X, ArrowRight } from 'lucide-react'
+import { ArrowRight, Check, ListChecks, X } from 'lucide-react'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
 import { buildMultipleChoiceOptions } from '@/features/game/lib/multipleChoiceOptions'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import PracticeBooks from '@/components/illustrations/PracticeBooks'
-import styles from './ChoiceExercise.module.css'
+import './exercise.css'
 import { feedback } from '@/lib/feedback'
 
 gsap.registerPlugin(useGSAP)
@@ -176,34 +175,31 @@ export default function MultipleChoice({
   const acceptedAnswers = translations.map(answer => answer.toLowerCase())
   const selectedIsCorrect = selected !== null && acceptedAnswers.includes(selected.trim().toLowerCase())
 
-  if (options.length < 2) return <div ref={root} className={styles.exercise}>
-    <p className={styles.instruction}>Esta frase ainda não tem alternativas suficientes para um quiz.</p>
-    <h2 className={styles.question} lang="en">{card.english_phrase || card.en}</h2>
-    <p>{card.portuguese_translation || card.pt}</p>
-    <p>Leitura de apoio, sem nota. Continue pela revisão.</p>
-    <a className="product-text-link" href="/review">Abrir revisão</a>
+  const phrase = card.english_phrase || card.en || ''
+  const promptClass = `kx-prompt${phrase.length > 34 ? ' kx-prompt--long' : ''}`
+
+  if (options.length < 2) return <div ref={root} className="kx">
+    <p className="kx-instruction">Esta frase ainda não tem alternativas suficientes para um quiz.</p>
+    <h2 className={promptClass} lang="en">{phrase}</h2>
+    <p className="kx-note">{card.portuguese_translation || card.pt}</p>
+    <p className="kx-note">Leitura de apoio, sem nota. <a href="/review">Abrir revisão</a></p>
   </div>
 
   return (
-    <div ref={root} className={`${styles.exercise} ${isBlitzVariant ? styles.compact : ''}`}>
-      <div data-choice-enter>
-        <p className={styles.instruction}>Escolha a tradução correta.</p>
-        <div className={styles.prompt}>
-          <h2 data-testid="multiple-choice-question" tabIndex={isAssignment || isBlitzVariant ? -1 : undefined} className={styles.question} lang="en">
-            {card.english_phrase || card.en}
-          </h2>
-          <AudioButton url={card.audio_url} fallbackText={card.english_phrase || card.en} autoPlay={true} variant="game" />
-        </div>
+    <div ref={root} className="kx">
+      <div className="kx-top" data-choice-enter>
+        <p className="kx-instruction"><ListChecks aria-hidden="true" />Escolha a tradução</p>
+        <AudioButton url={card.audio_url} fallbackText={phrase} autoPlay={true} variant="game" />
       </div>
-      <div className={styles.options} aria-label="Alternativas">
+      <h2 data-testid="multiple-choice-question" data-choice-enter tabIndex={isAssignment || isBlitzVariant ? -1 : undefined} className={promptClass} lang="en">{phrase}</h2>
+      <div className="kx-answers" role="group" aria-label="Alternativas">
         {options.map((option, index) => {
           const correct = acceptedAnswers.includes(option.trim().toLowerCase())
           const result = isValidated ? correct ? 'correct' : option === selected ? 'wrong' : 'muted' : undefined
           return <button
             key={`${option}-${index}`}
             type="button"
-            className={styles.option}
-            data-choice-enter
+            className="kx-answer"
             data-result={result}
             data-testid="multiple-choice-option"
             data-focused={focusedIndex === index || undefined}
@@ -213,16 +209,15 @@ export default function MultipleChoice({
             disabled={isValidated}
           >
             <span>{option}</span>
-            {(selected === option || isValidated && correct) && <span className={styles.selection}>{result === 'wrong' ? <X size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}</span>}
+            {result === 'wrong' ? <X aria-hidden="true" /> : (result === 'correct' || selected === option) && <Check aria-hidden="true" />}
           </button>
         })}
       </div>
-      {!isBlitzVariant && <PracticeBooks className={styles.art} />}
-      <button type="button" onClick={handleCheck} disabled={!selected || isValidated} className={styles.confirm}>
-        {isValidated ? 'Resposta confirmada' : 'Confirmar'} <ArrowRight size={20} aria-hidden="true" />
+      <button type="button" onClick={handleCheck} disabled={!selected || isValidated} className="kx-go">
+        Confirmar <ArrowRight aria-hidden="true" />
       </button>
       {isAssignment && (
-        <div role="status" className={isValidated ? styles.feedback : 'sr-only'} data-correct={selectedIsCorrect}>
+        <div role="status" className="sr-only">
           {isValidated && (selectedIsCorrect
             ? 'Resposta correta.'
             : `Resposta incorreta. Resposta esperada: ${translations[0]}`)}

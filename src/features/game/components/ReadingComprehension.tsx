@@ -1,11 +1,12 @@
 'use client'
 
 import { useCallback, useMemo, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, X } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import { getCardTypingTranslations } from '@/features/cards/lib/cardTranslations'
 import { buildMultipleChoiceOptions } from '@/features/game/lib/multipleChoiceOptions'
 import { feedback } from '@/lib/feedback'
+import './exercise.css'
 
 interface ReadingComprehensionProps {
   card: Card
@@ -48,76 +49,29 @@ export default function ReadingComprehension({
     }
   }, [acceptedAnswers, isValidated, onCorrect, onWrong, selected, startTime])
 
+  const accepted = acceptedAnswers.map((answer) => answer.trim().toLowerCase())
+
   return (
-    <div className="space-y-5">
-      <p className="section-kicker">Leitura com compreensão</p>
-
-      <article data-tone="reading" className="exercise-prompt rounded-[1.25rem] border border-border-muted/20 bg-surface-container-low p-4 text-sm leading-relaxed text-text">
-        {passageText}
-      </article>
-
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-text-subtle">Pergunta</p>
-        <h3 className="mt-2 font-heading text-xl font-bold text-text">
-          {card.english_phrase}
-        </h3>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
+    <div className="kx">
+      <p className="kx-instruction"><BookOpen aria-hidden="true" />Leia e responda</p>
+      <article className="kx-passage" lang="en">{passageText}</article>
+      <h2 className="kx-prompt kx-prompt--long" lang="en">{card.english_phrase}</h2>
+      <div className="kx-answers" role="group" aria-label="Alternativas">
         {options.map((option, index) => {
-          const isSelected = selected === option
-          const isCorrectOption = acceptedAnswers.some(
-            (answer) => answer.trim().toLowerCase() === option.trim().toLowerCase()
-          )
-          const showResult = isValidated && (isSelected || isCorrectOption)
-
+          const right = accepted.includes(option.trim().toLowerCase())
+          const result = isValidated ? right ? 'correct' : option === selected ? 'wrong' : 'muted' : undefined
           return (
-            <button
-              key={`${option}-${index}`}
-              type="button"
-              disabled={isValidated}
-              onClick={() => setSelected(option)}
-              className={`rounded-[1rem] border px-4 py-3 text-left text-sm font-semibold transition-colors ${
-                showResult
-                  ? isCorrectOption
-                    ? 'border-primary/30 bg-primary/10 text-primary'
-                    : isSelected
-                      ? 'border-error/30 bg-error-soft text-error'
-                      : 'border-border-muted/20 bg-card text-text-muted'
-                  : isSelected
-                    ? 'border-primary/30 bg-primary/10 text-primary'
-                    : 'border-border-muted/20 bg-card text-text hover:border-primary/20'
-              }`}
-            >
-              <span className="mr-2 font-black text-primary/70">{String.fromCharCode(65 + index)}.</span>
-              {option}
+            <button key={`${option}-${index}`} type="button" disabled={isValidated} onClick={() => setSelected(option)} aria-pressed={selected === option} data-result={result} className="kx-answer">
+              <span>{option}</span>
+              {result === 'wrong' ? <X aria-hidden="true" /> : (result === 'correct' || selected === option) && <Check aria-hidden="true" />}
             </button>
           )
         })}
       </div>
-
-      <button
-        type="button"
-        onClick={handleCheck}
-        disabled={!selected || isValidated}
-        className="btn-primary w-full sm:w-auto"
-      >
-        {isValidated ? (
-          acceptedAnswers.some((answer) => answer === selected) ? (
-            <>
-              <Check className="h-4 w-4" />
-              Correto
-            </>
-          ) : (
-            <>
-              <X className="h-4 w-4" />
-              Incorreto
-            </>
-          )
-        ) : (
-          'Confirmar resposta'
-        )}
+      <button type="button" onClick={handleCheck} disabled={!selected || isValidated} className="kx-go">
+        Confirmar <ArrowRight aria-hidden="true" />
       </button>
+      <p role="status" className="sr-only">{isValidated && (accepted.includes((selected ?? '').trim().toLowerCase()) ? 'Resposta correta.' : `Resposta incorreta. Resposta esperada: ${acceptedAnswers[0]}`)}</p>
     </div>
   )
 }

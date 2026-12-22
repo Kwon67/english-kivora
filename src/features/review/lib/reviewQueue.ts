@@ -236,6 +236,43 @@ export type ReviewQueueSummary = {
   newCardsLimit: number
   sessionLimit: number
   dailyCardsReviewed: number
+  /** Frases que o aluno conheceu em algum dia anterior. Zero = hoje é o primeiro dia de estudo. */
+  introducedBefore: number
+  /** Frases de hoje que voltaram e foram lembradas. */
+  recalledToday: number
+  /** Frases respondidas hoje que ainda voltam hoje (passos de 1 e 10 minutos). */
+  learningToday: number
+  /** Quando a próxima frase já estudada volta, se nada estiver vencido agora. */
+  nextDueAt: string | null
+}
+
+/** Quanto antes da hora uma frase em aprendizado pode voltar no último passo do primeiro dia. */
+export const FIRST_DAY_LEARN_AHEAD_MINUTES = 20
+
+type ProgressRow = Pick<ReviewSummaryRow, 'review_date' | 'next_review_date' | 'total_reviews' | 'quality' | 'first_reviewed_at' | 'learning_step' | 'lapses'>
+
+/**
+ * O que as revisões provam sobre o dia de hoje, na mesma conta para a home e para a Revisão.
+ *
+ * "Lembrada hoje" exige uma segunda resposta certa: `dailyCardsReviewed - introducedToday` parecia
+ * medir isso, mas cada frase tem uma linha só, então no primeiro dia a diferença era sempre zero e
+ * o terceiro passo nunca se completava.
+ */
+export function summarizeDayProgress(reviews: ProgressRow[], now = new Date()) {
+  const today = getAppDateString(now)
+  const nowMs = now.getTime()
+  const answered = reviews.filter(review => review.total_reviews > 0)
+  const answeredToday = answered.filter(review => getAppDateString(review.review_date) === today)
+  const upcoming = answered
+    .filter(review => !isLeech(review.lapses, review.quality))
+    .map(review => new Date(review.next_review_date).getTime())
+    .filter(time => time > nowMs)
+  return {
+    introducedBefore: answered.filter(review => getAppDateString(review.first_reviewed_at ?? review.review_date) < today).length,
+    recalledToday: answeredToday.filter(review => review.total_reviews > 1 && (review.quality ?? 0) >= 3).length,
+    learningToday: answeredToday.filter(review => review.learning_step != null).length,
+    nextDueAt: upcoming.length > 0 ? new Date(Math.min(...upcoming)).toISOString() : null,
+  }
 }
 
 export async function getEligiblePackIdsForUser(supabase: SupabaseLike, userId: string) {
@@ -245,8 +282,12 @@ export async function getEligiblePackIdsForUser(supabase: SupabaseLike, userId: 
   ]) as { data: Record<string, unknown>[] | null; error: { message: string } | null }[]
   if (assigned.error || owned.error) throw new Error(assigned.error?.message || owned.error?.message)
   // Personal vocabulary enters SRS immediately; curriculum still requires completion.
+  // A learner who has not finished any lesson yet is the exception: their first lesson IS where the
+  // phrases come from, so waiting for it to be completed left a brand new account with "Tudo em dia".
+  const lessons = (assigned.data || []).filter(row => row.pack_id)
+  const completedLessons = lessons.filter(row => isAssignmentCompleted(String(row.status ?? '')))
   return [...new Set([
-    ...(assigned.data || []).filter(row => row.pack_id && isAssignmentCompleted(String(row.status ?? ''))).map(row => String(row.pack_id)),
+    ...(completedLessons.length > 0 ? completedLessons : lessons).map(row => String(row.pack_id)),
     ...(owned.data || []).filter(row => row.id).map(row => String(row.id)),
   ])]
 }
@@ -262,8 +303,13 @@ export async function getReviewQueueForUser(
     userLevel?: LearnerCefrLevel | null
     /** Meta de minutos do cadastro. Quando ausente, é lida de user_onboarding. */
     dailyGoalMinutes?: number | null
+    /** Adianta as frases em aprendizado de hoje que voltam neste intervalo. */
+    learnAheadMinutes?: number
   }
 ) {
+  // Starts now and is only needed further down: it does not depend on the cards.
+  const goalRead = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : loadDailyGoalMinutes(supabase, userId)
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
   const dailyReviewLimit = Math.max(options?.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT, sessionLimit)
   const today = getAppDateString()
@@ -308,8 +354,7 @@ export async function getReviewQueueForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
-    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const dailyGoalMinutes = await goalRead
   const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
@@ -353,8 +398,8 @@ export async function getReviewQueueForUser(
   const learningDue = orderedDue.filter(review => isRepeatedLearningDue(review, today)).slice(0, sessionLimit)
   const otherDue = orderedDue.filter(review => !isRepeatedLearningDue(review, today))
     .slice(0, Math.min(sessionCapacity, sessionLimit - learningDue.length))
-  const sessionDueReviews = [...learningDue, ...otherDue]
-  const availableNewCardSlots = Math.min(sessionLimit - sessionDueReviews.length, Math.max(0, sessionCapacity - otherDue.length))
+  const readyReviews = [...learningDue, ...otherDue]
+  const availableNewCardSlots = Math.min(sessionLimit - readyReviews.length, Math.max(0, sessionCapacity - otherDue.length))
   // Material novo também deixa de ser "os primeiros por data de criação": entra o que melhor
   // encaixa no nível da pessoa, intercalado entre packs.
   const rankedNew = rankCards(
@@ -375,6 +420,15 @@ export async function getReviewQueueForUser(
     .slice(0, Math.min(availableNewCardsToday, availableNewCardSlots))
     .map((item) => newByCard.get(item.signal.cardId))
     .filter((card): card is CardRow => Boolean(card))
+  // Only the first day's last step asks for this. Everywhere else a phrase waits for its own time.
+  const learnAheadUntil = nowMs + (options?.learnAheadMinutes ?? 0) * 60_000
+  const learnAhead = options?.learnAheadMinutes
+    ? reviews.filter(review => {
+        const next = new Date(review.next_review_date).getTime()
+        return isRepeatedLearningDue(review, today) && next > nowMs && next <= learnAheadUntil
+      }).slice(0, Math.max(0, sessionLimit - readyReviews.length - newCards.length))
+    : []
+  const sessionDueReviews = [...readyReviews, ...learnAhead]
   // Still calendar-based on purpose: this is a "what lands tomorrow" preview, not a due check.
   const dueTomorrow = reviews.filter((review) => getAppDateString(review.next_review_date) === tomorrow).length
   const totalReviews = reviews.reduce((sum, review) => sum + (review.total_reviews || 0), 0)
@@ -416,6 +470,7 @@ export async function getReviewQueueForUser(
     newCardsLimit,
     sessionLimit,
     dailyCardsReviewed,
+    ...summarizeDayProgress(reviews),
   }
 }
 
@@ -424,6 +479,9 @@ export async function getReviewQueueSummaryForUser(
   userId: string,
   options?: { newCardsLimit?: number; sessionLimit?: number; dailyReviewLimit?: number; dailyGoalMinutes?: number | null }
 ): Promise<ReviewQueueSummary> {
+  // Starts now and is only needed further down: it does not depend on the cards.
+  const goalRead = options?.newCardsLimit !== undefined ? null
+    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : loadDailyGoalMinutes(supabase, userId)
   const sessionLimit = Math.min(options?.sessionLimit ?? DEFAULT_REVIEW_SESSION_CARD_LIMIT, DEFAULT_REVIEW_SESSION_CARD_LIMIT)
   const dailyReviewLimit = Math.max(options?.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT, sessionLimit)
   const today = getAppDateString()
@@ -466,8 +524,7 @@ export async function getReviewQueueSummaryForUser(
   const reviews = ((reviewRows || []) as unknown as ReviewSummaryRow[]).sort(
     (a, b) => new Date(a.next_review_date).getTime() - new Date(b.next_review_date).getTime()
   )
-  const dailyGoalMinutes = options?.newCardsLimit !== undefined ? null
-    : options?.dailyGoalMinutes !== undefined ? options.dailyGoalMinutes : await loadDailyGoalMinutes(supabase, userId)
+  const dailyGoalMinutes = await goalRead
   const newCardsLimit = adaptiveNewLimit(reviews, options?.newCardsLimit, dailyGoalMinutes)
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
@@ -510,5 +567,6 @@ export async function getReviewQueueSummaryForUser(
     newCardsLimit,
     sessionLimit,
     dailyCardsReviewed,
+    ...summarizeDayProgress(reviews),
   }
 }

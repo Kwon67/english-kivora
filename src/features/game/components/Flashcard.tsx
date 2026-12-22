@@ -3,7 +3,7 @@
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Eye, ThumbsDown, ThumbsUp, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Check, Hand, MoveHorizontal, X } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
 import { feedback } from '@/lib/feedback'
@@ -11,6 +11,7 @@ import { useHydratedReducedMotion } from '@/hooks/useHydratedReducedMotion'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useDrag } from '@use-gesture/react'
+import './exercise.css'
 
 interface FlashcardProps {
   card: Card
@@ -155,8 +156,11 @@ export default function Flashcard({
     }
   }, { scope: panel, dependencies: [card.id], revertOnUpdate: true })
 
+  const english = card.english_phrase || card.en || ''
+  const portuguese = card.portuguese_translation || card.pt || ''
+
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-3 sm:space-y-5">
+    <div className="kx">
       <div
         ref={panel}
         {...bindDrag()}
@@ -165,6 +169,7 @@ export default function Flashcard({
         role={flipped ? 'group' : 'button'}
         tabIndex={flipped ? -1 : 0}
         data-testid="flashcard-reveal"
+        data-flipped={flipped || undefined}
         aria-live="polite"
         aria-expanded={flipped}
         aria-label={
@@ -172,113 +177,31 @@ export default function Flashcard({
             ? 'Cartão revelado com tradução. Arraste para a direita para Acertei e para a esquerda para Errei.'
             : 'Toque para revelar tradução'
         }
-        data-tone="review"
-        className={`exercise-prompt game-glass-card relative flex w-full select-none overflow-hidden text-left transition-colors duration-200 [-webkit-user-drag:none] ${flipped ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer hover:border-primary/40'}`}
+        className="kx-card"
       >
-        {flipped && (
-          <>
-            {/* Acertei Overlay */}
-            <div ref={rightHint}
-              style={{ opacity: 0 }}
-              className="absolute inset-0 z-10 flex items-center justify-end bg-[var(--color-primary)]/10 pr-8 pointer-events-none"
-            >
-              <div className="rounded-full bg-primary p-4 text-on-primary shadow-lg transform rotate-12">
-                <ThumbsUp className="h-10 w-10" />
-              </div>
-            </div>
-
-            {/* Errei Overlay */}
-            <div ref={leftHint}
-              style={{ opacity: 0 }}
-              className="absolute inset-0 z-10 flex items-center justify-start bg-[var(--color-error)]/10 pl-8 pointer-events-none"
-            >
-              <div className="rounded-full bg-[var(--color-error)] p-4 text-[var(--color-on-error)] shadow-lg transform -rotate-12">
-                <ThumbsDown className="h-10 w-10" />
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* The 24rem floor was set for desktop; on a 667px-tall phone it reserved 384px for two
-              lines of text and pushed Errei/Acertei off screen. Let the card size to its content
-              below `sm`, with a floor just tall enough to keep short prompts from looking cramped. */}
-        <div className="flex min-h-[14rem] w-full flex-col p-5 sm:min-h-[17rem] sm:p-8">
-          <div className="flex items-start justify-between gap-3">
-            <span className="workspace-chip text-xs">Flashcard</span>
-
-            {(card.audio_url || card.english_phrase || card.en) && (
-              <AudioButton
-                url={card.audio_url}
-                fallbackText={card.english_phrase || card.en}
-                autoPlay={true}
-                variant="game"
-                className="!mt-0 shrink-0"
-              />
-            )}
-          </div>
-
-          <div className="relative z-20 flex flex-1 flex-col justify-center py-3 sm:py-8">
-            {flipped ? (
-              <div className="animate-fade-in pointer-events-none">
-                <p className="text-sm font-medium text-primary">Tradução</p>
-                <p className="mt-3 max-w-[25ch] text-2xl font-medium leading-tight text-text sm:text-4xl">
-                  {card.portuguese_translation || card.pt}
-                </p>
-              </div>
-            ) : (
-              <div className="animate-fade-in pointer-events-none">
-                <h2
-                  data-testid="flashcard-question"
-                  className="max-w-[25ch] text-2xl font-medium leading-tight text-text sm:text-4xl"
-                >
-                  {card.english_phrase || card.en}
-                </h2>
-                <div className="mt-5 flex items-center gap-2 text-text-subtle">
-                  <Eye className="h-5 w-5" strokeWidth={1.5} />
-                  <p className="text-sm font-medium">Toque para revelar</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {flipped && (
-            <div className="pointer-events-none mt-2 text-sm text-text-muted">
-              Arraste o card
-            </div>
+        {/* While it is dragged, the sheet takes the colour of the grade the release would give. */}
+        {flipped && <><div ref={rightHint} className="kx-card-tint" /><div ref={leftHint} className="kx-card-tint" data-side="wrong" /></>}
+        <div className="kx-card-bar">
+          <span>{flipped ? 'Tradução' : 'Frase'}</span>
+          {english && <AudioButton url={card.audio_url} fallbackText={english} autoPlay={true} variant="game" />}
+        </div>
+        <div className="kx-card-body" key={flipped ? 'back' : 'front'}>
+          {flipped ? (
+            <>
+              <p lang="en">{english}</p>
+              <h2 className="kx-prompt" lang="pt-BR">{portuguese}</h2>
+            </>
+          ) : (
+            <h2 data-testid="flashcard-question" className="kx-prompt" lang="en">{english}</h2>
           )}
         </div>
+        <p className="kx-card-hint">{flipped ? <><MoveHorizontal aria-hidden="true" />Arraste ou toque abaixo</> : <><Hand aria-hidden="true" />Lembre o sentido e toque para virar</>}</p>
       </div>
 
-      {/* Two columns from the start: stacking them below `sm` added a whole button row, which is
-          what put "Acertei" under the fold on a short phone. The drag arrows are decoration and
-          drop out on narrow widths so the labels keep their room. */}
       {flipped && (
-        <div className="grid animate-fade-in grid-cols-2 gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={() => handleAnswer(false)}
-            data-testid="flashcard-wrong"
-            className="workspace-button workspace-button-outline text-error"
-          >
-            <div className="flex items-center justify-center gap-2">
-              <ArrowLeft className="hidden h-4 w-4 sm:block" />
-              <ThumbsDown className="h-5 w-5 shrink-0" strokeWidth={1.5} />
-              <p className="text-sm font-semibold">Errei</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleAnswer(true)}
-            data-testid="flashcard-correct"
-            className="premium-primary"
-          >
-            <div className="flex items-center justify-center gap-2">
-              <p className="text-sm font-semibold">Acertei</p>
-              <ThumbsUp className="h-5 w-5 shrink-0" strokeWidth={1.5} />
-              <ArrowRight className="hidden h-4 w-4 sm:block" />
-            </div>
-          </button>
+        <div className="kx-grades">
+          <button type="button" onClick={() => handleAnswer(false)} data-testid="flashcard-wrong" className="kx-quiet"><X aria-hidden="true" />Errei</button>
+          <button type="button" onClick={() => handleAnswer(true)} data-testid="flashcard-correct" className="kx-go"><Check aria-hidden="true" />Acertei</button>
         </div>
       )}
     </div>

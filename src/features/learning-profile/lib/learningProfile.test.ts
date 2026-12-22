@@ -14,6 +14,10 @@ const baseReviewStats = {
   newCardsLimit: 10,
   sessionLimit: 10,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
 }
 
 function input(overrides: Partial<LearningProfileInput> = {}): LearningProfileInput {

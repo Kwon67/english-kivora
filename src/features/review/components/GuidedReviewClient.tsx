@@ -1,5 +1,6 @@
 'use client'
 
+import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { CELEBRATION_COLORS } from '@/lib/brandColors'
 import { burstFollowThrough } from '@/lib/celebrate'
@@ -8,7 +9,8 @@ import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { ArrowRight, RotateCcw, X } from 'lucide-react'
-import ReviewLoadingSkeleton from '@/features/review/components/ReviewLoadingSkeleton'
+import ReviewRest, { type ReviewRestProps } from '@/features/review/components/ReviewRest'
+import ClientLoading from '@/components/loading/ClientLoading'
 import { REVIEW_GRADE } from '@/features/review/lib/reviewGrades'
 import {
   formatMinutesEstimate,
@@ -77,6 +79,8 @@ interface ReviewClientProps {
   disableStoredSessionRestore?: boolean
   initialLoadStatus?: ReviewLoadStatus
   loadErrorMessage?: string
+  /** O que mostrar quando não há nenhuma frase para praticar. */
+  rest?: ReviewRestProps
 }
 
 type ReviewPhase = 'mode' | 'rate'
@@ -238,6 +242,7 @@ export default function ReviewClient({
   disableStoredSessionRestore = false,
   initialLoadStatus = 'ok',
   loadErrorMessage,
+  rest,
 }: ReviewClientProps) {
   const storageKey = userId && !disableStoredSessionRestore ? `${REVIEW_SESSION_STORAGE_KEY}:${userId}` : null
   const writeStoredReviewSession = useCallback((session: StoredReviewSession) => { if (storageKey) persistReviewSession(storageKey, session) }, [storageKey])
@@ -764,7 +769,7 @@ export default function ReviewClient({
   const guidedStep = reviewPhase === 'rate' ? guidedSteps : currentModeIndex + 1
 
   if (isLoading && dueCards.length === 0) {
-    return <ReviewLoadingSkeleton label="Carregando sessão..." />
+    return <ClientLoading label="Carregando sessão..." />
   }
 
   if (initialLoadStatus !== 'ok' && dueCards.length === 0 && completedCount === 0) {
@@ -774,7 +779,7 @@ export default function ReviewClient({
       <div className="gm gm-review gm-guided" data-granola="review">
         <header>
           <p className="gm-eyebrow">Prática guiada</p>
-          <h1 className="gm-display">{isTimeout ? <>Demorou <em>demais.</em></> : <>Não abriu <em>agora.</em></>}</h1>
+          <Display>{isTimeout ? <>Demorou <em>demais.</em></> : <>Não abriu <em>agora.</em></>}</Display>
           <p className="gm-sub">
             {isTimeout
               ? 'A conexão ou o servidor demorou para responder. Tente novamente em alguns segundos.'
@@ -803,7 +808,7 @@ export default function ReviewClient({
       <div className="gm gm-review gm-guided" data-granola="review">
         <header>
           <p className="gm-eyebrow">Sessão concluída</p>
-          <h1 className="gm-display">Revisão <em>concluída.</em></h1>
+          <Display>Revisão <em>concluída.</em></Display>
           <p className="gm-sub">
             Você treinou {completedCount} frase{completedCount === 1 ? '' : 's'}. O restante fica organizado para os próximos dias.
           </p>
@@ -826,12 +831,14 @@ export default function ReviewClient({
     )
   }
 
+  if (dueCards.length === 0 && rest) return <ReviewRest {...rest} />
+
   if (dueCards.length === 0) {
     return (
       <div className="gm gm-review gm-guided" data-testid="review-page" data-granola="review">
         <header>
           <p className="gm-eyebrow">Revisão em dia</p>
-          <h1 className="gm-display">Tudo <em>em dia.</em></h1>
+          <Display>Tudo <em>em dia.</em></Display>
           <p className="gm-sub">Revisão concluída. Que tal a próxima lição?</p>
           <div className="gm-actions">
             <button

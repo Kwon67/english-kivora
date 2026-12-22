@@ -124,32 +124,15 @@ export async function updateSession(request: NextRequest) {
   const studyDestination = studyReturnPath(pathname + request.nextUrl.search)
   const challengeUrl = studyDestination ? '/login/mfa?next=' + encodeURIComponent(studyDestination) : '/login/mfa'
 
-  // MFA Enforcement: If user has factors but is only aal1, redirect to challenge
-  if (user && currentLevel === 'aal1' && !isPublicPath && !isMFAChallengePath) {
-    const mfa = await readMfaState(() => supabase.auth.mfa.listFactors())
-    if (mfa.status === 'signed-out') {
-      clearAuthCookies(supabaseResponse, request.cookies.getAll())
-      return redirectTo('/login')
-    }
-    if (mfa.status === 'unavailable') {
-      if (pathname.startsWith('/api/')) {
-        return withSessionCookies(NextResponse.json({ error: 'Verificação de acesso indisponível.' }, { status: 503, headers: { 'Retry-After': '5' } }))
-      }
-      return redirectTo(challengeUrl)
-    }
-    if (mfa.status === 'required') return redirectTo(challengeUrl)
-  }
-
-  if (!user && !isPublicPath) {
-    return redirectTo(studyDestination && studyDestination !== '/home' ? '/login?next=' + encodeURIComponent(studyDestination) : '/login')
-  }
-
   const isOnboardingPath = pathname === '/onboarding' || pathname.startsWith('/onboarding/')
 
-  let onboardingComplete: boolean | null = null
-  async function resolveOnboardingComplete(): Promise<boolean> {
-    if (onboardingComplete !== null) return onboardingComplete
+  let onboardingCheck: Promise<boolean> | null = null
+  function resolveOnboardingComplete(): Promise<boolean> {
+    onboardingCheck ??= readOnboardingComplete()
+    return onboardingCheck
+  }
 
+  async function readOnboardingComplete(): Promise<boolean> {
     const [onboardingResponse, profileResponse] = await withTimeout<
       [OnboardingStatusResult, OnboardingProfileResult]
     >(
@@ -192,8 +175,56 @@ export async function updateSession(request: NextRequest) {
         }
       : null
 
-    onboardingComplete = !shouldRequireOnboarding(onboardingRow, profileResponse?.data ?? null)
-    return onboardingComplete
+    return !shouldRequireOnboarding(onboardingRow, profileResponse?.data ?? null)
+  }
+
+  let roleCheck: Promise<ProfileRoleResult> | null = null
+  function resolveProfileRole(): Promise<ProfileRoleResult> {
+    roleCheck ??= readProfileRole()
+    return roleCheck
+  }
+
+  async function readProfileRole(): Promise<ProfileRoleResult> {
+    return withTimeout<ProfileRoleResult>(
+      Promise.resolve(
+        supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user!.sub)
+          .single()
+      ),
+      3000,
+      { data: { role: 'member' }, error: null }
+    ).catch(() => ({ data: { role: 'member' }, error: null }))
+  }
+
+  const isAdminPath = pathname.startsWith('/admin')
+  const needsOnboardingCheck = Boolean(user) && !isOnboardingPath && !isPublicPath &&
+    !pathname.startsWith('/api') && !isAdminPath
+
+  // These answers do not depend on each other, so they are asked for together. The order in which they
+  // decide stays the same below: second factor first, then onboarding or the admin role.
+  if (needsOnboardingCheck) resolveOnboardingComplete().catch(() => undefined)
+  if (user && isAdminPath) resolveProfileRole().catch(() => undefined)
+
+  // MFA Enforcement: If user has factors but is only aal1, redirect to challenge
+  if (user && currentLevel === 'aal1' && !isPublicPath && !isMFAChallengePath) {
+    const mfa = await readMfaState(() => supabase.auth.mfa.listFactors())
+    if (mfa.status === 'signed-out') {
+      clearAuthCookies(supabaseResponse, request.cookies.getAll())
+      return redirectTo('/login')
+    }
+    if (mfa.status === 'unavailable') {
+      if (pathname.startsWith('/api/')) {
+        return withSessionCookies(NextResponse.json({ error: 'Verificação de acesso indisponível.' }, { status: 503, headers: { 'Retry-After': '5' } }))
+      }
+      return redirectTo(challengeUrl)
+    }
+    if (mfa.status === 'required') return redirectTo(challengeUrl)
+  }
+
+  if (!user && !isPublicPath) {
+    return redirectTo(studyDestination && studyDestination !== '/home' ? '/login?next=' + encodeURIComponent(studyDestination) : '/login')
   }
 
   // Logged-in users should not land on marketing pages (e.g. PWA cold start at /)
@@ -207,13 +238,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo((await resolveOnboardingComplete()) ? next ?? '/home' : '/onboarding')
   }
 
-  if (
-    user &&
-    !isOnboardingPath &&
-    !isPublicPath &&
-    !pathname.startsWith('/api') &&
-    !pathname.startsWith('/admin')
-  ) {
+  if (needsOnboardingCheck) {
     const completed = await resolveOnboardingComplete()
     if (!completed) {
       return redirectTo('/onboarding')
@@ -221,19 +246,8 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Admin route protection — check profile role
-  if (user && pathname.startsWith('/admin')) {
-    const profileResponse = await withTimeout<ProfileRoleResult>(
-      Promise.resolve(
-        supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.sub)
-          .single()
-      ),
-      3000,
-      { data: { role: 'member' }, error: null }
-    ).catch(() => ({ data: { role: 'member' }, error: null }))
-    const profile = profileResponse?.data
+  if (user && isAdminPath) {
+    const profile = (await resolveProfileRole())?.data
 
     if (profile?.role !== 'admin') {
       return redirectTo('/home')

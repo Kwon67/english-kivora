@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import Display from '@/components/ui/Display'
+import BlitzPodium from '@/features/blitz/components/BlitzPodium'
 import BlitzShell from '@/features/blitz/components/BlitzShell'
 import { isBlitzTableReady } from '@/features/blitz/lib/blitzTable'
 import {
@@ -14,8 +16,6 @@ import { stagger } from '@/lib/stagger'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
-
-const podiumLabels = ['Campeão', 'Vice', 'Top 3']
 
 export default async function BlitzRankingPage() {
   const supabase = await createClient()
@@ -36,6 +36,10 @@ export default async function BlitzRankingPage() {
     isBlitzTableReady(supabase),
   ])
 
+  // With three or more players the first three stand on the podium and the list goes on from the fourth.
+  const podium = leaderboard.length >= 3 ? leaderboard.slice(0, 3) : []
+  const rest = leaderboard.slice(podium.length)
+
   const averageScore = leaderboard.length
     ? Math.round(leaderboard.reduce((sum, entry) => sum + entry.score, 0) / leaderboard.length)
     : 0
@@ -54,7 +58,7 @@ export default async function BlitzRankingPage() {
 
         <header className="blitz-intro">
           <p className="blitz-eyebrow">Últimos 7 dias</p>
-          <h1 className="blitz-display">Melhores da semana.</h1>
+          <Display base="blitz-display">Melhores <em>da semana.</em></Display>
           <p className="blitz-sub">Vale a melhor partida de cada jogador. O combo decide o desempate.</p>
           <Link href="/blitz/play" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
             Jogar Blitz <ArrowRight size={17} aria-hidden="true" />
@@ -63,7 +67,7 @@ export default async function BlitzRankingPage() {
 
         <dl className="blitz-stats blitz-stats--three" {...stagger({ mode: 'view', variant: 'pop', step: 70 })}>
           <div><dt>Sua posição</dt><dd>{myRank ? `#${myRank.rank}` : '—'}</dd></div>
-          <div><dt>Participantes</dt><dd>{leaderboard.length}</dd></div>
+          <div><dt>Jogadores</dt><dd>{leaderboard.length}</dd></div>
           <div><dt>Média</dt><dd>{averageScore}<small> pts</small></dd></div>
         </dl>
 
@@ -71,20 +75,21 @@ export default async function BlitzRankingPage() {
           <div className="blitz-section-heading">
             <h2 id="blitz-ranking-title">Classificação</h2>
           </div>
-          {leaderboard.length > 0 ? (
+          {podium.length > 0 ? <BlitzPodium entries={podium.map((entry) => ({ rank: entry.rank, name: entry.userId === user.id ? 'Você' : entry.username, score: entry.score, combo: entry.maxCombo, isMe: entry.userId === user.id }))} /> : null}
+          {rest.length > 0 ? (
             <ol className="blitz-standing-list" {...stagger({ mode: 'view', step: 45 })}>
-              {leaderboard.map((entry, index) => (
+              {rest.map((entry) => (
                 <li key={entry.rank} data-current={entry.userId === user.id} className="blitz-standing-row">
                   <span className="blitz-standing-place">{entry.rank}</span>
                   <span className="blitz-standing-name">
                     {entry.userId === user.id ? 'Você' : entry.username}
-                    <small>{podiumLabels[index] ? `${podiumLabels[index]} · ` : ''}Combo {entry.maxCombo}</small>
+                    <small>Combo {entry.maxCombo}</small>
                   </span>
                   <span className="blitz-standing-score">{entry.score}</span>
                 </li>
               ))}
             </ol>
-          ) : (
+          ) : podium.length > 0 ? null : (
             <p className="blitz-list-empty">
               {scoresReady ? 'Ninguém pontuou esta semana ainda. A primeira partida já entra aqui.' : 'Os resultados aparecerão quando o ranking voltar.'}
             </p>

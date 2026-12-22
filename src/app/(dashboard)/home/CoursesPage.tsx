@@ -44,6 +44,9 @@ import HomeNotice from './HomeNotice'
 import NavWayfindingHint from '@/components/navigation/NavWayfindingHint'
 import PacksHubCard from './PacksHubCard'
 import LearningPath from '@/features/study/components/LearningPath'
+import TrailMap from '@/features/study/components/TrailMap'
+import { trailStops } from '@/features/study/lib/trailStops'
+import Display from '@/components/ui/Display'
 import {
   buildLearningPath,
   summarizePackProgress,
@@ -52,7 +55,7 @@ import {
 import { getCurriculumState, type CurriculumState } from '@/features/curriculum/lib/curriculumState'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import FirstDayGuide from './FirstDayGuide'
-import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+import { firstDayInputFrom, firstPracticeHref, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import OnboardingWelcomeBanner from '@/components/onboarding/OnboardingWelcomeBanner'
 import { getUserOnboardingStatus, isRecentUser } from '@/features/onboarding/lib/onboardingStatus'
 import type { OnboardingDailyGoalMinutes } from '@/features/onboarding/lib/onboardingInterests'
@@ -87,6 +90,10 @@ const EMPTY_REVIEW_STATS: ReviewQueueSummary = {
   newCardsLimit: DEFAULT_DAILY_NEW_CARDS_LIMIT,
   sessionLimit: DEFAULT_REVIEW_SESSION_CARD_LIMIT,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
 }
 
 function LearningPathEmpty() {
@@ -103,7 +110,7 @@ function OnboardingHome() {
     <div className="gm" data-granola="courses">
       <header>
         <p className="gm-eyebrow">Início</p>
-        <h1 className="gm-display">Bem-vindo ao <em>Kivora.</em></h1>
+        <Display>Bem-vindo ao <em>Kivora.</em></Display>
         <p className="gm-sub">Veja por onde começar sua jornada no inglês.</p>
       </header>
       <NavWayfindingHint />
@@ -198,13 +205,11 @@ export default async function HomePage({
   })
 
   /**
-   * Monta o plano do dia antes de ler o painel, para o aluno nunca cair numa
-   * home vazia esperando o cron. Awaited de propósito: se rodasse solto, a
-   * primeira visita do dia renderizaria sem o plano que acabou de ser criado.
-   * Nas visitas seguintes isso é uma consulta indexada que sai por "já
-   * planejado", então o custo real é só o do primeiro acesso.
+   * Confere o plano do dia ao mesmo tempo em que lê o painel. Quase sempre ele já existe, e esperar um
+   * para começar o outro só somava tempo de tela parada. Se foi esta visita que criou o plano, o painel
+   * é lido de novo logo abaixo, para o aluno nunca cair numa home vazia esperando o cron.
    */
-  const dailyPlan = await withTimeout(
+  const dailyPlanPromise = withTimeout(
     ensureDailyPlanForUser(user.id, user.user_metadata).catch((error) => {
       logger.error('Failed to ensure daily plan', { userId: user.id, error })
       return null
@@ -215,15 +220,15 @@ export default async function HomePage({
 
   // Both batches are independent of each other, so they run as a single round trip
   // instead of two sequential awaits.
-  const [dashboardData, reviewQueryResults, curriculumResults] = await Promise.all([
-    withTimeout(fetchHomeDashboardData(supabase, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
+  const loadDashboard = (db: typeof supabase) => Promise.all([
+    withTimeout(fetchHomeDashboardData(db, user.id), QUERY_TIMEOUT_MS, HOME_DASHBOARD_FALLBACK),
     Promise.all([
-      withTimeout(getReviewStats(user.id, supabase), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
+      withTimeout(getReviewStats(user.id, db), QUERY_TIMEOUT_MS, EMPTY_REVIEW_STATS).catch(
         () => EMPTY_REVIEW_STATS
       ),
-      withTimeout(getProblemWordsCount(supabase, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
-      withTimeout(getUserBlitzBest(supabase, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
-      withTimeout(getLearnerCefrProfile(supabase, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
+      withTimeout(getProblemWordsCount(db, user.id), QUERY_TIMEOUT_MS, 0).catch(() => 0),
+      withTimeout(getUserBlitzBest(db, user.id), QUERY_TIMEOUT_MS, null).catch(() => null),
+      withTimeout(getLearnerCefrProfile(db, user.id, user.user_metadata), QUERY_TIMEOUT_MS, {
         level: null,
         levelName: 'Em avaliação',
         confidence: 0,
@@ -242,7 +247,7 @@ export default async function HomePage({
         progressToNext: 0,
         source: 'auto' as const,
       })),
-      withTimeout(getUserOnboardingStatus(supabase, user.id), QUERY_TIMEOUT_MS, {
+      withTimeout(getUserOnboardingStatus(db, user.id), QUERY_TIMEOUT_MS, {
         completed: false,
         row: null,
       }).catch(() => ({ completed: false, row: null })),
@@ -255,7 +260,7 @@ export default async function HomePage({
       ),
       withTimeout(
         Promise.resolve(
-          supabase
+          db
             .from('packs')
             .select('id,name,description,level,category,curriculum_position,created_at')
             .eq('is_public', true)
@@ -265,6 +270,14 @@ export default async function HomePage({
       ).catch(() => [] as CurriculumPackRow[]),
     ]),
   ])
+  const learningPlanMemoryPromise = withTimeout(
+    getLearningPlanMemory(supabase, user.id),
+    QUERY_TIMEOUT_MS,
+    { recentPlans: [], recentOpenedResourceIds: [] }
+  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const [dailyPlan, firstRead] = await Promise.all([dailyPlanPromise, loadDashboard(supabase)])
+  const [dashboardData, reviewQueryResults, curriculumResults] =
+    dailyPlan?.created ? await loadDashboard(await createClient({ fresh: true })) : firstRead
   const [curriculumState, curriculumPacks] = curriculumResults
   const [profileResult, assignmentsResult, streakResult] = dashboardData
   const [reviewStats, problemWordsCount, blitzBest, cefrProfile, onboardingStatus] =
@@ -299,23 +312,20 @@ export default async function HomePage({
 
   const totalAssignments = assignments.length
   const pendingAssignments = assignments.filter((assignment) => !isAssignmentCompleted(assignment.status))
-  const completedAssignments = assignments.filter((assignment) => isAssignmentCompleted(assignment.status))
 
   // Quem termina o onboarding sai com um pack, então cai fora do portão acima e recebia o
   // dashboard inteiro de uma vez. No primeiro dia isso é escolha demais: o guia abaixo mostra uma
   // ação por vez e some sozinho quando os três passos terminam.
-  const firstDayPlan = getFirstDayPlan({
-    isRecentSignup,
+  const firstDayPlan = getFirstDayPlan(firstDayInputFrom({
+    progress: reviewStats,
+    progressUnavailable: reviewStats === EMPTY_REVIEW_STATS,
+    assignments: allPlayableAssignments,
     hasAssignedPack,
-    introducedToday: reviewStats.introducedToday,
-    dailyCardsReviewed: reviewStats.dailyCardsReviewed,
-    totalReviews: reviewStats.totalReviews,
-    pendingAssignments: pendingAssignments.length,
-    completedAssignments: completedAssignments.length,
+    today,
     // O guia do primeiro dia substitui a Home inteira, então a trilha não está na tela:
     // o passo de prática aponta direto para a lição pendente.
-    practiceHref: pendingAssignments[0] ? `/play/${pendingAssignments[0].id}` : undefined,
-  })
+    practiceHref: firstPracticeHref(pendingAssignments, allPlayableAssignments),
+  }))
 
   if (firstDayPlan.active) {
     return (
@@ -333,6 +343,7 @@ export default async function HomePage({
     passedLevels: curriculumState.passed,
     currentLevel: curriculumState.currentLevel,
   })
+  const trail = trailStops(learningPath)
   const completedCount = totalAssignments - pendingCount
   const completedReviewsToday = reviewStats.dailyCardsReviewed
   const totalReviewWork = completedReviewsToday + reviewStats.totalDue
@@ -378,11 +389,7 @@ export default async function HomePage({
     onboardingRow?.daily_goal_minutes === 15
       ? onboardingRow.daily_goal_minutes
       : null
-  const learningPlanMemory = await withTimeout(
-    getLearningPlanMemory(supabase, user.id),
-    QUERY_TIMEOUT_MS,
-    { recentPlans: [], recentOpenedResourceIds: [] }
-  ).catch(() => ({ recentPlans: [], recentOpenedResourceIds: [] }))
+  const learningPlanMemory = await learningPlanMemoryPromise
   const learningProfileInput: LearningProfileInput = {
     cefrProfile,
     reviewStats,
@@ -446,15 +453,12 @@ export default async function HomePage({
       <DashboardOverview
         username={profile?.username ?? null}
         level={learningPath.currentLevel}
-        estimatedLevel={cefrProfile.level}
-        completed={learningPath.doneCount}
-        total={learningPath.totalCount}
         completionRate={completionRate}
         streak={streak}
         due={reviewStats.totalDue}
         reviewed={completedReviewsToday}
-        pending={pendingCount}
         kicker={heroKicker}
+        trail={trail ? <TrailMap trail={trail} level={learningPath.currentLevel} done={learningPath.doneCount} total={learningPath.totalCount} estimatedLevel={cefrProfile.level} /> : null}
         action={primaryAction}
         secondary={secondaryAction && secondaryAction.href !== primaryAction.href ? <Link href={secondaryAction.href} prefetch={false} className="gm-link">{secondaryAction.label}</Link> : null}
         plan={<TodaysStudyButton primaryAction={{ href: primaryAction.href, label: primaryAction.label, title: primaryAction.title, description: primaryAction.description }} plan={learningProfilePlan} />}

@@ -6,11 +6,13 @@ import GameWrapper from '@/features/game/components/GameWrapper'
 import { useGameStore } from '@/store/gameStore'
 import type { Card, GameMode } from '@/types/database.types'
 import type { TypingDirection } from '@/features/game/components/TypingMode'
-import RouteLoadingSkeleton, { Skeleton, SkeletonText } from '@/components/ui/RouteLoadingSkeleton'
+import ClientLoading from '@/components/loading/ClientLoading'
 
 interface GameClientProps {
   cards: Card[]
   gameMode: GameMode
+  /** Formato de cada frase na primeira rodada. Null = um formato só, o da lição. */
+  modeByCard?: Record<string, GameMode> | null
   assignmentId: string
   packName: string
   packDescription?: string
@@ -26,6 +28,7 @@ interface GameClientProps {
 export default function GameClient({
   cards,
   gameMode,
+  modeByCard = null,
   assignmentId,
   packName,
   packDescription = '',
@@ -45,7 +48,10 @@ export default function GameClient({
 
     // If we're already on this assignment and mode, don't reset.
     // This allows resuming after F5.
-    if (storeAssignmentId === assignmentId && useGameStore.getState().gameMode === gameMode) {
+    // An untouched intro is not progress: it takes the fresh configuration.
+    const stored = useGameStore.getState()
+    const untouched = stored.phase === 'intro' && JSON.stringify(stored.modeByCard) !== JSON.stringify(modeByCard)
+    if (storeAssignmentId === assignmentId && stored.gameMode === gameMode && !untouched) {
       if (!useGameStore.getState().resultSubmissionId) useGameStore.setState({ resultSubmissionId: wordId() })
       return
     }
@@ -57,26 +63,20 @@ export default function GameClient({
       // The server supplies the teaching sequence. Choices and SRS reviews still randomize independently.
       cards,
       gameMode,
+      modeByCard,
       assignmentId,
       packName,
       packDescription,
       packCategory,
       typingDirection,
     })
-  }, [assignmentId, cards, gameMode, hasHydrated, initializationKey, packCategory, packDescription, packName, setConfig, storeAssignmentId, typingDirection])
+  }, [assignmentId, cards, gameMode, hasHydrated, initializationKey, modeByCard, packCategory, packDescription, packName, setConfig, storeAssignmentId, typingDirection])
 
   const ready = hasHydrated && storeAssignmentId === assignmentId && storeCardsCount > 0
 
   if (!ready) {
     return (
-      <RouteLoadingSkeleton label="Preparando sua prática">
-        <div className="assignment-activity space-y-5" aria-hidden="true">
-          <Skeleton className="h-4 w-24 rounded-full" />
-          <Skeleton className="h-10 w-3/4 rounded-control" />
-          <SkeletonText className="max-w-sm" />
-          <Skeleton className="h-11 w-36 rounded-control" />
-        </div>
-      </RouteLoadingSkeleton>
+      <ClientLoading label="Preparando sua prática" />
     )
   }
 

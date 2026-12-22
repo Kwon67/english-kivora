@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -8,6 +9,7 @@ import { getProAccess } from '@/features/billing/lib/proGate'
 import { getBillingSummary } from '@/features/billing/lib/billingSummary'
 import { FREE_FEATURES, PRO_FEATURES, PRO_PLAN } from '@/features/billing/lib/proPlan'
 import { billingIsConfigured, reconcileProCheckouts } from '@/features/billing/providers/abacatePay'
+import TalkPreview from '@/features/tutor/components/TalkPreview'
 import SubscribeProButton from '@/features/billing/components/SubscribeProButton'
 
 export const metadata: Metadata = { title: 'Kivora Pro' }
@@ -58,7 +60,7 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
       <div className="gm gm-pro" data-granola="pro">
         <header>
           <p className="gm-eyebrow">Kivora Pro</p>
-          <h1 className="gm-display">{justJoined ? <>Pronto, você é <em>Pro.</em></> : <>Seu Pro está <em>ativo.</em></>}</h1>
+          <Display>{justJoined ? <>Pronto, você é <em>Pro.</em></> : <>Seu Pro está <em>ativo.</em></>}</Display>
           <p className="gm-sub">
             {access.via === 'admin'
               ? 'Sua conta administrativa já tem todos os recursos liberados.'
@@ -96,7 +98,7 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
     <div className="gm gm-pro" data-granola="pro">
       <header>
         <p className="gm-eyebrow">Kivora Pro</p>
-        <h1 className="gm-display">Fale inglês com <em>a IA.</em></h1>
+        <Display>Fale inglês com <em>a IA.</em></Display>
         <p className="gm-sub">O Pro libera o tutor de conversação e o Blitz com frases criadas na hora para o seu nível. O resto do Kivora continua grátis.</p>
       </header>
 
@@ -107,6 +109,8 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
           <Link href="/pro?checkout=retorno" className="gm-link">Verificar de novo</Link>
         </p>
       ) : null}
+
+      <TalkPreview />
 
       <section className="gm-pro-offer" aria-labelledby="pro-price">
         <p className="gm-prompt-label">Assinatura mensal</p>

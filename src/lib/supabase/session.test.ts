@@ -55,3 +55,26 @@ it('encerra o cookie de sessão expirado e conserva o destino da atividade', asy
   expect(res.cookies.get('unrelated')).toBeUndefined()
   expect(new URL(res.headers.get('location')!).searchParams.get('next')).toBe('/today?unit=travel')
 })
+it('pede o segundo fator mesmo quando a introdução já respondeu', async () => {
+  const waiting = vi.fn(async () => ({ data: { onboarding_completed_at: null }, error: null }))
+  client.mockImplementation(() => ({
+    auth: { getClaims: claims, mfa: { listFactors: factors } },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: waiting }) }) }),
+  }))
+  factors.mockResolvedValue({ data: { all: [{ id: 'f1', status: 'verified' }] }, error: null })
+  const res = await updateSession(new NextRequest(origin + '/home'))
+  expect(waiting).toHaveBeenCalledTimes(2)
+  expect(new URL(res.headers.get('location')!).pathname).toBe('/login/mfa')
+})
+it('consulta segundo fator e introdução ao mesmo tempo', async () => {
+  let release: (value: unknown) => void = () => {}
+  const reads = vi.fn(async () => ({ data: { onboarding_completed_at: '2026-12-01T00:00:00Z' }, error: null }))
+  client.mockImplementation(() => ({
+    auth: { getClaims: claims, mfa: { listFactors: () => new Promise(resolve => { release = resolve }) } },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: reads }) }) }),
+  }))
+  const answer = updateSession(new NextRequest(origin + '/home'))
+  await vi.waitFor(() => expect(reads).toHaveBeenCalledTimes(2))
+  release({ data: { all: [] }, error: null })
+  expect((await answer).headers.get('x-middleware-next')).toBe('1')
+})

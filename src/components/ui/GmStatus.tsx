@@ -1,3 +1,4 @@
+import Display from '@/components/ui/Display'
 import type { ReactNode, Ref } from 'react'
 
 /**
@@ -33,7 +34,7 @@ export default function GmStatus({
       ) : null}
       <header>
         <p className="gm-eyebrow">{eyebrow}</p>
-        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} id={headingId} className="gm-display gm-display--md">{title}</h1>
+        <Display className="gm-display--md" ref={headingRef} tabIndex={headingRef ? -1 : undefined} id={headingId}>{title}</Display>
         <p className="gm-sub">{sub}</p>
         {children ? <div className="gm-actions">{children}</div> : null}
       </header>
