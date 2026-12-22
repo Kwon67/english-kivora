@@ -8,6 +8,10 @@ const LINES = [
   { en: 'Good things take time.', pt: 'Coisa boa leva tempo.' },
 ]
 
+const Cloud = () => (
+  <svg viewBox="0 0 80 36" focusable="false"><path d="M16 36a13 13 0 0 1-1-26 9 9 0 0 1 9-3 18 18 0 0 1 33 5 12 12 0 0 1 7 24z" fill="currentColor" /></svg>
+)
+
 /**
  * The learner's character watching time go by: the sun crosses the sky, then the moon, and its eyes follow. All of it
  * is markup and CSS, so it moves before any script arrives, and it only comes up when the wait is long enough to notice.
@@ -26,6 +30,8 @@ export default function WaitingScene({ character }: { character: KivoraCharacter
             <path d="M37 9A22 22 0 1 0 51 41 18 18 0 0 1 37 9z" fill="#fbfaf5" />
           </svg>
         </span>
+        <span className="k-wait-cloud"><Cloud /></span>
+        <span className="k-wait-cloud"><Cloud /></span>
         <span className="k-wait-mate"><CharacterFigure character={character} /></span>
       </div>
       <p className="k-wait-lines">
