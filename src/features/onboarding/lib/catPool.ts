@@ -1,3 +1,4 @@
+import { saysTheSameInEnglish } from '@/features/cards/lib/meaning/sameMeaning'
 import { buildMultipleChoiceOptions } from '@/features/game/lib/multipleChoiceOptions'
 import {
   CAT_LEVELS,
@@ -207,7 +208,7 @@ function buildEnglishOptions(card: CatPoolCard, pool: CatPoolCard[]): string[] {
 
   for (const candidate of shuffleOptions(candidates)) {
     const phrase = candidate.englishPhrase.trim()
-    if (!phrase) continue
+    if (!phrase || saysTheSameInEnglish(phrase, card.englishPhrase, card.portugueseTranslation)) continue
     unique.set(phrase.toLowerCase(), phrase)
     if (unique.size >= 4) break
   }

@@ -46,7 +46,7 @@
 .premium-theme .gm .rv-answer[data-size='medium'] .rv-words { font-size: clamp(24px, 6.4vw, 32px); }
 .premium-theme .gm .rv-answer[data-size='long'] .rv-words { font-size: clamp(20px, 5.2vw, 25px); line-height: 1.22; letter-spacing: -.012em; }
 .premium-theme .gm .rv-words > span { display: inline-block; }
-.premium-theme .gm .rv-card:not([data-revealed]) :is(.rv-sheet, .rv-words) { opacity: 0; }
+.premium-theme .gm .rv-card:not([data-revealed]) :is(.rv-sheet, .rv-words), .premium-theme .gm .rv-card[data-revealed] .rv-wait { opacity: 0; }
 .premium-theme .gm .rv-card:not([data-revealed]) .rv-words { user-select: none; -webkit-user-select: none; }
 
 /* Buttons: always at the bottom of the card and, when a phrase is longer than the screen, at the bottom of the screen. */
@@ -70,9 +70,10 @@
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet { animation: rv-lift .6s var(--rv-spring) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-sheet::after { animation: rv-fade-out .13s linear backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-words { animation: rv-ride .6s var(--rv-spring) backwards; }
-  /* --w goes from 0, the first word, to 1, the last: they are written in reading order as the sheet opens over them. */
+  /* --w goes from 0, the first word, to at most 1, the last: written in reading order as the sheet opens. A short answer takes less. */
   .premium-theme .gm .rv-card[data-revealed] .rv-words > span { --at: calc(var(--w) * 120ms); animation: k-show .07s linear var(--at) backwards, rv-word .52s var(--rv-spring) var(--at) backwards; }
   .premium-theme .gm .rv-card[data-revealed] .rv-words > span:first-child { animation-name: rv-ink, rv-word; }
+  .premium-theme .gm .rv-card[data-revealed] .rv-wait { animation: rv-fade-out .16s linear .08s backwards; }
   /* The answer arrives under the phrase and the phrase feels it. */
   .premium-theme .gm .rv-card[data-revealed] .rv-face > .gm-prompt { animation: rv-nudge .46s var(--g-ease) .13s; }
   .premium-theme .gm .rv-card[data-revealed] .rv-tip { animation: k-show .3s linear .25s backwards; }
@@ -128,7 +129,8 @@
   /* The two formats stand in the card's own bar, beside the dots, as on a wide screen. */
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > .gm-tabs:first-child { position: absolute; top: 3px; right: 6px; margin: 0; padding: 2px; }
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > .gm-tabs:first-child > button { min-height: 34px; padding: 0 12px; }
-
+}
+@media (max-width: 767px), (max-height: 900px) {
   /* Completing a phrase: the sentence, its words and the button on one screen. The sound comes with the answer, beside the label. */
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] {
     & .gm-review-meta { position: absolute; z-index: 3; top: 54px; right: 18px; min-height: 0; margin: 0; }
@@ -142,8 +144,13 @@
     & .gc-tray-head { margin-bottom: 10px; }
     & .gc-chips { display: flex; flex-wrap: wrap; }
     & .gc-chips button { min-height: 46px; padding: 0 16px; }
-    & .gc-chips .gc-key { display: none; }
+    @media (max-width: 767px) { & .gc-chips .gc-key { display: none; } }
     & .gc-tray .gm-review-instruction { margin-top: 10px; line-height: 1.4; }
     & .gc-feedback { margin-top: 16px; padding: 14px 16px; }
   }
+}
+@media (min-width: 768px) and (max-height: 900px) {
+  .premium-theme .gm .rv-screen { gap: 14px; }
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] { min-height: 0; }
+  .premium-theme [data-kivora-workspace='learning'] .gm .rv-card[data-cloze] .gm-review-meta { top: 62px; right: var(--gc-pad); }
 }

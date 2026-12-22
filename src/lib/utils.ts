@@ -1,6 +1,5 @@
 import { type ClassValue, clsx } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
-import { classifyTranslationAnswer } from '@/features/cards/lib/translationMatching'
 
 /**
  * tailwind-merge only knows Tailwind's own utilities. Our design-system tokens
@@ -90,24 +89,6 @@ export function isCloseEnough(input: string, correct: string): boolean {
   const maxDistance = normalizedCorrect.length <= 4 ? 1 : 2
 
   return distance <= maxDistance
-}
-
-export function matchTypingAnswer(
-  input: string,
-  correct: string | string[]
-): TypingAnswerMatchKind {
-  const acceptedAnswers = Array.isArray(correct) ? correct : [correct]
-  const result = classifyTranslationAnswer(input, acceptedAnswers)
-
-  if (result === 'exact' || result === 'equivalent') {
-    return 'exact'
-  }
-
-  if (result === 'close') {
-    return 'partial'
-  }
-
-  return 'wrong'
 }
 
 /**

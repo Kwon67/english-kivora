@@ -40,6 +40,7 @@ import ListeningMode from '@/features/game/components/ListeningMode'
 import SpeakingMode from '@/features/game/components/SpeakingMode'
 import ReadingComprehension from '@/features/game/components/ReadingComprehension'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
+import { useSessionForms } from '@/features/cards/lib/meaning/useSessionForms'
 import {
   SPEECH_FALLBACK_NOTICES,
   type SpeechUnavailableReason,
@@ -216,6 +217,7 @@ export default function GameWrapper({
   const isMixedRound = isFirstRound && roundModes.size > 1
   // Na primeira rodada cada frase traz o próprio formato; nas outras, a lição inteira tem um só.
   const gameMode = (currentCard && modeByCard?.[currentCard.id]) || lessonMode
+  useSessionForms(activeQueue.slice(activeStep), lessonMode === 'typing' || roundModes.has('typing'))
   const totalAnswered = correct + wrong
   const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0
   const progress = activeQueue.length > 0 ? ((activeStep + 1) / activeQueue.length) * 100 : 0

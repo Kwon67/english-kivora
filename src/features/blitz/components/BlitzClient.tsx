@@ -60,6 +60,7 @@ import {
 } from '@/features/blitz/lib/blitzResultStorage'
 import type { MatchingWrongAttempt } from '@/features/game/components/MatchingGame'
 import type { SpeakingWrongDetails } from '@/features/game/components/SpeakingMode'
+import { useSessionForms } from '@/features/cards/lib/meaning/useSessionForms'
 import type { Card } from '@/types/database.types'
 
 interface BlitzClientProps {
@@ -140,6 +141,7 @@ export default function BlitzClient({
 
   const allCards = useMemo(() => (cardQueue.length > 0 ? cardQueue : cards), [cardQueue, cards])
   const currentCard = allCards[0]
+  useSessionForms(allCards)
   const matchingCards = useMemo(() => {
     const firstCards = allCards.slice(0, 4)
     const firstNewIndex = firstCards.findIndex(card => newIds.has(card.id) && !learnedCards.has(card.id))

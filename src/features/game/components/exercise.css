@@ -136,7 +136,7 @@
    bottom of it, on a strip of the page's own colour. */
 @media (max-width: 767px) {
   .premium-theme .kx > .kx-go, .premium-theme .kx > .kx-grades, .premium-theme .kx > .kx-actions,
-  .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { position: sticky; z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+  .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { position: sticky; z-index: 3; bottom: calc(var(--app-bottom-chrome, 0px) + 10px); }
   .premium-theme .kx > .kx-go { box-shadow: 0 10px 0 10px var(--g-paper); }
   .premium-theme .kx > :is(.kx-grades, .kx-actions), .premium-theme :is(.gm-exercises, .blitz-round) .speech--practice .speech-result { background: var(--g-paper); box-shadow: 0 10px 0 6px var(--g-paper); }
   .premium-theme .kx-passage { padding: 18px 20px; font-size: 1.125rem; line-height: 1.5; }

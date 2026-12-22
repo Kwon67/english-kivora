@@ -1,0 +1,602 @@
+# Outras formas certas das frases do A1: `inglês | português ; português | inglês ; inglês`.
+# `trecho > outro / outro` troca só aquele pedaço da frase da lição, e as trocas se combinam entre si.
+# `=` na frente: vale só escrita assim. Na dúvida se o sentido é o mesmo, fica de fora.
+# Depois de mexer aqui: node scripts/meaning/build.mjs
+A coffee, please. | Quero um café, por favor ; Me vê um café, por favor ; Um cafezinho, por favor | I would like a coffee, please ; Can I have a coffee, please? ; One coffee, please
+A picture hangs on the wall | Tem um quadro na parede ; Um quadro está pendurado na parede ; Há um quadro na parede ; Um quadro fica na parede | There is a picture on the wall ; A picture is hanging on the wall
+Are there any questions? | Tem alguma pergunta? ; Há alguma pergunta? ; Tem perguntas? ; Alguém tem alguma pergunta? ; Perguntas? | Any questions? ; Does anyone have any questions?
+Are these yours? | Esses são seus? ; Isso é seu? ; São seus? ; Eles são seus? | Are those yours?
+Are you a student? | Você estuda? |
+Are you a teacher here? | Você dá aula aqui? ; Você ensina aqui? | Do you teach here?
+Are you a teacher? | Você dá aula? |
+Are you from Brazil? | Você é brasileiro? ; Você veio do Brasil? | Do you come from Brazil? ; Are you Brazilian?
+Are you OK? | Tudo bem com você? ; Está tudo bem? ; Tudo bem? ; Está tudo bem com você? ; Você está legal? | Are you all right? ; Are you alright?
+Are you okay? | Tudo bem com você? ; Está tudo bem? ; Tudo bem? ; Está tudo bem com você? ; Você está legal? | Are you all right? ; Are you alright?
+Can I get the bill, please? | Pode me trazer a conta, por favor? ; A conta, por favor ; Posso ver a conta, por favor? ; Você pode trazer a conta, por favor? ; Me traz a conta, por favor | The bill, please ; Can I have the bill, please? ; Can you bring me the bill, please?
+Can I go on foot? | Dá para ir a pé? ; Dá para ir andando? ; Eu consigo ir a pé? | Can I walk? ; Can I walk there?
+Can I have some water? | Posso pegar água? ; Posso tomar água? ; Posso beber água? ; Você pode me dar água? ; Me dá água? ; Pode me dar um pouco de água? ; Quero um pouco de água ; Posso ter um pouco de água? | Can you bring me some water? ; Can I have water?
+Can I have water, please? | Pode me dar água, por favor? ; Pode me trazer água, por favor? ; Posso beber água, por favor? ; Posso tomar água, por favor? ; Água, por favor ; Me dá água, por favor? | Can I have some water, please? ; Water, please
+Can I have water? | Pode me dar água? ; Pode me trazer água? ; Posso beber água? ; Posso tomar água? ; Me dá água? ; Posso ter água? | Can I have some water?
+Can I pay by card? | Dá para pagar com cartão? ; Aceita cartão? ; Posso pagar no cartão? ; Vocês aceitam cartão? ; Posso usar cartão? | Can I pay with a card? ; Can I pay with card? ; Can I use my card? ; Do you take cards?
+Can I pay with cash? | Dá para pagar em dinheiro? ; Aceita dinheiro? ; Posso pagar com dinheiro? | Can I pay in cash? ; Can I pay cash? ; Do you take cash?
+Can I sit here? | Posso me sentar aqui? ; Dá para sentar aqui? | Is it OK if I sit here?
+Can I speak to Paulo? | Posso falar com Paulo? ; Queria falar com o Paulo ; O Paulo está? ; Eu poderia falar com o Paulo? | I would like to speak to Paulo ; Is Paulo there?
+Can we go outside | Podemos ir lá fora? ; Podemos ir para fora? ; A gente pode ir lá fora? ; A gente pode sair? ; Vamos lá fora? | Can we go out now? ; Can we leave now?
+Can we start now? | Já podemos começar? ; Vamos começar agora? ; Dá para começar agora? |
+Can you explain this word? | O que significa esta palavra? ; Você pode me explicar essa palavra? ; Pode me explicar o que é essa palavra? | Can you explain this word to me?
+Can you help me, please? | Me ajuda, por favor? ; Você me ajuda, por favor? ; Pode me dar uma ajuda, por favor? | Please help me
+Can you help me? | Me ajuda? ; Você me ajuda? ; Pode me dar uma ajuda? ; Pode me dar uma mão? |
+Can you open the door? | Abre a porta? ; Você abre a porta? ; Você pode abrir a porta para mim? ; Dá para abrir a porta? | Can you open the door for me?
+Can you repeat, please? | Pode falar de novo, por favor? ; Você pode dizer de novo, por favor? ; Repete, por favor? ; Você pode repetir isso, por favor? | Can you say that again, please? ; Can you repeat that, please?
+Can you scan my items? | Você pode passar meus itens? ; Você pode passar meus produtos? ; Pode escanear as minhas coisas? |
+Can you send me a message? | Me manda uma mensagem? ; Você me manda uma mensagem? ; Pode mandar uma mensagem para mim? | Can you text me? ; Can you message me?
+Can you tell me the time? | Que horas são? ; Você pode me dizer as horas? ; Você tem as horas? ; Pode me falar a hora? ; Você sabe que horas são? | What time is it? ; Do you know the time? ; Do you have the time?
+Can you wait a minute? | Espera um minuto? ; Você pode esperar um pouco? ; Dá para esperar um minuto? ; Você pode esperar só um pouco? |
+Can you write it down? | Você pode anotar? ; Você pode escrever? ; Pode anotar isso para mim? ; Você pode escrever isso para mim? | Can you write that down? ; Can you write it?
+Cats do not like water. | Gato não gosta de água |
+Class starts on the 5th. | A aula começa dia 5 ; As aulas começam no dia 5 ; As aulas começam dia 5 ; O curso começa no dia 5 | Classes start on the 5th ; The class starts on the 5th
+Close the window, please. | Feche a janela, por gentileza ; Pode fechar a janela, por favor? | Can you close the window, please?
+Come in, please. | Pode entrar, por favor ; Entre aí, por favor ; Entra, por favor | Please come inside ; Come inside, please
+Could you repeat that, please? | Você poderia dizer isso de novo, por favor? ; Pode repetir, por favor? ; Você poderia repetir, por favor? ; Pode falar de novo, por favor? |
+Cross the street at the light. | Atravesse a rua no semáforo ; Atravesse no sinal ; Atravesse a rua no sinal ; Cruze a rua no farol | Cross the street at the traffic light ; Cross at the traffic light
+Do not forget your bag. | Não se esqueça da sua bolsa ; Não deixe sua bolsa ; Não vá esquecer sua bolsa ; Não esqueça a bolsa | Remember your bag
+Do not worry. | Não precisa se preocupar ; Fica tranquilo ; Fique tranquilo ; Relaxa ; Não esquenta ; Não fique preocupado ; Tranquilo | No worries
+Do they have children? | Eles têm crianças? |
+Do you have a pen? | Tem caneta? ; Você tem caneta? ; Você tem uma caneta aí? |
+Do you have any pets? | Você tem bicho de estimação? ; Você tem algum animal de estimação? ; Você tem pet? ; Você tem algum bicho? | Do you have a pet? ; Have you got a pet?
+Do you have fresh strawberries? | Tem morango fresco? ; Vocês têm morango fresco? |
+Do you have loyalty cards? | Vocês têm programa de fidelidade? ; Vocês têm cartão fidelidade? ; Vocês trabalham com cartão fidelidade? | Do you have a loyalty card?
+Do you know the time? | Que horas são? ; Sabe que horas são? ; Você sabe as horas? ; Você tem as horas? ; Sabe me dizer as horas? | Do you know what time it is? ; What time is it?
+Do you like your job? | Você gosta do seu emprego? ; Você gosta do que faz? |
+Do you speak English? | Você sabe falar inglês? ; Você sabe inglês? | Can you speak English?
+Do you speak Spanish? | Você sabe falar espanhol? ; Você sabe espanhol? | Can you speak Spanish?
+Do you take cards? | Aceita cartão? ; Vocês pegam cartão? ; Posso pagar com cartão? ; Passa cartão? ; Vocês passam cartão? | Do you accept cards? ; Can I pay by card? ; Do you accept credit cards?
+Do you want juice? | Aceita um suco? ; Você quer um suco? ; Quer um suquinho? | Do you want some juice?
+Excuse me. | Me desculpe ; Dá licença ; Com sua licença ; Perdão | Sorry ; Pardon me
+Follow me. | Me siga ; Vem comigo ; Venha comigo ; Me acompanhe ; Vem atrás de mim | Come with me
+Go straight for three blocks. | Vá reto por três quarteirões ; Siga reto por três quadras ; Vá em frente por três quarteirões ; Continue reto por três quadras ; Ande três quadras em frente | Go straight ahead for three blocks ; Walk straight for three blocks
+Goodbye! | Até logo ; Até mais ; Até a próxima ; Adeus | See you
+Good morning! | Bom dia para você | Morning
+Have a good day. | Bom dia para você ; Tenha um ótimo dia ; Um bom dia para você ; Passe um bom dia ; Bom dia |
+Have a good trip. | Tenha uma boa viagem ; Faça uma boa viagem ; Boa viagem para você |
+Have a nice day! | Bom dia para você ; Tenha um ótimo dia ; Um bom dia para você ; Passe um bom dia ; Bom dia |
+He can cook very well. | Ele sabe cozinhar muito bem ; Ele consegue cozinhar muito bem | He cooks very well ; He is a very good cook
+He cannot come tonight. | Ele não vai poder vir hoje à noite ; Ele não vem hoje à noite | He is not able to come tonight
+He dislikes spicy food. | Ele não gosta de comida picante ; Ele detesta comida apimentada ; Ele não curte pimenta ; Ele não gosta de pimenta | He does not like spicy food
+He does not have a job. | Ele está desempregado ; Ele não tem um trabalho | He is unemployed
+He has a full cup. | Ele está com o copo cheio ; O copo dele está cheio ; Ele tem uma xícara cheia | His cup is full
+He hates waiting. | Ele detesta ter que esperar | He hates to wait
+He is a good friend. | Ele é um grande amigo ; Ele é um ótimo amigo |
+He is not here right now. | Ele não está no momento ; Agora ele não está ; Ele não está agora |
+He is a driver. | Ele trabalha como motorista | He works as a driver
+He listens to music every day. | Ele ouve música todo dia |
+He never wears a tie. | Ele nunca usa uma gravata ; Ele não usa gravata nunca |
+He studies at night. | Ele estuda de noite |
+He works at a bank. | Ele trabalha num banco ; Ele é bancário | He works in a bank ; He works for a bank
+He works in an office. | Ele trabalha num escritório | He works at an office
+Hello, my name is Ana. | Oi, eu sou a Ana ; Olá, me chamo Ana ; Olá, eu me chamo Ana ; Olá, sou a Ana | Hello, I'm Ana ; Hi, I am Ana
+Hello, who is speaking? | Alô, quem fala? ; Alô, quem é? ; Alô, com quem eu falo? ; Alô, com quem estou falando? ; Alô, quem é que está falando? | Hello, who is this? ; Hello, who is calling?
+Hi, I am John. | Oi, meu nome é John ; Oi, me chamo John ; Oi, eu me chamo John ; Oi, sou o John ; Oi, aqui é o John | Hi, my name is John ; Hello, I'm John
+His arm hurts. | Ele está com dor no braço ; O braço dele está doendo ; Ele tem dor no braço | His arm is sore ; His arm is hurting ; He has a pain in his arm
+Hello, how are you? | Olá, tudo bem? ; Oi, tudo bem? ; Oi, tudo bom? ; E aí, tudo bem? ; Olá, como vai? ; Olá, como está? ; Oi, beleza? |
+How are you today? | Tudo bem hoje? ; Como está hoje? ; Como vai hoje? ; Como está se sentindo hoje? | How are you feeling today?
+How are you? | Tudo bem? ; Tudo bom? ; Como vai? ; Como está? ; Como você está? ; Beleza? ; Como estão as coisas? ; Como vão as coisas? | How are things? ; Are you well?
+How do you get there? | Como se chega lá? ; Como faz para chegar lá? ; Como eu chego lá? ; Como você vai para lá? ; Como você vai até lá? ; Como chega lá? | How do I get there? ; How can I get there? ; How do you go there? ; How can you get there?
+How do you say this in English? | Como é que se diz isso em inglês? ; Como você diz isso em inglês? ; Como eu digo isso em inglês? ; Como fala isso em inglês? ; Como se fala isso em inglês? | How do I say this in English? ; How do you say that in English?
+How do you say this? | Como é que se diz isso? ; Como você diz isso? ; Como eu digo isso? ; Como fala isso? ; Como se fala isso? ; Como você fala isso? | How do I say this? ; How do you say that?
+How do you spell it? | Como se soletra? ; Como soletra isso? ; Como você soletra isso? ; Como você escreve isso? ; Como escreve? ; Como é que se escreve? ; Como se escreve isso? | How do I spell it? ; How is it spelled? ; How do you write it?
+How far is the park? | A que distância fica o parque? ; Qual é a distância até o parque? ; O parque fica muito longe? ; Qual a distância do parque? ; O quão longe é o parque? | How far away is the park?
+How many eggs are left? | Quantos ovos sobraram? ; Quantos ovos restam? ; Quantos ovos sobram? ; Quantos ovos ainda têm? ; Sobraram quantos ovos? ; Quantos ovos ainda restam? | How many eggs do we have left? ; How many eggs are there?
+How many people are here? | Quantas pessoas tem aqui? ; Quantas pessoas há aqui? ; Tem quantas pessoas aqui? | How many people are there here?
+How much does it cost? | Quanto é? ; Qual é o preço? ; Quanto custa isso? ; Qual o valor? ; Quanto que custa? ; Quanto que é? ; Qual é o valor? ; Quanto está? |
+How much is it? | Quanto é? ; Qual é o preço? ; Quanto custa isso? ; Qual o valor? ; Quanto que custa? ; Quanto que é? ; Qual é o valor? ; Quanto está? |
+How much does this apple cost? | Quanto é essa maçã? ; Qual é o preço desta maçã? ; Qual o valor desta maçã? | How much is this apple? ; What is the price of this apple? ; How much is the apple?
+How old are you? | Qual é a sua idade? ; Qual sua idade? ; Que idade você tem? ; Você tem quantos anos? ; Quantos anos tem? |
+I am a little nervous. | Eu estou meio nervoso ; Estou um pouquinho nervoso | I feel a little nervous ; I am kind of nervous
+I am a student. | Eu estudo |
+I am a teacher. | Eu dou aula ; Eu trabalho como professor | I work as a teacher
+I am cold. | Eu estou sentindo frio ; Sinto frio ; Eu tenho frio | I feel cold ; I am freezing
+I am from Brazil. | Eu sou brasileiro ; Eu vim do Brasil ; Eu venho do Brasil | I am Brazilian
+I am hungry. | Eu tenho fome ; Estou faminto ; Me deu fome ; Eu estou sentindo fome | I feel hungry
+I am looking for a job. | Estou à procura de um emprego ; Estou atrás de emprego ; Estou em busca de um emprego |
+I am not ready yet. | Não estou pronto ainda ; Ainda não me arrumei | I am still not ready
+I'm not ready yet. | Não estou pronto ainda ; Ainda não me arrumei | I am still not ready
+I am not sure. | Não sei ao certo ; Não estou certo ; Não estou certo disso ; Eu não tenho certeza disso ; Não estou seguro |
+I am sorry, I do not understand. | Desculpe, não estou entendendo ; Desculpe, não entendi ; Sinto muito, eu não entendo |
+I am thirsty. | Eu tenho sede ; Me deu sede ; Eu estou sentindo sede | I feel thirsty
+I am twenty years old. | Eu tenho 20 anos de idade |
+I am worried about him. | Me preocupo com ele ; Ele me preocupa ; Estou preocupado por ele | He worries me ; I worry about him
+I buy six eggs every week. | Compro meia dúzia de ovos toda semana | I buy half a dozen eggs every week
+I can be there at eight. | Eu consigo chegar lá às oito ; Eu posso chegar às oito ; Posso estar aí às oito ; Consigo estar aí às oito ; Dá pra eu estar lá às oito | I can get there at eight ; I can arrive at eight
+I can speak a little English. | Eu sei falar um pouco de inglês ; Eu consigo falar um pouco de inglês ; Sei um pouco de inglês ; Eu posso falar um pouco de inglês | I speak a little English
+I can swim. | Eu nado | I know how to swim
+I can't hear you. | Eu não estou te ouvindo ; Não te ouço ; Não dá para te ouvir ; Não estou conseguindo te ouvir |
+I cannot hear you. | Eu não estou te ouvindo ; Não te ouço ; Não dá para te ouvir ; Não estou conseguindo te ouvir ; Não estou conseguindo te escutar |
+I cannot hear you well. | Eu não estou te ouvindo bem ; Não te ouço bem ; Não dá para te ouvir bem ; Não estou conseguindo te ouvir direito ; Não estou te ouvindo direito ; Não consigo te ouvir direito | I cannot hear you very well
+I clean the house on Saturday. | Sábado eu limpo a casa ; Eu faço faxina no sábado ; Eu limpo a casa aos sábados | I clean the house on Saturdays
+I cook dinner at night. | Eu cozinho à noite ; Eu faço a janta de noite |
+I do not have a car. | Estou sem carro | I have no car
+I do not have money now. | Estou sem dinheiro agora ; No momento não tenho dinheiro | I have no money now ; I don't have any money now ; I don't have any money right now
+I do not have much free time. | Eu tenho pouco tempo livre ; Não me sobra muito tempo livre | I have little free time ; I don't have a lot of free time
+I do not know. | Sei lá ; Eu não sei disso ; Não faço ideia ; Não sei dizer | I have no idea
+I do not like cold weather. | Eu não gosto do frio ; Não gosto de tempo frio ; Não gosto de clima frio | I don't like the cold
+I do not like it very much. | Não gosto muito ; Eu não curto muito isso ; Eu não gosto tanto disso ; Não sou muito fã disso | I don't like it a lot ; I don't like it that much ; I don't really like it
+I do not think so. | Eu não acho isso ; Não acho ; Não penso assim ; Eu acredito que não ; Eu penso que não ; Creio que não | I don't believe so
+I do not understand. | Não estou entendendo ; Não entendi | I don't get it
+I don't understand. | Não estou entendendo ; Não entendi | I don't get it
+I do not work on Sunday. | Domingo eu não trabalho ; Eu não trabalho aos domingos | I don't work on Sundays
+I don't have time right now. | Estou sem tempo agora ; Agora não dá ; Não tenho tempo no momento | I have no time right now
+I enjoy warm evenings | Eu gosto de noites quentes ; Eu curto noites quentes ; Eu gosto de fins de tarde quentes | I like warm evenings
+I feel much better now. | Me sinto bem melhor agora ; Estou muito melhor agora ; Agora estou bem melhor ; Estou me sentindo muito melhor agora | I am much better now
+I forgot my glasses. | Esqueci os óculos ; Deixei meus óculos | I left my glasses
+I forgot my homework. | Eu esqueci o dever de casa ; Esqueci de trazer minha lição de casa ; Esqueci meu dever |
+I go home by bus. | Eu volto para casa de ônibus ; Eu pego o ônibus para casa ; Eu pego o ônibus para ir para casa |
+I go to bed at eleven. | Eu durmo às onze ; Eu me deito às onze ; Eu vou para cama às onze |
+I go to the gym twice a week. | Eu vou para a academia duas vezes na semana ; Eu treino duas vezes por semana |
+I go to work by bus. | Eu pego o ônibus para o trabalho ; Eu vou de ônibus para o trabalho ; Vou trabalhar de ônibus ; Eu vou ao trabalho de ônibus |
+I have a baby brother. | Eu tenho um irmão bebê ; Tenho um irmão pequeno ; Eu tenho um irmãozinho bebê | I have a little brother
+I have a stomach ache. | Minha barriga está doendo ; Minha barriga dói ; Meu estômago está doendo ; Estou com dor no estômago ; Estou com dor de estômago | My stomach hurts ; I have a stomachache
+I have breakfast at home. | Eu tomo café em casa ; Eu tomo o café da manhã em casa ; Eu como o café da manhã em casa ; Eu tomo meu café da manhã em casa |
+I have lunch at noon. | Eu almoço meio-dia ; Meu almoço é ao meio-dia | I have lunch at 12
+I have to go now. | Preciso ir embora agora ; Eu tenho que ir embora agora ; Tenho que ir ; Está na hora de eu ir |
+I hurt my foot. | Eu machuquei meu pé ; Eu me machuquei no pé ; Meu pé está machucado | I injured my foot
+I leave home at seven thirty. | Eu saio de casa 7:30 ; Eu saio de casa às sete e trinta | I leave the house at seven thirty ; I leave home at half past seven
+I like coffee, not tea. | Gosto de café, chá não ; Eu gosto de café, e não de chá ; Gosto de café, mas não de chá ; Eu gosto é de café, não de chá | I like coffee, but not tea
+I like Sunday mornings. | Eu gosto das manhãs de domingo ; Gosto de manhãs de domingo ; Eu gosto dos domingos de manhã |
+I like to walk in the morning. | Eu gosto de andar pela manhã ; Eu gosto de fazer caminhada de manhã | I like walking in the morning
+I love taking pictures. | Eu amo fotografar ; Eu adoro fotografar |
+I need a shopping cart. | Preciso de um carrinho ; Preciso de um carrinho de supermercado ; Preciso de um carrinho de mercado |
+I need one ticket to London. | Preciso de um bilhete para Londres ; Preciso de uma passagem até Londres | I need a ticket to London
+I never do that. | Eu não faço isso nunca | I never do it
+I really like your house. | Eu gostei muito da sua casa ; Eu adoro sua casa ; Eu amei sua casa ; Sua casa é muito legal | I like your house a lot ; I love your house ; I like your house very much
+I ride my bike on Sunday. | Domingo eu ando de bicicleta ; Eu pedalo no domingo ; Eu ando de bicicleta aos domingos | I ride my bike on Sundays
+I sleep eight hours. | Eu durmo por oito horas | I sleep for eight hours
+I start at eight. | Eu entro às oito ; Começo às oito horas |
+I take a shower in the morning. | Eu tomo uma ducha pela manhã | I shower in the morning
+I take the bus every day. | Eu ando de ônibus todo dia ; Eu vou de ônibus todo dia |
+I take the subway every day. | Eu ando de metrô todo dia ; Eu vou de metrô todo dia |
+I want a bag of chips. | Quero um saco de batatinha ; Quero um pacote de salgadinho ; Quero um saquinho de batata | I'd like a bag of chips
+I want this one. | Eu quero esse ; Quero isto ; Eu quero este ; Eu vou querer este ; Quero esse aqui | I want this
+I was born in 1995. | Nasci em mil novecentos e noventa e cinco ; Sou de 1995 |
+I watch a series before bed. | Eu vejo uma série antes de dormir ; Eu assisto a uma série antes de ir para a cama | I watch a series before going to bed ; I watch a show before bed
+I will call you back. | Te ligo depois ; Eu já te ligo ; Eu te retorno ; Vou te retornar ; Eu te ligo mais tarde ; Já te retorno |
+I'll be right back. | Eu já volto ; Volto logo ; Já já volto ; Volto num instante ; Volto rapidinho ; Eu volto já já ; Eu volto em um minuto | I will be back soon ; I will be back in a minute ; I will come right back
+I'm fine, thank you. | Estou bem, valeu ; Tudo bem, obrigado ; Tudo certo, obrigado ; Eu vou bem, obrigado | I am good, thank you ; I am well, thank you ; I am OK, thanks
+I'm fine, thanks. And you? | Tudo bem, obrigado, e você? ; Estou bem, valeu, e você? ; Tudo certo, obrigado, e com você? ; Eu vou bem, obrigado, e você? | I am good, thanks, and you? ; I am fine, thanks, how about you? ; I am fine, thanks, what about you?
+I'm hungry, I want to eat. | Tô com fome, quero comer algo ; Tenho fome, quero comer |
+I'm just looking, thanks. | Só estou dando uma olhada, obrigado ; Só olhando, obrigado ; Estou só dando uma olhadinha, obrigado | Just looking, thanks
+I'm not very well. | Não estou legal ; Não me sinto muito bem ; Não estou me sentindo muito bem | I am not feeling very well ; I am not feeling well
+I'm on my way. | Estou indo ; Já estou indo ; Estou chegando ; Tô indo ; Estou no caminho | I am coming
+I'm ready to go. | Estou pronto para sair ; Pronto para ir ; Podemos ir, estou pronto | I am ready to leave
+Is it cloudy outside | O tempo está nublado lá fora? ; Está nublado? |
+Is it far? | Fica muito longe? ; É muito longe? ; É distante? | Is it far away?
+Is the bank close? | O banco fica aqui perto? ; Tem um banco aqui perto? | Is the bank near here? ; Is the bank nearby?
+Is the supermarket nearby? | O supermercado é perto? ; Tem supermercado aqui perto? ; O supermercado fica aqui perto? | Is the supermarket near here? ; Is the supermarket close?
+Is there a bathroom? | Tem banheiro aqui? ; Tem algum banheiro? | Is there a bathroom here?
+Is there a problem with my order? | Há algum problema com meu pedido? ; Deu algum problema no meu pedido? ; Algum problema com o meu pedido? | Is something wrong with my order?
+Is there a table outside? | Tem uma mesa do lado de fora? ; Tem mesas lá fora? ; Tem mesa na parte de fora? | Do you have a table outside?
+Is there a taxi stand? | Tem um ponto de táxi por aqui? ; Onde tem ponto de táxi? | Is there a taxi stand here?
+Is this correct? | Isso está certo? ; Está certo? ; Está correto? ; Isso é certo? ; Isto é correto? | Is this right?
+Is this table free? | Esta mesa está vaga? ; Essa mesa está disponível? ; Esta mesa está desocupada? | Is this table available?
+It costs twelve dollars. | São doze dólares ; O preço é doze dólares ; Isso custa doze dólares | It is twelve dollars
+It is cold, wear a sweater. | Está frio, coloque um suéter ; Está frio, vista uma blusa ; Está frio, põe um casaco ; Tá frio, use uma blusa de frio ; Está fazendo frio, use um agasalho | It's cold, put on a sweater
+It is not a problem. | Sem problema ; Não tem problema ; Isso não é problema ; Não é problema | It's no problem ; It isn't a problem ; No problem
+It is raining now | Está caindo chuva agora ; Agora está chovendo ; Tá chovendo |
+It is sunny today | Está sol hoje ; Hoje está sol ; Tem sol hoje ; Hoje está fazendo sol ; Faz sol hoje ; Hoje o dia está ensolarado | It's a sunny day today ; Today is sunny
+It is very cold today. | Hoje faz muito frio ; Está fazendo muito frio hoje ; Hoje está bem frio ; O dia está muito frio hoje | Today is very cold ; It's freezing today
+It takes twenty minutes. | São vinte minutos ; Dura vinte minutos ; Isso leva vinte minutos | It takes 20 minutes ; It is twenty minutes
+It was nice to meet you. | Foi um prazer te conhecer ; Gostei de te conhecer ; Prazer em te conhecer ; Foi legal te conhecer ; Foi muito bom te conhecer | It was a pleasure to meet you ; It was great to meet you ; Nice to meet you
+It's half past two. | São duas e trinta ; É duas e meia | It is two thirty ; It is 2:30
+It's very late. | Está tarde ; É muito tarde ; Já é tarde ; Já está muito tarde ; Já é muito tarde |
+Let me help you. | Deixa que eu te ajudo ; Eu te ajudo ; Deixa comigo, eu te ajudo ; Quero te ajudar ; =Me deixe ajudar | I'll help you ; Let me give you a hand
+Let's go now. | Vamos lá ; Vamos embora agora ; Bora ; Vamos já ; Vamos logo | Let's go
+Look at the blue sky. | Olha o céu azul ; Veja o céu azul ; Olhe o céu azul | See the blue sky
+Look at this. | Olha só ; Olha só isso ; Dá uma olhada nisso ; Olha aqui ; Veja só | Take a look at this ; Look
+Maybe another day. | Quem sabe outro dia ; Fica para outro dia ; Talvez em outro dia ; Talvez um outro dia | Maybe some other day ; Perhaps another day
+My appointment is on October tenth. | Meu compromisso é no dia dez de outubro ; Tenho consulta no dia dez de outubro ; Minha consulta é dia 10 de outubro ; Minha consulta é em dez de outubro |
+My back is sore. | Estou com dor nas costas ; Minhas costas estão doendo ; Minhas costas doem ; Tenho dor nas costas ; Estou com as costas doloridas ; Estou com as costas doendo | My back hurts ; I have a sore back ; I have back pain ; My back aches
+My bed is not bad. | Minha cama não é má |
+My bedroom is upstairs. | Meu quarto é no andar de cima ; O meu quarto fica em cima | My room is upstairs
+My bus leaves in fifteen minutes. | Meu ônibus sai daqui a quinze minutos ; O meu ônibus parte em quinze minutos ; Meu ônibus vai sair em quinze minutos ; Falta 15 minutos pro meu ônibus sair |
+My cat sleeps all day. | Meu gato passa o dia dormindo ; Meu gato passa o dia todo dormindo |
+My dog is very friendly. | Meu cachorro é muito dócil ; Meu cachorro é bem amigável ; Meu cachorro é muito bonzinho ; Meu cachorro é muito manso ; Meu cachorro é muito simpático |
+My eyes are tired. | Estou com os olhos cansados |
+My family celebrates birthdays together. | Minha família comemora os aniversários junto ; Minha família comemora aniversários juntos ; Minha família celebra aniversários juntos |
+My father is a cook. | Meu pai trabalha como cozinheiro ; Meu pai é chef ; Meu pai cozinha profissionalmente | My father is a chef ; My father works as a cook
+My father works as a teacher. | Meu pai é professor ; Meu pai dá aula | My father is a teacher
+My favorite color is blue. | Azul é minha cor favorita ; Minha cor preferida é azul ; A cor que eu mais gosto é azul ; Minha cor favorita é o azul | Blue is my favorite color ; My favourite colour is blue
+My feet hurt. | Estou com dor nos pés ; Meus pés estão doendo ; Meu pé está doendo ; Tenho dor nos pés | My feet are sore ; My feet are hurting ; My feet ache
+My head hurts. | Estou com dor de cabeça ; Minha cabeça está doendo ; Tenho dor de cabeça | I have a headache ; My head is hurting ; My head aches
+My throat hurts. | Estou com dor de garganta ; Minha garganta está doendo ; Tenho dor de garganta | I have a sore throat ; My throat is sore ; My throat is hurting
+My house is far from here. | Eu moro longe daqui ; Minha casa é bem longe daqui | I live far from here
+My house is number thirty-two. | Minha casa é a trinta e dois ; O número da minha casa é trinta e dois ; Minha casa é número 32 | My house number is thirty-two
+My legs are tired. | Estou com as pernas cansadas |
+My little brother is five years old. | Meu irmão mais novo tem cinco anos ; Meu irmão menor tem cinco anos ; Meu irmão pequeno tem cinco anos | My younger brother is five years old
+My mother is Italian. | Minha mãe é da Itália | My mother is from Italy
+My name is Ana. | Eu me chamo Ana ; Me chamo Ana ; Eu sou a Ana |
+My name is... | Eu me chamo ; Me chamo ; Eu sou |
+My office is close to home. | Meu escritório fica perto de casa ; Trabalho perto de casa | My office is near my house
+My phone is on the desk | Meu celular está na mesa ; Meu celular está em cima da mesa | My phone is on the table
+My phone number ends in two zero six. | O final do meu número é 206 ; Meu telefone termina em 206 ; Meu número termina com dois zero seis ; Meu número de telefone termina em 206 | My phone number ends in 206 ; My phone number ends with two zero six
+My sister loves reading books. | =Minha irmã ama ler ; =Minha irmã adora ler ; Minha irmã adora ler livros ; Minha irmã adora livros | My sister loves to read books
+My sister studies at university. | Minha irmã faz faculdade ; Minha irmã está na faculdade ; Minha irmã estuda na faculdade ; Minha irmã faz universidade | My sister goes to university ; My sister goes to college ; My sister studies at a university
+Nice to meet you. | Muito prazer ; Prazer ; É um prazer te conhecer ; Muito prazer em te conhecer ; Bom te conhecer ; É bom te conhecer ; Foi um prazer te conhecer ; Prazer te conhecer ; Prazer em conhecê-lo ; Legal te conhecer |
+No sugar, thank you. | Não quero açúcar, obrigado ; Sem açúcar, por favor | Without sugar, thank you ; No sugar, please
+No, I don't have it. | Não, não tenho ; Não, eu não tenho ; Não, eu não tenho isso ; Não, não tenho isso |
+No, I don't. | Não, não tenho ; Não, não gosto ; Não, eu não ; Não ; Não, eu não faço ; Eu não | No
+No, he isn't. | Não, não é ; Não, não está ; Não, ele não está ; Não | No, he's not ; No
+No, I am not. | Não, não sou ; Não, não estou ; Não | No
+No, I'm not. | Não, não estou ; Não, não sou ; Não | No
+No, it is over there. | Não, fica ali ; Não, é lá ; Não, está ali ; Não, fica lá ; Não, é logo ali | No, it's there
+No, she can't. | Não, não pode ; Não, ela não consegue ; Não, ela não sabe ; Não, não consegue ; Não | No, she is not able to ; No
+No, they aren't. | Não, não estão ; Não, eles não são ; Não, não são ; Não | No, they're not ; No
+No, you aren't. | Não, não está ; Não, você não é ; Não, não é ; Não | No, you're not ; No
+No, thank you, I'm fine. | Não, valeu, estou bem ; Não, obrigado, estou satisfeito ; Não, obrigado, estou de boa | No, thanks, I'm good
+No, thank you. | Não, valeu ; Não quero, obrigado ; Não precisa, obrigado | No, thanks
+Nobody is home. | Ninguém está em casa ; Não tem ninguém ; Não há ninguém em casa ; Está todo mundo fora |
+Not right now. | Não agora ; Agora não dá ; No momento não ; Neste momento não ; Por enquanto não | Not now
+Not yet, sorry. | Desculpe, ainda não ; Por enquanto não, desculpe | Sorry, not yet
+On Sunday I rest. | Eu descanso no domingo ; Domingo é meu dia de descanso ; Domingo eu descanso ; Aos domingos eu descanso | I rest on Sunday ; I rest on Sundays
+One moment, please. | Só um momento, por favor ; Um minuto, por favor ; Um instante, por favor ; Só um minuto, por favor ; Espere um momento, por favor ; Um minutinho, por favor | Just a moment, please ; Wait a moment, please ; One minute, please
+Open your book on page ten. | Abra o livro na página dez ; Abra seu livro na página dez ; Abram seus livros na página dez | Open your book to page ten ; Open your books on page ten
+Please be careful. | Tome cuidado, por favor ; Cuidado, por favor ; Toma cuidado, por favor | Be careful, please
+Please call me in an hour. | Me liga daqui a uma hora, por favor ; Por favor, me ligue daqui a uma hora | Call me in an hour, please
+Please fill the glass. | Por favor, complete o copo ; Pode encher o copo, por favor? | Fill the glass, please ; Please fill up the glass
+Please speak more slowly. | Fale mais lento, por favor ; Você pode falar mais devagar, por favor? ; Fala mais devagar, por favor ; Dá para falar mais devagar, por favor? | Can you speak more slowly, please? ; Please slow down
+Put on your socks. | Vista suas meias ; Calce as meias ; Bota a meia ; Põe a meia ; Coloca a meia ; Coloque as meias | Put your socks on
+Say hello to your family. | Mande lembranças para sua família ; Diga oi para sua família ; Manda um abraço para sua família ; Dá um oi para sua família ; Fala oi para sua família ; Diga olá à sua família | Say hi to your family ; Give my regards to your family
+School begins on the 1st. | As aulas começam no dia 1 ; As aulas começam no dia primeiro ; A escola começa no dia primeiro ; A escola começa dia primeiro | School starts on the 1st
+See you at the station. | Nos vemos na estação ; A gente se vê na estação ; Te encontro na estação ; Vejo você na estação ; Até a estação | I will see you at the station ; Meet you at the station
+See you later! | Até mais tarde ; Até mais ; Até logo ; Te vejo mais tarde ; Te vejo depois ; Nos vemos mais tarde ; Nos vemos depois ; A gente se vê mais tarde ; A gente se vê depois ; A gente se vê ; Até depois ; Até daqui a pouco ; Falou |
+See you next week. | Te vejo na semana que vem ; Nos vemos na próxima semana ; A gente se vê semana que vem ; Até a próxima semana ; Vejo você na próxima semana | I will see you next week
+See you soon. | Até breve ; Até mais ; Nos vemos em breve ; Te vejo em breve ; A gente se vê em breve ; Vejo você em breve ; Até já ; Até daqui a pouco ; Te vejo logo |
+See you tomorrow. | Te vejo amanhã ; Vejo você amanhã ; Nos vemos amanhã ; A gente se vê amanhã |
+She can play the guitar. | Ela toca violão ; Ela sabe tocar guitarra ; Ela toca guitarra ; Ela consegue tocar violão | She plays the guitar ; She knows how to play the guitar ; She can play guitar
+She cannot drive. | Ela não dirige ; Ela não pode dirigir ; Ela não consegue dirigir | She doesn't drive ; She is not able to drive
+She does not speak Portuguese. | Ela não sabe falar português ; Ela não sabe português | She can't speak Portuguese
+She has a lot of work. | Ela está com muito trabalho ; Ela está cheia de trabalho ; Ela está atolada de trabalho ; Ela tem muita coisa para fazer ; Ela tem trabalho demais | She has lots of work
+She has a toothache. | O dente dela está doendo ; Ela tem dor de dente ; O dente dela dói | Her tooth hurts
+She is a doctor. | Ela trabalha como médica | She works as a doctor
+She is afraid of spiders. | Ela tem pavor de aranha ; Aranhas dão medo nela ; Ela morre de medo de aranha ; Ela tem medo de aranha | She is scared of spiders ; She fears spiders
+She is Brazilian. | Ela é do Brasil | She is from Brazil
+She is from Argentina. | Ela é argentina ; Ela veio da Argentina ; Ela vem da Argentina | She is Argentinian ; She comes from Argentina ; She is Argentine
+She is not here today. | Ela não veio hoje ; Hoje ela não está |
+She is wearing a blue dress. | Ela está de vestido azul ; Ela está com um vestido azul ; Ela usa um vestido azul ; Ela está vestindo um vestido azul | She has a blue dress on
+She likes dancing. | Ela curte dançar | She likes to dance
+She walks to school. | Ela caminha até a escola ; Ela vai andando para a escola ; Ela anda até a escola ; Ela vai para a escola a pé ; Ela vai para a escola andando ; Ela vai caminhando para a escola | She goes to school on foot
+She works as a nurse. | Ela é enfermeira | She is a nurse
+She's my best friend. | Minha melhor amiga é ela |
+Sit down on this seat. | Senta nesta cadeira ; Senta aqui ; Sente neste lugar ; Sente-se nesta cadeira ; Sente-se neste lugar ; Sente nesse banco | Sit on this seat ; Sit in this seat ; Take this seat
+Sit down. | Pode sentar ; Pode se sentar ; Senta aí ; Sente aí ; Sentem-se | Have a seat ; Take a seat ; Please sit
+Sorry, I cannot. | Desculpe, não posso ; Desculpe, não dá ; Desculpe, não vai dar ; Desculpe, não consigo ; Desculpe, eu não consigo |
+Sorry, I'm late. | Desculpe o atraso ; Desculpe pelo atraso ; Foi mal o atraso ; Foi mal pelo atraso ; Desculpe a demora ; Desculpe por me atrasar ; Desculpe por chegar atrasado ; Desculpe, cheguei atrasado | Sorry for being late ; Sorry I am late ; I'm sorry for being late ; Sorry for the delay ; Sorry to be late
+Sorry, wrong number. | Desculpe, foi engano ; Desculpe, é engano ; Desculpe, você ligou para o número errado ; Desculpe, liguei errado ; Desculpe, liguei para o número errado | Sorry, you have the wrong number ; Sorry, I have the wrong number ; Sorry, it's the wrong number
+Spring brings many flowers | A primavera traz várias flores ; Na primavera tem muitas flores | Spring brings a lot of flowers
+Summer days are hot | Os dias de verão são muito quentes ; Dias de verão são quentes ; No verão os dias são quentes | The days are hot in summer
+Autumn leaves fall quickly | As folhas de outono caem rapidamente ; As folhas caem rápido no outono ; No outono as folhas caem rápido | Fall leaves fall quickly ; The autumn leaves fall fast
+Take care! | Fique bem ; Se cuide ; Cuide-se bem | Take care of yourself
+Take care. | Fique bem ; Se cuide ; Cuide-se bem | Take care of yourself
+Take the first left after the bank. | Pegue a primeira à esquerda depois do banco ; Entre na primeira à esquerda depois do banco ; Vire na primeira à esquerda depois do banco ; Vire na primeira esquerda depois do banco ; Vire na primeira rua à esquerda depois do banco | Turn left at the first street after the bank ; Take the first street on the left after the bank ; Turn left on the first one after the bank
+Take this, please. | Leve isto, por favor ; Tome isto, por favor ; Segura isso, por favor ; Fica com isso, por favor | Please take this
+Take your coat. | Pegue seu casaco ; Pegue o casaco ; Leva o casaco ; Leve o casaco | Get your coat ; Bring your coat
+Talk to you later. | A gente se fala depois ; Nos falamos depois ; A gente se fala mais tarde ; Nos falamos mais tarde ; Te falo depois ; Falo contigo mais tarde ; Conversamos depois ; Até mais | I will talk to you later ; Speak to you later ; Talk later
+Thank you for calling. | Obrigado por me ligar ; Obrigado por ter ligado ; Obrigado pela ligação ; Agradeço a ligação ; Obrigado por telefonar | Thanks for the call ; Thank you for your call
+Thank you so much! | Muitíssimo obrigado ; Muito obrigado mesmo ; Obrigado demais ; Agradeço muito ; Obrigadão | Thank you very much ; Thanks a lot
+Thanks for everything. | Valeu por tudo ; Agradeço por tudo ; Muito obrigado por tudo ; Obrigado por todas as coisas | Thank you for everything
+That is a good idea. | Boa ideia ; É uma boa ideia ; Isso é uma boa ideia ; Ótima ideia ; Que boa ideia ; Isso é uma ótima ideia ; Essa ideia é boa | Good idea ; It is a good idea
+That is all, thank you. | Só isso, obrigado ; É só, obrigado ; É tudo, obrigado ; Isso é tudo, obrigado ; Só, obrigado | That's it, thank you ; That's everything, thanks
+That is not correct. | Isso está errado ; Está errado ; Isso é errado ; Não está certo ; Isso não é verdade ; Isso está incorreto ; Está incorreto | That is wrong ; That's not right ; It is not correct
+That is not mine. | Não é meu ; Esse não é o meu ; Esse não é meu ; Isso não me pertence ; Aquilo não é meu | It isn't mine ; This is not mine
+That is not what I said. | Eu não disse isso ; Não foi o que eu disse ; Não foi isso o que eu falei ; Eu não falei isso ; Isso não é o que eu disse ; Isso não foi o que eu disse ; Não é isso que eu disse | I didn't say that ; That's not what I told you
+That is your seat. | Esse é o seu lugar ; Aquele lugar é seu ; Aquela é a sua cadeira ; Seu lugar é aquele ; Esse é o seu assento ; Ali é o seu lugar |
+That sounds good! | Parece bom ; Boa ideia ; Ótimo ; Parece uma boa ideia ; Parece ótimo ; Que bom ; Legal ; Por mim tudo bem ; Gostei da ideia | Sounds good ; That sounds great ; Good idea
+The apple is shiny. | A maçã está brilhante ; A maçã está brilhando ; A maçã brilha |
+The bathroom is at the end. | O banheiro fica no final ; O banheiro é no final ; O banheiro fica lá no fundo ; O banheiro é no fundo ; O banheiro fica no fundo |
+The bill, please. | Pode trazer a conta, por favor? ; Me traz a conta, por favor ; Me vê a conta, por favor ; Fecha a conta, por favor ; Pode fechar a conta, por favor? | Can I have the bill, please? ; Can I get the check, please?
+The book is on the table | O livro está em cima da mesa ; O livro está sobre a mesa ; O livro tá na mesa | The book is on top of the table
+The book is on the table. | O livro está em cima da mesa ; O livro está sobre a mesa ; O livro tá na mesa | The book is on top of the table
+The bus stop is over there. | O ponto de ônibus fica ali ; A parada de ônibus é ali ; A parada de ônibus fica lá ; O ponto de ônibus é logo ali |
+The children are playing. | Os filhos estão brincando ; A criançada está brincando ; As crianças estão jogando |
+The dog is hungry. | O cachorro tem fome ; O cachorro está faminto |
+The dog sits next to me | O cachorro está sentado ao meu lado ; O cachorro senta ao meu lado ; O cachorro se senta do meu lado ; O cachorro senta perto de mim ; O cachorro fica ao meu lado | The dog is sitting next to me ; The dog sits beside me ; The dog is by my side
+The food is good. | A comida é gostosa ; A comida está gostosa ; A comida está ótima ; A comida é boa |
+The forecast says rain | A previsão é de chuva ; A previsão diz que vai chover ; A previsão do tempo indica chuva ; Segundo a previsão vai chover ; A previsão diz chuva | The forecast says it will rain ; Rain is in the forecast
+The keys are under the mat | As chaves ficam debaixo do tapete ; A chave está debaixo do tapete ; As chaves estão embaixo do capacho |
+The meeting starts at nine. | A reunião é às nove ; Às nove começa a reunião | The meeting is at nine
+The oranges are on sale today. | As laranjas estão em oferta hoje ; Hoje as laranjas estão na promoção ; Hoje tem promoção de laranja ; As laranjas estão com desconto hoje |
+The school trip is on April fourth. | A excursão da escola é no dia quatro de abril ; A viagem da escola é no dia quatro de abril ; O passeio escolar é no dia quatro de abril ; A excursão escolar é dia 4 de abril |
+The shop is closed on January first. | A loja não abre no dia primeiro de janeiro ; A loja está fechada no dia primeiro de janeiro ; A loja fecha no dia primeiro de janeiro | The shop closes on January first ; The shop doesn't open on January first
+The total is twenty reais. | Deu vinte reais ; São vinte reais no total ; O total deu vinte reais ; O valor total é vinte reais ; São vinte reais ; Fica vinte reais no total | It's twenty reais in total
+The train is late. | O trem atrasou ; O trem se atrasou | The train is delayed ; The train is running late
+The wind is strong | Está ventando muito ; Está ventando forte ; O vento está muito forte | It's very windy
+The window is tall. | A janela é grande |
+There are many people here. | Tem muita gente aqui ; Aqui tem muita gente ; Está cheio de gente aqui ; Aqui está cheio ; Está cheio aqui | It is crowded here ; Many people are here
+There are no tickets left. | Não tem mais ingressos ; Não tem mais ingresso ; Acabaram os ingressos ; Os ingressos acabaram ; Os ingressos esgotaram ; Não há mais ingressos ; Não restam ingressos ; Não sobraram ingressos ; Esgotaram os ingressos ; Não há ingressos restantes | The tickets are sold out ; There aren't any tickets left ; There are no more tickets
+There are three of us. | Nós somos três ; Estamos em três ; São três de nós ; Estamos em três pessoas ; Somos em três ; Tem três de nós ; Somos três pessoas | We are three
+There are twenty-one students in our class. | Nossa turma tem vinte e um alunos | Our class has twenty-one students
+There are eight students in my class. | Minha turma tem oito alunos | My class has eight students
+There are fifty pages in this book. | Este livro tem cinquenta páginas | This book has fifty pages
+There are fourteen desks in this room. | Esta sala tem quatorze carteiras ; Tem 14 mesas nesta sala | This room has fourteen desks
+There are one hundred seats in the room. | A sala tem cem lugares | The room has one hundred seats
+There are two beds in the room. | O quarto tem duas camas | The room has two beds
+There is a bank near here. | Tem um banco por aqui | There is a bank close by
+There is a garden behind the house. | A casa tem um jardim atrás ; Tem um jardim nos fundos da casa |
+There is a lot of traffic. | O trânsito está pesado ; O trânsito está ruim ; Está muito trânsito ; Está um trânsito enorme ; O trânsito está intenso | The traffic is heavy ; There is heavy traffic
+There is a problem. | Temos um problema ; Deu problema ; Está com um problema | We have a problem
+There is no milk. | O leite acabou ; Acabou o leite ; Não temos leite ; Estamos sem leite | We don't have milk ; We don't have any milk ; We are out of milk
+There is nothing here. | Aqui não tem nada ; Não existe nada aqui ; Está vazio aqui | There isn't anything here
+There is nothing to eat. | Não há nada para comer ; Não tem o que comer ; Não temos nada para comer | There isn't anything to eat
+These pants are too big. | Esta calça é grande demais ; Essa calça está muito grande ; Essa calça ficou grande ; Estas calças são grandes demais ; Essa calça está larga |
+These shoes are small. | Estes sapatos estão pequenos ; Este sapato é pequeno ; Esses sapatos estão apertados |
+They do not live here anymore. | Eles já não moram aqui ; Eles se mudaram daqui ; Eles não moram aqui mais | They no longer live here ; They don't live here any longer
+They prefer chicken soup. | Eles gostam mais de sopa de frango ; Eles preferem canja ; Eles preferem canja de galinha |
+They start at nine. | Eles entram às nove |
+This is Ana. | Esta é a Ana ; Essa é a Ana ; Aqui quem fala é a Ana ; É a Ana ; Quem fala é a Ana ; Sou a Ana | It's Ana ; Ana speaking
+This is my house. | Aqui é a minha casa ; Essa casa é minha ; Minha casa é esta | This house is mine
+This skirt is very nice. | Esta saia é muito legal ; Que saia bonita ; Essa saia é muito linda |
+Those people are waiting. | Aquele pessoal está esperando |
+To go, please. | Para levar, por favor ; É para viagem, por favor ; Para viagem, por gentileza | Take away, please ; Takeout, please
+Try again. | Tenta de novo ; Tente mais uma vez ; Tente outra vez | Try one more time
+Turn right at the church. | Entre à direita na igreja ; Pegue a direita na igreja ; Vire a direita na igreja | Take a right at the church
+Wait a moment. | Espera aí ; Peraí ; Só um momento ; Um momento ; Aguarde um pouco ; Espera um pouquinho ; Só um minuto ; Um minutinho |
+Walk two minutes to the school. | Caminhe dois minutos até a escola ; São dois minutos a pé até a escola ; Ande por dois minutos até a escola ; São dois minutos andando até a escola |
+Wash your hands. | Lava a mão ; Vá lavar as mãos ; Lave a mão ; Lave suas mãos | Go wash your hands
+We are at school. | Nós estamos no colégio |
+We are in a hurry. | Nós temos pressa ; A gente está apressado ; Estamos correndo | We are rushing
+We can take a taxi. | A gente pode ir de táxi ; Dá para pegar um táxi ; Podemos ir de táxi | We can go by taxi
+We do not have time for that. | Não dá tempo para isso ; Estamos sem tempo para isso | We have no time for that
+We do not have time. | Não dá tempo ; Estamos sem tempo | We have no time
+We eat at seven. | Nós jantamos às sete | We have dinner at seven
+We eat in the living room. | Nós comemos na sala de estar ; A gente faz as refeições na sala |
+We feed the birds every morning. | Nós damos comida aos pássaros toda manhã ; A gente dá comida para os passarinhos toda manhã ; Alimentamos os passarinhos todas as manhãs | We give the birds food every morning
+We meet on Friday. | A gente se vê na sexta ; Nós nos vemos na sexta ; Nosso encontro é na sexta ; Nós nos reunimos na sexta ; A gente se reúne na sexta ; Sexta a gente se encontra | We are meeting on Friday
+We meet on Monday. | A gente se vê na segunda ; Nós nos vemos na segunda ; Nosso encontro é na segunda ; Nós nos reunimos na segunda ; A gente se reúne na segunda ; Segunda a gente se encontra | We are meeting on Monday
+We often visit my cousin. | A gente visita meu primo com frequência ; Nós visitamos muito meu primo ; Visitamos meu primo frequentemente ; Nós visitamos meu primo muitas vezes ; Nós frequentemente visitamos minha prima | We visit my cousin often
+We order pizza now. | A gente pede pizza agora ; Vamos pedir pizza agora ; Estamos pedindo pizza agora |
+We shop on Saturday. | Nós fazemos compras no sábado ; Nós compramos no sábado ; Sábado a gente faz compras ; Vamos às compras no sábado | We go shopping on Saturday ; We do the shopping on Saturday
+We're almost there. | Estamos chegando ; Já estamos chegando ; Falta pouco ; Estamos quase chegando ; A gente está quase chegando ; Quase lá | We are nearly there
+What do you do for a living? | Com o que você trabalha? ; Você trabalha com o quê? ; Qual é a sua profissão? ; Em que você trabalha? ; No que você trabalha? ; O que você faz para viver? ; O que você faz? ; Qual é o seu trabalho? ; Qual sua ocupação? ; Trabalha com o quê? ; De que você vive? |
+What do you do? | Com o que você trabalha? ; Você trabalha com o quê? ; Qual é a sua profissão? ; Em que você trabalha? ; No que você trabalha? ; O que você faz da vida? ; Você faz o quê? |
+What do you do on weekends? | O que você costuma fazer no fim de semana? ; O que você faz aos fins de semana? | What do you do at the weekend?
+What do you like to do? | Do que você gosta? ; O que você curte fazer? ; Você gosta de fazer o quê? ; Do que você gosta de fazer? | What do you enjoy doing? ; What do you like doing?
+What do you recommend? | O que você sugere? ; O que você indica? ; Qual a sua recomendação? ; O que me recomenda? | What do you suggest?
+What does this mean? | Qual é o significado disso? ; O que quer dizer isso? ; O que significa isso? ; O que significa? ; O que isso quer dizer? |
+What is this? | O que é que é isso? ; Que é isso? ; Isso é o quê? ; O que é? ; O que que é isso? | What is that?
+What is your age? | Quantos anos você tem? ; Qual sua idade? ; Que idade você tem? | How old are you?
+What is your favorite animal? | De qual animal você mais gosta? ; Qual animal você mais gosta? ; Qual é o seu bicho favorito? ; Qual seu animal preferido? | Which animal do you like the most?
+What is your name? | Como você se chama? ; Qual teu nome? ; Como se chama? ; Seu nome? ; Como é o seu nome? ; Seu nome é qual? |
+What is your phone number? | Qual é o número do seu telefone? ; Qual é o seu número? ; Qual o número do seu celular? ; Me passa seu telefone? ; Qual é o seu celular? | What's your number? ; Can I have your phone number?
+What language do you speak? | Qual idioma você fala? ; Qual língua você fala? ; Você fala que língua? ; Que idioma você fala? | Which language do you speak? ; What languages do you speak?
+What time do you finish? | Que horas você sai? ; Que horas você termina? ; Que horas você acaba? ; A que horas você sai? ; Quando você termina? | When do you finish? ; What time do you get off?
+What time is it? | Que hora é? ; Que horas é? ; Que horas tem? ; Quantas horas são? ; Que horas são agora? |
+What's the price of coffee? | Quanto custa o café? ; Quanto é o café? ; Quanto está o café? ; Qual o valor do café? | How much is the coffee? ; How much does the coffee cost?
+When is the class? | Que horas é a aula? ; Quando vai ser a aula? | When does the class start?
+Where are you from? | De onde você veio? ; De onde você vem? ; Você é de onde? ; De que lugar você é? ; Você veio de onde? |
+Where can I find a pharmacy? | Onde tem uma farmácia? ; Onde posso encontrar uma farmácia? ; Onde fica a farmácia? ; Onde consigo achar uma farmácia? ; Onde posso achar uma farmácia? ; Onde tem farmácia por aqui? ; Onde eu encontro uma farmácia? | Where is there a pharmacy? ; Where is the pharmacy?
+Where can I find the bread? | Onde posso encontrar o pão? ; Onde fica o pão? ; Onde está o pão? ; Onde tem pão? ; Onde acho o pão? ; Cadê o pão? ; Onde ficam os pães? | Where is the bread?
+Where does it hurt? | Onde está doendo? ; Onde é a dor? ; Onde é que dói? ; Dói onde? ; Onde você está sentindo dor? ; Onde está a dor? | Where is the pain?
+Where is my hat? | Cadê meu chapéu? ; Onde foi parar meu chapéu? |
+Where is the dairy section? | Onde fica a parte de laticínios? ; Onde ficam os laticínios? ; Cadê a seção de laticínios? ; Onde é o setor de laticínios? | Where are the dairy products? ; Where can I find the dairy section?
+Where's the nearest station? | Onde é a estação mais perto? ; Qual é a estação mais próxima? ; Onde tem uma estação perto? ; Onde fica a estação mais perto? ; Onde fica a estação mais perto daqui? |
+Which city are you from? | Qual é a sua cidade? ; Você é de qual cidade? ; De qual cidade você é? ; Você é de que cidade? | What city are you from?
+Who is she? | Quem é essa? ; Ela é quem? |
+Winter is very cold | O inverno é bem frio ; Faz muito frio no inverno ; No inverno é muito frio | It is very cold in winter
+With milk, please. | Com um pouco de leite, por favor |
+Yes, I am a student. | Sim, sou aluno ; Sim, eu estudo |
+Yes, I am from Brazil. | Sim, sou brasileiro | Yes, I'm Brazilian
+Yes, I am. | Sim, sou ; Sim, estou ; Sim, eu estou ; Sou sim ; Estou sim ; Sim | Yes
+Yes, I can. | Sim, posso ; Sim, consigo ; Sim, eu consigo ; Sim, eu sei ; Posso sim ; Consigo sim ; Sim | Yes
+Yes, it is mine. | Sim, isso é meu ; É meu sim ; Sim, é minha | Yes, it's mine
+Yes, it is. | Sim, é ; É sim ; Sim, ele é ; Está sim ; Sim | Yes
+Yes, she does. | Sim, ela tem ; Sim, ela gosta ; Sim ; Sim, faz ; Sim, tem | Yes
+Yes, we are. | Sim, estamos ; Sim, somos ; Sim, nós somos ; Estamos sim ; Somos sim ; Sim | Yes
+Yes, you do. | Sim, faz ; Sim, você tem ; Sim, tem ; Sim, você precisa ; Sim ; Sim, você sim ; Faz sim ; Você faz sim | Yes
+You are not late. | Você não se atrasou ; Você chegou na hora ; Você não chegou atrasado |
+You are right. | Você tem razão ; Tem razão ; Está certo ; Você está correto ; Tá certo | You're correct ; That's right
+You're right about that. | Você tem razão sobre isso ; Nisso você tem razão ; Você tem razão quanto a isso ; Quanto a isso você está certo ; Você está certo quanto a isso | You're right on that
+Are you tired? | está cansado > tá cansada / se sente cansado / está sentindo cansaço ; Cansado? | Do you feel tired? ; Are you feeling tired?
+Do you like coffee? | gosta de > curte / é fã de ; Gosta de um café? ; Você gosta de tomar café? | Are you fond of coffee? ; Do you enjoy coffee?
+Do you like music? | gosta de > curte / é fã de ; Você gosta de ouvir música? | Do you enjoy music? ; Do you like listening to music?
+Do you like snow | gosta de neve > curte neve / gosta da neve | Do you enjoy snow?
+Do you like tea? | gosta de > curte / é fã de ; Você gosta de tomar chá? | Do you enjoy tea? ; Do you like drinking tea?
+Does she have a car? | um carro > carro / carro próprio / automóvel ; Ela é dona de um carro? | Does she own a car? ; Has she got a car?
+Good night! | Tenha uma boa noite ; Boa noite para você | Have a good night ; Night
+He doesn't live here. | não mora aqui > não vive aqui / não reside aqui / não é daqui de casa ; Aqui não é a casa dele | This is not where he lives
+He has a new phone. | tem um celular novo > está com um celular novo / está de celular novo / tem celular novo / está com celular novo | He has a new cell phone ; He has a new mobile phone ; He got a new phone
+He is in the car. | está no carro > está dentro do carro / tá no carro / se encontra no carro | He is inside the car
+He is my brother. | Esse é meu irmão ; Este é o meu irmão ; Ele é irmão meu | This is my brother
+He is not at home. | não está em casa > não se encontra em casa / não tá em casa / está fora de casa | He is not home ; He is away from home
+He is very sad. | está muito triste > está triste demais / anda muito triste / está bem triste / se sente muito triste / está muito chateado ; Ele tá tristão | He feels very sad
+He lives in Portugal. | mora em > vive em / reside em / está morando em ; A casa dele é em Portugal | He resides in Portugal
+He travels in August. | viaja em agosto > viaja no mês de agosto / faz uma viagem em agosto | He goes on a trip in August
+He watches TV after dinner. | assiste TV > vê TV / assiste televisão / vê televisão / assiste à TV ; depois do jantar > depois da janta / após o jantar / depois de jantar / quando termina de jantar | He watches television after dinner ; After dinner he watches TV ; He watches TV after he has dinner ; He watches TV after having dinner
+Hello! | Oi ; Oi, tudo bem? ; Alô ; Opa | Hi ; Hey ; Hi there ; Hello there
+I am learning English. | estou aprendendo > estou estudando / tô aprendendo ; Estou aprendendo a falar inglês | I am studying English ; I am learning to speak English
+I am Maria. | Eu sou Maria > Eu sou a Maria / Me chamo Maria / Meu nome é Maria / Aqui é a Maria / É a Maria | My name is Maria ; This is Maria
+I am tired. | estou cansado > estou com cansaço / me sinto cansado / estou me sentindo cansado / tô cansado / estou morto / estou cansada | I feel tired ; I am feeling tired
+I can see a ship and a sheep. | consigo ver > posso ver / vejo / estou vendo / dá para ver / consigo enxergar ; uma ovelha > um carneiro | I see a ship and a sheep ; I can see a sheep and a ship
+I do not smoke. | não fumo > não sou fumante / nunca fumo / não tenho o hábito de fumar / não uso cigarro ; Eu não fumo cigarro | I am not a smoker ; I never smoke
+I do not want anything. | não quero nada > não desejo nada / não estou querendo nada / não quero coisa nenhuma / não quero coisa alguma ; Nada, obrigado | I want nothing ; I do not wish for anything
+I don't like soda. | refrigerante > refri / tomar refrigerante / beber refrigerante ; não gosto de > não curto / não sou fã de | I dislike soda ; I do not like soft drinks ; I do not like soda pop ; I am not a fan of soda ; I don't like pop
+I have a cat. | um gato > uma gata / um gatinho / gato ; Sou dono de um gato ; Eu crio um gato | I own a cat ; I have got a cat
+I have a dog. | um cachorro > um cão / uma cachorra / um cachorrinho / cachorro / um doguinho ; Sou dono de um cachorro ; Eu crio um cachorro | I own a dog ; I have got a dog
+I have a question. | uma pergunta > uma dúvida / uma questão / uma pergunta para fazer / uma perguntinha ; Quero fazer uma pergunta ; Estou com uma dúvida ; Preciso fazer uma pergunta ; Gostaria de fazer uma pergunta | I want to ask a question ; I would like to ask a question ; I have got a question
+I have a red bag. | uma bolsa vermelha > uma mochila vermelha / uma sacola vermelha / bolsa vermelha ; Minha bolsa é vermelha | My bag is red ; I have a red purse ; I have a red handbag
+I have two brothers. | dois irmãos > 2 irmãos / dois irmãos homens / um par de irmãos ; Somos eu e mais dois irmãos | I have got two brothers ; I have 2 brothers
+I have two watches. | dois relógios > dois relógios de pulso / 2 relógios / um par de relógios | I own two watches ; I have got two watches
+I like coffee, thank you. | gosto de café > curto café / gosto de um café ; obrigado > valeu / muito obrigado / agradeço | I like coffee, thanks ; Thank you, I like coffee ; Thanks, I like coffee
+I like coffee. | gosto de > curto / sou fã de / gosto de tomar ; Café me agrada | I enjoy coffee ; I am fond of coffee ; I like drinking coffee
+I like cooking. | gosto de cozinhar > curto cozinhar / gosto de fazer comida / gosto de preparar comida / tenho prazer em cozinhar / gosto de cozinha / me divirto cozinhando | I like to cook ; I enjoy cooking ; I am fond of cooking
+I like music. | gosto de > curto / sou fã de / gosto de ouvir / gosto de escutar | I enjoy music ; I like listening to music ; I am fond of music
+I like that song. | daquela música > dessa música / daquela canção / dessa canção ; gosto > curto ; Eu curto aquela música | I like that music ; I enjoy that song ; I like that track
+I like to read. | gosto de ler > gosto de leitura / curto ler / curto uma leitura / tenho prazer em ler | I like reading ; I enjoy reading
+I like your jacket. | gosto da sua jaqueta > gostei da sua jaqueta / gosto do seu casaco / gostei do seu casaco / curti sua jaqueta / adorei sua jaqueta / gosto da tua jaqueta | I like your coat
+I live in a small apartment. | moro em > vivo em / resido em ; um apartamento pequeno > um apartamento pequenininho / um apê pequeno / um apezinho / um apartamento apertado ; Meu apartamento é pequeno | I live in a small flat ; I live in a little apartment ; My apartment is small
+I live in Brazil. | moro no > vivo no / resido no / estou morando no ; Minha casa é no Brasil | I reside in Brazil ; I am living in Brazil
+I live with my grandparents. | moro com > vivo com / estou morando com ; meus avós > meu avô e minha avó / meus avôs ; Eu moro na casa dos meus avós | I live with my grandma and grandpa ; I live with my grandmother and grandfather ; I live at my grandparents' house
+I need a new shirt. | preciso de > estou precisando de / necessito de / tenho que comprar ; uma camisa nova > uma blusa nova / uma camiseta nova / outra camisa / nova camisa | I need another shirt ; I need to buy a new shirt
+I need a salad. | Preciso de > Estou precisando de / Necessito de ; Preciso comer uma salada
+I need an umbrella. | preciso de > estou precisando de / necessito de ; um guarda-chuva > uma sombrinha / guarda-chuva | I am in need of an umbrella
+I need new shoes. | sapatos novos > um sapato novo / calçados novos / um par de sapatos novo / novos sapatos / um calçado novo ; preciso de > estou precisando de / necessito de / tenho que comprar | I need a new pair of shoes ; I need to buy new shoes ; I need some new shoes
+I need three tickets. | Preciso de > Estou precisando de / Necessito de ; três ingressos > três bilhetes / três passagens / três entradas / três tickets / 3 ingressos
+I need two kilograms of rice. | dois quilos de arroz > dois quilogramas de arroz / dois kg de arroz / 2 quilos de arroz / dois kilos de arroz ; Preciso de > Estou precisando de / Necessito de | I need two kilos of rice ; I need 2 kg of rice
+I prefer tea, not coffee. | prefiro chá, não café > prefiro chá, e não café / prefiro chá a café / prefiro chá em vez de café / prefiro chá do que café / gosto mais de chá do que de café / prefiro chá ao café ; Entre chá e café, prefiro chá | I prefer tea to coffee ; I prefer tea over coffee ; I like tea better than coffee ; I prefer tea instead of coffee ; I like tea more than coffee
+I prefer tea. | prefiro chá > gosto mais de chá / prefiro tomar chá / tenho preferência por chá | I like tea better ; I like tea more ; I would rather have tea
+I speak Portuguese and English. | falo português e inglês > falo inglês e português / sei falar português e inglês / sei português e inglês / domino português e inglês ; Eu falo tanto português quanto inglês | I can speak Portuguese and English ; I speak English and Portuguese ; I speak both Portuguese and English
+I study English for twenty minutes every day. | por vinte minutos > durante vinte minutos / vinte minutos / por 20 minutos ; Todo dia eu estudo vinte minutos de inglês ; Eu estudo vinte minutos de inglês por dia ; Estudo inglês vinte minutos por dia | I study English twenty minutes a day ; Every day I study English for twenty minutes ; I study English for twenty minutes a day ; I study English for 20 minutes daily
+I wake up at six. | acordo às seis > me levanto às seis / levanto às seis / desperto às seis / acordo às 6 / acordo seis horas / acordo às seis da manhã / costumo acordar às seis | I get up at six ; I wake up at 6 ; I wake up at six o'clock ; I wake at six
+I want an apple. | quero > desejo / estou querendo / estou a fim de ; Quero comer uma maçã | I would like an apple ; I want to eat an apple
+I want some potatoes. | algumas batatas > umas batatas / batatas / um pouco de batata / batata / batatinhas ; quero > desejo / estou querendo | I would like some potatoes ; I want potatoes
+I want to live here. | quero morar > quero viver / desejo morar / tenho vontade de morar / pretendo morar | I would like to live here ; I wish to live here
+I want to visit Japan. | visitar o Japão > conhecer o Japão / ir ao Japão / ir para o Japão / viajar para o Japão ; quero > desejo / tenho vontade de / estou a fim de / gostaria de | I would like to visit Japan ; I want to go to Japan ; I want to travel to Japan
+I work from home. | trabalho de casa > trabalho em casa / faço home office / trabalho em home office / trabalho remoto / trabalho remotamente / trabalho a partir de casa ; Eu trabalho da minha casa | I work at home ; I work remotely ; I do home office
+I work in a store. | em uma loja > numa loja / em loja / em um comércio ; Sou funcionário de uma loja ; Sou vendedor numa loja | I work at a store ; I work in a shop ; I work at a shop
+I work in the morning. | trabalho de manhã > trabalho pela manhã / trabalho no período da manhã / trabalho no turno da manhã / trabalho na parte da manhã / trabalho durante a manhã | I work mornings ; I work during the morning ; I work in the mornings
+I work on Monday. | na segunda-feira > segunda / na segunda / às segundas / às segundas-feiras / toda segunda / de segunda | I work on Mondays ; I work Monday
+I work until six. | até as seis > até às seis / até seis horas / até 6 horas / até as 6 / até as seis da tarde / até as 18h ; Eu saio do trabalho às seis ; Meu trabalho termina às seis | I work till six ; I work until 6 ; I work until six o'clock
+I would like a sandwich. | gostaria de > queria / quero / vou querer / adoraria ; um sanduíche > um lanche / um sanduba ; Me vê um sanduíche ; Gostaria de comer um sanduíche | I want a sandwich ; I would love a sandwich ; I will have a sandwich
+I'm a little sick. | Estou um pouco doente > Estou meio doente / Estou um pouquinho doente / Não estou muito bem / Estou um pouco mal / Tô meio doente / Estou me sentindo um pouco doente / Estou meio mal / Estou levemente doente | I am a bit sick ; I feel a little sick ; I am a little ill ; I am slightly sick
+I'm happy today. | Estou feliz hoje > Estou contente hoje / Hoje estou alegre / Hoje eu estou de bom humor / Me sinto feliz hoje / Hoje eu tô feliz ; Hoje estou me sentindo feliz | I feel happy today ; Today I am happy ; I am feeling happy today ; I am glad today
+I'm thirsty, I need some water. | Estou com sede > Tenho sede / Tô com sede / Estou sedento ; preciso de água > preciso de um pouco de água / preciso beber água / preciso tomar água / preciso de uma água | I am thirsty, I need water ; I am thirsty. I need to drink water ; I am thirsty and I need some water
+I'm very tired today. | Estou muito cansado hoje > Hoje estou exausto / Estou cansado demais hoje / Hoje eu tô morto de cansaço / Hoje me sinto muito cansado / Estou bem cansada hoje / Hoje eu estou só o pó | I am so tired today ; I feel very tired today ; Today I am very tired ; I am really tired today
+Is she your teacher? | Ela é sua professora > Ela é a sua professora / É ela a sua professora / Ela te dá aula / Ela dá aula para você / Sua professora é ela | Is she the one who teaches you? ; Does she teach you?
+Is the museum on this road? | O museu fica nesta rua > O museu é nesta rua / O museu está nesta rua / O museu fica nessa estrada / O museu se localiza nesta rua / É nesta rua o museu | Is the museum on this street? ; Is the museum located on this street?
+Is this your book? | Este é o seu livro > Esse livro é seu / Este livro é seu / Isso é seu livro / É seu este livro / Esse é o teu livro | Is this book yours? ; Is that your book?
+Is this your pen? | Esta é a sua caneta > Essa caneta é sua / Esta caneta é sua / Isso é sua caneta / É sua esta caneta / Essa é a tua caneta | Is this pen yours? ; Is that your pen?
+My aunt lives in Rio. | mora no Rio > vive no Rio / mora no Rio de Janeiro / reside no Rio ; Minha tia > A minha tia / Minha titia ; Tenho uma tia que mora no Rio | My aunt lives in Rio de Janeiro
+My birthday is in July. | é em julho > é no mês de julho / cai em julho ; Eu faço aniversário em julho ; Faço anos em julho ; Eu nasci em julho | My birthday is in the month of July ; I was born in July
+My birthday is in March. | é em março > é no mês de março / cai em março ; Eu faço aniversário em março ; Faço anos em março ; Eu nasci em março | My birthday is in the month of March ; I was born in March
+My birthday is on February second. | é no dia dois de fevereiro > é dia dois de fevereiro / é em dois de fevereiro / é em 2 de fevereiro / cai no dia dois de fevereiro ; Eu faço aniversário no dia dois de fevereiro ; Faço aniversário dia 2 de fevereiro ; Eu nasci no dia dois de fevereiro | My birthday is February second ; My birthday is on the second of February ; My birthday is February 2nd ; My birthday is on February 2
+My brother arrives on August eighth. | chega no dia oito de agosto > chega dia oito de agosto / vai chegar no dia oito de agosto / chega em oito de agosto / vem no dia oito de agosto / chega dia 8 de agosto | My brother will arrive on August eighth ; My brother is arriving on August 8th ; My brother arrives on the eighth of August ; My brother is going to arrive on August eighth
+My brother is seventeen years old. | tem dezessete anos > está com dezessete anos / tem 17 anos / tem dezessete / tem dezessete anos de idade | My brother is seventeen ; My brother is 17 years old ; My brother is 17
+My brother plays soccer on weekends. | joga futebol > joga bola / bate uma bola / joga um futebol / bate bola ; nos fins de semana > todo fim de semana / de fim de semana | My brother plays football on weekends ; My brother plays soccer on the weekend ; My brother plays soccer at the weekend ; My brother plays soccer every weekend
+My cousin is twenty years old. | Meu primo > Minha prima ; tem vinte anos > está com vinte anos / tem 20 anos / tem vinte anos de idade | My cousin is twenty ; My cousin is 20 years old
+My dentist appointment is in March. | Minha consulta no dentista > Minha consulta com o dentista / Minha consulta de dentista / Meu dentista / Minha consulta odontológica / Meu horário no dentista / A consulta do dentista ; é em março > está marcada para março / vai ser em março ; Tenho dentista em março ; Tenho consulta no dentista em março | My appointment with the dentist is in March ; I have a dentist appointment in March
+My father is sixty years old. | Meu pai > O meu pai / Papai ; tem sessenta anos > está com sessenta anos / tem 60 anos / tem sessenta anos de idade | My dad is sixty years old ; My father is sixty ; My father is 60 years old
+My flight is on June sixth. | é no dia seis de junho > é dia seis de junho / é em seis de junho / sai no dia seis de junho / será no dia seis de junho / é 6 de junho ; Meu voo > O meu voo / Meu avião ; Eu viajo no dia seis de junho ; Eu voo no dia seis de junho | My flight is June sixth ; My flight is on the sixth of June ; My flight is on June 6th ; I fly on June sixth
+My grandmother is ninety years old. | Minha avó > A minha avó / Minha vó / Vovó ; tem noventa anos > está com noventa anos / tem 90 anos / tem noventa anos de idade | My grandma is ninety years old ; My grandmother is ninety ; My grandmother is 90 years old
+My mother cooks dinner every night. | faz o jantar > cozinha o jantar / prepara o jantar / faz a janta / prepara a janta / faz jantar ; toda noite > todas as noites / todo dia à noite ; Minha mãe > Mamãe / A minha mãe | My mom cooks dinner every night ; My mother makes dinner every night ; Every night my mother cooks dinner ; My mother cooks dinner every evening ; My mother prepares dinner every night
+My parents watch TV in the evening. | assistem TV > veem TV / assistem televisão / veem televisão / assistem à TV ; à noite > de noite / no fim do dia / no começo da noite | My parents watch television in the evening ; My parents watch TV at night ; My mom and dad watch TV in the evening ; In the evening my parents watch TV
+My shoes are dirty. | Meus sapatos estão sujos > Meu sapato está sujo / Meus sapatos tão sujos / Os meus sapatos estão sujos / Meus calçados estão sujos | My shoes are not clean ; My shoes got dirty
+My sister is a student. | é estudante > estuda / é uma estudante / é aluna | My sister studies
+My sister is thirteen years old. | tem treze anos > está com treze anos / tem 13 anos / tem treze anos de idade | My sister is thirteen ; My sister is 13 years old
+No, I prefer tea. | prefiro chá > gosto mais de chá / prefiro um chá / prefiro tomar chá | No, I like tea better ; No, I would rather have tea ; No, I like tea more
+No, it is my book. | é o meu livro > esse livro é meu / é meu livro / este livro é meu / o livro é meu / este é o meu livro | No, this is my book ; No, that is my book ; No, the book is mine ; No, this book is mine
+Open your mouth, please. | Abra a boca > Abre a boca / Abra sua boca / Pode abrir a boca / Abra bem a boca ; Por favor, abra a boca | Please open your mouth ; Can you open your mouth, please?
+Our class starts on March third. | Nossa aula > A nossa aula / Nosso curso / As nossas aulas ; começa no dia três de março > começa dia três de março / inicia no dia três de março / tem início em três de março / começa em 3 de março / começam no dia três de março / vai começar no dia três de março | Our class begins on March third ; Our class starts on the third of March ; Our class starts March 3rd ; Our classes start on March third ; Our course starts on March third
+Our meeting is on November eleventh. | é no dia onze de novembro > é dia onze de novembro / é em onze de novembro / será no dia onze de novembro / é em 11 de novembro / está marcada para onze de novembro / vai ser no dia onze de novembro ; Temos reunião no dia onze de novembro ; A reunião da gente é dia 11 de novembro | Our meeting is November eleventh ; Our meeting is on the eleventh of November ; Our meeting is on November 11th
+Our table has four chairs. | tem quatro cadeiras > possui quatro cadeiras / é de quatro cadeiras / tem 4 cadeiras / é de quatro lugares ; Há quatro cadeiras na nossa mesa ; Tem quatro cadeiras na nossa mesa | There are four chairs at our table ; Our table has got four chairs
+Please close the door. | feche a porta > fecha a porta / encoste a porta / pode fechar a porta / feche essa porta ; Você pode fechar a porta, por favor? ; Você poderia fechar a porta, por favor? | Close the door, please ; Please shut the door ; Shut the door, please ; Can you close the door, please?
+Please open your book to page sixteen. | abra seu livro > abram seus livros / abra o livro / abram o livro / abre o livro ; na página dezesseis > na página 16 / em página dezesseis ; Vá para a página dezesseis do seu livro, por favor | Open your book to page sixteen, please ; Please open your books to page sixteen ; Please open your book at page sixteen ; Please open the book to page 16
+Please. | Por gentileza ; Faz favor ; Se faz favor ; Por obséquio
+She does not like coffee. | não gosta de > não curte / não é fã de ; Ela não gosta de tomar café | She dislikes coffee ; She is not a fan of coffee ; She doesn't enjoy coffee
+She drinks orange juice. | bebe suco de laranja > toma suco de laranja / toma um suco de laranja | She has orange juice ; She drinks OJ
+She has a car. | tem um carro > possui um carro / tem carro / é dona de um carro / tem um automóvel | She owns a car ; She has got a car
+She has many friends. | tem muitos amigos > tem muitas amigas / tem um monte de amigos / tem vários amigos / é cheia de amigos / possui muitos amigos / tem bastante amigo / tem muito amigo | She has a lot of friends ; She has lots of friends ; She has plenty of friends
+She has two children. | tem dois filhos > tem duas crianças / é mãe de dois / é mãe de duas crianças / tem 2 filhos / possui dois filhos | She has two kids ; She has got two children ; She is a mother of two
+She is an engineer. | é engenheira > trabalha como engenheira / é uma engenheira / é formada em engenharia | She works as an engineer
+She is angry with me. | está brava comigo > está com raiva de mim / tá brava comigo / ficou brava comigo / está irritada comigo / está zangada comigo / está de mal comigo / está puta comigo | She is mad at me ; She is angry at me ; She is upset with me ; She is mad with me
+She is at home. | está em casa > se encontra em casa / tá em casa / está na casa dela | She is home ; She is in her house ; She is at her house
+She is happy today. | está feliz hoje > está contente hoje / está alegre hoje / hoje está de bom humor / tá feliz hoje | Today she is happy ; She feels happy today ; She is glad today
+She is my sister. | Essa é minha irmã ; Esta é a minha irmã | This is my sister
+She is thirty years old. | tem trinta anos > está com trinta anos / tem 30 anos / tem trinta anos de idade / tem trinta | She is thirty ; She is 30 years old
+She lives in a small house | mora numa casa pequena > vive em uma casa pequena / mora numa casinha / mora em uma casinha / reside em uma casa pequena / mora numa pequena casa ; A casa dela é pequena | Her house is small ; She lives in a little house
+She lives in Brazil. | mora no Brasil > vive no Brasil / reside no Brasil / está morando no Brasil | She resides in Brazil ; She is living in Brazil
+She loves animals. | ama animais > adora animais / ama os animais / é apaixonada por animais / gosta muito de animais / adora bichos / ama bichos | She really likes animals ; She is an animal lover ; She adores animals
+She plays tennis on Saturday. | joga tênis no sábado > joga tênis aos sábados / joga tênis todo sábado / joga tênis sábado / joga tênis de sábado | She plays tennis on Saturdays ; She plays tennis every Saturday ; On Saturday she plays tennis
+She studies in June. | estuda em junho > estuda no mês de junho |
+She wants a sandwich. | quer um sanduíche > deseja um sanduíche / quer um lanche / está querendo um sanduíche / quer comer um sanduíche / quer um sanduba | She would like a sandwich ; She wants to eat a sandwich
+She works in the city | trabalha na cidade > trabalha no centro / trabalha no centro da cidade | She works in town ; She has a job in the city
+Thanks for everything, Beth. | Obrigado por tudo > Valeu por tudo / Agradeço por tudo / Muito obrigado por tudo / Te agradeço por tudo ; Beth, obrigado por tudo | Thank you for everything, Beth ; Beth, thank you for everything ; Thanks for all, Beth
+That man is very tall. | é muito alto > é bem alto / é alto demais / é altão / é altíssimo ; Aquele homem > Aquele cara / Esse homem / Aquele senhor / Esse cara / Aquele moço | That guy is very tall ; That man is really tall ; That man is so tall
+That's not my bag. | Essa não é minha bolsa > Essa bolsa não é minha / Aquela não é minha bolsa / Isso não é minha bolsa / Aquela bolsa não é minha / Esta não é a minha bolsa / Essa mochila não é minha / Essa não é a minha sacola | That bag is not mine ; It is not my bag ; This is not my bag
+The bag is heavy. | A bolsa é pesada > A bolsa está pesada / A sacola está pesada / A mochila está pesada / A mala está pesada / A bolsa pesa muito / A bolsa tá pesada | The bag weighs a lot ; It is a heavy bag
+The ball is red. | é vermelha > é da cor vermelha / é de cor vermelha / tem a cor vermelha ; A cor da bola é vermelha ; É uma bola vermelha | It is a red ball ; The color of the ball is red
+The ball rolled under the car | rolou debaixo do carro > rolou para debaixo do carro / rolou para baixo do carro / foi parar debaixo do carro / rolou embaixo do carro / foi rolando para baixo do carro / rolou sob o carro / foi para debaixo do carro | The ball went under the car ; The ball rolled beneath the car ; The ball rolled underneath the car
+The bird is singing. | O pássaro > O passarinho / A ave ; está cantando > tá cantando / está a cantar |
+The blue shirt costs nineteen dollars. | custa dezenove dólares > é dezenove dólares / custa 19 dólares / sai por dezenove dólares / está dezenove dólares / está por dezenove dólares ; A camisa azul > A blusa azul / A camiseta azul ; O preço da camisa azul é dezenove dólares | The blue shirt is nineteen dollars ; The blue shirt costs 19 dollars ; The price of the blue shirt is nineteen dollars
+The book is thick. | é grosso > é volumoso / é bem grosso ; É um livro grosso | It is a thick book
+The boxes are heavy. | estão pesadas > são pesadas / pesam muito / tão pesadas ; As caixas > Os caixotes | They are heavy boxes ; The boxes weigh a lot
+The bus arrives at six. | chega às seis > chega às 6 / chega seis horas / vem às seis / passa às seis ; O ônibus > O busão / O bus | The bus comes at six ; The bus gets here at six ; The bus arrives at 6 ; The bus arrives at six o'clock ; The bus gets in at six
+The car is blue. | é azul > é da cor azul / é de cor azul / tem a cor azul ; A cor do carro é azul ; É um carro azul | It is a blue car ; The color of the car is blue
+The cat sleeps under the bed | dorme debaixo da cama > dorme embaixo da cama / dorme sob a cama ; O gato > A gata / O gatinho | The cat sleeps beneath the bed ; The cat sleeps underneath the bed
+The coffee is hot. | está quente > tá quente / está bem quente / é quente / está fervendo ; O café > O cafezinho | It is hot coffee
+The concert is on July seventh. | O show > O concerto / A apresentação ; é no dia sete de julho > é dia sete de julho / é em sete de julho / será no dia sete de julho / é em 7 de julho / acontece no dia sete de julho / vai ser no dia sete de julho | The concert is July seventh ; The concert is on the seventh of July ; The concert is on July 7th ; The show is on July seventh
+The course starts on September ninth. | O curso > As aulas ; começa no dia nove de setembro > começa dia nove de setembro / inicia no dia nove de setembro / começa em 9 de setembro / começam no dia nove de setembro / vai começar no dia nove de setembro / tem início no dia nove de setembro | The course begins on September ninth ; The course starts September ninth ; The course starts on the ninth of September ; The course starts on September 9th
+The cup is small. | A xícara > O copo / A caneca / A taça ; é pequena > é pequenininha / é pequeno ; É uma xícara pequena | It is a small cup ; The cup is little
+The dog is brown. | é marrom > é da cor marrom / é castanho / é de cor marrom ; O cachorro > O cão / A cachorra / O cachorrinho ; A cor do cachorro é marrom | It is a brown dog ; The color of the dog is brown
+The door is open. | está aberta > tá aberta / se encontra aberta / ficou aberta ; Porta aberta | The door is opened
+The food is hot. | está quente > tá quente / é quente / está bem quente
+The hotel has seventy rooms. | tem setenta quartos > possui setenta quartos / tem 70 quartos / conta com setenta quartos / dispõe de setenta quartos ; Há setenta quartos no hotel ; São setenta quartos no hotel | There are seventy rooms in the hotel ; The hotel has 70 rooms ; The hotel has seventy bedrooms
+The keys are near the door. | estão perto da porta > estão próximas da porta / estão ao lado da porta / estão do lado da porta / ficam perto da porta / estão próximas à porta / tão perto da porta / estão ali perto da porta | The keys are close to the door ; The keys are by the door ; The keys are next to the door
+The keys are on the table. | estão na mesa > estão em cima da mesa / estão sobre a mesa / tão na mesa / ficam na mesa / estão ali na mesa | The keys are on top of the table
+The kitchen is very bright. | é muito clara > é bem iluminada / é muito iluminada / é bastante clara / tem muita luz / é muito luminosa / está muito clara / é bem clara / está muito iluminada | The kitchen is very well lit ; The kitchen has a lot of light ; The kitchen is really bright
+The last class is on December twelfth. | A última aula > A aula final / Nossa última aula ; é no dia doze de dezembro > é dia doze de dezembro / é em doze de dezembro / será no dia doze de dezembro / é em 12 de dezembro / vai ser no dia doze de dezembro | The last class is December twelfth ; The final class is on December twelfth ; The last class is on the twelfth of December ; The last lesson is on December 12th
+The library closes at eleven. | fecha às onze > fecha às 11 / fecha onze horas / encerra às onze / funciona até as onze / fica aberta até as onze | The library closes at 11 ; The library closes at eleven o'clock ; The library is open until eleven
+The library is open on Thursday. | está aberta na quinta > abre na quinta / abre às quintas / está aberta quinta-feira / fica aberta na quinta / funciona na quinta / abre quinta / está aberta às quintas | The library opens on Thursday ; The library is open on Thursdays
+The men are outside. | Os homens > Os caras / Os senhores ; estão lá fora > estão do lado de fora / estão fora / estão aí fora / tão lá fora | The guys are outside
+The park closes on Sunday. | fecha no domingo > fecha aos domingos / não abre no domingo / fecha domingo / fica fechado no domingo / está fechado no domingo / não funciona aos domingos | The park is closed on Sunday ; The park closes on Sundays ; The park does not open on Sunday ; The park is closed on Sundays
+The park is between the school and the library. | fica entre a escola e a biblioteca > está entre a escola e a biblioteca / fica no meio da escola e da biblioteca / fica entre a biblioteca e a escola / é entre a escola e a biblioteca / se localiza entre a escola e a biblioteca / está localizado entre a escola e a biblioteca | The park is between the library and the school ; The park is located between the school and the library
+The party is on Friday night. | é na sexta à noite > é sexta à noite / será na sexta à noite / é na noite de sexta / vai ser sexta à noite / é na sexta-feira de noite / acontece na sexta à noite / está marcada para sexta à noite | The party is Friday night ; The party is on Friday evening ; The party will be on Friday night
+The party is on May fifth. | é no dia cinco de maio > é dia cinco de maio / é em cinco de maio / será no dia cinco de maio / é em 5 de maio / vai ser no dia cinco de maio / está marcada para cinco de maio | The party is May fifth ; The party is on the fifth of May ; The party is on May 5th
+The pen is black. | é preta > é da cor preta / é de cor preta / é negra ; A cor da caneta é preta ; É uma caneta preta | It is a black pen
+The pillow is soft. | A almofada > O travesseiro ; é macia > é fofa / é fofinha / está macia / é macio / é mole / é fofo / é fofinho ; É um travesseiro macio | It is a soft pillow ; The cushion is soft
+The red bag costs fifteen dollars. | custa quinze dólares > é quinze dólares / custa 15 dólares / sai por quinze dólares / está quinze dólares / está por quinze dólares ; A bolsa vermelha > A sacola vermelha / A mochila vermelha | The red bag is fifteen dollars ; The red bag costs 15 dollars ; The red purse costs fifteen dollars
+The room is very small. | O quarto > A sala / O cômodo / O ambiente ; é muito pequeno > é minúsculo / é pequeno demais / é pequeníssimo / é bem pequeno / é muito pequena / é bem apertado | It is a very small room ; The bedroom is very small ; The room is tiny ; The room is really small
+The shirt is green. | A camisa > A blusa / A camiseta ; é verde > é da cor verde / é de cor verde ; É uma camisa verde | It is a green shirt
+The shop is between the bank and the café. | A loja > O mercadinho / O comércio ; fica entre o banco e o café > está entre o banco e o café / fica entre o banco e a cafeteria / é entre o banco e o café / fica no meio do banco e do café / fica entre o café e o banco | The store is between the bank and the café ; The shop is between the café and the bank ; The store is between the bank and the coffee shop
+The shop opens at seven. | abre às sete > abre às 7 / abre sete horas / começa a funcionar às sete / abre as portas às sete | The store opens at seven ; The shop opens at 7 ; The shop opens at seven o'clock
+The store opens on Tuesday. | abre na terça-feira > abre terça / abre às terças / abre na terça | The shop opens on Tuesday ; The store opens on Tuesdays
+The table is round. | é redonda > tem formato redondo / é circular / é arredondada ; É uma mesa redonda | It is a round table
+The temperature is zero degrees today. | A temperatura é de zero grau hoje > Hoje faz zero grau / Hoje está zero grau / A temperatura está em zero grau hoje / Está fazendo zero grau hoje / Hoje a temperatura é zero / A temperatura hoje é de zero graus / Hoje está fazendo zero graus / Hoje faz 0 graus | It is zero degrees today ; Today the temperature is zero degrees
+The train leaves in thirty minutes. | sai em trinta minutos > parte em trinta minutos / sai daqui a trinta minutos / vai sair em trinta minutos / sai em meia hora / parte daqui a meia hora / sai em 30 minutos / sai daqui a meia hora | The train departs in thirty minutes ; The train leaves in half an hour ; The train is leaving in thirty minutes ; The train goes in 30 minutes
+The window is open. | está aberta > tá aberta / se encontra aberta / ficou aberta | The window is opened
+There are eighteen people on the bus. | Há dezoito pessoas > Tem dezoito pessoas / Existem dezoito pessoas / São dezoito pessoas / Tem 18 pessoas / Estão dezoito pessoas ; no ônibus > dentro do ônibus / no busão ; O ônibus tem dezoito pessoas ; O ônibus está com dezoito pessoas | The bus has eighteen people ; There are 18 people on the bus ; There are eighteen people in the bus
+There are five chairs. | Tem cinco cadeiras > São cinco cadeiras / Existem cinco cadeiras / Há 5 cadeiras / Temos cinco cadeiras | We have five chairs
+There are horses on the farm. | Há cavalos > Tem cavalos / Existem cavalos / Tem cavalo ; na fazenda > no sítio / na roça / na chácara ; A fazenda tem cavalos | The farm has horses ; There are some horses on the farm
+There are three apples in my bag. | Há três maçãs na minha bolsa > Tenho três maçãs na bolsa / Minha bolsa tem três maçãs / Tem três maçãs na minha mochila / Tem três maçãs dentro da minha bolsa / Existem três maçãs na minha bolsa / Tenho três maçãs na minha bolsa | I have three apples in my bag ; My bag has three apples
+There are three chairs. | Há três cadeiras > São três cadeiras / Existem três cadeiras / Temos três cadeiras / Tem 3 cadeiras | We have three chairs
+There is a fish in the river. | Há um peixe > Tem um peixe / Existe um peixe / Tem peixe | A fish is in the river
+These are my keys. | Estas são as minhas chaves > Essas chaves são minhas / Estas chaves são minhas / Essas aqui são minhas chaves / Aqui estão minhas chaves | These keys are mine ; Those are my keys
+These books are mine. | Estes livros são meus > Esses são meus livros / Esses aqui são meus livros / Eu sou o dono desses livros / Os livros são meus ; Estes são os meus livros ; Esses livros aqui são meus | These are my books ; Those books are mine
+These shoes cost eighty dollars. | custam oitenta dólares > são oitenta dólares / custam 80 dólares / saem por oitenta dólares / estão oitenta dólares ; Estes sapatos > Esses calçados / Este par de sapatos / Esses tênis ; Esse sapato custa oitenta dólares | These shoes are eighty dollars ; These shoes cost 80 dollars ; This pair of shoes costs eighty dollars
+They are from the United States. | são dos Estados Unidos > são americanos / são norte-americanos / vieram dos Estados Unidos / vêm dos Estados Unidos / são estadunidenses / são dos EUA | They come from the United States ; They are American ; They are from the US ; They are from the USA
+They are my friends. | Eles são meus amigos > Esses são meus amigos / Elas são minhas amigas / São amigos meus / Eles são os meus amigos | These are my friends ; They are friends of mine
+They are not here. | não estão aqui > não se encontram aqui / não tão aqui / não estão aqui não
+They have a big family. | têm uma família grande > têm uma família enorme / possuem uma família grande / têm uma grande família / têm uma família numerosa ; A família deles é grande | Their family is big ; They have a large family
+They play soccer in the park. | jogam futebol > jogam bola / batem uma bola | They play football in the park ; They play soccer at the park
+They're waiting outside. | estão esperando lá fora > estão aguardando lá fora / estão à espera lá fora / tão esperando lá fora | They are outside waiting
+This box has twelve pencils. | tem doze lápis > contém doze lápis / vem com doze lápis / possui doze lápis / tem 12 lápis ; Há doze lápis nesta caixa ; Tem doze lápis nessa caixa | There are twelve pencils in this box ; This box contains twelve pencils
+This coffee is cold. | está frio > tá frio / esfriou / está gelado / é frio | This coffee got cold
+This is a big beach. | Esta é uma praia grande > É uma praia grande / Essa praia é grande / Isso é uma praia grande / Esta praia é grande / É uma grande praia / Essa é uma praia enorme | This beach is big ; It is a big beach ; This is a large beach
+This is a big city. | Esta é uma cidade grande > É uma cidade grande / Essa cidade é grande / Isso é uma cidade grande / Esta cidade é grande / É uma grande cidade / Aqui é uma cidade grande / Essa é uma cidade enorme | This city is big ; It is a big city ; This is a large city
+This jacket costs forty dollars. | custa quarenta dólares > é quarenta dólares / custa 40 dólares / sai por quarenta dólares / está quarenta dólares / está por quarenta dólares ; Esta jaqueta > Este casaco / Essa blusa de frio | This jacket is forty dollars ; This jacket costs 40 dollars ; This coat costs forty dollars
+This notebook costs ten dollars. | custa dez dólares > é dez dólares / custa 10 dólares / sai por dez dólares / está dez dólares / está por dez dólares | This notebook is ten dollars ; This notebook costs 10 dollars
+This watch costs ninety-nine dollars. | custa noventa e nove dólares > é noventa e nove dólares / custa 99 dólares / sai por noventa e nove dólares / está noventa e nove dólares / está por noventa e nove dólares | This watch is ninety-nine dollars ; This watch costs 99 dollars
+Turn off the light. | Apague a luz > Apaga a luz / Desligue a luz / Desliga a luz / Pode apagar a luz | Switch off the light ; Turn the light off ; Switch the light off
+We are learning French. | estamos aprendendo > estamos estudando / tamos aprendendo ; Estamos aprendendo a falar francês | We are studying French ; We are learning to speak French
+We are ready. | Nós estamos prontos > Estamos preparados / A gente tá pronto / A gente está pronto / Nós estamos prontas / Tamo pronto | We are prepared ; We are all set
+We arrive at noon. | chegamos ao meio-dia > chegamos meio-dia / chegamos às doze horas / chegamos às 12h ; A gente chega ao meio-dia ; A gente chega meio-dia | We get there at noon ; We arrive at midday ; We arrive at twelve ; We get here at noon
+We cannot come today. | não podemos vir hoje > não vamos poder ir hoje / não podemos ir hoje / não conseguimos ir hoje / não dá para irmos hoje / não vamos conseguir vir hoje / não poderemos vir hoje ; Hoje a gente não pode ir ; Hoje não dá para a gente ir | We are not able to come today ; We can not come today ; Today we cannot come
+We do not like this place. | não gostamos deste lugar > não curtimos esse lugar / não gostamos desse local / não gostamos daqui ; A gente não curte esse lugar | We dislike this place
+We have a meeting today. | temos uma reunião hoje > temos reunião hoje / vamos ter uma reunião hoje ; A gente tem reunião hoje ; Hoje há uma reunião | Today we have a meeting ; We have got a meeting today ; There is a meeting today
+We have five days. | temos cinco dias > temos 5 dias / dispomos de cinco dias / nos restam cinco dias ; Temos um prazo de cinco dias | We have got five days
+We have two bedrooms. | temos dois quartos > temos 2 quartos / temos dois dormitórios ; A nossa casa tem dois quartos ; São dois quartos | There are two bedrooms ; We have got two bedrooms
+We have two cats at home. | dois gatos > 2 gatos / um par de gatos / dois gatinhos / duas gatas ; em casa > lá em casa / na nossa casa / aqui em casa ; Lá em casa tem dois gatos | There are two cats at our house ; We have two cats in our house ; We have 2 cats at home
+We have two dogs at home. | dois cachorros > 2 cachorros / dois cães / um par de cachorros / dois cachorrinhos ; em casa > lá em casa / na nossa casa / aqui em casa ; Lá em casa tem dois cachorros | There are two dogs at our house ; We have two dogs in our house ; We have 2 dogs at home
+We need nine cups for the party. | nove copos > nove xícaras / 9 copos / nove taças / nove canecas ; Precisamos de > Estamos precisando de / A gente precisa de / Necessitamos de ; São necessários nove copos para a festa | We need 9 cups for the party ; For the party we need nine cups ; We need nine glasses for the party
+We need twelve plates for lunch. | doze pratos > 12 pratos / uma dúzia de pratos ; Precisamos de > Estamos precisando de / A gente precisa de / Necessitamos de | We need 12 plates for lunch ; For lunch we need twelve plates ; We need a dozen plates for lunch
+We sit next to the window | nos sentamos ao lado da janela > sentamos perto da janela / ficamos sentados ao lado da janela / sentamos do lado da janela / sentamos ao lado da janela / nos sentamos junto à janela / sentamos na janela | We sit by the window ; We sit beside the window ; We sit near the window
+We speak Portuguese at home. | falamos português em casa > conversamos em português em casa / falamos em português em casa / falamos português lá em casa ; Lá em casa a gente fala português ; Em casa o idioma é português | At home we speak Portuguese ; We talk in Portuguese at home
+We travel in December. | viajamos em dezembro > viajamos no mês de dezembro / fazemos uma viagem em dezembro ; A gente viaja em dezembro |
+We want two burgers. | queremos dois hambúrgueres > queremos dois burgers / queremos 2 hambúrgueres / vamos querer dois hambúrgueres / desejamos dois hambúrgueres / gostaríamos de dois hambúrgueres ; A gente quer dois hambúrguer ; A gente vai querer dois hambúrgueres | We would like two burgers ; We want two hamburgers ; We want 2 burgers
+We watch movies at home. | assistimos filmes > vemos filmes / assistimos a filmes / vemos filme / assistimos filme ; em casa > lá em casa / na nossa casa ; A gente assiste filme em casa ; A gente vê filme em casa | We watch films at home ; At home we watch movies
+Where do you live? | Onde você mora > Onde você vive / Onde é a sua casa / Em que lugar você mora / Você mora onde / Onde tu mora / Onde fica sua casa / Onde você reside / Onde é que você mora / Em que bairro você mora / Em qual lugar você mora | Where is your house? ; Where is your home? ; Where are you living?
+Where do you work? | Onde você trabalha > Em que lugar você trabalha / Você trabalha onde / Onde é o seu trabalho / Onde fica o seu trabalho / Onde é que você trabalha / Em qual empresa você trabalha / Onde tu trabalha | Where is your job? ; Where are you working? ; Where is your workplace?
+Where is the bank? | Onde fica o banco > Onde é o banco / Onde está o banco / Onde é que fica o banco / Cadê o banco / Onde está localizado o banco / Em que lugar fica o banco / O banco fica onde | Where can I find the bank? ; Where is the bank located?
+Where is the library? | Onde fica a biblioteca > Onde é a biblioteca / Onde está a biblioteca / Onde é que fica a biblioteca / Cadê a biblioteca / Onde está localizada a biblioteca / Em que lugar fica a biblioteca / A biblioteca fica onde | Where can I find the library? ; Where is the library located?
+Who is that man? | Quem é aquele homem > Quem é esse homem / Quem é aquele cara / Quem é aquele senhor / Quem é esse cara / Aquele homem é quem / Quem é aquele moço / Quem é aquele | Who is that guy? ; Do you know who that man is?
+Yes, I am a teacher. | eu sou professor > eu dou aula / eu sou professora / eu sou um professor / eu trabalho como professor / eu ensino | Yes, I'm a professor ; Yes, I teach ; Yes, I work as a teacher
+Yes, I like coffee. | eu gosto de café > eu curto café / eu gosto muito de café / gosto sim de café / gosto de tomar café ; Eu gosto de café, sim ; Gosto sim de café | Yes, I enjoy coffee ; Yes, I do like coffee ; Yes, I like drinking coffee
+Yes, I live in Rio. | moro no Rio > vivo no Rio / moro no Rio de Janeiro / resido no Rio / estou morando no Rio | Yes, I live in Rio de Janeiro ; Yes, I am living in Rio
+You are a student. | Você é um estudante > Você é estudante / Você é aluno / Você é aluna / Você é um aluno / Você estuda / Você é uma estudante

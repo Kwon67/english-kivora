@@ -174,7 +174,7 @@ export default async function HomePage({
       // Lessons assigned by the teacher or the daily routine: today's plan, the next lesson and the level's progress.
       rows<HomeAssignment[]>(db.from('assignments')
         .select('id,pack_id,assigned_date,created_at,status,game_mode,assigned_by,packs(name,description,level),badges(name,icon_name)')
-        .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }) as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
+        .eq('user_id', user.id).order('assigned_date', { ascending: true }).order('created_at', { ascending: true }).order('id') as unknown as PromiseLike<Rows<HomeAssignment[]>>, []),
       // Streak: user_streaks, the same row the streak reminders use.
       rows<HomeStreak>(db.from('user_streaks').select('current_streak,longest_streak,last_activity_date,streak_frozen_until').eq('user_id', user.id).maybeSingle() as unknown as PromiseLike<Rows<HomeStreak>>, null as unknown as HomeStreak),
       // Review queue: phrases due now and phrases reviewed today (card_reviews).

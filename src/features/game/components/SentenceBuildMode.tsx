@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw, TextCursorInput } from 'lucide-react'
 import type { Card } from '@/types/database.types'
 import AudioButton from '@/components/ui/AudioButton'
+import { gradeEnglishAnswer, prepareGrading } from '@/features/cards/lib/meaning/gradeAnswer'
 import { markPhrase } from '@/features/game/lib/spokenForm'
 import AnswerResult from './AnswerResult'
 import './exercise.css'
@@ -49,8 +50,11 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
   const targetTokens = useMemo(() => tokenizeSentence(targetSentence), [targetSentence])
   const [pool, setPool] = useState(() => shuffleTokens(targetTokens))
   const [built, setBuilt] = useState<string[]>([])
-  const [isValidated, setIsValidated] = useState(false)
+  const [outcome, setOutcome] = useState<'right' | 'other-way' | 'wrong' | null>(null)
+  const isValidated = outcome !== null
   const [startTime] = useState(() => Date.now())
+
+  useEffect(() => prepareGrading(targetSentence), [targetSentence])
 
   const connectorHints = useMemo(
     () => CONNECTOR_HINTS.filter((hint) => targetSentence.toLowerCase().includes(hint)),
@@ -82,24 +86,28 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
   const reset = useCallback(() => {
     setBuilt([])
     setPool(shuffleTokens(targetTokens))
-    setIsValidated(false)
+    setOutcome(null)
   }, [targetTokens])
 
   const handleCheck = useCallback(() => {
     if (isValidated || built.length !== targetTokens.length) return
 
-    setIsValidated(true)
     const latencyMs = Date.now() - startTime
-    const isCorrect = normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence)
+    const answer = built.join(' ')
+    const inOrder = normalizeSentence(answer) === normalizeSentence(targetSentence)
+    // "Today I am tired" e "I am tired today" usam as mesmas palavras e dizem o mesmo.
+    const isCorrect = inOrder || gradeEnglishAnswer(answer, targetSentence, prompt).kind === 'exact'
+    setOutcome(isCorrect ? (inOrder ? 'right' : 'other-way') : 'wrong')
 
     if (isCorrect) {
       onCorrect(latencyMs, 'report')
     } else {
       onWrong(latencyMs, 'report')
     }
-  }, [built, isValidated, onCorrect, onWrong, startTime, targetSentence, targetTokens.length])
+  }, [built, isValidated, onCorrect, onWrong, prompt, startTime, targetSentence, targetTokens.length])
 
-  const isRight = normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence)
+  const isRight = outcome === 'right' || outcome === 'other-way'
+  const otherWay = outcome === 'other-way'
 
   if (isValidated) {
     return (
@@ -107,13 +115,13 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
         tone="writing"
         right={isRight}
         verdict={isRight ? 'right' : 'almost'}
-        title={isRight ? <>Frase <em>certa.</em></> : <>Troque <em>a ordem.</em></>}
+        title={otherWay ? <>Certo, <em>do seu jeito.</em></> : isRight ? <>Frase <em>certa.</em></> : <>Troque <em>a ordem.</em></>}
         text={targetSentence}
         marks={isRight ? undefined : markPhrase(targetSentence, built.join(' '))}
         meaning={prompt}
         audio={<AudioButton className="speech-player" url={card.audio_url} fallbackText={targetSentence} autoPlay variant="game" />}
-        given={isRight ? undefined : built.join(' ')}
-        note={isRight ? 'Cada palavra no seu lugar.' : 'O que está marcado estava fora do lugar.'}
+        given={isRight && !otherWay ? undefined : built.join(' ')}
+        note={otherWay ? 'Nessa ordem o sentido é o mesmo, e conta como acerto. A frase de cima é a da lição.' : isRight ? 'Cada palavra no seu lugar.' : 'O que está marcado estava fora do lugar.'}
         onNext={() => (isRight ? onCorrect : onWrong)(undefined, 'move')}
       />
     )

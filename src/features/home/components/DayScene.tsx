@@ -1,7 +1,7 @@
 'use client'
 
 import './day-scene.css'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { finishFocusedMotion } from '@/components/motion/finishFocusedMotion'
@@ -15,6 +15,9 @@ const COMPACT: DaySize = { width: 358, height: 196, left: 24, right: 318, foot: 
 const LAND = [{ name: 'wide', size: WIDE }, { name: 'compact', size: COMPACT }].map(({ name, size }) => ({
   name, box: `0 0 ${size.width} ${size.height}`, far: hillShape(farHillTop, size), near: hillShape(hillTop, size), trail: trailShape(size),
 }))
+
+/** Before the first step: the marker has not come out yet. */
+const START = -1
 
 const at = (value: number, whole: number) => `${(value / whole) * 100}%`
 
@@ -43,13 +46,15 @@ function Path({ count, reached, size, name }: { count: number; reached: number; 
  * The learner's day as a hill to climb. The greeting stands in the sky, the path runs over the hill, and the ground it is
  * made of carries what to do now. No card: it goes from one side of the screen to the other.
  *
- * On opening, the hills come up, the marker walks everything done today, a sprout grows at each stop it leaves behind, and it
+ * On opening, the hills come up, the marker walks everything done today once, a sprout grows at each stop it leaves behind, and it
  * lands where the learner is. Touching a stop says what it is. The server sends the finished picture, so without the
  * script, or with reduced motion, it is all there.
  */
 export default function DayScene({ path, time, label, children }: { path: DayPath; time: DayTime; label: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   const { stops, reached, done } = path
+  /** Where the marker is on the trail, from its foot (0) to the flag (1). */
+  const walker = useRef<number | null>(null)
   const [picked, setPicked] = useState(reached)
   const wide = dayPoints(stops.length, WIDE)
   const compact = dayPoints(stops.length, COMPACT)
@@ -63,79 +68,106 @@ export default function DayScene({ path, time, label, children }: { path: DayPat
     '--cx': at(compact[index].x, COMPACT.width), '--cy': at(compact[index].y, COMPACT.height),
   } as CSSProperties)
 
+  // Settled once: the land's drift against the scroll, and whether there is still a walk to show.
   useGSAP(() => {
     const element = root.current
     if (!element) return
     const media = gsap.matchMedia()
-    media.add({ motion: '(prefers-reduced-motion: no-preference)', compact: '(max-width: 47.99rem)' }, ({ conditions }) => {
-      if (!conditions?.motion) return
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       const q = gsap.utils.selector(element)
-      const [line] = q<SVGSVGElement>(`.kd-line[data-size='${conditions.compact ? 'compact' : 'wide'}']`)
-      const walked = [...line.querySelectorAll<SVGPathElement>('.kd-walked')]
-      const marker = q<HTMLElement>('.kd-stop')[reached]
-      const past = q<HTMLElement>('.kd-stop').slice(0, reached)
-      const sprouts = q<SVGSVGElement>('.kd-sprout')
-      const flag = q('.kd-flag')
-      const home = { x: line.viewBox.baseVal.width, y: line.viewBox.baseVal.height }
-      const points = dayPoints(stops.length, conditions.compact ? COMPACT : WIDE)
-      const scale = line.getBoundingClientRect().width / home.x || 1
-      const goal = points[reached]
-      const moveX = gsap.quickSetter(marker, 'x', 'px') as (value: number) => void
-      const moveY = gsap.quickSetter(marker, 'y', 'px') as (value: number) => void
-
-      const story = gsap.timeline({ delay: 0.5, defaults: { ease: 'back.out(2)' } })
-      gsap.set(walked, { strokeDashoffset: 1 })
-      gsap.set([past, sprouts], { scale: 0 })
-      gsap.set(q('.kd-says > span'), { scale: 0.6, opacity: 0 })
-
-      if (walked.length === 0) {
-        // Nothing done yet: the marker drops onto the first stop and settles.
-        story.from(marker, { y: -90, duration: 0.9, ease: 'bounce.out', clearProps: 'transform' }, 0)
-          .from(marker, { opacity: 0, duration: 0.15, ease: 'none', clearProps: 'opacity' }, 0)
-      } else {
-        moveX((points[0].x - goal.x) * scale)
-        moveY((points[0].y - goal.y) * scale)
-        story.from(marker, { scale: 0, duration: 0.45 }, 0)
-        const pace = Math.min(0.46, 1.7 / walked.length)
-        walked.forEach((stretch, index) => {
-          const length = stretch.getTotalLength()
-          const step = { at: 0 }
-          const from = 0.3 + index * pace
-          story.to(step, {
-            at: 1, duration: pace, ease: walked.length === 1 ? 'power2.inOut' : index === 0 ? 'sine.in' : index === walked.length - 1 ? 'power2.out' : 'none',
-            onUpdate: () => {
-              const here = stretch.getPointAtLength(length * step.at)
-              stretch.style.strokeDashoffset = String(1 - step.at)
-              moveX((here.x - goal.x) * scale)
-              moveY((here.y - goal.y) * scale)
-            },
-          }, from)
-            .to(past[index], { scale: 1, duration: 0.5, clearProps: 'transform' }, from + 0.08)
-            .to(sprouts[index], { scale: 1, duration: 0.9, ease: 'elastic.out(1, .55)' }, from + 0.2)
-        })
-        story.set(marker, { clearProps: 'transform' })
-          .fromTo(marker, { scaleX: 1.22, scaleY: 0.8 }, { scaleX: 1, scaleY: 1, duration: 0.7, ease: 'elastic.out(1, .4)', clearProps: 'transform' })
-      }
-      story.addLabel('there', walked.length === 0 ? 0.55 : '-=0.55')
-        .fromTo(q('.kd-ring'), { scale: 0.6, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 1.3, ease: 'power2.out', stagger: 0.32 }, 'there')
-        .to(q('.kd-says > span'), { scale: 1, opacity: 1, duration: 0.55, clearProps: 'transform,opacity' }, 'there+=0.1')
-      // The flag is always on top of the hill. It only opens all the way when the day is done.
-      if (done) {
-        story.fromTo(flag, { scaleY: 0.4 }, { scaleY: 1, duration: 0.8, ease: 'elastic.out(1, .5)' }, 'there')
-          .fromTo(q('.kd-cloth'), { scaleX: 0.15, skewY: -16 }, { scaleX: 1, skewY: 0, duration: 1.2, ease: 'elastic.out(1, .45)' }, 'there+=0.12')
-      }
-
       // The sun and the far hill move a touch slower than the page.
       gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { start: 0, end: 520, scrub: 0.5 } })
         .to(q('.kd-sky'), { y: 46 }, 0)
         .to(q('.kd-far'), { y: 22 }, 0)
-      return () => {
-        gsap.set([marker, past, sprouts, walked, q('.kd-says > span')], { clearProps: 'all' })
-      }
     })
-    element.dataset.ready = ''
     return () => media.revert()
-  }, { scope: root, dependencies: [route], revertOnUpdate: true })
+  }, { scope: root })
+
+  // The walk. It starts from the foot once; when the day's numbers change under it, it goes on from where the marker is.
+  useLayoutEffect(() => {
+    const element = root.current
+    if (!element) return
+    const last = stops.length - 1
+    const goal = last > 0 ? reached / last : 1
+    const [walk] = element.getElementsByClassName('kd-walk')
+    // The page can be on screen before its script: once the finished picture was shown, walking it again would be a jump back.
+    const shown = !('ready' in element.dataset) && getComputedStyle(walk).opacity === '1'
+    if (walker.current === null) walker.current = shown || matchMedia('(prefers-reduced-motion: reduce)').matches ? goal : START
+    const from = walker.current
+    element.dataset.ready = ''
+    if (from === goal || document.hidden) { walker.current = goal; return }
+
+    const compact = matchMedia('(max-width: 47.99rem)').matches
+    const q = gsap.utils.selector(element)
+    const [line] = q<SVGSVGElement>(`.kd-line[data-size='${compact ? 'compact' : 'wide'}']`)
+    const ahead = [...line.querySelectorAll<SVGPathElement>('.kd-ahead')]
+    const lengths = ahead.map(stretch => stretch.getTotalLength())
+    const walked = [...line.querySelectorAll<SVGPathElement>('.kd-walked')]
+    const buttons = q<HTMLElement>('.kd-stop')
+    const marker = buttons[reached]
+    const past = buttons.slice(0, reached)
+    const sprouts = q<SVGSVGElement>('.kd-sprout')
+    const bubble = q<HTMLElement>('.kd-says > span')
+    const scale = line.getBoundingClientRect().width / line.viewBox.baseVal.width || 1
+    const end = dayPoints(stops.length, compact ? COMPACT : WIDE)[reached]
+    const moveX = gsap.quickSetter(marker, 'x', 'px') as (value: number) => void
+    const moveY = gsap.quickSetter(marker, 'y', 'px') as (value: number) => void
+
+    const story = gsap.timeline({ delay: from === START ? 0.5 : 0, defaults: { ease: 'back.out(2)' } })
+    if (from === START && reached === 0) {
+      // Nothing done yet: the marker drops onto the first stop and settles.
+      story.from(marker, { y: -90, duration: 0.9, ease: 'bounce.out', clearProps: 'transform', onComplete: () => { walker.current = goal } }, 0)
+        .from(marker, { opacity: 0, duration: 0.15, ease: 'none', clearProps: 'opacity' }, 0)
+        .addLabel('there', 0.55)
+    } else {
+      const start = Math.max(0, from)
+      const grown = past.map((_, index) => index / last < from)
+      const place = (at: number) => {
+        const index = Math.min(ahead.length - 1, Math.floor(at * last))
+        const part = at * last - index
+        const here = ahead[index].getPointAtLength(lengths[index] * part)
+        moveX((here.x - end.x) * scale)
+        moveY((here.y - end.y) * scale)
+        walked.forEach((stretch, step) => { stretch.style.strokeDashoffset = String(1 - Math.min(1, Math.max(0, at * last - step))) })
+        // Every stop left behind lands with its sprout, once.
+        past.forEach((stop, step) => {
+          if (grown[step] || at * last <= step) return
+          grown[step] = true
+          story.to(stop, { scale: 1, duration: 0.5, clearProps: 'transform' }, story.time())
+          story.to(sprouts[step], { scale: 1, duration: 0.9, ease: 'elastic.out(1, .55)', clearProps: 'transform' }, story.time() + 0.12)
+        })
+      }
+      grown.forEach((is, index) => { if (!is) gsap.set([past[index], sprouts[index]], { scale: 0 }) })
+      place(start)
+      const step = { at: start }
+      const steps = Math.abs(goal - start) * last
+      if (from === START) story.from(marker, { scale: 0, duration: 0.45 }, 0)
+      story.to(step, {
+        at: goal, duration: Math.min(1.9, 0.35 + steps * 0.4), ease: 'sine.inOut',
+        onUpdate: () => { walker.current = step.at; place(step.at) },
+        onComplete: () => { walker.current = goal },
+      }, from === START ? 0.3 : 0)
+        .addLabel('there')
+        .fromTo(marker, { scaleX: 1.22, scaleY: 0.8 }, { scaleX: 1, scaleY: 1, duration: 0.7, ease: 'elastic.out(1, .4)', immediateRender: false, clearProps: 'transform' }, 'there')
+    }
+    gsap.set(bubble, { scale: 0.6, opacity: 0 })
+    story.fromTo(q('.kd-ring'), { scale: 0.6, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 1.3, ease: 'power2.out', stagger: 0.32, immediateRender: false }, 'there')
+      .to(bubble, { scale: 1, opacity: 1, duration: 0.55, clearProps: 'transform,opacity' }, 'there+=0.1')
+    // The flag is always on top of the hill. It only opens all the way when the day is done.
+    if (done) {
+      story.fromTo(q('.kd-flag'), { scaleY: 0.4 }, { scaleY: 1, duration: 0.8, ease: 'elastic.out(1, .5)' }, 'there')
+        .fromTo(q('.kd-cloth'), { scaleX: 0.15, skewY: -16 }, { scaleX: 1, skewY: 0, duration: 1.2, ease: 'elastic.out(1, .45)' }, 'there+=0.12')
+    }
+    const touched = [marker, ...past, ...sprouts, ...bubble, ...q('.kd-ring, .kd-flag, .kd-cloth')]
+    return () => {
+      story.kill()
+      gsap.killTweensOf(touched)
+      gsap.set(touched, { clearProps: 'all' })
+      walked.forEach(stretch => stretch.style.removeProperty('stroke-dashoffset'))
+    }
+  // The walk only cares about where the stops are; `route` says it all.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route])
 
   const spoken = stops[picked] ?? stops[reached]
   const bubble = picked === reached && !done ? 'Você está aqui' : spoken.name
@@ -163,7 +195,7 @@ export default function DayScene({ path, time, label, children }: { path: DayPat
                 </li>
               ))}
             </ol>
-            <p className="kd-says" style={place(picked in stops ? picked : reached)} data-edge={picked === 0 ? 'left' : picked >= stops.length - 2 && stops.length > 2 ? 'right' : undefined} data-end={spoken.kind === 'end' || undefined} aria-live="polite"><span key={`${picked}${route}`}>{bubble}</span></p>
+            <p className="kd-says" style={place(picked in stops ? picked : reached)} data-edge={picked === 0 ? 'left' : picked >= stops.length - 2 && stops.length > 2 ? 'right' : undefined} data-end={spoken.kind === 'end' || undefined} aria-live="polite"><span key={bubble}>{bubble}</span></p>
           </div>
         </div>
       </div>

@@ -86,9 +86,13 @@ export default function MatchingGame({
       return
     }
 
-    if (selected.id === item.id) {
+    // Dois cartões podem ter a mesma frase de um dos lados: qualquer um dos pares está certo.
+    const sameText = (one: MatchItem, id: string) => items.some((other) => other.id === id && other.type === one.type && !matchedIds.has(id) && other.text.trim().toLowerCase() === one.text.trim().toLowerCase())
+    const pairId = selected.id === item.id || sameText(item, selected.id) ? selected.id : sameText(selected, item.id) ? item.id : null
+
+    if (pairId) {
       const nextMatched = new Set(matchedIds)
-      nextMatched.add(item.id)
+      nextMatched.add(pairId)
       setMatchedIds(nextMatched)
       setSelected(null)
       if (celebration) feedback.success(tile(item), { hold: 0.9, size: 0.8, inset: 34 })
