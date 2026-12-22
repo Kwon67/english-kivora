@@ -5,7 +5,7 @@ const DAY = 86400000
 const now = Date.now()
 const iso = (d: number, h = 0) => new Date(now + d * DAY + h * 3600000).toISOString()
 const day = (d: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Maceio' }).format(new Date(now + d * DAY))
-export const USER = { id: '00000000-0000-4000-8000-000000000001', email: 'teste@exemplo.com', created_at: iso(-60), app_metadata: {}, user_metadata: { kivora_profile: { name: 'Bruce', character: 'panda' } }, identities: [], factors: [] }
+export const USER = { id: '00000000-0000-4000-8000-000000000001', email: 'teste@exemplo.com', created_at: iso(-60), app_metadata: {}, user_metadata: { kivora_profile: { name: 'Bruce', character: 'onca' } }, identities: [], factors: [] }
 const P: Array<[string, string, string, string]> = [
   ['A1', 'Primeiras frases', 'Cumprimentar, se apresentar e pedir o básico.', 'Conversação'], ['A1', 'Minha rotina', 'Horários, hábitos e o que você faz todo dia.', 'Rotina'],
   ['A1', 'No restaurante', 'Cardápio, pedido e conta.', 'Comida'], ['A1', 'Família e amigos', 'Falar de quem está perto de você.', 'Pessoas'],
