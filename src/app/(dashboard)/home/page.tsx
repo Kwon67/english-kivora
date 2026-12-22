@@ -25,7 +25,7 @@ import { getCurriculumState, type CurriculumState } from '@/features/curriculum/
 import { loadStudyEvidence } from '@/features/study/lib/studyEvidence'
 import { aggregateStudyDays, type StudyDay } from '@/features/study/lib/studyQuality'
 import { buildHeatmapModel, formatHeatmapDisplayDate, HEATMAP_WEEKDAY_ROW_LABELS, HEATMAP_WEEKS_FULL } from '@/features/review/lib/activityHeatmap'
-import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+import { firstDayInputFrom, firstPracticeHref, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import { isRecentUser } from '@/features/onboarding/lib/onboardingStatus'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import {
@@ -80,6 +80,10 @@ const EMPTY_REVIEW_STATS: ReviewQueueSummary = {
   newCardsLimit: DEFAULT_DAILY_NEW_CARDS_LIMIT,
   sessionLimit: DEFAULT_REVIEW_SESSION_CARD_LIMIT,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
 }
 
 const FALLBACK_CEFR: UserCefrProfile = {
@@ -179,7 +183,6 @@ export default async function HomePage({
   const playable = allAssignments.filter(assignment => isPlayableAssignmentGameMode(assignment.game_mode))
   const assignments = playable.filter(assignment => isAssignmentInDailyPlan(assignment, today))
   const pendingAssignments = assignments.filter(assignment => !isAssignmentCompleted(assignment.status))
-  const completedCount = assignments.length - pendingAssignments.length
 
   const streakRow = streakResult.data
   const yesterday = shiftAppDate(today, -1)
@@ -190,16 +193,14 @@ export default async function HomePage({
 
   const isRecentSignup = isRecentUser(user.created_at || profile?.created_at)
   const hasAssignedPack = allAssignments.some(assignment => Boolean(assignment.packs))
-  const firstDayPlan = getFirstDayPlan({
-    isRecentSignup,
+  const firstDayPlan = getFirstDayPlan(firstDayInputFrom({
+    progress: reviewStats,
+    progressUnavailable: reviewStats === EMPTY_REVIEW_STATS,
+    assignments: playable,
     hasAssignedPack,
-    introducedToday: reviewStats.introducedToday,
-    dailyCardsReviewed: reviewStats.dailyCardsReviewed,
-    totalReviews: reviewStats.totalReviews,
-    pendingAssignments: pendingAssignments.length,
-    completedAssignments: completedCount,
-    practiceHref: pendingAssignments[0] ? `/play/${pendingAssignments[0].id}` : undefined,
-  })
+    today,
+    practiceHref: firstPracticeHref(pendingAssignments, playable),
+  }))
 
   // The character the learner chose, or the steady one the profile suggests until they do.
   const character = readLearnerProfile(user.user_metadata).character ?? suggestCharacter(user.id)

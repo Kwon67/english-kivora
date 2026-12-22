@@ -52,7 +52,7 @@ import {
 import { getCurriculumState, type CurriculumState } from '@/features/curriculum/lib/curriculumState'
 import OnboardingChecklist from '@/components/onboarding/OnboardingChecklist'
 import FirstDayGuide from './FirstDayGuide'
-import { getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
+import { firstDayInputFrom, firstPracticeHref, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import OnboardingWelcomeBanner from '@/components/onboarding/OnboardingWelcomeBanner'
 import { getUserOnboardingStatus, isRecentUser } from '@/features/onboarding/lib/onboardingStatus'
 import type { OnboardingDailyGoalMinutes } from '@/features/onboarding/lib/onboardingInterests'
@@ -87,6 +87,10 @@ const EMPTY_REVIEW_STATS: ReviewQueueSummary = {
   newCardsLimit: DEFAULT_DAILY_NEW_CARDS_LIMIT,
   sessionLimit: DEFAULT_REVIEW_SESSION_CARD_LIMIT,
   dailyCardsReviewed: 0,
+  introducedBefore: 0,
+  recalledToday: 0,
+  learningToday: 0,
+  nextDueAt: null,
 }
 
 function LearningPathEmpty() {
@@ -299,23 +303,20 @@ export default async function HomePage({
 
   const totalAssignments = assignments.length
   const pendingAssignments = assignments.filter((assignment) => !isAssignmentCompleted(assignment.status))
-  const completedAssignments = assignments.filter((assignment) => isAssignmentCompleted(assignment.status))
 
   // Quem termina o onboarding sai com um pack, então cai fora do portão acima e recebia o
   // dashboard inteiro de uma vez. No primeiro dia isso é escolha demais: o guia abaixo mostra uma
   // ação por vez e some sozinho quando os três passos terminam.
-  const firstDayPlan = getFirstDayPlan({
-    isRecentSignup,
+  const firstDayPlan = getFirstDayPlan(firstDayInputFrom({
+    progress: reviewStats,
+    progressUnavailable: reviewStats === EMPTY_REVIEW_STATS,
+    assignments: allPlayableAssignments,
     hasAssignedPack,
-    introducedToday: reviewStats.introducedToday,
-    dailyCardsReviewed: reviewStats.dailyCardsReviewed,
-    totalReviews: reviewStats.totalReviews,
-    pendingAssignments: pendingAssignments.length,
-    completedAssignments: completedAssignments.length,
+    today,
     // O guia do primeiro dia substitui a Home inteira, então a trilha não está na tela:
     // o passo de prática aponta direto para a lição pendente.
-    practiceHref: pendingAssignments[0] ? `/play/${pendingAssignments[0].id}` : undefined,
-  })
+    practiceHref: firstPracticeHref(pendingAssignments, allPlayableAssignments),
+  }))
 
   if (firstDayPlan.active) {
     return (

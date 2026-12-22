@@ -13,6 +13,8 @@ interface GameState {
   // Config
   cards: Card[]
   gameMode: GameMode
+  /** Formato por frase na primeira rodada do aluno (firstRound.ts). Null = a rodada toda em `gameMode`. */
+  modeByCard: Record<string, GameMode> | null
   assignmentId: string
   packName: string
   packDescription: string
@@ -37,6 +39,7 @@ interface GameState {
   setConfig: (config: {
     cards: Card[]
     gameMode: GameMode
+    modeByCard?: Record<string, GameMode> | null
     assignmentId: string
     packName: string
     packDescription?: string
@@ -61,6 +64,7 @@ export const useGameStore = create<GameState>()(
       // Config
       cards: [],
       gameMode: 'multiple_choice',
+      modeByCard: null,
       assignmentId: '',
       packName: '',
       packDescription: '',
@@ -86,6 +90,7 @@ export const useGameStore = create<GameState>()(
           cards: config.cards,
           activeQueue: config.cards,
           gameMode: config.gameMode,
+          modeByCard: config.modeByCard ?? null,
           assignmentId: config.assignmentId,
           packName: config.packName,
           packDescription: config.packDescription ?? '',
@@ -169,6 +174,7 @@ export const useGameStore = create<GameState>()(
       resetGame: () =>
         set({
           cards: [],
+          modeByCard: null,
           assignmentId: '',
           packName: '',
           packDescription: '',

@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 import { ArrowRight, RotateCcw, X } from 'lucide-react'
+import ReviewRest, { type ReviewRestProps } from '@/features/review/components/ReviewRest'
 import ReviewLoadingSkeleton from '@/features/review/components/ReviewLoadingSkeleton'
 import { REVIEW_GRADE } from '@/features/review/lib/reviewGrades'
 import {
@@ -77,6 +78,8 @@ interface ReviewClientProps {
   disableStoredSessionRestore?: boolean
   initialLoadStatus?: ReviewLoadStatus
   loadErrorMessage?: string
+  /** O que mostrar quando não há nenhuma frase para praticar. */
+  rest?: ReviewRestProps
 }
 
 type ReviewPhase = 'mode' | 'rate'
@@ -238,6 +241,7 @@ export default function ReviewClient({
   disableStoredSessionRestore = false,
   initialLoadStatus = 'ok',
   loadErrorMessage,
+  rest,
 }: ReviewClientProps) {
   const storageKey = userId && !disableStoredSessionRestore ? `${REVIEW_SESSION_STORAGE_KEY}:${userId}` : null
   const writeStoredReviewSession = useCallback((session: StoredReviewSession) => { if (storageKey) persistReviewSession(storageKey, session) }, [storageKey])
@@ -825,6 +829,8 @@ export default function ReviewClient({
       </div>
     )
   }
+
+  if (dueCards.length === 0 && rest) return <ReviewRest {...rest} />
 
   if (dueCards.length === 0) {
     return (

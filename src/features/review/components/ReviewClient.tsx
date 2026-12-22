@@ -9,6 +9,7 @@ import { submitCardReview } from '@/app/actions'
 import { scheduleReview, toSchedulingState, formatMinutesEstimate } from '../lib/learningSteps'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
 import type { DueCard } from './GuidedReviewClient'
+import ReviewRest, { type ReviewRestProps } from './ReviewRest'
 import ProductMotion from '@/features/words/ProductMotion'
 import PracticeRoutes from '@/components/learning/PracticeRoutes'
 import AudioButton from '@/components/ui/AudioButton'
@@ -21,8 +22,10 @@ import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
 export type { DueCard } from './GuidedReviewClient'
 const STORAGE = 'kivora-focused-review-v2'
 const grades = [{ value: REVIEW_GRADE.AGAIN, label: 'De novo' }, { value: REVIEW_GRADE.HARD, label: 'Difícil' }, { value: REVIEW_GRADE.GOOD, label: 'Lembrei' }, { value: REVIEW_GRADE.EASY, label: 'Fácil' }]
-type Props = { userId?: string; initialDueCards: DueCard[]; initialStats: { newCards: number; learning: number; review: number; sessionLimit: number }; packCardsByPackId: Record<string, Card[]>; sessionTitle?: string; disableStoredSessionRestore?: boolean; initialLoadStatus?: 'ok' | 'timeout' | 'error'; loadErrorMessage?: string }
-export default function ReviewClient({ userId, initialDueCards, initialStats, packCardsByPackId, initialLoadStatus = 'ok', disableStoredSessionRestore = false, sessionTitle }: Props) {
+type Props = { userId?: string; initialDueCards: DueCard[]; initialStats: { newCards: number; learning: number; review: number; sessionLimit: number }; packCardsByPackId: Record<string, Card[]>; sessionTitle?: string; disableStoredSessionRestore?: boolean; initialLoadStatus?: 'ok' | 'timeout' | 'error'; loadErrorMessage?: string; rest?: ReviewRestProps }
+export default function ReviewClient({ userId, initialDueCards, initialStats, packCardsByPackId, initialLoadStatus = 'ok', disableStoredSessionRestore = false, sessionTitle, rest: currentRest }: Props) {
+  // Each saved answer refreshes the server props; the session keeps the step it was opened for.
+  const [rest] = useState(currentRest)
   const storageKey = userId ? `${STORAGE}:${userId}` : null
   const [queue, setQueue] = useState(initialDueCards), [revealed, setRevealed] = useState(false)
   const [completed, setCompleted] = useState(0), [saving, setSaving] = useState(false), [error, setError] = useState('')
@@ -102,6 +105,10 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     setReady(true)
   }, [disableStoredSessionRestore, initialDueCards, initialLoadStatus, initialStats.sessionLimit, storageKey])
   useEffect(() => {
+    // A draft kept from before would bring back phrases the guide already moved on from.
+    if (rest?.firstDay && storageKey) try { sessionStorage.removeItem(storageKey) } catch { /* Optional storage. */ }
+  }, [rest?.firstDay, storageKey])
+  useEffect(() => {
     if (!ready || disableStoredSessionRestore || !storageKey) return
     try {
       if (queue.length || pending.length) sessionStorage.setItem(storageKey, JSON.stringify({ version: 2, at: Date.now(), queue, pending, completed }))
@@ -135,7 +142,8 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     const practice = isCloze && (outcome === 'correct' || outcome === 'wrong') ? { practiceMode: isWrite ? 'typing' as const : 'multiple_choice' as const, practiceOutcome: outcome } : {}
     void saves.current?.enqueue(() => submitCardReview({ cardId: answered.card_id, packId: answered.pack_id, quality, expectedTotalReviews: answered.total_reviews || 0, ...practice }))
     const scheduled = scheduleReview(quality, toSchedulingState(answered))
-    if (scheduled.learningStep !== null) {
+    // On the first day the guide brings the phrases back, after the round; they don't return on their own here.
+    if (scheduled.learningStep !== null && !rest?.firstDay) {
       const card: DueCard = { ...answered, isNew: false, learning_step: scheduled.learningStep,
         interval_days: scheduled.intervalDays, ease_factor: scheduled.easeFactor,
         repetitions: scheduled.repetitions, lapses: nextLapseCount(quality, answered.lapses ?? 0, (answered.repetitions ?? 0) > 0),
@@ -173,6 +181,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       <div className="gm-actions"><button type="button" className="g-pill" onClick={() => window.location.reload()}>Tentar novamente <RotateCcw size={16} aria-hidden="true" /></button><Link href="/library" className="gm-link">Abrir coleção</Link></div>
     </header>
   </div>
+  if (!active && rest && !pending.length && (rest.firstDay || !completed)) return <ReviewRest {...rest} completed={completed} saving={saving} />
   if (!active && pending.length) return <div className="gm" data-granola="review">
     <header role="status">
       <p className="gm-eyebrow">Pausa para fixar</p>
@@ -194,6 +203,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     </header>
     <PracticeRoutes />
   </div>
+  const firstSight = Boolean(rest?.firstDay && active.isNew)
   const tag = active.isNew ? 'Nova descoberta' : active.selectionTag || 'Hora de relembrar'
   return <div ref={reviewRoot} className="gm gm-review" data-testid="review-page" data-granola="review">
     <div className="gm-session">
@@ -241,7 +251,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
           <p className="gm-prompt-label">Como você diria em português?</p>
           <h2 className="gm-prompt" lang="en">{active.cards.english_phrase}</h2>
           <div className="gm-review-answer" aria-live="polite">{revealed && <p>{active.cards.portuguese_translation}</p>}</div>
-          <p className="gm-review-instruction">{revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
+          <p className="gm-review-instruction">{firstSight ? revealed ? 'Diga como foi. Quanto mais difícil, mais cedo ela volta.' : 'Ouça e tente adivinhar. É a primeira vez que você vê esta frase.' : revealed ? 'Avalie sua lembrança com sinceridade. O intervalo se adapta a você.' : 'Tente lembrar antes de revelar. Sem pressa.'}</p>
         </>}
       </ProductMotion>
       <div className="gm-review-response">

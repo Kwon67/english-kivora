@@ -51,6 +51,7 @@ import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
+import type { GameMode } from '@/types/database.types'
 
 import '@/features/curriculum/components/activity.css'
 
@@ -80,6 +81,20 @@ const gameModeConfig: Record<string, { label: string; note: string }> = {
     note: 'Treino de pronúncia: ouça e repita a frase.',
   },
 }
+
+const FIRST_ROUND_CONFIG = {
+  label: 'Primeira rodada',
+  note: 'As frases que você acabou de conhecer, cada uma de um jeito diferente.',
+}
+
+/** One row per format that is really in the round, in the order the learner tends to meet them. */
+const FIRST_ROUND_STEPS: Array<{ mode: GameMode; title: string; meta: string; icon: LucideIcon }> = [
+  { mode: 'multiple_choice', title: 'Escolha', meta: 'Toque na tradução certa.', icon: ListChecks },
+  { mode: 'listening', title: 'Ouça', meta: 'Escute a frase e escreva em inglês.', icon: Ear },
+  { mode: 'typing', title: 'Escreva', meta: 'Conte em português o que ela significa.', icon: PenLine },
+  { mode: 'speaking', title: 'Fale', meta: 'Repita a frase em voz alta.', icon: Mic },
+  { mode: 'flashcard', title: 'Vire o cartão', meta: 'As frases que você ainda não viu.', icon: Layers },
+]
 
 function GameShell({ children, playing = false, wide = false }: { children: ReactNode; playing?: boolean; wide?: boolean }) {
   return (
@@ -139,7 +154,8 @@ export default function GameWrapper({
   const {
     phase,
     cards,
-    gameMode,
+    gameMode: lessonMode,
+    modeByCard,
     packName,
     packDescription,
     packCategory,
@@ -175,6 +191,8 @@ export default function GameWrapper({
   // Começa otimista e cai para escuta assim que o aparelho prova que não ouve: sem API na
   // montagem, ou microfone negado/ausente no meio da sessão (SpeakingMode avisa).
   const [speechAvailable, setSpeechAvailable] = useState(true)
+  // Na primeira rodada quem não pode falar agora troca para escuta e segue; a lição não trava.
+  const [choseToListen, setChoseToListen] = useState(false)
   useEffect(() => {
     if (!hasSpeechRecognitionSupport()) setTimeout(() => setSpeechAvailable(false), 0)
   }, [])
@@ -184,16 +202,26 @@ export default function GameWrapper({
   const saveResultPromise = useRef<Promise<boolean> | null>(null)
 
   const currentCard = activeQueue[activeStep]
+  const isFirstRound = modeByCard !== null
+  const roundModes = useMemo(() => new Set(Object.values(modeByCard ?? {})), [modeByCard])
+  // Sem nenhuma frase já vista, a primeira rodada é só de flashcards e se apresenta como tal.
+  const isMixedRound = isFirstRound && roundModes.size > 1
+  // Na primeira rodada cada frase traz o próprio formato; nas outras, a lição inteira tem um só.
+  const gameMode = (currentCard && modeByCard?.[currentCard.id]) || lessonMode
   const totalAnswered = correct + wrong
   const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0
   const progress = activeQueue.length > 0 ? ((activeStep + 1) / activeQueue.length) * 100 : 0
   // O modo que de fato roda. Só difere de `gameMode` quando a fala cai para escuta.
   const playedMode = resolvePlayableMode(gameMode, speechAvailable)
   const isSpeechFallback = playedMode !== gameMode
-  const modeConfig = gameModeConfig[playedMode] || gameModeConfig.multiple_choice
+  const modeConfig = isMixedRound && phase !== 'playing'
+    ? FIRST_ROUND_CONFIG
+    : gameModeConfig[playedMode] || gameModeConfig.multiple_choice
+  // A rodada misturada não prova habilidade nenhuma sozinha, então vai para o nível como flashcard.
+  const recordedMode = isFirstRound ? 'flashcard' as const : isSpeechFallback && playedMode === 'listening' ? 'listening' as const : undefined
   // A descrição da digitação depende do lado: no primeiro contato com o pack ela é compreensão.
   const modeNote =
-    playedMode === 'typing' && typingDirection === 'en-to-pt'
+    !isMixedRound && playedMode === 'typing' && typingDirection === 'en-to-pt'
       ? 'Veja a frase em inglês e escreva o que ela quer dizer.'
       : modeConfig.note
   const useReadingMode =
@@ -202,7 +230,7 @@ export default function GameWrapper({
   const useGuidedWritingMode =
     gameMode === 'typing' && isGuidedWritingPack(packCategory)
   const passageText = getPackPassageText(packDescription)
-  const estimatedMinutes =
+  const estimatedMinutes = isMixedRound ? Math.ceil(cards.length * 0.4) :
     gameMode === 'matching' ? Math.max(4, Math.ceil(cards.length * 0.5)) : Math.max(3, Math.ceil(cards.length * 0.35))
   const hasTimer = Boolean(timerState.timeLimitMinutes)
   const timerStarted = Boolean(timerState.startedAt)
@@ -230,7 +258,7 @@ export default function GameWrapper({
   const isAdaptiveActive = adaptiveMode !== null
   const isAdaptiveComplete = isAdaptiveActive && adaptiveQueue.length === 0
   const shouldSuggestAdaptive =
-    gameMode === 'typing' && errorReviewCards.length > 0 && (accuracy < 70 || wrong >= 2)
+    !isFirstRound && gameMode === 'typing' && errorReviewCards.length > 0 && (accuracy < 70 || wrong >= 2)
 
   const setZenMode = useUIStore((state) => state.setZenMode)
 
@@ -333,13 +361,13 @@ export default function GameWrapper({
       ...(submissionId ? { clientSessionId: submissionId } : {}),
       packId: currentCard?.pack_id || cards[0]?.pack_id || '', assignmentId: assignmentId || '',
       correct, wrong, streakMax: maxStreak, status: 'completed', errorLog, correctCardIds: correctLog, latencyLog,
-      playedMode: isSpeechFallback && playedMode === 'listening' ? 'listening' : undefined,
+      playedMode: recordedMode,
     }).then(() => { hasSavedResult.current = true; return true })
       .catch(() => { setSaveError('Resultado ainda não confirmado. Seu resultado continua nesta tela. Tente salvar novamente.'); return false })
       .finally(() => { saveInFlight.current = false; setSaving(false) })
     saveResultPromise.current = promise
     return promise
-  }, [currentCard?.pack_id, cards, assignmentId, correct, wrong, maxStreak, errorLog, correctLog, latencyLog, isSpeechFallback, playedMode])
+  }, [currentCard?.pack_id, cards, assignmentId, correct, wrong, maxStreak, errorLog, correctLog, latencyLog, recordedMode])
   const attemptedAutoSave = useRef(false)
   useEffect(() => {
     if (phase !== 'result' || attemptedAutoSave.current) return
@@ -381,7 +409,7 @@ export default function GameWrapper({
         errorLog,
         correctCardIds: correctLog,
         latencyLog,
-        playedMode: isSpeechFallback && playedMode === 'listening' ? 'listening' : undefined,
+        playedMode: recordedMode,
       })
     } catch (error) {
       console.error('Erro ao salvar resultado na saída:', error)
@@ -393,7 +421,7 @@ export default function GameWrapper({
     router.push('/home', { transitionTypes: navBackTransitionTypes })
   }
 
-  const steps = gameModeSteps[playedMode] || gameModeSteps.multiple_choice
+  const steps = isMixedRound ? FIRST_ROUND_STEPS.filter(step => roundModes.has(step.mode)) : gameModeSteps[playedMode] || gameModeSteps.multiple_choice
   const total = activeQueue.length
   const position = Math.min(activeStep + 1, total)
 
@@ -458,7 +486,7 @@ export default function GameWrapper({
         <dl className="gm-stats" aria-label="Resumo da lição">
           <div><dt>Cards</dt><dd>{cards.length}</dd></div>
           <div><dt>Duração</dt><dd>{estimatedMinutes}<small>min</small></dd></div>
-          <div><dt>{hasTimer ? 'Tempo limite' : 'Formato'}</dt><dd className="gm-play-format">{hasTimer ? <>{timerState.timeLimitMinutes}<small>min</small></> : modeConfig.label}</dd></div>
+          <div><dt>{hasTimer ? 'Tempo limite' : 'Formato'}</dt><dd className="gm-play-format">{hasTimer ? <>{timerState.timeLimitMinutes}<small>min</small></> : isMixedRound ? 'Misturado' : modeConfig.label}</dd></div>
         </dl>
 
         <section aria-labelledby="practice-how">
@@ -794,7 +822,7 @@ export default function GameWrapper({
 
           {currentCard && playedMode === 'listening' && (
             <div key={`listening-${currentCard.id}-${activeStep}-${correct + wrong}`}>
-              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{SPEECH_FALLBACK_NOTICE}</p> : null}
+              {isSpeechFallback ? <p className="gm-note gm-play-fallback">{choseToListen ? 'Sem problema: ouça e digite a frase.' : SPEECH_FALLBACK_NOTICE}</p> : null}
               <ListeningMode card={currentCard} onCorrect={handleCorrect} onWrong={handleWrong} />
             </div>
           )}
@@ -807,6 +835,11 @@ export default function GameWrapper({
                 onWrong={handleWrong}
                 onSpeechUnavailable={() => setSpeechAvailable(false)}
               />
+              {isFirstRound ? (
+                <div className="gm-actions">
+                  <button type="button" className="gm-link" onClick={() => { setChoseToListen(true); setSpeechAvailable(false) }}>Não posso falar agora</button>
+                </div>
+              ) : null}
             </div>
           )}
 

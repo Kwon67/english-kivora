@@ -46,9 +46,10 @@ export async function buildReviewSessionPayload(
   supabase: SupabaseLike,
   userId: string,
   /** Sem o nível, a escolha de material novo perde o principal critério de encaixe. */
-  userLevel: LearnerCefrLevel | null = null
+  userLevel: LearnerCefrLevel | null = null,
+  options: { learnAheadMinutes?: number } = {}
 ) {
-  const queue = await getReviewQueueForUser(supabase, userId, { userLevel })
+  const queue = await getReviewQueueForUser(supabase, userId, { userLevel, ...options })
   const dueCards = (queue.dueCards || []) as unknown as ReviewSessionCard[]
   const cardIds = dueCards
     .map((card) => String(card.card_id || card.id || ''))
@@ -127,6 +128,10 @@ export async function buildTargetedReviewSessionPayload(
       newCardsLimit: 0,
       sessionLimit: 0,
       dailyCardsReviewed: 0,
+      introducedBefore: 0,
+      recalledToday: 0,
+      learningToday: 0,
+      nextDueAt: null,
       packCardsByPackId: {},
     }
   }
@@ -244,6 +249,10 @@ export async function buildTargetedReviewSessionPayload(
     newCardsLimit: 0,
     sessionLimit: enrichedDueCards.length,
     dailyCardsReviewed: 0,
+    introducedBefore: 0,
+    recalledToday: 0,
+    learningToday: 0,
+    nextDueAt: null,
     packCardsByPackId,
   }
 }
