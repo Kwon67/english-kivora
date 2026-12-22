@@ -28,6 +28,15 @@ function Leaf({ x, y, rot, len, tone, part }: { x: number; y: number; rot: numbe
   )
 }
 
+/** Como cada topo floresce, em ângulo e tamanho. Não há dois vizinhos iguais: iguais, em V, pareciam orelhas. */
+const CROWNS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
+  [[-52, 1.05], [-112, 0.62]],
+  [[-24, 1]],
+  [[-82, 1.1], [-34, 0.8], [-140, 0.7]],
+  [[-150, 0.95], [-64, 0.6]],
+  [[-68, 1.15]],
+]
+
 /** Um bambu cortado, em pé: dá para ver que é oco. Quem tropeçou e voltou cresce claro embaixo e verde dali para cima. */
 function CaneArt({ cane, index }: { cane: Cane; index: number }) {
   const { width: w, height: h, kind, leafSide } = cane
@@ -47,8 +56,10 @@ function CaneArt({ cane, index }: { cane: Cane; index: number }) {
       {low ? null : <rect x={-w / 2 - 1.2} y={-joint - 1.7} width={w + 2.4} height="3.4" rx="1.7" fill={fills[2]} />}
       <ellipse cy={-h} rx={w / 2} ry={lip} fill={low ? BAMBOO.pale : BAMBOO.shine} />
       <ellipse cy={-h + lip * 0.1} rx={w / 2 - w * 0.13} ry={lip * 0.66} fill={fills[2]} />
-      {leafy ? <Leaf part="leaf" x={(leafSide * w) / 2} y={-joint - 2} rot={leafSide > 0 ? -38 : 218} len={len} tone={index} /> : null}
-      {leafy ? <Leaf part="bloom" x={(-leafSide * w) / 2} y={-joint - 1} rot={leafSide > 0 ? 226 : -46} len={len * 0.82} tone={index + 1} /> : null}
+      {leafy && index % 2 === 0 ? <Leaf part="leaf" x={(leafSide * w) / 2} y={index % 4 === 0 ? -joint - 2 : -Math.round(h * 0.6)} rot={leafSide > 0 ? -38 : 218} len={len} tone={index} /> : null}
+      {leafy ? CROWNS[index % CROWNS.length].map(([rot, size], leaf) => (
+        <Leaf key={leaf} part="bloom" x={leafSide * w * 0.28 * Math.sign(90 + rot)} y={-h} rot={leafSide > 0 ? rot : 180 - rot} len={len * size} tone={index + leaf + 1} />
+      )) : null}
     </>
   )
 }

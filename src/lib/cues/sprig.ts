@@ -57,9 +57,12 @@ function cane(parent: Element) {
   return stem
 }
 
-/** Arrives a little before the note and is still opening on it: that is when the ear and the eye agree. */
-function unfurl(timeline: gsap.core.Timeline, target: Element, at: number, fold: number, to = 1) {
-  timeline.fromTo(target, { scale: 0.04, rotation: fold }, { scale: to, rotation: 0, duration: 0.62, ease: 'back.out(2.3)' }, Math.max(0, at - 0.045))
+/** Snaps open so that it is wide on the note itself, then settles. An ease that merely starts there would look late. */
+function unfurl(timeline: gsap.core.Timeline, target: Element, at: number, fold: number) {
+  const snap = 0.13
+  timeline
+    .fromTo(target, { scale: 0, rotation: fold }, { scale: 1.1, rotation: fold * -0.14, duration: snap, ease: 'power2.out' }, Math.max(0.03, at + 0.02 - snap))
+    .to(target, { scale: 1, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.45)' }, Math.max(0.03, at + 0.02 - snap) + snap)
 }
 
 function rise(timeline: gsap.core.Timeline, stage: Element) {
@@ -79,8 +82,8 @@ export function growSprig(stage: Element, streak: number) {
   const plant = rise(timeline, stage)
   const [low, high, tip, extra] = LEAVES
   unfurl(timeline, leaf(plant, low), RIGHT.open, 58)
-  unfurl(timeline, leaf(plant, high), RIGHT.open + 0.05, -58)
-  unfurl(timeline, leaf(plant, tip), RIGHT.open + 0.1, -40)
+  unfurl(timeline, leaf(plant, high), RIGHT.open + 0.04, -58)
+  unfurl(timeline, leaf(plant, tip), RIGHT.open + 0.09, -40)
   if (streak >= 2) unfurl(timeline, leaf(plant, extra), RIGHT.second, -62)
   return timeline
 }
@@ -93,7 +96,7 @@ export function growAlmost(stage: Element) {
   // The second one starts to open, stops half way and waits there.
   const shy = leaf(plant, high)
   timeline
-    .fromTo(shy, { scale: 0.04, rotation: -70 }, { scale: 0.5, rotation: -34, duration: 0.3, ease: 'power3.out' }, NEAR.half - 0.045)
+    .fromTo(shy, { scale: 0, rotation: -70 }, { scale: 0.5, rotation: -34, duration: 0.24, ease: 'power3.out' }, NEAR.half - 0.08)
     .to(shy, { rotation: -27, duration: 0.16, ease: 'sine.inOut', yoyo: true, repeat: 3 }, NEAR.half + 0.24)
   return timeline
 }
@@ -135,8 +138,8 @@ export function growBud(stage: Element) {
   timeline
     .fromTo(stem, { scaleY: 0.02 }, { scaleY: 1, duration: 0.16, ease: 'power3.out' }, 0)
     .fromTo(plant, { rotation: -9 }, { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.42)' }, 0)
-  unfurl(timeline, leaf(plant, { x: 2.6, y: -29, rot: -38, len: 33, tone: 1 }), 0.05, -56)
-  unfurl(timeline, leaf(plant, { x: 0.4, y: -17, rot: 212, len: 27, tone: 0 }), 0.12, 56)
+  unfurl(timeline, leaf(plant, { x: 2.6, y: -29, rot: -38, len: 33, tone: 1 }), 0.1, -56)
+  unfurl(timeline, leaf(plant, { x: 0.4, y: -17, rot: 212, len: 27, tone: 0 }), 0.17, 56)
   return timeline
 }
 
