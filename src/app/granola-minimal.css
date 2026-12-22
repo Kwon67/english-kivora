@@ -980,7 +980,6 @@
   .premium-theme .gm-switch::after { transition: opacity .25s var(--g-ease); }
   .premium-theme .gm-switch:active:not(:disabled) .gm-switch-thumb { scale: 1.15; }
   .premium-theme .gm-mfa-steps, .premium-theme .gm-delete-confirm { animation: gm-unfold .5s var(--g-ease) backwards; }
-  .premium-theme .gm-dialog { animation: gm-land .45s var(--g-spring) backwards; }
 }
 
 /* Onboarding wizard (/onboarding) ----------------------------------------------------------------------------- */
@@ -1404,14 +1403,8 @@
   .premium-theme .gm-guided-stage::before { transition: opacity .25s var(--g-ease); }
   .premium-theme .gm-guided-card { transition: transform .35s var(--g-spring); }
   .premium-theme .gm-guided-card, .premium-theme .gm-mode { animation: g-rise .6s var(--g-ease) backwards; }
-  .premium-theme .gm-review-answer > p { animation: gm-reveal .55s var(--g-ease) both; }
-  .premium-theme .gm-grades > button { animation: g-rise .5s var(--g-ease) both; }
-  .premium-theme .gm-grades > button:nth-child(2) { animation-delay: .05s; }
-  .premium-theme .gm-grades > button:nth-child(3) { animation-delay: .1s; }
-  .premium-theme .gm-grades > button:nth-child(4) { animation-delay: .15s; }
 }
 @keyframes gm-step-on { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
-@keyframes gm-reveal { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
 /* Status screens (404, offline, a route that failed) --------------------------------------------------------- */
 .premium-theme .gm-status { position: relative; padding-inline: clamp(20px, 5vw, 28px); padding-top: clamp(40px, 10vw, 96px); }

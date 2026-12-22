@@ -21,6 +21,28 @@
 @keyframes k-word-rise { from { transform: translate3d(0, 118%, 0) rotate(2deg); } }
 @keyframes k-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
 
+/* What a tap reveals ----------------------------------------------------------------------------------------
+ * One owner per element: CSS. Opacity and movement are two animations, so the words are readable within the first
+ * frames while the piece is still settling. Never add a GSAP `from()` to these: it reads the first frame of the CSS
+ * animation as the resting state, keeps the piece invisible, and drops it in at the end with no motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Prática guiada: the answer comes with its box, as one piece, and the grades follow it. They take taps from the start.
+     The review session has its own reveal (features/review/components/review-session.css). */
+  .premium-theme .gm-review-answer:not(:empty) { transform-origin: 0 0; animation: k-show .09s linear backwards, k-drop .46s var(--g-spring) backwards; }
+  .premium-theme .gm-review-answer:not(:empty) + .gm-review-instruction { animation: k-show .16s linear .05s backwards, k-drop .4s var(--g-ease) .05s backwards; }
+  .premium-theme .gm-guided-stage .gm-grades > button { animation: k-show .12s linear calc(60ms + var(--n, 0) * 45ms) backwards, k-lift .52s var(--g-spring) calc(60ms + var(--n, 0) * 45ms) backwards; }
+  .premium-theme .gm-guided-stage .gm-grades > button:nth-child(2) { --n: 1; }
+  .premium-theme .gm-guided-stage .gm-grades > button:nth-child(3) { --n: 2; }
+  .premium-theme .gm-guided-stage .gm-grades > button:nth-child(4) { --n: 3; }
+
+  /* Dialogs (components/ui/ModalPortal.tsx): the page dims at once and the sheet rises whole. */
+  body [data-modal-overlay] { animation: k-show .16s linear backwards; }
+  body [data-modal-overlay] > [data-granola='dialog'] > * { animation: k-show .12s linear backwards, k-lift .46s cubic-bezier(.34, 1.36, .64, 1) backwards; }
+}
+@keyframes k-show { from { opacity: 0; } }
+@keyframes k-drop { from { transform: translate3d(0, -12px, 0) scale(.965); } }
+@keyframes k-lift { from { transform: translate3d(0, 24px, 0) scale(.93); } }
+
 /* Scenes ---------------------------------------------------------------------------------------------------- */
 .premium-theme .gm .k-scene {
   position: relative; isolation: isolate; overflow: hidden; border-radius: var(--gc-r, 22px); background: var(--k-tone, var(--g-sky)); color: var(--g-ink);
