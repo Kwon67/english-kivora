@@ -11,9 +11,9 @@ export type DayTime = 'morning' | 'afternoon' | 'night'
 
 const WIDE: DaySize = { width: 704, height: 236, left: 30, right: 640, foot: 166, summit: 70, sway: 30, reach: 2 }
 const COMPACT: DaySize = { width: 358, height: 196, left: 24, right: 318, foot: 136, summit: 66, sway: 23, reach: 0.4 }
-// The land never changes, so it is worked out once.
+// The land never changes, so it is worked out once. The far hill ends behind the near one: at the edge of the ground its colour would show as a line.
 const LAND = [{ name: 'wide', size: WIDE }, { name: 'compact', size: COMPACT }].map(({ name, size }) => ({
-  name, box: `0 0 ${size.width} ${size.height}`, far: hillShape(farHillTop, size), near: hillShape(hillTop, size), trail: trailShape(size),
+  name, box: `0 0 ${size.width} ${size.height}`, far: hillShape(farHillTop, size, size.height - 30), near: hillShape(hillTop, size), trail: trailShape(size),
 }))
 
 /** Before the first step: the marker has not come out yet. */
