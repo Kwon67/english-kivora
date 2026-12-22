@@ -203,19 +203,29 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
     if (!viewport || !room || !input) return
 
     let frame = 0
-    let freeHeight = -1
+    /** Where the room starts while the keyboard is closed. */
+    let rest: number | null = null
+    const release = () => {
+      rest = null
+      delete room.dataset.keyboard
+      room.style.removeProperty('--tutor-keyboard-top')
+      room.style.removeProperty('--tutor-keyboard-room')
+    }
     const update = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const keyboardOpen = document.activeElement === input &&
           viewport.scale <= 1.05 && window.innerHeight - viewport.height > 100
-        const height = keyboardOpen
-          ? Math.floor(viewport.offsetTop + viewport.height - room.getBoundingClientRect().top - 8)
-          : -1
-        if (height === freeHeight) return
-        freeHeight = height
+        if (!keyboardOpen) return release()
+        // Pinned, the room has no place in the page to go back to: Safari pushes the screen up under the keyboard, and the room
+        // starts below the top bar or, when that is already out of sight, at the top of what is left.
+        if (getComputedStyle(room).position === 'fixed') {
+          rest ??= room.offsetTop
+          room.style.setProperty('--tutor-keyboard-top', `${Math.max(rest, Math.ceil(viewport.offsetTop) + 8)}px`)
+          room.dataset.keyboard = ''
+        }
+        const height = Math.floor(viewport.offsetTop + viewport.height - room.getBoundingClientRect().top - 8)
         if (height > 0) room.style.setProperty('--tutor-keyboard-room', `${height}px`)
-        else room.style.removeProperty('--tutor-keyboard-room')
       })
     }
 
@@ -229,7 +239,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
       viewport.removeEventListener('scroll', update)
       input.removeEventListener('focus', update)
       input.removeEventListener('blur', update)
-      room.style.removeProperty('--tutor-keyboard-room')
+      release()
     }
   }, [])
 

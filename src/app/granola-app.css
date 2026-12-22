@@ -261,7 +261,7 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
  * a bolder progress bar, a lighter panel on phones.
  * ------------------------------------------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-  .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  .premium-theme [data-kivora-workspace].stitch-mobile-nav-pad { padding-bottom: calc(112px + var(--app-rest-bottom)); }
 }
 
 /* The sticker already names the session, so the line keeps only the count and the pause. */
