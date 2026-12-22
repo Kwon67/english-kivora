@@ -164,8 +164,9 @@ export default function PackLibraryOrganizer({
     successMessage: string
   ) => {
     startTransition(async () => {
-      const result = await setPacksFolderAction(packIds, folderName)
-      if (result.error) {
+      // A thrown error inside a transition would take the whole page down.
+      const result = await setPacksFolderAction(packIds, folderName).catch(() => ({ error: 'Não foi possível salvar a pasta. Tente novamente.' }))
+      if ('error' in result && result.error) {
         notify.error(result.error)
         return
       }

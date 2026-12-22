@@ -32,6 +32,8 @@ type PackCardFolder = {
 type PackCardsOrganizerProps = {
   cards: Card[]
   editingCardId: string | null
+  /** A save is on its way: the edit form waits for it. */
+  saving?: boolean
   editForm: CardEditForm
   onEditFormChange: (form: CardEditForm) => void
   onStartEdit: (card: Card) => void
@@ -82,6 +84,7 @@ function matchesSearch(card: Card, query: string) {
 export default function PackCardsOrganizer({
   cards,
   editingCardId,
+  saving = false,
   editForm,
   onEditFormChange,
   onStartEdit,
@@ -205,7 +208,7 @@ export default function PackCardsOrganizer({
               />
             </label>
             <div className="gm-actions">
-              <button type="submit" className="g-pill g-pill--small" aria-label="Salvar card">Salvar</button>
+              <button type="submit" disabled={saving} className="g-pill g-pill--small" aria-label="Salvar card">{saving ? 'Salvando…' : 'Salvar'}</button>
               <button type="button" onClick={onCancelEdit} className="gm-link" aria-label="Cancelar edição do card">Cancelar</button>
             </div>
           </form>
