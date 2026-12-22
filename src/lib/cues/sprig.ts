@@ -70,7 +70,7 @@ function rise(timeline: gsap.core.Timeline, stage: Element) {
   gsap.set(plant, { svgOrigin: '0 0' })
   const stem = cane(plant)
   timeline
-    .fromTo(stem, { scaleY: 0.02, scaleX: 0.6 }, { scaleY: 1.07, scaleX: 1, duration: 0.11, ease: 'power3.out' }, 0)
+    .fromTo(stem, { scaleY: 0, scaleX: 0.6 }, { scaleY: 1.07, scaleX: 1, duration: 0.11, ease: 'power3.out' }, 0)
     .to(stem, { scaleY: 1, duration: 0.3, ease: 'sine.out' }, 0.11)
     // Follow-through: it whips past upright and settles.
     .fromTo(plant, { rotation: -13 }, { rotation: 0, duration: 1.15, ease: 'elastic.out(1, 0.38)' }, 0)
@@ -136,7 +136,7 @@ export function growBud(stage: Element) {
   node('path', { d: 'M-2.4 4C-2 -10 -.6 -22 2.4 -32L4.4 -31.4C2.4 -21 2.2 -10 2.4 4Z', fill: BAMBOO.culm }, stem)
   gsap.set(stem, { svgOrigin: '0 0' })
   timeline
-    .fromTo(stem, { scaleY: 0.02 }, { scaleY: 1, duration: 0.16, ease: 'power3.out' }, 0)
+    .fromTo(stem, { scaleY: 0 }, { scaleY: 1, duration: 0.16, ease: 'power3.out' }, 0)
     .fromTo(plant, { rotation: -9 }, { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.42)' }, 0)
   unfurl(timeline, leaf(plant, { x: 2.6, y: -29, rot: -38, len: 33, tone: 1 }), 0.1, -56)
   unfurl(timeline, leaf(plant, { x: 0.4, y: -17, rot: 212, len: 27, tone: 0 }), 0.17, 56)
