@@ -5,6 +5,7 @@
  * ------------------------------------------------------------------------------------------------------------- */
 .premium-theme .tsp[data-slot='dialog-content'] {
   max-block-size: calc(100dvh - 24px);
+  padding: 0 !important;
   border: 1px solid var(--g-line);
   border-radius: 30px;
   corner-shape: round;
@@ -58,9 +59,10 @@
   & .tsp-steps > li:not(:last-child)::after { content: ''; position: absolute; top: 14px; bottom: -8px; left: 6px; width: 2px; background: var(--g-lime); transform-origin: center top; }
 
   & .tsp-resources { display: grid; margin-top: 8px; }
-  & .tsp-resource { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; color: var(--g-ink); text-decoration: none; }
-  & .tsp-resource + .tsp-resource { border-top: 1px solid var(--g-line); }
-  & .tsp-resource:last-child { padding-bottom: 0; }
+  & .tsp-resource { display: flex; align-items: flex-start; gap: 14px; margin-inline: -10px; padding: 16px 10px; border-radius: 14px; color: var(--g-ink); text-decoration: none; }
+  & .tsp-resource + .tsp-resource { position: relative; }
+  & .tsp-resource + .tsp-resource::before { content: ''; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--g-line); }
+  & .tsp-resource:last-child { margin-bottom: -10px; }
   & :is(.tsp-resource-icon, .tsp-resource-arrow) { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--g-olive); }
   & .tsp-resource-arrow { width: 17px; height: 17px; color: var(--g-muted); }
   & .tsp-resource-title { display: block; font: 400 1.1875rem/1.25 var(--g-serif); letter-spacing: -.012em; }
