@@ -64,3 +64,5 @@
 .premium-theme .gm-room .tutor-send:disabled { opacity: 1; background: var(--g-line); color: var(--g-muted); }
 .premium-theme .gm-room :is(.tutor-composer-meta, .tutor-retry) { font: 400 .875rem/1.45 var(--g-sans); letter-spacing: 0; }
 .premium-theme .gm-room .tutor-error { font: 400 .9375rem/1.45 var(--g-sans); }
+/* On a phone the bar carries the level and the time; the subject is on the card that opened the room. */
+@media (max-width: 479px) { .premium-theme .gm-room .gm-room-eyebrow > span { display: none; } }
