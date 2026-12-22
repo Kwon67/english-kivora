@@ -51,7 +51,7 @@ function Quadros({ q }) {
       await go(win, s, (v * n + i) * 1000 / fps + Number(q.de ?? 0)) }))
     setDots(refs.current.map((_, i) => { const s = st.current[i], x = s.dot; return x && s.T - x.t < 260 && s.T >= x.t - 1 ? { ...x, o: 1 - (s.T - x.t) / 260 } : null })); setAt(v)
   }
-  useEffect(() => { const k = (e) => { if (e.key === 'n') passo(atRef.current + 1) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
+  useEffect(() => { let busy = false; const k = async (e) => { if (e.key !== 'n' || busy) return; busy = true; await passo(atRef.current + 1); busy = false }; addEventListener('keydown', k); const t = setTimeout(() => refs.current.forEach(f => f.contentWindow.addEventListener('keydown', k)), 5000); return () => { removeEventListener('keydown', k); clearTimeout(t) } }, [])
   const atRef = useRef(-1); atRef.current = at
   return <div style={{ display: 'flex', background: '#888', height: '100vh' }}>{Array.from({ length: n }, (_, i) => <div key={i} style={{ position: 'relative', width: W, height: H, flex: 'none', overflow: 'hidden' }}><iframe ref={e => { refs.current[i] = e }} src={q.u ?? '/review'} style={{ width: W, height: H, border: 0 }} />{dots[i] ? <i style={{ position: 'absolute', left: dots[i].x - 24, top: dots[i].y - 24, width: 48, height: 48, borderRadius: '50%', background: 'rgb(20 24 16 / .28)', opacity: dots[i].o }} /> : null}</div>)}<b id="passo" style={{ position: 'fixed', right: 4, bottom: 4, background: '#fff', color: '#000', padding: 4 }}>{at}</b></div>
 }
@@ -65,4 +65,4 @@ function Cabe({ q }) {
     setOut(o => [...o, `${fora.length ? 'NÃO' : 'ok '} ${lista[i]}  tela ${w.innerHeight} barra ${dock?.offsetHeight ? Math.round(dr) : 'fora'} página ${d.documentElement.scrollHeight} rolou ${Math.round(w.scrollY)} toques ${vis.length} ${fora.join(' ; ')}`]); setI(i + 1) }, Number(q.t ?? 4200)); return () => clearTimeout(id) }, [i])
   return <div style={{ display: 'flex', gap: 12, background: '#ddd', color: '#111', padding: 8, height: '100vh', boxSizing: 'border-box' }}>{i < lista.length ? <iframe key={i} ref={f} src={lista[i]} style={{ width: Number(q.w ?? 402), height: Number(q.h ?? 728), border: 0, flex: 'none', background: '#fff' }} /> : <b>PRONTO</b>}<pre id="saida" style={{ font: '12px/1.5 monospace', whiteSpace: 'pre-wrap', margin: 0 }}>{out.join('\n')}</pre></div>
 }
-export function Toque({ q }) { return q.modo === 'quadros' ? <Quadros q={q} /> : q.modo === 'cabe' ? <Cabe q={q} /> : <Medir q={q} /> }
+export function Toque({ q }) { const [on, setOn] = useState(false); useEffect(() => { sessionStorage.clear(); setOn(true) }, []); if (!on) return null; return q.modo === 'quadros' ? <Quadros q={q} /> : q.modo === 'cabe' ? <Cabe q={q} /> : <Medir q={q} /> }
