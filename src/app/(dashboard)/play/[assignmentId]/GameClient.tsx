@@ -6,7 +6,7 @@ import GameWrapper from '@/features/game/components/GameWrapper'
 import { useGameStore } from '@/store/gameStore'
 import type { Card, GameMode } from '@/types/database.types'
 import type { TypingDirection } from '@/features/game/components/TypingMode'
-import RouteLoadingSkeleton, { Skeleton, SkeletonText } from '@/components/ui/RouteLoadingSkeleton'
+import ClientLoading from '@/components/loading/ClientLoading'
 
 interface GameClientProps {
   cards: Card[]
@@ -76,14 +76,7 @@ export default function GameClient({
 
   if (!ready) {
     return (
-      <RouteLoadingSkeleton label="Preparando sua prática">
-        <div className="assignment-activity space-y-5" aria-hidden="true">
-          <Skeleton className="h-4 w-24 rounded-full" />
-          <Skeleton className="h-10 w-3/4 rounded-control" />
-          <SkeletonText className="max-w-sm" />
-          <Skeleton className="h-11 w-36 rounded-control" />
-        </div>
-      </RouteLoadingSkeleton>
+      <ClientLoading label="Preparando sua prática" />
     )
   }
 
