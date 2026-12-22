@@ -101,6 +101,9 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
   const [openedAt] = useState(() => Date.now())
   const spokeAt = useRef(openedAt)
   const unavailableSent = useRef(false)
+  /** Repetir a frase é treino: cada card conta no máximo um erro e um acerto, e o acerto não se perde depois. */
+  const missed = useRef(false)
+  const passed = useRef(false)
   const phraseRef = useRef<HTMLDivElement>(null)
 
   const { phase, heard, start, stop } = useSpeechListener({
@@ -123,11 +126,13 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
       if (!next.accepted) {
         setMisses((count) => count + 1)
         feedback.error()
-        onWrong(undefined, 'report')
+        if (!missed.current && !passed.current) onWrong(undefined, 'report')
+        missed.current = true
         return
       }
       feedback.success()
-      onCorrect(undefined, 'report')
+      if (!passed.current) onCorrect(undefined, 'report')
+      passed.current = true
       const box = phraseRef.current?.getBoundingClientRect()
       const origin = box ? { x: (box.left + box.width / 2) / window.innerWidth, y: Math.min(0.8, Math.max(0.2, (box.top + box.height / 2) / window.innerHeight)) } : { y: 0.5 }
       burstFollowThrough({ origin })
@@ -153,6 +158,9 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
     start()
   }, [start])
 
+  const isLong = englishPhrase.length > 56
+  // Numa frase comprida, o que falta já está marcado nela; repetir tudo embaixo só empurra os botões.
+  const showHeard = result && !result.accepted && !(isLong && result.verdict === 'missing')
   const listening = phase === 'opening' || phase === 'listening'
   const busy = phase !== 'idle'
   const unusable = problem === 'unsupported' || problem === 'no-mic' || problem === 'blocked'
@@ -168,18 +176,17 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
         : 'Toque e fale quando quiser'
   const finish = () => {
     const latencyMs = Date.now() - openedAt
-    if (result?.accepted) onCorrect(latencyMs, 'move')
+    if (passed.current) onCorrect(latencyMs, 'move')
     else onWrong(latencyMs, 'move')
   }
   const again = () => { onRetry?.(); speak() }
 
   return (
-    <div data-tone="speaking" data-speech={view} className={`exercise-prompt speech ${isBlitzVariant ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'speech--practice'} mx-auto w-full max-w-[760px]`}>
+    <div data-tone="speaking" data-speech={view} data-verdict={result?.verdict} className={`exercise-prompt speech ${isBlitzVariant ? 'home-frosted-subtle rounded-container border border-brand-dark' : 'speech--practice'} mx-auto w-full max-w-[760px]`}>
       <div className="speech-instructions">
-        <p className="section-kicker">Fala</p>
         <Display as="h2" base="speech-title" key={result ? result.verdict + misses : 'ask'}>{copy ? copy.title : <>Ouça e <em>repita.</em></>}</Display>
         <div className="speech-listen" ref={phraseRef}>
-          <div className="speech-phrase">
+          <div className="speech-phrase" data-long={isLong || undefined}>
             <Phrase marks={marks} text={englishPhrase} />
             <p className="speech-phrase-pt">{card.portuguese_translation || card.pt}</p>
           </div>
@@ -191,7 +198,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
             stopSignal={audioStopSignal}
             disabled={busy}
           />
-          {result && !result.accepted ? <p className="speech-heard"><span>Eu ouvi</span> <q lang="en">{heardText}</q></p> : null}
+          {showHeard ? <p className="speech-heard"><span>Eu ouvi</span> <q lang="en">{heardText}</q></p> : null}
         </div>
       </div>
 
@@ -199,7 +206,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSpee
         <div className="speech-result">
           <p className="speech-note" role="status">{copy.note}</p>
           <div className="speech-actions">
-            <button type="button" className="btn-primary" onClick={result.accepted ? finish : again}>
+            <button type="button" className="g-pill" onClick={result.accepted ? finish : again}>
               {result.accepted ? <>Continuar <ArrowRight size={18} aria-hidden="true" /></> : <><Mic size={18} aria-hidden="true" /> Falar de novo</>}
             </button>
             <button type="button" className="gm-link" onClick={result.accepted ? again : finish}>{result.accepted ? 'Falar de novo' : 'Seguir assim mesmo'}</button>

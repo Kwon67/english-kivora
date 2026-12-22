@@ -297,6 +297,12 @@ export default function GameWrapper({
     nextStep()
   }
 
+  /** Na fala o acerto fica na tela até a pessoa seguir: contar o ponto e avançar são dois momentos. */
+  function handleSpokenCorrect(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
+    if (mode !== 'move') answerCorrect(currentCard?.id, latencyMs)
+    if (mode !== 'report') nextStep()
+  }
+
   function handleWrong(latencyMs?: number, mode: 'report' | 'move' | 'both' = 'both') {
     feedback.error()
     answerWrong(currentCard?.id, latencyMs, mode)
@@ -835,7 +841,7 @@ export default function GameWrapper({
             <div key={`speaking-${currentCard.id}-${activeStep}-${activeQueue.length}`}>
               <SpeakingMode
                 card={currentCard}
-                onCorrect={handleCorrect}
+                onCorrect={handleSpokenCorrect}
                 onWrong={handleWrong}
                 onSpeechUnavailable={(reason) => { setSpeechReason(reason); setSpeechAvailable(false) }}
               />

@@ -239,8 +239,12 @@
 .blitz-round .speech-title { margin: .35rem 0 .75rem; font-size: clamp(1.5rem, 5vw, 1.875rem); line-height: 1.15; }
 .blitz-round .speech-phrase-pt { margin-top: .4rem; color: var(--g-ink-2); font-size: .9375rem; }
 .blitz-round .speech-status { color: var(--g-ink-2); font-size: 1rem; }
-.blitz-round [data-blitz-mic] { display: grid; place-items: center; background: var(--g-line); color: var(--g-muted); }
+.blitz-round [data-blitz-mic] { position: relative; display: grid; place-items: center; background: var(--g-line); color: var(--g-muted); }
 .blitz-round [data-blitz-mic]:is([data-state='idle'], [data-state='listening']):enabled { background: var(--g-lime); color: var(--g-ink); }
+.blitz-round [data-blitz-mic]::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--g-olive); border-radius: 50%; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .blitz-round [data-blitz-mic][data-state='listening']::after { animation: speech-wave 1.4s cubic-bezier(.2, .7, .3, 1) infinite; }
+}
 
 .premium-theme .blitz-round .exercise-prompt[data-tone] {
   padding: 0;
