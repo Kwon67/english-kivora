@@ -40,7 +40,7 @@
 
   /* A link that takes two lines on a phone. */
   & .gm-exam .gm-link { line-height: 1.4; text-wrap: balance; }
-  & .gc-mode[data-badge]::after { background: var(--g-olive); }
+  & .gc-mode[data-badge]::after, & .gm-switch::after { background: var(--g-olive); }
 
   /* The review session and the exercises (.gm-play-mini, .gm-dialog-stats, --two) keep the ones they have. */
   & .gm-stats:not(.gm-play-mini, .gm-dialog-stats, .gm-stats--two) {

@@ -74,16 +74,8 @@
   & .kh-modes .gc-mode-icon { justify-self: start; }
 }
 
-/* On a phone the button of the day has to be on the first screen, above the dock: the hill comes up beside the summary. */
 @media (max-width: 47.99rem) {
   .premium-theme [data-kivora-workspace='learning'] .gm.kh {
-    & .kh-hero { margin-top: -30px; }
-    & .kh-hero .kh-summary { margin-top: 12px; line-height: 1.45; }
-    & .kh-hero + .kd { margin-top: -34px; }
-    & .kd .kd-ground { padding-top: 0; }
-    & .kd .k-next-copy { display: none; }
-    & .kd .k-next-title { margin-top: 12px; }
-    & .kd .gm-actions { margin-top: 18px; }
     & .kh-bamboo-text { position: relative; top: 0; left: 0; max-width: none; padding: var(--gc-pad) var(--gc-pad) 4px; }
   }
 }
@@ -156,3 +148,17 @@
 }
 .premium-theme [data-kivora-workspace='learning'] .gm.kh [data-kh-block]:empty { display: none; }
 @keyframes kh-failsafe { to { opacity: 1; } }
+
+/* On a phone the button of the day has to be on the first screen, above the dock: the hill comes up close to the summary.
+   The home and the first day are the same scene. */
+@media (max-width: 47.99rem) {
+  .premium-theme [data-kivora-workspace='learning'] .gm {
+    & .kh-hero--mate { margin-top: -30px; }
+    & .kh-hero--mate > :is(.kh-summary, .gm-sub) { margin-top: 12px; line-height: 1.45; }
+    & .kh-hero--mate + .kd { margin-top: -12px; }
+    & .kd .kd-ground { padding-top: 0; }
+    & .kd .k-next-copy { display: none; }
+    & .kd .k-next-title { margin-top: 12px; }
+    & .kd .gm-actions { margin-top: 18px; }
+  }
+}
