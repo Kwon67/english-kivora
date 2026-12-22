@@ -1,7 +1,7 @@
 'use client'
 
 import './song.css'
-import { useCallback, useRef, useSyncExternalStore, type PointerEvent } from 'react'
+import { useCallback, useId, useRef, useSyncExternalStore, type PointerEvent } from 'react'
 import { Play } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { DEFAULT_MATE, mateFromCookies } from '@/lib/mateCookie'
@@ -80,6 +80,7 @@ export default function LessonSong({ steps, ending = 'signature' }: { steps: Son
   const stop = useRef<() => void>(() => undefined)
   const show = useRef<gsap.core.Timeline | null>(null)
   const under = useRef(-1)
+  const behind = useId()
   const character = useSyncExternalStore(never, () => mateFromCookies(document.cookie), () => DEFAULT_MATE)
   const canes = songCanes(steps)
 
@@ -123,7 +124,9 @@ export default function LessonSong({ steps, ending = 'signature' }: { steps: Son
     <figure ref={root} className="k-song">
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" data-figure={character}
         onPointerDown={touch} onPointerMove={touch} onPointerUp={release} onPointerCancel={release} onPointerLeave={release}>
-        <g transform={`translate(${mate} ${ground - 93})`}><g data-p="figure" data-o="50 100">{CHARACTER_ART[character].art}</g></g>
+        {/* O corpo desce além do quadro. Termina atrás do chão, senão a cor dele aparece na linha onde o desenho acaba. */}
+        <defs><clipPath id={behind}><path d={`M-60 -200H${width + 60}V${ground + 12}H-60Z`} /></clipPath></defs>
+        <g clipPath={`url(#${behind})`}><g transform={`translate(${mate} ${ground - 93})`}><g data-p="figure" data-o="50 100">{CHARACTER_ART[character].art}</g></g></g>
         {canes.map((cane, index) => (
           <g key={index} transform={`translate(${cane.x} ${ground})`}><g data-s="cane"><CaneArt cane={cane} gap={gap} /></g></g>
         ))}

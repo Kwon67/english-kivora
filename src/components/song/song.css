@@ -1,13 +1,24 @@
 /* O fim da lição como música (LessonSong). Chapado, sem degradê; quem se move é o svg, só com transform e opacidade.
    O desenho pode passar dos lados (o chão continua na tela larga), mas nunca de baixo, onde fica a legenda. */
 .k-song { overflow: hidden; width: 100%; margin: 0; border-radius: 26px; background: var(--g-sky); }
-.k-song > svg { display: block; overflow: visible; clip-path: inset(-100vh -100vw 0 -100vw); width: 100%; height: auto; max-height: 350px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.k-song > svg { display: block; overflow: visible; clip-path: inset(-100vh -100vw 0 -100vw); width: 100%; height: auto; max-height: clamp(84px, 100svh - var(--k-song-rest, 536px), 350px); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .k-song-ground { fill: #c6dc7a; }
-.k-song figcaption { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px 12px 20px; background: #c6dc7a; color: var(--g-ink); font: 500 .9375rem/1.35 var(--g-sans); text-wrap: pretty; }
+/* Um pixel por cima do desenho: a emenda entre os dois verdes nunca mostra o céu nem o bicho, em nenhuma largura. */
+.k-song figcaption { position: relative; margin-top: -1px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px 12px 20px; background: #c6dc7a; color: var(--g-ink); font: 500 .9375rem/1.35 var(--g-sans); text-wrap: pretty; }
 .k-song figcaption button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: var(--g-olive); color: var(--g-lime); cursor: pointer; touch-action: manipulation; }
 .k-song figcaption button:focus-visible { outline: 3px solid color-mix(in oklab, var(--focus-ring) 55%, transparent); outline-offset: 3px; }
 .k-song figcaption button svg { fill: currentColor; stroke-linejoin: round; transform: translateX(1px); }
 @media (prefers-reduced-motion: no-preference) {
   .k-song figcaption button { transition: transform .35s var(--g-spring); }
   .k-song figcaption button:active { transform: scale(.92); }
+}
+
+/* A cena, o título e o botão cabem na tela: o desenho fica com o que sobra. `--k-song-rest` é a altura de todo o resto, com
+   o menu e a barra de baixo; a lição não tem nenhum dos dois. */
+.premium-theme [data-granola='play'] > .k-song { --k-song-rest: 350px; }
+@media (max-height: 640px) {
+  .premium-theme .gm:not([data-granola='play']) > .k-song { margin-top: -22px; }
+  .premium-theme .gm .k-song + header .gm-display { margin-top: 12px; }
+  .premium-theme .gm .k-song + header .gm-sub { margin-top: 10px; }
+  .premium-theme .gm .k-song + header .gm-actions { margin-top: 16px; }
 }

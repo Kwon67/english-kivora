@@ -55,6 +55,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
 import { placeAtStart } from '@/lib/placeAtStart'
+import { useOpenAtTop } from '@/lib/useOpenAtTop'
 import { lessonSong } from '@/lib/sound/song'
 import { useGameStore } from '@/store/gameStore'
 import { useUIStore } from '@/store/uiStore'
@@ -303,6 +304,7 @@ export default function GameWrapper({
   )
   // Os dois reforços do fim fecham com o motivo do Kivora, na palavra marcada do título.
   const extraRoundDone = isErrorReviewComplete || isAdaptiveComplete
+  useOpenAtTop(phase !== 'result' ? null : extraRoundDone ? 'extra' : isAdaptiveActive || isErrorReviewActive ? null : 'result')
   useEffect(() => {
     if (!extraRoundDone) return
     const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-play .gm-display em')), 450)
@@ -424,7 +426,7 @@ export default function GameWrapper({
   const keepPlayingButton = useRef<HTMLButtonElement>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (phase === 'result' && !isAdaptiveActive && !isErrorReviewActive) resultHeading.current?.focus()
+    if (phase === 'result' && !isAdaptiveActive && !isErrorReviewActive) resultHeading.current?.focus({ preventScroll: true })
   }, [phase, isAdaptiveActive, isErrorReviewActive])
 
   function handleExit() {

@@ -8,7 +8,7 @@ import { growSignature, sheet } from './sprig'
  * cima da tela.
  *
  * Só o fim de uma sessão tem desenho: um broto (sprig.ts) na palavra marcada do título. Ele vive numa camada própria no fim
- * do body, sem receber toque, e fica enquanto a palavra estiver na tela. Com menos movimento, aparece pronto.
+ * do body, ou da janela aberta (o recorde da Blitz), sem receber toque, e fica enquanto a palavra estiver na tela. Com menos movimento, aparece pronto.
  * Antes de nascer, ele mede o texto em volta para não cobrir nada (`findRoom`).
  */
 type Options = {
@@ -18,8 +18,8 @@ type Options = {
   hold?: number
 }
 type Shape = { left: number; right: number; height: number }
-type Room = { inset: number; size: number; /** Nasce de dentro da resposta, no lugar do ✓. */ inside: boolean; /** Espaço livre acima da resposta. */ above: number }
-type Cue = { target: Element; svg: SVGSVGElement; room: Room; until: number; timeline: gsap.core.Timeline }
+type Room = { inset: number; size: number; /** Nasce no pé do alvo, não na borda de cima. */ inside: boolean; /** Espaço livre acima da resposta. */ above: number }
+type Cue = { target: Element; layer: HTMLElement; svg: SVGSVGElement; room: Room; until: number; timeline: gsap.core.Timeline }
 
 /** O quanto cada desenho ocupa em volta do ponto em que toca a resposta, em pixels no tamanho 1. */
 const SPRIG: Shape = { left: 40, right: 43, height: 114 }
@@ -27,41 +27,74 @@ const SPRIG: Shape = { left: 40, right: 43, height: 114 }
 const MARK_INSET = 31
 
 const cues = new Set<Cue>()
-let layer: HTMLElement | null = null
 let frame = 0
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Até onde desce, acima de `box`, o texto que atravessa a faixa de `from` a `to`. */
-function textAbove(target: Element, box: DOMRect, from: number, to: number) {
-  let lowest = -Infinity
+/** Uma janela aberta por cima da página tem a própria camada: senão o desenho nasce atrás dela. */
+const windowOf = (target: Element) => target.closest('[role="dialog"]')
+
+function layerFor(target: Element) {
+  const host = windowOf(target) ?? document.body
+  const found = [...host.children].find((child): child is HTMLElement => child.classList.contains('k-cues'))
+  if (found) return found
+  const layer = document.createElement('div')
+  layer.className = 'k-cues'
+  layer.setAttribute('aria-hidden', 'true')
+  host.append(layer)
+  return layer
+}
+
+/** O texto em volta do alvo, linha por linha. Numa janela, só o dela. */
+function textAround(target: Element) {
+  const host = windowOf(target)
+  const lines: DOMRect[] = []
   const range = document.createRange()
-  for (const element of document.querySelectorAll('h1, h2, h3, main [lang], main input, main textarea')) {
+  for (const element of (host ?? document).querySelectorAll(host ? 'h1, h2, h3, p' : 'h1, h2, h3, main .gm-eyebrow, main [lang], main input, main textarea')) {
     if (element.contains(target) || target.contains(element)) continue
-    range.selectNodeContents(element)
-    for (const line of element.matches('input, textarea') ? [element.getBoundingClientRect()] : range.getClientRects()) {
-      if (line.width > 0 && line.right > from && line.left < to && line.top < box.top) lowest = Math.max(lowest, Math.min(line.bottom, box.top))
-    }
+    // A etiqueta é uma pílula: conta a caixa dela, não só as letras.
+    if (element.matches('input, textarea, .gm-eyebrow')) lines.push(element.getBoundingClientRect())
+    else { range.selectNodeContents(element); lines.push(...range.getClientRects()) }
+  }
+  return lines.filter((line) => line.width > 0)
+}
+
+/** Até onde desce, acima de `box`, o texto que atravessa a faixa de `from` a `to`. Numa janela, a borda dela também conta. */
+function textAbove(target: Element, box: DOMRect, from: number, to: number) {
+  let lowest = (windowOf(target)?.getBoundingClientRect().top ?? -Infinity) + 8
+  for (const line of textAround(target)) {
+    if (line.right > from && line.left < to && line.top < box.top) lowest = Math.max(lowest, Math.min(line.bottom, box.top))
   }
   return lowest
 }
 
+/** Ao lado da palavra, no pé da linha, se sobrar espaço até a borda da tela. */
+function roomBeside(target: Element, box: DOMRect, shape: Shape, size: number): Room | null {
+  for (let fit = size; fit >= 0.5; fit -= 0.05) {
+    let from = box.right + 6
+    for (const line of textAround(target)) if (line.right > box.right && line.bottom > box.bottom - shape.height * fit && line.top < box.bottom) from = Math.max(from, line.right + 6)
+    if (from + (shape.left + shape.right) * fit <= document.documentElement.clientWidth - 12) return { inset: box.right - from - shape.left * fit, size: fit, inside: true, above: 0 }
+  }
+  return null
+}
+
 /**
- * Em pé na borda, se couber. Se tem texto no caminho e a resposta é baixa, como uma alternativa, ele nasce de dentro dela,
- * no lugar do ✓, e só cresce até o texto. Num painel alto fica na borda, menor.
+ * Em pé na borda, se couber. Se tem texto no caminho, vai para o lado da palavra. Sem lugar ali também, um alvo baixo o faz
+ * nascer de dentro dele, e só crescer até o texto. Num painel alto, ou no título de uma janela, fica na borda, menor.
  */
 function findRoom(target: Element, shape: Shape, inset: number, size: number): Room {
   const box = target.getBoundingClientRect()
   const x = box.right - inset
   const above = box.top - textAbove(target, box, x - shape.left * size, x + shape.right * size)
   if (above >= shape.height * size) return { inset, size, inside: false, above }
+  if (windowOf(target)) return { inset, size: Math.max(0, Math.min(size, above / shape.height)), inside: false, above }
   if (box.height > 120) return { inset, size: Math.max(0.5, Math.min(size, above / shape.height)), inside: false, above }
-  return { inset: MARK_INSET, size: Math.min(size, (box.height + Math.max(0, above) - 6) / shape.height), inside: true, above }
+  return roomBeside(target, box, shape, size) ?? { inset: MARK_INSET, size: Math.min(size, (box.height + Math.max(0, above) - 6) / shape.height), inside: true, above }
 }
 
-function place({ svg, target, room }: Cue) {
-  const box = target.getBoundingClientRect()
-  svg.style.transform = `translate3d(${box.right + window.scrollX - room.inset}px, ${(room.inside ? box.bottom - 2 : box.top) + window.scrollY}px, 0)`
+function place({ svg, target, room, layer }: Cue) {
+  const box = target.getBoundingClientRect(), from = layer.getBoundingClientRect()
+  svg.style.transform = `translate3d(${box.right - from.left - room.inset}px, ${(room.inside ? box.bottom - 2 : box.top) - from.top}px, 0)`
 }
 
 function leave(cue: Cue) {
@@ -82,17 +115,12 @@ function watch(time: number) {
 }
 
 function show(target: Element, shape: Shape, draw: (stage: Element, room: Room) => gsap.core.Timeline, { inset = 44, size = 1, hold = Infinity }: Options, delay = 0) {
-  if (!layer?.isConnected) {
-    layer = document.createElement('div')
-    layer.className = 'k-cues'
-    layer.setAttribute('aria-hidden', 'true')
-    document.body.append(layer)
-  }
+  const layer = layerFor(target)
   for (const cue of cues) if (cue.target === target) leave(cue)
   const room = findRoom(target, shape, inset, size)
   const { svg, stage } = sheet(room.size)
   const timeline = draw(stage, room)
-  const cue: Cue = { target, svg, room, until: gsap.ticker.time + delay + hold, timeline }
+  const cue: Cue = { target, layer, svg, room, until: gsap.ticker.time + delay + hold, timeline }
   place(cue)
   layer.append(svg)
   if (reduced()) {

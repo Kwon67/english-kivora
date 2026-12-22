@@ -175,6 +175,7 @@
 }
 .blitz-result {
   --result-inset: clamp(1.25rem, 5vw, 2rem);
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   inline-size: min(100%, 36rem);

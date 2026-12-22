@@ -3,6 +3,7 @@
 import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { feedback } from '@/lib/feedback'
+import { useOpenAtTop } from '@/lib/useOpenAtTop'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
@@ -383,6 +384,7 @@ export default function ReviewClient({
     sessionStartedAt,
   ])
 
+  useOpenAtTop(dueCards.length === 0 && completedCount > 0 ? 'done' : null)
   useEffect(() => {
     if (dueCards.length > 0 || completedCount === 0) return
     const timer = window.setTimeout(() => feedback.finale(document.querySelector('.gm-guided .gm-display em')), 120)

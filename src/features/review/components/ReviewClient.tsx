@@ -19,6 +19,7 @@ import { recordReturn, type ReviewReturn } from '../lib/returnBuckets'
 import ReturnTimeline from './ReturnTimeline'
 import { feedback } from '@/lib/feedback'
 import { placeAtStart } from '@/lib/placeAtStart'
+import { useOpenAtTop } from '@/lib/useOpenAtTop'
 import LessonSong from '@/components/song/LessonSong'
 import { recordAnswer, reviewSong, type Answered } from '@/lib/sound/song'
 import { REVIEW_GRADE } from '../lib/reviewGrades'
@@ -131,6 +132,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     const card = screen.current.querySelector<HTMLElement>('.rv-card[data-state="active"]')
     ;(card?.querySelector<HTMLElement>('.gc-write-field input') ?? card?.querySelector<HTMLElement>('.gm-review-reveal'))?.focus({ preventScroll: true })
   }, [completed])
+  useOpenAtTop(active ? null : pending.length ? 'pause' : 'done')
   // No primeiro dia a tela seguinte é do guia, sem a música: o motivo do Kivora toca na palavra marcada do título dele.
   const handedOver = !active && !pending.length && completed > 0 && Boolean(rest?.firstDay)
   useEffect(() => {

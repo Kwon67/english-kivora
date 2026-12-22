@@ -181,7 +181,12 @@ export default function BlitzResult({
 
   useEffect(() => {
     if (!isNewRecord && !unlockedBadges?.length) return
-    const timer = window.setTimeout(() => feedback.finale(document.querySelector('.blitz-result-count')), 420)
+    // O broto nasce no título, no vão entre o adesivo e o botão de fechar.
+    const timer = window.setTimeout(() => {
+      const [title, sticker, shut] = ['h1', '.g-sticker', '.blitz-close'].map((part) => panel.current?.querySelector(part))
+      if (!title || !sticker || !shut) return feedback.finale()
+      feedback.finale(title, { inset: title.getBoundingClientRect().right - (sticker.getBoundingClientRect().right + shut.getBoundingClientRect().left) / 2 })
+    }, 420)
     return () => window.clearTimeout(timer)
   }, [isNewRecord, unlockedBadges?.length])
 
