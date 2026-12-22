@@ -1,0 +1,21 @@
+/* Hoje: the practice as a line of five moments. */
+.premium-theme .gm .k-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 8px 4px; }
+.premium-theme .gm .k-steps-line { position: absolute; top: 28px; right: 10%; left: 10%; height: 4px; overflow: hidden; border-radius: 4px; background: color-mix(in oklab, var(--g-olive) 16%, transparent); }
+.premium-theme .gm .k-steps-line > i { display: block; height: 100%; border-radius: inherit; background: var(--g-olive); transform-origin: left center; }
+.premium-theme .gm .k-step { position: relative; display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.premium-theme .gm .k-step-dot { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid color-mix(in oklab, var(--g-olive) 22%, var(--gc-sheet)); border-radius: 50%; corner-shape: round; background: var(--g-paper); color: var(--g-muted); transform: scale(.82); }
+.premium-theme .gm .k-step[data-state='done'] .k-step-dot { border-color: var(--g-olive); background: var(--g-olive); color: var(--g-lime); }
+.premium-theme .gm .k-step[data-state='current'] .k-step-dot { border-color: var(--g-olive); background: var(--g-lime); color: var(--g-ink); }
+.premium-theme .gm .k-step[data-here] .k-step-dot { transform: none; }
+.premium-theme .gm .k-step small { max-width: 100%; color: var(--g-muted); font: 500 clamp(.6875rem, 2.9vw, .8125rem)/1.2 var(--g-sans); text-align: center; }
+.premium-theme .gm .k-step[data-here] small { color: var(--g-ink); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-theme .gm .k-steps-line > i { transition: transform .7s var(--g-ease); }
+  .premium-theme .gm .k-step-dot { transition: transform .5s var(--g-spring) .12s, background-color .3s ease .12s, border-color .3s ease .12s, color .2s ease .12s; }
+  .premium-theme .gm .k-step-dot > svg { animation: k-step-icon .5s var(--g-spring) backwards; }
+  .premium-theme .gm .k-step:nth-of-type(3) .k-step-dot > svg { animation-delay: .08s; }
+  .premium-theme .gm .k-step:nth-of-type(4) .k-step-dot > svg { animation-delay: .14s; }
+  .premium-theme .gm .k-step:nth-of-type(5) .k-step-dot > svg { animation-delay: .2s; }
+  .premium-theme .gm .k-step:nth-of-type(6) .k-step-dot > svg { animation-delay: .26s; }
+}
+@keyframes k-step-icon { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
