@@ -22,7 +22,7 @@ import {
   getMicrophonePermissionHelpMessage,
   requestMicrophoneAccess,
 } from '@/lib/microphone'
-import { openRecognizer } from '@/features/game/lib/openRecognizer'
+import { dropParkedMicrophone, openRecognizer } from '@/features/game/lib/openRecognizer'
 import { createTranscriptKeeper } from '@/features/game/lib/speechTranscript'
 import SpeechDiagnostics from '@/features/game/components/SpeechDiagnostics'
 import { tutorVoice } from '@/lib/audioRoles'
@@ -83,6 +83,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   }, [])
   const speak = useCallback(async (text: string,audioPermit?:string) => {
     stopAudio()
+    dropParkedMicrophone()
     const controller = new AbortController(); audioRequest.current = controller
     setIsSpeaking(true); setError(null)
     try {
@@ -315,7 +316,9 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
           else recognizer.stop()
           return
         }
-        if (restarts > 0) { recognizer.stop(); close(waited ? MICROPHONE_STUCK : NOTHING_HEARD); return }
+        // Parar é parar: o próximo toque ouve de novo. Depois do aviso de que nada chegou, o toque já reabre.
+        if (!waited) { (recognizer.pause ?? recognizer.stop).call(recognizer); close(null); return }
+        if (restarts > 0) { recognizer.stop(); close(MICROPHONE_STUCK); return }
         restarts += 1
         if (closesItself) { recognizer.stop(); listen(); return }
         reopening = true

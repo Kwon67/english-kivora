@@ -1,7 +1,7 @@
 import './week-grove.css'
 import type { CSSProperties } from 'react'
-import { Culm, LeafBlade, Ring, sprig, type SprigPlan } from '@/features/explore/components/BambooParts'
-import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
+import { Cap, Culm, LeafBlade, NODE_HALF, Ring, sprig, type SprigPlan } from '@/features/explore/components/BambooParts'
+import { leafShape } from '@/features/explore/lib/bambooShapes'
 import { formatHeatmapDisplayDate } from '@/features/review/lib/activityHeatmap'
 import type { WeekBar } from '../lib/homeSummary'
 
@@ -13,14 +13,16 @@ const STEP = JOINT * SCALE
 /** Half of the drawing, in pixels. It fits seven to a row on the narrowest phone. */
 const HALF = 22
 
-const top = (joint: number) => culmHalf(joint, JOINT)
+/** The cut end over the last ring. */
+const CAP = 32
 const SIDE: SprigPlan[] = [
   { side: 1, bend: [10, -16], to: [24, -20], leaves: [[0.7, 34, 26, 44, 3], [1, -34, 46, 52, 2]] },
   { side: -1, bend: [10, -16], to: [24, -20], leaves: [[0.7, 34, 26, 44, 3], [1, -34, 46, 52, 2]] },
 ]
-const BRANCHES = SIDE.map((plan, joint) => sprig(top(joint + 1), plan))
-const CROWN = ([[-150, 40, 74, 3], [-30, 40, 74, 2], [-118, 26, 82, 2], [-66, 28, 88, 1]] as const)
-  .map(([degrees, droop, len, tone]) => ({ x: 0, y: 0, len, tone, shape: leafShape(len, degrees, droop) }))
+const BRANCHES = SIDE.map(sprig)
+/** Two leaves on each side of the last node, one the mirror of the other. */
+const CROWN = ([[-1, 34, 48, 66, 2], [1, 34, 48, 66, 2], [-1, 68, 30, 72, 1], [1, 68, 30, 72, 1]] as const)
+  .map(([side, up, droop, len, tone]) => ({ x: side * (NODE_HALF - 3), y: -5, len, tone, shape: leafShape(len, side === 1 ? -up : 180 + up, droop) }))
 const LEAF = leafShape(28, -38, 30, 8)
 
 /** Every shoot reuses these pieces, so the page carries one bamboo and not thirty-five. Once per page. */
@@ -28,12 +30,11 @@ export function ShootPieces() {
   return (
     <svg className="kw-pieces" width="0" height="0" aria-hidden="true">
       <defs>
-        {Array.from({ length: MAX_JOINTS }, (_, joint) => (
-          <g key={joint} id={`kw-joint-${joint}`}>
-            <Culm index={joint} height={JOINT} layer="lit" />
-            <g transform={`translate(0 ${-JOINT})`}><Ring half={top(joint)} layer="lit" /></g>
-          </g>
-        ))}
+        <g id="kw-joint">
+          <Culm joint={JOINT} layer="lit" />
+          <g transform={`translate(0 ${-JOINT})`}><Ring layer="lit" /></g>
+        </g>
+        <g id="kw-cap"><Cap height={CAP} layer="lit" /></g>
         {BRANCHES.map((plant, index) => (
           <g key={index} id={`kw-branch-${index}`}>
             <path d={plant.twig} className="kb-lit-twig" />
@@ -51,10 +52,11 @@ export function Shoot({ joints }: { joints: number }) {
   return (
     <svg className="kw-stalk" width={HALF * 2} height={height} viewBox={`${-HALF} ${-height} ${HALF * 2} ${height}`} aria-hidden="true">
       <g transform={`scale(${SCALE})`}>
-        {Array.from({ length: joints }, (_, joint) => <use key={joint} href={`#kw-joint-${joint}`} y={-joint * JOINT} />)}
+        <g transform={`translate(0 ${-joints * JOINT})`}><use href="#kw-crown" className="kw-leaf" /></g>
+        <use href="#kw-cap" y={-joints * JOINT} />
+        {Array.from({ length: joints }, (_, joint) => <use key={joint} href="#kw-joint" y={-joint * JOINT} />)}
         {/* A branch at the second and third node, once there is culm above them. */}
         {BRANCHES.map((_, index) => joints > index + 2 ? <g key={index} transform={`translate(0 ${-(index + 2) * JOINT})`}><use href={`#kw-branch-${index}`} className="kw-leaf" data-side={index ? 'left' : 'right'} /></g> : null)}
-        <g transform={`translate(0 ${-joints * JOINT})`}><use href="#kw-crown" className="kw-leaf" /></g>
       </g>
     </svg>
   )

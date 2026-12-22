@@ -194,7 +194,7 @@ export default function SpeakingMode({ card, onCorrect, onWrong, onRetry, onSkip
             <button
               type="button"
               onClick={listening ? stop : speak}
-              aria-label={quiet ? 'Tentar ouvir de novo' : listening ? 'Terminar de falar' : 'Falar a frase'}
+              aria-label={quiet ? 'Tentar ouvir de novo' : listening ? 'Parar de ouvir' : 'Falar a frase'}
               data-state={view === 'ask' ? 'idle' : view}
               disabled={unusable || leaving || phase === 'checking'}
               className="speech-mic"

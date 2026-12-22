@@ -1,5 +1,5 @@
 /** The stage of the bamboo on the home. Units are the svg's own; y grows down. */
-export const STAGE = { width: 440, height: 900 } as const
+export const STAGE = { top: 60, width: 440, height: 840 } as const
 export const CULM_X = 206
 export const GROUND_Y = 846
 export const SEGMENTS = 6
@@ -7,13 +7,11 @@ export const SEGMENT_H = 108
 export const CULM_H = SEGMENTS * SEGMENT_H
 export const LABEL_X = 344
 
-/** How much of the bend each segment takes, from the ground up. A culm bends more where it is thin. Adds up to 1. */
+/** How much of the bend each segment takes, from the ground up. The foot is held by the earth, the top is free. Adds up to 1. */
 export const BEND_SHARE = [0.08, 0.12, 0.15, 0.18, 0.22, 0.25] as const
 
-/** The culm is one straight, even taper from the ground to the last node, so no segment steps in or out. */
-const FOOT_W = 46
-const TOP_W = 28
-export const culmWidth = (along: number) => FOOT_W - (FOOT_W - TOP_W) * (along / CULM_H)
+/** A bamboo is as thick at the top as it is at the ground: one width for every joint of every bamboo on the site. */
+export const CULM_W = 40
 
 export type CulmPoint = { x: number; y: number; angle: number }
 

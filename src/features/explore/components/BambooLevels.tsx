@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BAMBOO_LEVELS, type BambooProgress } from '@/features/explore/lib/bambooProgress'
 import { CULM_X, GROUND_Y, LABEL_X, SEGMENT_H, STAGE } from '@/features/explore/lib/bambooGeometry'
-import { culmHalf, leafShape } from '@/features/explore/lib/bambooShapes'
-import { Culm, LeafBlade, Ring, sprig, type Layer, type Leaf, type Sprig, type SprigPlan } from './BambooParts'
+import { leafShape } from '@/features/explore/lib/bambooShapes'
+import { Cap, Culm, LeafBlade, Ring, sprig, type Layer, type Sprig, type SprigPlan } from './BambooParts'
 import './bamboo.css'
 
 /**
@@ -30,17 +30,13 @@ const PLANS: SprigPlan[][] = [
   [{ side: -1, bend: [18, -30], to: [44, -42], leaves: [[0.66, 38, 30, 54, 3], [0.7, -54, 46, 56, 3], [1, -26, 54, 70, 2], [1, 14, 42, 78, 1]] }],
   [],
 ]
-const SPRIGS = PLANS.map((plans, index) => plans.map((plan) => sprig(culmHalf(index, SEGMENT_H), plan)))
+const SPRIGS = PLANS.map((plans) => plans.map(sprig))
 
-/** The tip: the same taper goes on through three short joints and ends in leaves that fall to both sides. */
-const TIP = [{ y: 0, w: 25 }, { y: 44, w: 17 }, { y: 80, w: 10.5 }, { y: 108, w: 4 }]
-const TIP_JOINTS = TIP.slice(1).map((top, i) => ({ foot: TIP[i], top }))
-const CROWN: Sprig[] = [
-  { ...sprig(7.5, { side: 1, bend: [14, -18], to: [30, -24], thick: 3.6, leaves: [[0.7, 44, 28, 42, 3], [1, -20, 50, 54, 2], [1, 18, 40, 58, 1]] }), oy: -5 },
-  { ...sprig(4.5, { side: -1, bend: [12, -16], to: [26, -20], thick: 3.2, leaves: [[0.7, 44, 28, 40, 3], [1, -22, 50, 50, 2], [1, 16, 42, 56, 1]] }), oy: -5 },
-]
-const CROWN_Y = [44, 80]
-const TOP_LEAVES: Leaf[] = ([[-112, 58, 44, 3], [-62, 62, 52, 2], [-86, 30, 46, 1]] as const).map(([degrees, droop, len, tone]) => ({ x: 0, y: 0, len, tone, shape: leafShape(len, degrees, droop) }))
+/** The tip: over the last node the culm goes on as thick as it was and is cut straight. A sprig opens on each side of the node. */
+const CAP_H = 58
+const CROWN: Sprig[] = ([-1, 1] as const).map((side) => (
+  sprig({ side, bend: [18, -32], to: [44, -48], leaves: [[0.62, -58, 44, 56, 3], [0.8, 36, 32, 54, 3], [1, -34, 50, 72, 2], [1, 10, 44, 80, 1]] })
+))
 
 /** Blades of grass at the foot, from the culm outwards: x, height, lean. */
 const GRASS = [[-20, 22, -9], [-29, 30, -15], [-39, 17, -13], [21, 26, 11], [31, 18, 14], [40, 25, 20]] as const
@@ -93,24 +89,15 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
     ? 'Seu bambu está todo verde, do A1 ao C2.'
     : `Seu bambu: nível ${progress.currentLevel}, ${percent}% do caminho até o topo.`
 
-  const tipLayer: Layer = complete ? 'lit' : 'dim'
   const crown = (
     <g transform={`translate(0 ${-SEGMENT_H})`}>
-      <g className={complete ? 'kb-green' : undefined}>
-        <g className={complete ? 'kb-grow' : undefined} style={complete ? grow(0, 0, { '--kb-delay': `${growEnd}s`, '--kb-dur': '.5s' }) : undefined}>
-          {TIP_JOINTS.map(({ foot, top }, i) => (
-            <g key={i}>
-              <path d={`M${-foot.w / 2} ${-foot.y}L${-top.w / 2} ${-top.y}H${top.w / 2}L${foot.w / 2} ${-foot.y}Z`} className={`kb-${tipLayer}-culm`} />
-              <path d={`M${-foot.w / 2} ${-foot.y}L${-top.w / 2} ${-top.y}H${-top.w * 0.21}L${-foot.w * 0.21} ${-foot.y}Z`} className={`kb-${tipLayer}-shade`} />
-            </g>
-          ))}
-          {TIP.slice(1, 3).map(({ y, w }, i) => <g key={i} transform={`translate(0 ${-y})`}><Ring half={w / 2} scale={0.62 - i * 0.14} layer={tipLayer} /></g>)}
+      {CROWN.map((plant, i) => <Sprout key={i} plant={plant} lit={complete} at={growEnd + 0.1 + i * 0.14} />)}
+      <Cap height={CAP_H} layer="dim" />
+      {complete ? (
+        <g className="kb-green">
+          <g className="kb-grow" style={grow(0, 0, { '--kb-delay': `${growEnd}s`, '--kb-dur': '.3s' })}><Cap height={CAP_H} layer="lit" /></g>
         </g>
-      </g>
-      {CROWN.map((plant, i) => <g key={i} transform={`translate(0 ${-CROWN_Y[i]})`}><Sprout plant={plant} lit={complete} at={growEnd + 0.3 + i * 0.14} /></g>)}
-      <g transform={`translate(0 ${-TIP[3].y + 1})`}>
-        <Sprout plant={{ ox: 0, oy: 0, twig: '', leaves: TOP_LEAVES }} lit={complete} at={growEnd + 0.5} />
-      </g>
+      ) : null}
     </g>
   )
 
@@ -120,23 +107,22 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
     const { fraction } = segments[index]
     const reached = fraction === 1
     const nodeTime = timing[index].end - 0.04
-    const half = culmHalf(index, SEGMENT_H)
     return (
       <g transform={`translate(0 ${index === 0 ? 0 : -SEGMENT_H})`}>
         <g data-k="segment">
-          <Culm index={index} layer="dim" />
+          <Culm layer="dim" />
           {fraction > 0 ? (
             <g className="kb-green">
               <g className="kb-grow" style={grow(0, 0, { '--kb-delay': `${timing[index].start}s`, '--kb-dur': `${timing[index].end - timing[index].start}s` })}>
-                <Culm index={index} height={SEGMENT_H * fraction} layer="lit" />
+                <Culm height={SEGMENT_H * fraction} layer="lit" />
               </g>
             </g>
           ) : null}
           {index === segments.length - 1 ? crown : segmentFrom(index + 1)}
           <g transform={`translate(0 ${-SEGMENT_H})`}>
             {SPRIGS[index].map((plant, i) => <Sprout key={i} plant={plant} lit={reached} at={nodeTime} />)}
-            <Ring half={half} layer="dim" />
-            {reached ? <g className="kb-green"><g className="kb-pop" style={grow(0, 0, { '--kb-delay': `${nodeTime}s` })}><Ring half={half} layer="lit" /></g></g> : null}
+            <Ring layer="dim" />
+            {reached ? <g className="kb-green"><g className="kb-pop" style={grow(0, 0, { '--kb-delay': `${nodeTime}s` })}><Ring layer="lit" /></g></g> : null}
           </g>
         </g>
       </g>
@@ -145,7 +131,7 @@ export default function BambooLevels({ progress }: { progress: BambooProgress })
 
   return (
     <figure className="kb" data-complete={complete || undefined}>
-      <svg viewBox={`0 0 ${STAGE.width} ${STAGE.height}`} className="kb-svg" role="img" aria-labelledby="kb-title">
+      <svg viewBox={`0 ${STAGE.top} ${STAGE.width} ${STAGE.height}`} className="kb-svg" role="img" aria-labelledby="kb-title">
         <title id="kb-title">{summary}</title>
 
         <path d={`M-900 1400V${GROUND_Y + 22}C-300 ${GROUND_Y - 34} 60 ${GROUND_Y - 14} ${CULM_X} ${GROUND_Y - 8}C420 ${GROUND_Y + 2} 760 ${GROUND_Y - 30} 1300 ${GROUND_Y + 18}V1400Z`} className="kb-ground" />

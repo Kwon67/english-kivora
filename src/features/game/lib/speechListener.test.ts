@@ -144,18 +144,28 @@ describe('quando não dá certo', () => {
     expect(phases.at(-1)).toBe('idle')
   })
 
-  it('tocar de novo sem nada ouvido abre outra escuta, e o que se fala nela vale', () => {
+  it('tocar enquanto ouve para, sem erro, e o próximo toque ouve de novo', () => {
     const { listener, recognizer, open, hear, end, wait, done, problems, phases } = setup('Goodbye')
-    listener.start(); open(); listener.stop(); end(); wait(60)
+    listener.start(); open(); listener.stop()
+    expect(phases.at(-1)).toBe('idle')
+    end(); listener.start()
+    expect(recognizer.start).toHaveBeenCalledTimes(2)
+    open(); wait(300); hear(['Goodbye'])
+    expect([done, problems]).toEqual([['Goodbye'], []])
+  })
+
+  it('depois do aviso de que nada chegou, o toque já abre outra escuta', () => {
+    const { listener, recognizer, open, hear, end, wait, done, phases } = setup('Goodbye')
+    listener.start(); open(); wait(6100); listener.stop(); end(); wait(60)
     expect(recognizer.start).toHaveBeenCalledTimes(2)
     expect(phases.at(-1)).toBe('opening')
     open(); hear(['Goodbye'])
-    expect([done, problems]).toEqual([['Goodbye'], []])
+    expect(done).toEqual(['Goodbye'])
   })
 
   it('na segunda vez sem ouvir nada, diz que travou em vez de repetir pra sempre', () => {
     const { listener, open, end, wait, problems, phases } = setup('Goodbye')
-    listener.start(); open(); listener.stop(); end(); wait(60); open(); listener.stop()
+    listener.start(); open(); wait(6100); listener.stop(); end(); wait(60); open(); wait(6100); listener.stop()
     expect(problems).toEqual(['stuck'])
     expect(phases.at(-1)).toBe('idle')
   })
