@@ -127,7 +127,7 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   // `/home?sessionComplete=true` must be its own RSC request so the numbers move right after a lesson.
-  await searchParams
+  const slow = Number((await searchParams).slow ?? 0); if (slow) await new Promise(r => setTimeout(r, slow))
 
   const supabase = await createClient()
   const { data: { user } } = await withTimeout(
