@@ -4,13 +4,20 @@ import { cookies } from 'next/headers'
 import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase/config'
 import type { Database } from '@/types/database.types'
 
-export async function createClient() {
+/**
+ * React answers an identical GET made twice in the same render from memory. A read that must see what this
+ * same request has just written needs `fresh`: a request with a signal is always sent.
+ */
+const sendAgain: typeof fetch = (input, init) => fetch(input, { ...init, signal: init?.signal ?? new AbortController().signal })
+
+export async function createClient(options?: { fresh?: boolean }) {
   const cookieStore = await cookies()
 
   return createServerClient(
     supabaseUrl,
     supabaseAnonKey,
     {
+      ...(options?.fresh ? { global: { fetch: sendAgain } } : {}),
       cookies: {
         getAll() {
           return cookieStore.getAll()
