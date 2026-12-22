@@ -124,7 +124,7 @@
   .premium-theme .gm .rv-screen { gap: 12px; min-height: calc(100svh - env(safe-area-inset-top, 0px) - 18px); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 10px); }
   .premium-theme .gm .rv-screen .gm-session { gap: 8px; }
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card { min-height: 0; padding: 50px 18px 18px; }
-  .premium-theme .gm .rv-pile { margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  .premium-theme .gm .rv-pile { margin-bottom: calc(var(--app-rest-bottom) + 22px); }
 
   /* The two formats stand in the card's own bar, beside the dots, as on a wide screen. */
   .premium-theme [data-kivora-workspace='learning'] .gm .rv-card > .gm-tabs:first-child { position: absolute; top: 3px; right: 6px; margin: 0; padding: 2px; }

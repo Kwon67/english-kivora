@@ -424,7 +424,7 @@
 .premium-theme .gm-row-tags { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--g-muted); font: 500 .75rem/1.3 var(--g-mono); letter-spacing: .01em; }
 .premium-theme .gm-row-tags > span:first-child { color: var(--g-olive); }
 
-/* The room keeps its fixed height (set in learning-workspace.css); this only changes how it reads. */
+/* The room. On a wide screen its height comes from learning-workspace.css; on a phone it is pinned, below. */
 .premium-theme .gm-room { max-width: 44rem; background: transparent; color: var(--g-ink); font-family: var(--g-sans); }
 .premium-theme .gm-room .tutor-room-header { gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--g-line); }
 .premium-theme .gm-room .tutor-back { min-height: 44px; padding: 0; gap: 6px; border-radius: 0; color: var(--g-muted); font: 500 .9375rem/1 var(--g-sans); }
@@ -474,6 +474,19 @@
 .premium-theme .gm-room .tutor-composer-meta, .premium-theme .gm-room .tutor-retry { color: var(--g-muted); font: 500 .75rem/1.5 var(--g-mono); letter-spacing: .01em; }
 .premium-theme .gm-room .tutor-retry { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
 .premium-theme .gm-room .tutor-error { color: #a2482f; font-size: .875rem; }
+
+/* On a phone the room is pinned between the top pill and the dock, by the same edges they use. The page under it has nothing to
+   scroll, so Safari's bar stays put, and if it does change size, the three move as one. Only the messages scroll. With the
+   keyboard open TutorSession gives the room the free space above it (--tutor-keyboard-top, --tutor-keyboard-room). */
+@media (max-width: 767px) and (min-height: 441px) {
+  .premium-theme .gm-room.tutor-room {
+    position: fixed; z-index: 1; inset: calc(max(10px, env(safe-area-inset-top, 0px)) + 62px) 0 calc(max(10px, env(safe-area-inset-bottom, 0px)) + 68px);
+    width: auto; max-width: none; height: auto; min-height: 0; margin: 0; padding-inline: var(--workspace-gutter, 1rem);
+  }
+  .premium-theme .gm-room.tutor-room[data-keyboard] { inset-block: var(--tutor-keyboard-top) auto; height: var(--tutor-keyboard-room); }
+  html:has(.gm-room.tutor-room) { overscroll-behavior-y: none; }
+  html:has(.gm-room.tutor-room) .premium-app { height: 100svh; min-height: 0; padding-block: 0; overflow: clip; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .premium-theme .gm-room .tutor-turn:last-child { animation: g-rise .5s var(--g-ease) backwards; }
