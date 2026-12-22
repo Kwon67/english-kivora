@@ -65,10 +65,8 @@ export default function Flashcard({
     current.answered = true
     const latencyMs = Date.now() - current.startedAt
     animation.current?.kill()
-    // The card is on its way out: what grows, grows on the place where the next one lands.
-    const stage = panel.current?.closest('.gm-play-stage') ?? panel.current
-    if (knew) feedback.success(stage, { hold: 1, still: true })
-    else feedback.error(stage, { hold: 1.1, still: true })
+    if (knew) feedback.success()
+    else feedback.error()
     const finish = () => {
       if (!current.active) return
       if (knew) {

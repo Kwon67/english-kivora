@@ -1,9 +1,9 @@
-import { showAlmost, showBud, showRight, showSignature, showWrong } from '@/lib/cues/cues'
+import { press, showSignature, showWrong } from '@/lib/cues/cues'
 import { hushSounds, playHits, warmHits } from '@/lib/sound/player'
 import { forgotHits, nearHits, recallHits, rightHits, signatureHits, songHits, tickHits, wrongHits } from '@/lib/sound/score'
 
 /**
- * O que o app responde quando a pessoa responde: som, imagem e vibração, na mesma chamada para saírem no mesmo instante.
+ * O que o app responde quando a pessoa responde: som, movimento e vibração, na mesma chamada para saírem no mesmo instante.
  *
  * O acerto anda por uma melodia, uma nota por acerto (score.ts). `position` é a nota em que ela está; a lição a acerta
  * pelo placar, e assim a música continua de onde parou depois de sair e voltar.
@@ -18,7 +18,7 @@ export function triggerHapticFeedback(pattern: number | number[] = 10) {
 }
 
 type Target = Element | null | undefined
-type Place = Parameters<typeof showRight>[2]
+type Place = Parameters<typeof showSignature>[1]
 
 export const feedback = {
   /** Põe a melodia no acerto número `at`, e já deixa as próximas notas calculadas. */
@@ -28,27 +28,27 @@ export const feedback = {
     warmHits([...rightHits(at, streak), ...wrongHits(), ...songHits(Array.from({ length: at + 1 }, (_, note) => ({ note })))])
   },
 
-  success(target?: Target, place?: Place) {
+  success(target?: Target) {
     triggerHapticFeedback([12, 60, 22])
     playHits(rightHits(position, streak))
-    if (target) showRight(target, streak, place)
+    press(target)
     position += 1
     streak += 1
   },
 
   /** Quase: contou como erro, mas faltou pouco, e soa como falta pouco. */
-  almost(target?: Target, place?: Place) {
+  almost(target?: Target) {
     streak = 0
     triggerHapticFeedback([12, 60, 12])
     playHits(nearHits())
-    if (target) showAlmost(target, place)
+    press(target)
   },
 
-  error(target?: Target, place?: Place & { answer?: Target; next?: Target }) {
+  error(target?: Target, around?: { answer?: Target; next?: Target }) {
     streak = 0
     triggerHapticFeedback(18)
     playHits(wrongHits())
-    if (target) showWrong(target, place)
+    if (target) showWrong(target, around)
   },
 
   click() {
@@ -57,11 +57,10 @@ export const feedback = {
   },
 
   /** A nota que a pessoa dá a si mesma na Revisão: uma batida só, e a próxima frase já está na tela. */
-  recall(ok: boolean, sure = ok, target?: Target) {
+  recall(ok: boolean, sure = ok) {
     triggerHapticFeedback(ok ? 12 : 18)
     if (!ok) { playHits(forgotHits()); return }
     playHits(recallHits(position, sure))
-    if (target && sure) showBud(target, { inset: 2, size: 0.72, hold: 0.7 })
     position += 1
   },
 
