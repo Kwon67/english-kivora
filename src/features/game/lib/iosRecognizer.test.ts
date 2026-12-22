@@ -28,9 +28,12 @@ class SafariRecognizer {
 }
 
 const VOICE_MS = 700
+const REVIVE_MS = 300
 function setup() {
   const voice = vi.fn((done: () => void) => { const timer = setTimeout(done, VOICE_MS); return () => clearTimeout(timer) })
-  const ios = createIosRecognizer(SafariRecognizer as unknown as new () => Recognizer, voice)
+  const letGo = vi.fn()
+  const revive = vi.fn((done: (letGo: () => void) => void) => { const timer = setTimeout(() => done(letGo), REVIVE_MS); return () => clearTimeout(timer) })
+  const ios = createIosRecognizer(SafariRecognizer as unknown as new () => Recognizer, voice, revive)
   const safari = SafariRecognizer.current
   const card = (expectedPhrase: string, fast = false) => {
     const phases: SpeechPhase[] = []
@@ -44,13 +47,17 @@ function setup() {
     })
     return { listener, phases, done, problems, quiet }
   }
-  return { ios, safari, voice, card }
+  return { ios, safari, voice, revive, letGo, card }
 }
 const wait = (ms: number) => vi.advanceTimersByTime(ms)
 const OPEN = VOICE_MS + 50 + 200
 
-beforeEach(() => { vi.useFakeTimers() })
-afterEach(() => { vi.useRealTimers() })
+beforeEach(() => {
+  vi.useFakeTimers()
+  const kept = new Map<string, string>()
+  vi.stubGlobal('sessionStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value), removeItem: (key: string) => kept.delete(key) })
+})
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('a escuta no iPhone', () => {
   it('fala antes de abrir, e só pede pra falar com o som entrando', () => {
@@ -115,9 +122,10 @@ describe('a escuta no iPhone', () => {
     expect(quiet).toHaveBeenCalledTimes(1)
     listener.stop()
     expect(phases.at(-1)).toBe('opening')
-    wait(1000 + OPEN)
+    wait(1000 + REVIVE_MS + OPEN)
     expect(safari.starts).toBe(2)
     expect(phases.at(-1)).toBe('listening')
+    wait(6100)
     listener.stop()
     expect(problems).toEqual(['stuck'])
     expect(phases.at(-1)).toBe('idle')
@@ -129,7 +137,7 @@ describe('a escuta no iPhone', () => {
     safari.deaf = true
     listener.start(); wait(OPEN + 6000); listener.stop()
     safari.deaf = false
-    wait(1000 + OPEN); safari.hear('Goodbye')
+    wait(1000 + REVIVE_MS + OPEN); safari.hear('Goodbye')
     expect(done).toEqual(['Goodbye'])
   })
 
@@ -155,6 +163,90 @@ describe('a escuta no iPhone', () => {
     const { listener } = card('Goodbye')
     listener.start(); wait(OPEN); listener.dispose()
     expect(safari.open).toBe(false)
+  })
+
+  it('parar e tocar de novo retoma a mesma escuta, sem cortar nem abrir outra', () => {
+    const { safari, revive, voice, card } = setup()
+    const { listener, phases, done, problems } = card('Goodbye')
+    listener.start(); wait(OPEN + 1000)
+    listener.stop()
+    expect(phases.at(-1)).toBe('idle')
+    wait(2000)
+    listener.start(); wait(200)
+    expect(phases.at(-1)).toBe('listening')
+    safari.hear('Goodbye')
+    expect([done, problems]).toEqual([['Goodbye'], []])
+    expect([safari.starts, safari.cuts, voice.mock.calls.length, revive.mock.calls.length]).toEqual([1, 0, 1, 0])
+  })
+
+  it('parar e tocar várias vezes continua ouvindo', () => {
+    const { safari, card } = setup()
+    const { listener, done } = card('Goodbye')
+    listener.start(); wait(OPEN)
+    for (let i = 0; i < 4; i += 1) { wait(800); listener.stop(); wait(1500); listener.start(); wait(200) }
+    safari.hear('Goodbye')
+    expect(done).toEqual(['Goodbye'])
+    expect(safari.cuts).toBe(0)
+  })
+
+  it('depois de uma pausa longa, religa o microfone antes de ouvir e solta depois que ele abriu', () => {
+    const { safari, revive, letGo, card } = setup()
+    const { listener, phases, done } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); wait(7000)
+    expect([safari.cuts, safari.open]).toEqual([1, false])
+    listener.start(); wait(VOICE_MS + REVIVE_MS - 20)
+    expect(safari.starts).toBe(1)
+    wait(20 + 50 + 200)
+    expect(revive).toHaveBeenCalledTimes(1)
+    expect(phases.at(-1)).toBe('listening')
+    expect(letGo).not.toHaveBeenCalled()
+    wait(500)
+    expect(letGo).toHaveBeenCalledTimes(1)
+    safari.hear('Goodbye')
+    expect(done).toEqual(['Goodbye'])
+  })
+
+  it('depois que uma escuta ouviu, a próxima não precisa religar', () => {
+    const { safari, revive, card } = setup()
+    const { listener } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); wait(7000)
+    listener.start(); wait(OPEN + REVIVE_MS); safari.hear('Goodbye'); wait(300); safari.end()
+    listener.start(); wait(OPEN)
+    expect(safari.starts).toBe(3)
+    expect(revive).toHaveBeenCalledTimes(1)
+  })
+
+  it('parar enquanto religa não abre nada, e solta o microfone', () => {
+    const { safari, card } = setup()
+    const { listener } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); wait(7000)
+    listener.start(); wait(VOICE_MS + 100); listener.dispose(); wait(5000)
+    expect(safari.starts).toBe(1)
+  })
+
+  it('um áudio que começa com a escuta guardada fecha o microfone', () => {
+    const { ios, safari, card } = setup()
+    const { listener } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); ios.dropParked()
+    expect(safari.open).toBe(false)
+  })
+
+  it('sair da tela com a escuta guardada fecha o microfone', () => {
+    const { safari, card } = setup()
+    const { listener } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); listener.dispose()
+    expect(safari.open).toBe(false)
+  })
+
+  it('o que se fala com a escuta guardada não entra na próxima tentativa', () => {
+    const { safari, card } = setup()
+    const { listener, done } = card('Goodbye')
+    listener.start(); wait(OPEN); listener.stop(); wait(500)
+    safari.hear('conversa de fundo'); listener.start(); wait(500)
+    safari.hear('conversa de fundo', true); safari.end(); wait(OPEN)
+    expect(done).toEqual([])
+    safari.hear('Goodbye')
+    expect(done).toEqual(['Goodbye'])
   })
 
   it('sair antes de abrir não abre nada depois', () => {

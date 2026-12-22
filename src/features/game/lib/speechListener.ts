@@ -40,6 +40,8 @@ export type Recognizer = {
   abort?(): void
   /** Só no iPhone: a resposta já veio, deixa fechar sozinho em vez de cortar. */
   release?(): void
+  /** Só no iPhone: parou sem ter falado, guarda a escuta para o próximo toque. */
+  pause?(): void
 }
 
 export type SpeechPhase = 'idle' | 'opening' | 'listening' | 'checking'
@@ -73,7 +75,7 @@ const SILENCE_LIMIT_MS = 9_000
 const LISTEN_LIMIT_MS = 18_000
 const QUIET_HINT_MS = 6_000
 const SELF_CLOSING_LIMIT_MS = 40_000
-const SELF_CLOSING_OPEN_LIMIT_MS = 14_000
+const SELF_CLOSING_OPEN_LIMIT_MS = 20_000
 const SELF_CLOSING_FINAL_WAIT_MS = 2_500
 /** Quem toca de novo com a tela ainda abrindo só está impaciente; depois disto, algo travou. */
 const OPENING_IS_SLOW_MS = 4_000
@@ -109,6 +111,8 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
   let relaunches = 0
   let openedAt = 0
   let restarts = 0
+  /** A tela já disse que nada chegou. */
+  let quiet = false
   let askedForMicrophone = false
 
   const clear = (name: string) => { clearTimeout(timers.get(name)); timers.delete(name) }
@@ -155,7 +159,7 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     clear('open')
     setPhase('listening')
     if (!closesItself && !timers.has('silence')) later('silence', SILENCE_LIMIT_MS, check)
-    if (!timers.has('quiet')) later('quiet', QUIET_HINT_MS, () => onQuiet?.())
+    if (!timers.has('quiet')) later('quiet', QUIET_HINT_MS, () => { quiet = true; onQuiet?.() })
   }
   function waitForPause() {
     clear('silence')
@@ -236,6 +240,7 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     heard = ''
     sessions = 0
     relaunches = 0
+    quiet = false
     openedAt = Date.now()
     onHeard('')
     setPhase('opening')
@@ -252,13 +257,19 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
       begin()
     },
     /**
-     * Toque no microfone enquanto ouve. Se algo já chegou, corrige. Se nada chegou, quem tocou é que sabe que falou:
-     * abre outra escuta. Na segunda vez sem nada, diz que o microfone travou em vez de repetir pra sempre.
+     * Toque no microfone enquanto ouve. Se algo já chegou, corrige. Se nada chegou, para, e o próximo toque ouve de novo.
+     * Depois do aviso de que nada chegou, quem toca é que sabe que falou: abre outra escuta na hora. Na segunda vez sem
+     * nada, diz que o microfone travou em vez de repetir pra sempre.
      */
     stop() {
       if (phase === 'idle' || phase === 'checking') return
       if (hasRecognizedSpeech(heard)) { check(); return }
       if (phase === 'opening' && Date.now() - openedAt < OPENING_IS_SLOW_MS) return
+      if (phase === 'listening' && !quiet) {
+        if (closesItself) recognizer.pause?.()
+        close()
+        return
+      }
       if (restarts > 0) { fail('stuck'); return }
       restarts += 1
       clearAll()
@@ -269,13 +280,13 @@ export function createSpeechListener({ recognizer, expectedPhrase, fast = false,
     },
     /** Tela escondida ou trocada: larga tudo sem avisar. */
     drop() {
-      if (phase === 'idle') return
+      if (phase === 'idle') { if (closesItself && !hasRecognizedSpeech(heard)) recognizer.abort?.(); return }
       if (closesItself) cut()
       close()
     },
     dispose() {
       // Com a frase já dita, sair da tela não precisa cortar: ela fecha sozinha.
-      if (closesItself && phase !== 'idle' && !hasRecognizedSpeech(heard)) recognizer.abort?.()
+      if (closesItself && !hasRecognizedSpeech(heard)) recognizer.abort?.()
       close()
       recognizer.onstart = recognizer.onaudiostart = recognizer.onspeechstart = recognizer.onresult = recognizer.onerror = recognizer.onend = null
       if (!closesItself) try { recognizer.abort?.() } catch { /* Já estava parado. */ }
