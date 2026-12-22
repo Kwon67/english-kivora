@@ -55,7 +55,7 @@ export default function MFAVerification({ factorId, destination }: MFAVerificati
             value={code}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             className="w-full appearance-none border-0 bg-transparent px-4 text-center shadow-none outline-none"
-            style={{ font: '400 1.75rem/1.2 var(--k-serif)', letterSpacing: '.28em', textIndent: '.28em', fontVariantNumeric: 'tabular-nums' }}
+            style={{ height: 52, font: '400 1.75rem/52px var(--k-serif)', letterSpacing: '.28em', textIndent: '.28em', fontVariantNumeric: 'tabular-nums' }}
             required
             autoFocus
           />

@@ -3,15 +3,18 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw, TextCursorInput } from 'lucide-react'
 import type { Card } from '@/types/database.types'
+import AudioButton from '@/components/ui/AudioButton'
 import { feedback } from '@/lib/feedback'
+import { markPhrase } from '@/features/game/lib/spokenForm'
+import AnswerResult from './AnswerResult'
 import './exercise.css'
 
 const CONNECTOR_HINTS = ['however', 'although', 'whereas', 'therefore', 'moreover', 'nevertheless']
 
 interface SentenceBuildModeProps {
   card: Card
-  onCorrect: (latencyMs?: number) => void
-  onWrong: (latencyMs?: number) => void
+  onCorrect: (latencyMs?: number, mode?: 'report' | 'move' | 'both') => void
+  onWrong: (latencyMs?: number, mode?: 'report' | 'move' | 'both') => void
 }
 
 function normalizeSentence(value: string) {
@@ -92,41 +95,58 @@ export default function SentenceBuildMode({ card, onCorrect, onWrong }: Sentence
 
     if (isCorrect) {
       feedback.success()
-      onCorrect(latencyMs)
+      onCorrect(latencyMs, 'report')
     } else {
       feedback.error()
-      onWrong(latencyMs)
+      onWrong(latencyMs, 'report')
     }
   }, [built, isValidated, onCorrect, onWrong, startTime, targetSentence, targetTokens.length])
 
   const isRight = normalizeSentence(built.join(' ')) === normalizeSentence(targetSentence)
+
+  if (isValidated) {
+    return (
+      <AnswerResult
+        tone="writing"
+        right={isRight}
+        verdict={isRight ? 'right' : 'almost'}
+        title={isRight ? <>Frase <em>certa.</em></> : <>Quase <em>nessa ordem.</em></>}
+        text={targetSentence}
+        marks={isRight ? undefined : markPhrase(targetSentence, built.join(' '))}
+        meaning={prompt}
+        audio={<AudioButton className="speech-player" url={card.audio_url} fallbackText={targetSentence} autoPlay variant="game" />}
+        given={isRight ? undefined : built.join(' ')}
+        note={isRight ? 'Cada palavra no seu lugar.' : 'O que está marcado estava fora do lugar.'}
+        onNext={() => (isRight ? onCorrect : onWrong)(undefined, 'move')}
+      />
+    )
+  }
 
   return (
     <div className="kx">
       <p className="kx-instruction"><TextCursorInput aria-hidden="true" />Monte a frase em inglês</p>
       <h2 className={`kx-prompt${prompt.length > 34 ? ' kx-prompt--long' : ''}`} lang="pt-BR">{prompt}</h2>
       {connectorHints.length > 0 && <div className="kx-hints" aria-label="Use">{connectorHints.map((hint) => <span key={hint} lang="en">{hint}</span>)}</div>}
-      <div className="kx-line" data-result={isValidated ? isRight ? 'correct' : 'wrong' : undefined}>
+      <div className="kx-line">
         {built.length === 0
           ? <p>Toque nas palavras, na ordem da frase.</p>
           : built.map((token, index) => (
-            <button key={`${token}-${index}`} type="button" lang="en" onClick={() => removeToken(index)} disabled={isValidated} className="kx-word">{token}</button>
+            <button key={`${token}-${index}`} type="button" lang="en" onClick={() => removeToken(index)} className="kx-word">{token}</button>
           ))}
       </div>
       <div className="kx-words">
         {pool.map((token, index) => (
-          <button key={`${token}-${index}`} type="button" lang="en" onClick={() => addToken(token, index)} disabled={isValidated} className="kx-word">{token}</button>
+          <button key={`${token}-${index}`} type="button" lang="en" onClick={() => addToken(token, index)} className="kx-word">{token}</button>
         ))}
       </div>
       <div className="kx-actions">
-        <button type="button" onClick={handleCheck} disabled={built.length !== targetTokens.length || isValidated} className="kx-go">
+        <button type="button" onClick={handleCheck} disabled={built.length !== targetTokens.length} className="kx-go">
           Confirmar <ArrowRight aria-hidden="true" />
         </button>
-        <button type="button" onClick={reset} disabled={isValidated || built.length === 0} className="kx-quiet">
+        <button type="button" onClick={reset} disabled={built.length === 0} className="kx-quiet">
           <RotateCcw size={16} aria-hidden="true" /> Recomeçar
         </button>
       </div>
-      <p role="status" className="sr-only">{isValidated && (isRight ? 'Frase correta.' : `Frase incorreta. A frase é: ${targetSentence}`)}</p>
     </div>
   )
 }
