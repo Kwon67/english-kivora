@@ -101,7 +101,7 @@ function show(target: Element, shape: Shape, draw: (stage: Element, room: Room) 
   const timeline = draw(stage, room)
   const cue: Cue = { target, svg, room, until: gsap.ticker.time + delay + hold, timeline }
   place(cue)
-  if (room.inside) gsap.delayedCall(delay, () => { if (cues.has(cue)) target.setAttribute('data-sprouted', '') })
+  if (room.inside) timeline.call(() => { if (target.isConnected) target.setAttribute('data-sprouted', '') }, undefined, 0.01)
   layer.append(svg)
   if (reduced()) {
     timeline.progress(1).pause()
