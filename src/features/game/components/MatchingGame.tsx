@@ -95,7 +95,7 @@ export default function MatchingGame({
       nextMatched.add(pairId)
       setMatchedIds(nextMatched)
       setSelected(null)
-      if (celebration) feedback.success(tile(item), { hold: 0.9, size: 0.8, inset: 34 })
+      if (celebration) feedback.success(tile(item))
       onCorrect()
 
       if (nextMatched.size === gameCards.length) {
@@ -104,7 +104,7 @@ export default function MatchingGame({
     } else {
       const nextError = new Set([selected.id, item.id])
       setErrorIds(nextError)
-      if (celebration) feedback.error(tile(item), { hold: 0.9, size: 0.8, inset: 34 })
+      if (celebration) feedback.error(tile(item))
       const english =
         selected.type === 'en'
           ? selected.text

@@ -100,7 +100,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     lastRated.current = turnOf(active); setError('')
     // Quem completou a frase já ouviu se acertou; aqui a nota só marca o toque.
     if (practice) feedback.click()
-    else feedback.recall(quality > REVIEW_GRADE.AGAIN, quality >= REVIEW_GRADE.GOOD, screen.current?.querySelector('.gm-session-count'))
+    else feedback.recall(quality > REVIEW_GRADE.AGAIN, quality >= REVIEW_GRADE.GOOD)
     setHeard(current => recordAnswer(current, active.card_id, quality > REVIEW_GRADE.AGAIN && practice?.practiceOutcome !== 'wrong'))
     // The next card shows at once; the answer is saved in the background, in order.
     const answered = active

@@ -1,24 +1,21 @@
 import '@/features/explore/components/bamboo.css'
 import { gsap } from '@/lib/gsap'
 import { SIGNATURE, WRONG } from '@/lib/sound/score'
-import { dropLeaf, growAlmost, growBud, growSignature, growSprig, sheet } from './sprig'
+import { growSignature, sheet } from './sprig'
 
 /**
- * Leva os brotos e as folhas (sprig.ts) para a resposta certa da tela. Eles vivem numa camada própria no fim do body, por
- * cima de tudo e sem receber toque: nenhuma tela muda de tamanho por causa deles e nenhum botão espera por eles.
+ * O que se mexe quando a pessoa responde: a própria resposta, que cede, se dobra ou sobe de leve. Nada nasce nem cai por
+ * cima da tela.
  *
- * Um broto fica enquanto a resposta dele estiver na tela, ou `hold` segundos quando ela continua lá depois.
- * Com menos movimento, o broto aparece pronto e a resposta não se dobra.
- *
- * Nada disso cobre a frase que a pessoa está lendo: antes de nascer, o broto mede o texto em volta (`findRoom`).
+ * Só o fim de uma sessão tem desenho: um broto (sprig.ts) na palavra marcada do título. Ele vive numa camada própria no fim
+ * do body, sem receber toque, e fica enquanto a palavra estiver na tela. Com menos movimento, aparece pronto.
+ * Antes de nascer, ele mede o texto em volta para não cobrir nada (`findRoom`).
  */
 type Options = {
   /** Distância da borda direita do alvo, em pixels. */
   inset?: number
   size?: number
   hold?: number
-  /** O alvo não reage: é só o lugar. */
-  still?: boolean
 }
 type Shape = { left: number; right: number; height: number }
 type Room = { inset: number; size: number; /** Nasce de dentro da resposta, no lugar do ✓. */ inside: boolean; /** Espaço livre acima da resposta. */ above: number }
@@ -26,8 +23,6 @@ type Cue = { target: Element; svg: SVGSVGElement; room: Room; until: number; tim
 
 /** O quanto cada desenho ocupa em volta do ponto em que toca a resposta, em pixels no tamanho 1. */
 const SPRIG: Shape = { left: 40, right: 43, height: 114 }
-const BUD: Shape = { left: 29, right: 29, height: 40 }
-const LEAF: Shape = { left: 36, right: 36, height: 84 }
 /** Onde o ✓ e o X ficam, a partir da borda direita da resposta. */
 const MARK_INSET = 31
 
@@ -71,9 +66,8 @@ function place({ svg, target, room }: Cue) {
 
 function leave(cue: Cue) {
   cues.delete(cue)
-  const { svg, timeline, target } = cue
+  const { svg, timeline } = cue
   timeline.kill()
-  target.removeAttribute('data-sprouted')
   gsap.to(svg.firstElementChild, { opacity: 0, duration: 0.16, ease: 'power2.in', onComplete: () => svg.remove() })
   if (cues.size === 0) gsap.ticker.remove(watch)
 }
@@ -96,13 +90,10 @@ function show(target: Element, shape: Shape, draw: (stage: Element, room: Room) 
   }
   for (const cue of cues) if (cue.target === target) leave(cue)
   const room = findRoom(target, shape, inset, size)
-  // Uma folha que cai pousa sempre na borda; ela só cai de mais baixo.
-  if (shape === LEAF) Object.assign(room, { inset, size, inside: false })
   const { svg, stage } = sheet(room.size)
   const timeline = draw(stage, room)
   const cue: Cue = { target, svg, room, until: gsap.ticker.time + delay + hold, timeline }
   place(cue)
-  if (room.inside) timeline.call(() => { if (target.isConnected) target.setAttribute('data-sprouted', '') }, undefined, 0.01)
   layer.append(svg)
   if (reduced()) {
     timeline.progress(1).pause()
@@ -138,29 +129,10 @@ export function lift(target: Element | null | undefined, seconds: number) {
   move(target, 'k-lift', [{ translate: '0 0' }, { translate: '0 -5px', offset: 0.32, easing: 'ease-in' }, { translate: '0 1px', offset: 0.62 }, { translate: '0 0' }], { duration: 460, delay: seconds * 1000, easing: 'ease-out' })
 }
 
-export function showRight(target: Element, streak: number, options: Options = {}) {
-  if (!options.still) press(target)
-  show(target, SPRIG, (stage) => growSprig(stage, streak), options)
-}
-
-export function showAlmost(target: Element, options: Options = {}) {
-  press(target)
-  show(target, SPRIG, growAlmost, options)
-}
-
 /** `answer`: onde estava a certa. `next`: o botão que segue. */
-export function showWrong(target: Element, { answer, next, ...options }: Options & { answer?: Element | null; next?: Element | null } = {}) {
-  if (!options.still) bend(target)
-  show(target, LEAF, (stage, { above, size }) => dropLeaf(stage, Math.max(24, Math.min(74, above / size - 10))), options)
-  if (answer) {
-    lift(answer, WRONG.again)
-    show(answer, BUD, growBud, options, WRONG.again)
-  } else lift(next, WRONG.again)
-}
-
-/** O sinal pequeno da Revisão, que se repete a cada poucos segundos. */
-export function showBud(target: Element, options: Options = {}) {
-  show(target, BUD, growBud, options)
+export function showWrong(target: Element, { answer, next }: { answer?: Element | null; next?: Element | null } = {}) {
+  bend(target)
+  lift(answer ?? next, WRONG.again)
 }
 
 export function showSignature(target: Element, options: Options = {}) {

@@ -92,9 +92,9 @@ export default function ReviewCard({ card, pool, state, risen, mode, clozeFormat
     if (!active || !challenge || !allGapsFilled || !ready || revealed) return
     const right = challenge.answers.every((answer, index) => isWrite ? sameWord(selected[index], answer) : selected[index] === answer)
     const sheet = root.current?.querySelector('.gm-review-card')
-    if (right) feedback.success(sheet, { hold: 1.4 })
-    else if (fellForTrap) feedback.error(sheet, { hold: 1.4 })
-    else feedback.almost(sheet, { hold: 1.4 })
+    if (right) feedback.success(sheet)
+    else if (fellForTrap) feedback.error(sheet)
+    else feedback.almost(sheet)
     setOutcome(right ? 'correct' : 'wrong')
     setRevealed(true)
   }
