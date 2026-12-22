@@ -48,7 +48,7 @@ export default function Lab({ q }) {
     if (m === 'typing') { setv(q1('input'), q.s === 'right' ? 'can i have the bill please' : q.s === 'near' ? 'Can I have bill, please' : 'Where the bell now'); await wait(400); act = () => q1('button[type=submit]').click() }
     if (m === 'fim') { const n = Number(q.n ?? 8); const ids = Array.from({ length: n }, (_, i) => `c${i}`); act = () => flushSync(() => useGameStore.setState({ phase: 'result', correct: n, wrong: 1, maxStreak: 5, correctLog: ids, errorLog: q.miss === '0' ? [] : [{ cardId: 'c4', timestamp: '' }] })) }
     if (q.live) { act(); return }
-    act(); const frames = await shoot(at)
+    if (!q.pre) act(); const frames = await shoot(at)
     window.parent.postMessage({ som: frames }, '*')
   })(); return () => { on = false } }, [])
   return <GameClient cards={m === 'fim' ? cards : cards.slice(0, 5)} gameMode={m === 'typing' ? 'typing' : 'multiple_choice'} assignmentId={'som-' + m + (q.s ?? '')} packName="No restaurante" typingDirection="pt-to-en" timerConfig={{ timeLimitMinutes: null, startedAt: null, deadlineAt: null }} />
