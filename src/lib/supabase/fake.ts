@@ -48,6 +48,7 @@ function novo(state: string) {
 }
 function tables(state: string) {
   if (state.startsWith('novo')) return novo(state)
+  if (state === 'intro') return { ...base, user_onboarding: [{ user_id: USER.id, daily_goal_minutes: null, interests: [], level_source: null, onboarding_completed_at: null, starter_pack_id: null, placement_confidence: null }], assignments: [], card_reviews: [], game_sessions: [] }
   if (state === 'vazio') return { ...base, card_reviews: [], game_sessions: [], study_review_events: [], blitz_runs: [], packs, cards: cards.filter(c => c.packs.is_public), assignments: assignments.map(a => ({ ...a, status: 'completed', assigned_date: day(-3) })) }
   if (state === 'pro') return { ...base, pro_entitlements: [{ user_id: USER.id, status: 'active', current_period_end: iso(20), grace_period_ends_at: null, revoked_at: null, metadata: {} }], billing_provider_links: [{ user_id: USER.id, provider: 'abacatepay', provider_subscription_id: 'x' }] }
   if (state === 'admin') return { ...base, profiles: [{ ...base.profiles[0], role: 'admin' }] }
