@@ -27,6 +27,19 @@
 .grade:focus-visible { outline: 2px solid var(--k-olive); outline-offset: 2px; }
 
 .stage { position: relative; margin: 6px auto 0; max-width: 860px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* On a layer of its own, so a pill or the readout changing next to it never repaints the drawing. */
+.stage :global(.iso-svg) { pointer-events: none; will-change: transform; }
+.stage :global(.clock-hit) { pointer-events: auto; }
+/* Once the live parts are up on their canvases, the drawing keeps only what never moves. */
+.stage[data-live] :global(:is([data-part="hand"], [data-part="now"], [data-part="now-tip"], [data-part="countdown"], [data-part="card"], [data-part="peg"], [data-part="ease"], [data-cap], .clock-lens)) { visibility: hidden; }
+.layers { position: absolute; inset: 0; pointer-events: none; }
+.layers canvas { position: absolute; }
+/* The dial turns under a finger. A swipe up or down still scrolls the page, except on the hand's own ring. */
+.dial { position: absolute; border-radius: 50%; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dial:focus { outline: none; }
+.dial:focus-visible { outline: 2px solid var(--k-olive); outline-offset: 3px; }
+.grip { position: absolute; left: 29%; top: 76%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; touch-action: none; cursor: grab; }
+.dial[data-held], .dial[data-held] .grip { cursor: grabbing; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; }
 .hint, .readout { font: 500 13px/1.35 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; }
 .hint { color: var(--k-ink-2); }
@@ -41,7 +54,7 @@
   transition: border-color .2s ease, background-color .2s ease, transform .18s cubic-bezier(.16, 1, .3, 1);
 }
 .grade span { color: var(--k-ink-2); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.grade:hover, .grade[data-hover] { border-color: var(--k-line-strong); background: var(--k-lime-soft); }
+.grade[data-hover] { border-color: var(--k-line-strong); background: var(--k-lime-soft); }
 .grade:active { transform: scale(.97); }
 .grade[data-pick] { background: var(--k-lime); border-color: var(--k-lime); }
 
@@ -75,27 +88,23 @@
 .stage :global(.clock-now) { stroke-width: .9px; }
 .stage :global(.clock-now-tip) { fill: var(--k-ink); }
 .stage :global(.clock-countdown) { fill: var(--k-lime); stroke: var(--k-olive); stroke-width: .45px; }
-.stage :global(.clock-ghost) { stroke-dasharray: 2 2.4; stroke-width: .8px; }
 .stage :global(.clock-ease) { stroke-width: .9px; }
 .stage :global(.clock-hit) { fill: transparent; stroke: none; }
 .stage :global(.clock-key) { cursor: pointer; }
-.stage :global(.clock-key[data-hover] .clock-cap .iso-top) { fill: var(--k-lime-soft); }
-.stage :global(.clock-key[data-pick] .clock-cap .iso-top) { fill: var(--k-lime); }
 .stage :global([data-due] .clock-lens .iso-top), .stage :global([data-due] .clock-lens .iso-shade) { fill: var(--k-lime); }
-.stage :global(.clock-lens .iso-top), .stage :global(.clock-lens .iso-shade) { transition: fill .3s ease; }
-/* A short pulse along both wires when a key sends its answer. Stroke dashes only, no paint effects. */
-.stage[data-signal] :global(.iso-wire path) { stroke: var(--k-olive); stroke-dasharray: 3 5; animation: clockSignal .7s linear; }
-@keyframes clockSignal { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 
 @media (hover: none) { .keysHint { display: none; } }
 @media (max-width: 720px) {
   .window { padding-inline: 8px; border-radius: 20px; }
   .bar, .foot { padding-inline: 6px; }
   .stage { margin-inline: -10px; }
+  /* The answer gets a line of its own, then the hint: side by side, both broke in two. */
+  .foot { flex-direction: column-reverse; gap: 5px; margin-top: 2px; text-align: center; }
+  .readout { text-align: center; font-size: 14px; }
+  .hint { font-size: 12px; letter-spacing: .02em; text-wrap: balance; }
   .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .barTitle { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage[data-signal] :global(.iso-wire path) { animation: none; }
   .grade { transition: none; }
 }
