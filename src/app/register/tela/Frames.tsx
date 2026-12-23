@@ -82,6 +82,7 @@ async function run(win: Window, steps: string[]) {
     last = all.find(e => seen(e) && !e.closest('[aria-hidden=true],[inert]')); if (!last) { console.warn('passo sem alvo', step); continue }
     last.focus?.({ preventScroll: true })
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) last.dispatchEvent(new (win as any).PointerEvent(t, { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' }))
+    if (special) { const r = last.getBoundingClientRect(); win.scrollTo({ top: win.scrollY + r.top - 200, behavior: 'instant' as ScrollBehavior }); await wait(900) }
     if (mode === 'liso') { await smooth(win, last, `${W(win)} abre ${label(last)}`, weight); await smooth(win, last, `${W(win)} fecha ${label(last)}`, weight); continue }
     if (mode === 'para') { last.click(); await wait(weight); for (const a of doc.getAnimations()) a.pause(); await wait(200); continue }
     last.click(); await wait(900)
