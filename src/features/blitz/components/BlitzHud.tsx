@@ -72,7 +72,7 @@ export default function BlitzHud({
       <div className="blitz-hud-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0}
         aria-valuemax={100} aria-valuetext={`${phase} da partida`} aria-label="Progresso da partida de Blitz"
         data-testid="blitz-session-progress">
-        <span style={{ width: `${progress}%` }} />
+        <span style={{ transform: `translate3d(${progress - 100}%, 0, 0)` }} />
       </div>
       <span className="blitz-adaptation" role="status">{adaptationLabel}</span>
     </section>

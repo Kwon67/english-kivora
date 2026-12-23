@@ -29,7 +29,7 @@ function countUp(element: Element, timeline: gsap.core.Timeline, at: number | st
 /**
  * The home's entrance, told once from top to bottom with GSAP: the greeting's words rise out of a mask while the day's
  * hill comes up under them (DayScene tells that part itself), then every block below arrives as it scrolls into view
- * (ScrollTrigger): the week's shoots grow day by day and open their leaves, and the calendar's squares cascade week by
+ * (ScrollTrigger): the week's shoots grow day by day and open their leaves, and the calendar sweeps in week by
  * week when it is opened. Only transform and opacity move. Under prefers-reduced-motion nothing moves and the page is
  * simply there.
  */
@@ -86,15 +86,15 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         reveal.from(block.querySelectorAll('.kw-ten-leaf'), { scale: 0, rotation: -60, transformOrigin: '8% 70%', duration: 0.6, ease: 'back.out(2)', stagger: 0.045, clearProps: 'transform' }, 0.3)
       })
 
-      // The calendar stays folded. Opening it lays the twelve weeks down from left to right.
+      // The calendar stays folded. Opening it lays the twelve weeks down from left to right, in one sweep of the whole
+      // grid: eighty squares each on their own, while the page opens around them, was more than a phone could draw.
       const fold = element.querySelector<HTMLDetailsElement>('.kh-fold')
       const opened = contextSafe?.(() => {
         if (!fold?.open) return
-        gsap.from(fold.querySelectorAll('.kh-fold-body > *'), { y: 12, opacity: 0, duration: 0.5, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' })
-        gsap.from(fold.querySelectorAll('.kh-cell'), {
-          scale: 0.3, opacity: 0, duration: 0.5, ease: 'back.out(2)', clearProps: 'transform,opacity',
-          stagger: (_index: number, cell: Element) => 0.08 + Number((cell as HTMLElement).style.getPropertyValue('--kh-c') || 0) * 0.035,
-        })
+        fold.querySelector('.kh-heat')?.animate(
+          [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+          { id: 'kh-sweep', duration: 760, delay: 90, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'backwards' },
+        )
       })
       if (fold && opened) fold.addEventListener('toggle', opened)
 
