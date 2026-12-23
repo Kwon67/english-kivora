@@ -261,6 +261,11 @@
   & .gm-account-nav.gm-tabs > a[aria-current='page']::before {
     content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); border: 1px solid var(--g-olive); box-sizing: border-box; flex: none;
   }
+  /* On phones the five areas share one line. */
+  @media (max-width: 479px) {
+    & .gm-account-nav.gm-tabs { justify-content: space-between; gap: 0 6px; padding: 0; }
+    & .gm-account-nav.gm-tabs > a[aria-current='page']::before { margin-right: 6px; }
+  }
 }
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
   /* Histórico: each block is its own sheet; the figures inside sit on paper so the card keeps one surface. */

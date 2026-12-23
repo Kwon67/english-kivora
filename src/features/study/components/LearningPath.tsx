@@ -101,7 +101,7 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
   </section>
 }
 
-const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Sua próxima lição', open: 'Disponível' }
+const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Próxima lição', open: 'Disponível' }
 
 function PathNodeButton({ node }: { node: PathNode }) {
   const [open, setOpen] = useState(false)
