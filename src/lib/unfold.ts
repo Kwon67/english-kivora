@@ -195,7 +195,9 @@ export function carryRows(list: HTMLElement) {
       const by = after - before
       const from = by > 0 ? -by : Math.min(-by, travel)
       const to = by > 0 ? -(by - Math.min(by, travel)) : 0
-      element.animate([{ transform: `translate3d(0, ${from}px, 0)` }, { transform: `translate3d(0, ${to}px, 0)` }], timing)
+      const slide = element.animate([{ transform: `translate3d(0, ${from}px, 0)` }, { transform: `translate3d(0, ${to}px, 0)` }], timing)
+      element.setAttribute('data-unfolding', '')
+      slide.onfinish = slide.oncancel = () => element.removeAttribute('data-unfolding')
     }
     for (const row of rows) {
       if (places.has(row) || row.getBoundingClientRect().top > innerHeight) continue
