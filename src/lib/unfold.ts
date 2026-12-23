@@ -111,7 +111,7 @@ export function unfold(box: HTMLElement, open: boolean, { parts = [box], onClose
     .filter(({ by, bottom }) => by > 0.5 && bottom < screenBottom)
 
   const { start, end } = unfoldRange({ open, inner, travel, from })
-  const duration = (open ? 380 : 320) + Math.min(travel, 600) * 0.15
+  const duration = (open ? 400 : 340) + Math.min(travel, 700) * 0.2
   const timing: KeyframeAnimationOptions = { id: ID, duration, easing: EASE, fill: 'both' }
   const animations: Animation[] = []
   const move = (element: HTMLElement, by: number) => animations.push(element.animate(
@@ -133,7 +133,12 @@ export function unfold(box: HTMLElement, open: boolean, { parts = [box], onClose
     move(box, -inner)
     for (const child of box.children) if (child instanceof HTMLElement) move(child, inner)
   }
-  shifts.forEach(({ element, by }) => move(element, -by))
+  shifts.forEach(({ element, by }) => {
+    move(element, -by)
+    // Tells the page's scroll entrances that this is not someone scrolling: see gmMotion.
+    element.dataset.unfolding = ''
+    restore.push(() => { delete element.dataset.unfolding })
+  })
   frames.forEach(({ element, by, radius }) => crop(element, by, radius || '0px'))
   const shown = 1 - start / inner
   parts.forEach((part) => animations.push(part.animate(
