@@ -68,6 +68,12 @@ function admin(state: string) {
 function tables(state: string) {
   if (state.startsWith('admin')) return admin(state)
   if (state.startsWith('novo')) return novo(state)
+  if (state === 'longo') {
+    const extra = Array.from({ length: 40 }, (_, i) => ({ ...packs[i % 8], id: `10000000-0000-4000-8000-0000000009${i + 10}`, name: `${packs[i % 8].name} ${Math.floor(i / 8) + 2}`, curriculum_position: 100 + i }))
+    const a1 = [...packs.filter(q => q.level === 'A1'), ...extra]; const rest = packs.filter(q => q.level !== 'A1').map(q => ({ ...q, curriculum_position: q.curriculum_position + 500 }))
+    const done = a1.slice(0, 14).map((pack, i) => ({ ...assignments[0], id: `41000000-0000-4000-8000-0000000000${i + 10}`, pack_id: pack.id, packs: pack, assigned_date: day(-20 + i), created_at: iso(-20 + i), status: 'completed' }))
+    return { ...base, packs: [...a1, ...rest, ...mine], cards: [...cards, ...extra.map((pack, i) => ({ ...cards[i], id: `39100000-0000-4000-8000-0000000000${i + 10}`, card_id: `39100000-0000-4000-8000-0000000000${i + 10}`, pack_id: pack.id, packs: pack }))], assignments: done }
+  }
   if (state === 'intro') return { ...base, user_onboarding: [{ user_id: USER.id, daily_goal_minutes: null, interests: [], level_source: null, onboarding_completed_at: null, starter_pack_id: null, placement_confidence: null }], assignments: [], card_reviews: [], game_sessions: [] }
   if (state === 'vazio') return { ...base, card_reviews: [], game_sessions: [], study_review_events: [], blitz_runs: [], packs, cards: cards.filter(c => c.packs.is_public), assignments: assignments.map(a => ({ ...a, status: 'completed', assigned_date: day(-3) })) }
   if (state === 'pro') return { ...base, pro_entitlements: [{ user_id: USER.id, status: 'active', current_period_end: iso(20), grace_period_ends_at: null, revoked_at: null, metadata: {} }], billing_provider_links: [{ user_id: USER.id, provider: 'abacatepay', provider_subscription_id: 'x' }] }
