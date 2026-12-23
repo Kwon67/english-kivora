@@ -89,8 +89,8 @@ for(const band of bands)test(`${band}: three situations, interaction, mediation 
  await expect(page.locator('main').getByRole('button',{name:/^Abrir /}).nth(1)).toBeDisabled()
  for(let index=0;index<3;index++){
   await page.getByRole('button',{name:`Continuar sequência ${band}`,exact:true}).click()
-  if(band==='A1'&&index===0){await expect(page.getByRole('button',{name:'Começar contexto',exact:true})).toBeEnabled();await expect(page.locator('#today-step-heading')).toBeFocused();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({path:`output/learning-evolution/competency-${info.project.name}.png`,animations:'disabled'})}
-  await page.getByRole('button',{name:'Começar contexto',exact:true}).click()
+  if(band==='A1'&&index===0){await expect(page.getByRole('button',{name:'Ver a situação',exact:true})).toBeEnabled();await expect(page.locator('#today-step-heading')).toBeFocused();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({path:`output/learning-evolution/competency-${info.project.name}.png`,animations:'disabled'})}
+  await page.getByRole('button',{name:'Ver a situação',exact:true}).click()
   await page.getByRole('radio').nth(correctChoices[band][index]).check()
   await page.getByRole('button',{name:'Usar o que entendi',exact:true}).click()
   await page.getByLabel('Seu texto em inglês',{exact:true}).fill('I can respond to the request and explain the relevant conditions.')
@@ -123,7 +123,7 @@ for(const band of bands)test(`${band}: three situations, interaction, mediation 
 
 test('competency recovery preserves writing and does not unlock by completion alone',async({page})=>{
  await page.goto('/practice-path');await page.getByRole('button',{name:'Continuar sequência A1',exact:true}).click()
- await page.getByRole('button',{name:'Começar contexto'}).click();await page.getByRole('radio').nth(0).check()
+ await page.getByRole('button',{name:'Ver a situação'}).click();await page.getByRole('radio').nth(0).check()
  await page.getByRole('button',{name:'Usar o que entendi'}).click();await page.getByLabel('Seu texto em inglês',{exact:true}).fill('Hi Maya. I can meet you.')
  await page.getByRole('button',{name:'Ver critérios e revisar'}).click();await page.getByLabel('Sua nova versão',{exact:true}).fill('Hi Maya. Ten is fine. Can I bring a friend?')
  for(const box of await page.getByRole('checkbox').all())await box.check()
@@ -140,7 +140,7 @@ test('competency recovery preserves writing and does not unlock by completion al
  await page.getByRole('button',{name:'Responder e transmitir',exact:true}).click()
  await expect(page.getByLabel('Sua resposta ao interlocutor')).toHaveValue('Eleven is fine. Thank you.')
  await page.getByRole('button',{name:'Nova tentativa de compreensão',exact:true}).click()
- await page.getByRole('button',{name:'Começar contexto'}).click()
+ await page.getByRole('button',{name:'Ver a situação'}).click()
  await expect(page.getByRole('radio').nth(0)).not.toBeChecked()
 })
 test('competency portfolio export is local, self-reviewed and separated between accounts',async({page,request})=>{
@@ -150,9 +150,9 @@ test('competency portfolio export is local, self-reviewed and separated between 
  expect(download.suggestedFilename()).toBe('kivora-pratica-A1.json')
  const stream=await download.createReadStream();const chunks=[];for await(const chunk of stream!)chunks.push(chunk)
  const payload=JSON.parse(Buffer.concat(chunks).toString());expect(payload.assessment).toBe('practice_and_self_review_only');expect(payload.units).toHaveLength(3);expect(payload.readiness.certifiesLevel).toBe(false)
- await page.getByRole('button',{name:'Continuar sequência A1',exact:true}).click();await page.getByRole('button',{name:'Começar contexto'}).click();await page.getByRole('radio').nth(1).check();await page.getByRole('button',{name:'Usar o que entendi'}).click();await page.getByLabel('Seu texto em inglês',{exact:true}).fill('Private draft for learner.')
+ await page.getByRole('button',{name:'Continuar sequência A1',exact:true}).click();await page.getByRole('button',{name:'Ver a situação'}).click();await page.getByRole('radio').nth(1).check();await page.getByRole('button',{name:'Usar o que entendi'}).click();await page.getByLabel('Seu texto em inglês',{exact:true}).fill('Private draft for learner.')
  await request.post('/api/product-fixture',{data:{integration:true,identity:'other'}});await page.reload();await page.getByRole('button',{name:'Continuar sequência A1',exact:true}).click()
- await expect(page.getByRole('button',{name:'Começar contexto'})).toBeVisible();await expect(page.getByText('Private draft for learner.',{exact:true})).toHaveCount(0)
+ await expect(page.getByRole('button',{name:'Ver a situação'})).toBeVisible();await expect(page.getByText('Private draft for learner.',{exact:true})).toHaveCount(0)
 })
 
 test('curriculum links only a visible existing support collection',async({page,request})=>{

@@ -97,7 +97,7 @@ export default function TodaySession({ userId, level, initialDraft = null, persi
           <p className="gm-today-copy">Tente lembrar uma frase útil sem olhar. Se houver revisões pendentes, faça uma rodada breve antes de continuar.</p>
           <div className="gm-actions">
             <button type="button" className="g-pill" disabled={!ready} onClick={next}>
-              Começar contexto <ArrowRight size={18} aria-hidden="true" />
+              Ver a situação <ArrowRight size={18} aria-hidden="true" />
             </button>
             <Link className="gm-link" href="/review">Fazer revisão breve</Link>
           </div>

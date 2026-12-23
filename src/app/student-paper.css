@@ -59,3 +59,11 @@
   }
 }
 @keyframes k-stop { from { transform: scale(0); } }
+
+/* On a phone the main action of every student screen is the same wide button as on the home, under either thumb. */
+@media (max-width: 640px) {
+  .premium-theme [data-kivora-workspace='learning'] .gm > header .gm-actions { gap: 10px 12px; }
+  .premium-theme [data-kivora-workspace='learning'] :is(.gm > header .gm-actions > .g-pill:not(.g-pill--small, .g-pill--ghost), .blitz-setup .blitz-play-cta) {
+    flex: 1 1 100%; width: 100%; justify-content: space-between; min-height: 56px; padding-left: 24px; font-size: 1.0625rem;
+  }
+}

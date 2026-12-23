@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, Check, Flag } from 'lucide-react'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import StartLessonButton from './StartLessonButton'
 import { countIn, useScene } from '@/components/scenes/useScene'
 import { trailLine, trailPoints, type Trail } from '../lib/trailStops'
 
@@ -25,11 +26,16 @@ function Line({ trail, size, className }: { trail: Trail; size: typeof WIDE; cla
  * The learner's level drawn as a path: what is behind, where they are, what comes next and the exam at the end. The line
  * already walked draws itself once and the stops land along it. Tapping a stop says which lesson it is.
  */
-export default function TrailMap({ trail, level, done, total, estimatedLevel }: { trail: Trail; level: string; done: number; total: number; estimatedLevel?: string | null }) {
+export default function TrailMap({ trail, level, done, total, estimatedLevel, first }: {
+  trail: Trail; level: string; done: number; total: number; estimatedLevel?: string | null
+  /** No primeiro dia a trilha aponta pro mesmo passo que o Início, em vez de abrir a lição direto. */
+  first?: { href: string; label: string; title: string; note: string }
+}) {
   const root = useRef<HTMLElement>(null)
   const start = Math.min(trail.reached, trail.stops.length - 1)
   const [picked, setPicked] = useState(start)
   const stop = trail.stops[picked]
+  const guided = first && picked === start ? first : null
   const wide = trailPoints(trail.stops.length, WIDE.width, WIDE.height, WIDE.margin)
   const compact = trailPoints(trail.stops.length, COMPACT.width, COMPACT.height, COMPACT.margin)
 
@@ -67,10 +73,16 @@ export default function TrailMap({ trail, level, done, total, estimatedLevel }: 
         </ol>
       </div>
       <div className="k-trail-info" aria-live="polite">
-        <p key={stop.key}><strong>{stop.name}</strong><small>{stop.note}</small></p>
-        {stop.href
-          ? <Link href={stop.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill g-pill--small">{stop.state === 'exam' ? 'Fazer a prova' : 'Continuar'}<ArrowRight size={16} aria-hidden="true" /></Link>
-          : <a href="#trilha" className="gm-row-action">Ver lições</a>}
+        <p key={stop.key}><strong>{guided?.title ?? stop.name}</strong><small>{guided?.note ?? stop.note}</small></p>
+        {guided
+          ? <Link href={guided.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill g-pill--small" data-testid="continue-learning">{guided.label}<ArrowRight size={16} aria-hidden="true" /></Link>
+          : first ? null
+            : stop.state === 'exam'
+              ? stop.href ? <Link href={stop.href} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill g-pill--small" data-testid="continue-learning">Fazer a prova<ArrowRight size={16} aria-hidden="true" /></Link> : null
+              : stop.packId && (stop.state !== 'open' || stop.href)
+                ? <StartLessonButton key={stop.key} packId={stop.packId} href={stop.href} className={stop.state === 'done' ? 'gm-row-action' : 'g-pill g-pill--small'} data-testid={picked === start ? 'continue-learning' : undefined}
+                    aria-label={`${stop.state === 'done' ? 'Refazer' : stop.started ? 'Continuar' : 'Começar'}: ${stop.name}`} icon={<ArrowRight size={16} aria-hidden="true" />}>{stop.state === 'done' ? 'Refazer' : stop.started ? 'Continuar' : 'Começar'}</StartLessonButton>
+                : null}
       </div>
     </section>
   )

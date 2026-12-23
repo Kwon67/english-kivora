@@ -2,7 +2,7 @@
 
 import '@/components/onboarding/first-steps.css'
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Compass, Home, Route, X } from 'lucide-react'
+import { Compass, Home, Route, UserRound, X } from 'lucide-react'
 import { trackUxEvent } from '@/lib/uxAnalytics'
 
 const STORAGE_KEY = 'kivora_wayfinding_glossary_v1'
@@ -10,7 +10,8 @@ const STORAGE_KEY = 'kivora_wayfinding_glossary_v1'
 const hints = [
   { Icon: Home, title: 'Início', description: 'O que fazer agora e como foi a sua semana.' },
   { Icon: Route, title: 'Trilha', description: 'Suas lições em ordem, e onde você parou.' },
-  { Icon: Compass, title: 'Explorar', description: 'Packs novos para quando quiser variar.' },
+  { Icon: Compass, title: 'Explorar', description: 'Coleções por tema, dentro da Trilha, para quando quiser variar.' },
+  { Icon: UserRound, title: 'Seu personagem, no topo', description: 'Dicionário, coleção, progresso e ajustes, em qualquer tela.' },
 ] as const
 
 export default function NavWayfindingHint() {

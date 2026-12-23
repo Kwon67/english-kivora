@@ -110,7 +110,7 @@ export default function SkillTree({
           </p>
           {!assessing && recommendedLevel ? (
             <div className="gm-tabs" role="group" aria-label="Escopo do catálogo">
-              <button type="button" onClick={() => setCatalogMode('full')} aria-pressed={!showingRecommended}>Todos os packs</button>
+              <button type="button" onClick={() => setCatalogMode('full')} aria-pressed={!showingRecommended}>Todas</button>
               <button type="button" onClick={() => setCatalogMode('recommended')} aria-pressed={showingRecommended}>Recomendados</button>
             </div>
           ) : null}
@@ -158,7 +158,7 @@ export default function SkillTree({
       {showingRecommended && visiblePacks.length === 0 ? (
         <div className="gm-catalog-scope">
           <p className="gm-today-copy">Nenhuma coleção neste filtro ainda. Mostre o catálogo completo ou aguarde novas coleções no seu nível.</p>
-          <button type="button" onClick={() => setCatalogMode('full')} className="gm-link">Todos os packs</button>
+          <button type="button" onClick={() => setCatalogMode('full')} className="gm-link">Todas</button>
         </div>
       ) : null}
 

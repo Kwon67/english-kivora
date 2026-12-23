@@ -5,7 +5,7 @@ import ScoreScene from '@/components/scenes/ScoreScene'
 import LessonSong from '@/components/song/LessonSong'
 import Display from '@/components/ui/Display'
 import type { ReactNode } from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import TransitionSlot from '@/components/motion/TransitionSlot'
@@ -52,6 +52,7 @@ import {
   isGuidedWritingPack,
   isReadingComprehensionPack,
 } from '@/features/game/lib/packPedagogy'
+import { canSkipIntro, rememberIntro } from '@/features/game/lib/lessonIntro'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
 import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
@@ -279,6 +280,17 @@ export default function GameWrapper({
   const shouldSuggestAdaptive =
     !isFirstRound && gameMode === 'typing' && errorReviewCards.length > 0 && (accuracy < 70 || wrong >= 2)
 
+  // Quem já conhece o formato cai direto na primeira frase. Antes de pintar a tela, pra apresentação não piscar.
+  const introVariant = useReadingMode ? 'reading' as const : useGuidedWritingMode ? 'guided-writing' as const : null
+  const skipIntro = useRef(true)
+  useLayoutEffect(() => {
+    if (!skipIntro.current) return
+    skipIntro.current = false
+    if (phase !== 'intro' || !canSkipIntro({ mode: lessonMode, variant: introVariant, firstRound: isFirstRound, hasTimer })) return
+    trackEvent(ANALYTICS_EVENT.SESSION_STARTED, { mode: lessonMode, cards: cards.length })
+    startGame()
+  }, [phase, lessonMode, introVariant, isFirstRound, hasTimer, cards.length, startGame])
+
   const setZenMode = useUIStore((state) => state.setZenMode)
 
   useEffect(() => {
@@ -487,6 +499,7 @@ export default function GameWrapper({
                 setStarting(true)
                 try {
                   trackEvent(ANALYTICS_EVENT.SESSION_STARTED, { mode: gameMode, cards: cards.length })
+                  if (!isFirstRound) rememberIntro({ mode: lessonMode, variant: introVariant })
                   startGame()
                   if (hasTimer) {
                     const result = await startAssignmentTimer(assignmentId)

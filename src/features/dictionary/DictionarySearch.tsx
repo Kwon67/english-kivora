@@ -1,6 +1,7 @@
 'use client'
 
 import Display from '@/components/ui/Display'
+import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import { stagger } from '@/lib/stagger'
@@ -85,6 +86,7 @@ export default function DictionarySearch() {
         <Display>Qual palavra <em>você encontrou?</em></Display>
         <p className="gm-sub">Tradução, definições e exemplos de uso, em inglês e em português. Frases também valem.</p>
       </header>
+      <AccountAreaNav activeArea="dictionary" />
 
       <form className="gm-lookup" onSubmit={submit} role="search" aria-label="Dicionário">
         <label className="gm-label" htmlFor="dictionary-query">Palavra ou expressão em inglês</label>

@@ -9,6 +9,8 @@ import { isPackInRoutine } from '@/features/study/lib/routineAssignments'
 import { normalizePackLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate, getPackLockReason } from '@/features/learning/lib/levelGate'
 import { getAppDateString } from '@/lib/timezone'
+import StartLessonButton from '@/features/study/components/StartLessonButton'
+import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
 import SwipeDeck from '@/components/scenes/SwipeDeck'
 
 export default async function PackDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +21,7 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
 
   const { data: pack, error } = await supabase
     .from('packs')
-    .select('id, name, description, level, category, created_at')
+    .select('id, name, description, level, category, created_at, is_public')
     .eq('id', id)
     .single()
 
@@ -45,9 +47,10 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
   const lockReason = getPackLockReason(pack.level, getCurriculumGate(curriculumState.currentLevel))
   const folderLabel = getPackFolderLabel(pack)
 
+  const done = (assignments || []).some((row) => isAssignmentCompleted(row.status))
   const status = lockReason
     ? `Trancado · ${normalizePackLevel(pack.level)}`
-    : isSubscribed ? 'No seu plano' : 'Liberado no seu nível'
+    : isSubscribed ? 'No seu plano de hoje' : done ? 'Você já praticou' : 'Liberado no seu nível'
   const StatusIcon = lockReason ? Lock : Check
 
   return (
@@ -58,14 +61,12 @@ export default async function PackDetailPage({ params }: { params: Promise<{ id:
         <Display className="gm-display--md">{pack.name}</Display>
         {pack.description && <p className="gm-sub">{pack.description}</p>}
         <p className="gm-pack-status" data-state={lockReason ? 'locked' : isSubscribed ? 'current' : 'open'}><StatusIcon size={15} aria-hidden="true" />{status}</p>
-        <p className="gm-note">{lockReason ?? (isSubscribed
-          ? 'Esta coleção faz parte do seu plano de hoje.'
-          : 'O plano diário pode incluir esta coleção em uma próxima prática.')}</p>
-        {isSubscribed && !lockReason && (
-          <div className="gm-actions">
-            <Link href="/home" className="g-pill">Abrir plano de hoje<ArrowRight size={18} aria-hidden="true" /></Link>
-          </div>
-        )}
+        {lockReason ? <>
+          <p className="gm-note">{lockReason}</p>
+          <div className="gm-actions"><Link href="/courses" className="g-pill">Ir para a sua trilha<ArrowRight size={18} aria-hidden="true" /></Link></div>
+        </> : pack.is_public ? <div className="gm-actions">
+          <StartLessonButton packId={pack.id} className="g-pill" icon={<ArrowRight size={18} aria-hidden="true" />} data-testid="pack-start">{done ? 'Praticar de novo' : 'Começar a lição'}</StartLessonButton>
+        </div> : null}
       </header>
 
       {!sampleError && cards?.length ? (

@@ -908,7 +908,7 @@
 
 /* Configurações (/settings) ------------------------------------------------------------------------------- */
 .premium-theme .gm-settings .gm-inline-links { margin-top: 22px; }
-.premium-theme .gm-account-nav { margin-top: 36px; overflow-x: auto; scrollbar-width: none; }
+.premium-theme .gm-account-nav { margin-top: 36px; }
 .premium-theme .gm-account-nav > a { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 .premium-theme .gm-settings .workspace-sections { margin-top: 30px; }
 .premium-theme .gm-settings .workspace-section-description:empty { display: none; }
