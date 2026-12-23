@@ -85,6 +85,8 @@ export type PlanCandidatePack = {
   curriculumPosition?: number | null
   completed?: boolean
   assignedToday?: boolean
+  /** Feita há pouco no modo contínuo: só volta pela Revisão, nunca no plano dos próximos dias. */
+  doneAhead?: boolean
   /** Última vez que o aluno recebeu este pack, em YYYY-MM-DD. */
   lastAssignedDate?: string | null
 }
@@ -130,7 +132,7 @@ export function buildDailyPlan(input: {
   }
 
   for (const [level, allPacks] of byLevel) {
-    const bucket = withinCurriculumFrontier(allPacks).filter(pack => !pack.assignedToday)
+    const bucket = withinCurriculumFrontier(allPacks).filter(pack => !pack.assignedToday && !pack.doneAhead)
     byLevel.set(level, bucket)
     bucket.sort((a, b) => {
       // Introduce the next lesson before rotating reviews; a cooldown must never skip prerequisites.

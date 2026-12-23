@@ -46,6 +46,8 @@ export function buildDayPath({ reviewed, due, fresh = 0, lessons: today, actionH
   ;[...open].sort((a, b) => Number(isNow(b)) - Number(isNow(a)))
     .forEach(item => ahead.push({ key: item.id, name: lessonName(item.packs?.name), state: 'next', kind: 'study' }))
   if (actionHref.startsWith('/blitz') && ahead.length > 0) ahead.unshift({ key: 'blitz', name: 'Uma rodada de Blitz', state: 'next', kind: 'study' })
+  // As frases que faltam revisar entram nas rodadas do modo contínuo: para o dia fechar, um caminho serve ao outro.
+  if (actionHref === '/continuar' && ahead.length > 0) ahead.unshift({ key: 'more', name: 'Uma rodada a mais', state: 'next', kind: 'study' })
 
   let past = before
   const room = Math.max(1, MAX_STOPS - ahead.length)

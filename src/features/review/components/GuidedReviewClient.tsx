@@ -6,6 +6,7 @@ import { guidedStepLabel } from '../lib/reviewRecovery'
 import { feedback } from '@/lib/feedback'
 import { useOpenAtTop } from '@/lib/useOpenAtTop'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDrag } from '@use-gesture/react'
 import { createReviewSaveQueue } from '../lib/reviewSaveQueue'
@@ -786,10 +787,11 @@ export default function ReviewClient({
             Você treinou {completedCount} frase{completedCount === 1 ? '' : 's'}. O restante fica organizado para os próximos dias.
           </p>
           <div className="gm-actions">
+            {rest?.canContinue ? <Link href="/continuar" prefetch={false} className="g-pill">Continuar praticando <ArrowRight size={17} aria-hidden="true" /></Link> : null}
             <button
               type="button"
               onClick={() => router.push('/home', { transitionTypes: navBackTransitionTypes })}
-              className="g-pill"
+              className={rest?.canContinue ? 'g-pill g-pill--ghost' : 'g-pill'}
             >
               Voltar ao início
               <ArrowRight size={17} aria-hidden="true" />

@@ -9,13 +9,13 @@ import { ArrowRight, ArrowUpRight, MessageCircle, RotateCcw, Zap } from 'lucide-
 
 type Props = {
   username: string | null; level: string; day: DayPath; dayLine: string;
-  streak: number; due: number; reviewed: number; kicker: string;
+  ahead?: string | null; streak: number; due: number; reviewed: number; kicker: string;
   action: { href: string; label: string; title: string; mark?: string; description: string; icon?: LucideIcon };
   secondary?: ReactNode; plan: ReactNode; trail: ReactNode;
 }
 
 /** Trilhas: greeting, the one next step straight on the page, where the path stands, how today is going and other rhythms. */
-export default function DashboardOverview({ username, level, day, dayLine, streak, due, reviewed, kicker, action, secondary, plan, trail }: Props) {
+export default function DashboardOverview({ username, level, day, dayLine, ahead, streak, due, reviewed, kicker, action, secondary, plan, trail }: Props) {
   const raw = username?.trim().split(/\s+/)[0] || 'estudante'
   const name = raw.charAt(0).toUpperCase() + raw.slice(1)
   const modes = [
@@ -40,6 +40,7 @@ export default function DashboardOverview({ username, level, day, dayLine, strea
     <section aria-labelledby="today-title">
       <h2 id="today-title" className="k-title k-title--sm">Seu dia <em>{day.done ? 'está feito.' : 'até aqui.'}</em></h2>
       <p className="k-line">{dayLine}</p>
+      {ahead ? <p className="k-line">{ahead}</p> : null}
       <StopLine states={day.stops.map(stop => stop.state)} label={`${day.stops.filter(stop => stop.state === 'done').length} de ${day.stops.length - 1} etapas de hoje feitas`} />
       <p className="k-line k-line--foot">{reviewed > 0 ? `Você já reviu ${phrases(reviewed)} hoje` : 'Nenhuma frase revista hoje'}{due > 0 ? `, e ${due === 1 ? 'tem 1 esperando' : `tem ${due} esperando`}.` : '.'}</p>
       <div className="gm-inline-links">{plan}<Link href="/history" className="gm-link">Ver progresso</Link></div>

@@ -20,6 +20,8 @@ import {
 import { getProblemWordsCount } from '@/features/review/lib/problemWordsSummary'
 import { getReviewQueueSummaryForUser } from '@/features/review/lib/reviewQueue'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import { aheadToday, describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { lessonLimit } from '@/features/continuous/lib/limit'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { createClient } from '@/lib/supabase/server'
@@ -369,6 +371,9 @@ export default async function HomePage({
   })
   const { action: primaryAction, kicker: heroKicker } = resolvePrimaryHomeAction({
     streakStatus,
+    continuous: isContinuousOpen(allPlayableAssignments, today),
+    roomForNew: lessonLimit(reviewStats.dueTomorrow + reviewStats.totalBacklogDue, aheadToday(allAssignments, today).length).closed === null,
+    lessonDoneToday: completedCount > 0,
     hasPendingReviews,
     reviewDue: reviewStats.totalDue,
     reviewNew: reviewStats.newCards,
@@ -385,7 +390,9 @@ export default async function HomePage({
   // destino do botão principal (a checagem de href acontece no JSX).
   const secondaryAction =
     hasPendingReviews && nextAssignment
-      ? { href: `/play/${nextAssignment.id}`, label: 'Abrir lição', Icon: ArrowRight }
+      ? primaryAction.href === '/review' ? { href: `/play/${nextAssignment.id}`, label: 'Abrir lição', Icon: ArrowRight } : { href: '/review', label: 'Só revisar', Icon: ArrowRight }
+      : hasPendingReviews && primaryAction.href === '/continuar'
+        ? { href: '/review', label: 'Só revisar', Icon: ArrowRight }
       : showBlitzCta
         ? { href: '/blitz/play', label: blitzHeroLabel, Icon: Zap }
         : { href: '/explore', label: 'Explorar', Icon: BookOpen }
@@ -463,6 +470,7 @@ export default async function HomePage({
         level={learningPath.currentLevel}
         day={dayPath}
         dayLine={dayLine}
+        ahead={describeAhead(allAssignments, today)}
         streak={streak}
         due={reviewStats.totalDue}
         reviewed={completedReviewsToday}

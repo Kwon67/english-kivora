@@ -166,7 +166,9 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
       <Display>{completed ? <>Bom <em>trabalho.</em></> : <>Tudo <em>em dia.</em></>}</Display>
       <p className="gm-sub">{completed ? `${completed} ${completed === 1 ? 'resposta salva' : 'respostas salvas'}. As próximas voltam no momento certo.` : 'Nada esperando por você agora. Que tal usar o inglês numa situação nova?'}</p>
       <div className="gm-actions">
-        <Link href="/today" className="g-pill">Praticar em contexto <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        {rest?.nextLesson ? <Link href={rest.nextLesson.href} prefetch={false} className="g-pill">Começar a lição <ArrowRight size={17} aria-hidden="true" /></Link>
+          : rest?.canContinue ? <Link href="/continuar" prefetch={false} className="g-pill">Continuar praticando <ArrowRight size={17} aria-hidden="true" /></Link>
+            : <Link href="/today" className="g-pill">Praticar em contexto <ArrowUpRight size={17} aria-hidden="true" /></Link>}
         {completed > 0 ? <button type="button" className="gm-link" onClick={() => window.location.reload()}>Ver próximas revisões</button> : <Link href="/library" className="gm-link">Abrir coleção</Link>}
       </div>
     </header>
