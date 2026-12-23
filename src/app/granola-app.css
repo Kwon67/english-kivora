@@ -222,7 +222,7 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
   content: ''; flex: none; display: block; width: 9px; height: 9px; margin: -5px 8px 0 auto; padding: 0;
   border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; border-radius: 0; background: transparent; transform: rotate(45deg);
 }
-.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav))[open] > summary::after { transform: translate3d(0, 5px, 0) rotate(-135deg); }
+.premium-theme [data-granola] :is(.study-insight, .competency-support, details:has(> nav))[open]:not([data-closing]) > summary::after { transform: translate3d(0, 5px, 0) rotate(-135deg); }
 .premium-theme [data-granola] :is(.study-insight, .competency-support) > :not(summary) { color: var(--g-ink-2); font-size: 15px; line-height: 1.6; }
 .premium-theme [data-granola] :is(.study-insight, .competency-support)[open] { padding-bottom: 18px; }
 

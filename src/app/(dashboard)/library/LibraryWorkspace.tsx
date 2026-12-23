@@ -2,16 +2,14 @@
 
 import Display from '@/components/ui/Display'
 import { useEffect, useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import Unfold from '@/components/motion/Unfold'
 import { ArrowRight, Plus, Search } from 'lucide-react'
 import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
 import SwipeDeck from '@/components/scenes/SwipeDeck'
 import type { UserPackSummary } from '@/features/profile/components/UserPacksManager'
 
-const Tools = dynamic(() => import('@/features/profile/components/UserPacksManager'), {
-  loading: () => <p role="status" className="gm-note">Abrindo ferramentas…</p>,
-})
+const loadTools = () => import('@/features/profile/components/UserPacksManager')
 
 export type CollectionWord = { id: string; packId: string; en: string; pt: string }
 
@@ -33,8 +31,20 @@ export default function LibraryWorkspace({
   packs, totalCards, words = [], loadError = false, query = '', page = 1, matchCount = words.length,
 }: Props) {
   const [tools, setTools] = useState(false)
+  // The tools open once they are here, so the block grows a single time and to its real size.
+  const [Tools, setToolsView] = useState<Awaited<ReturnType<typeof loadTools>>['default'] | null>(null)
+  const [toolsFailed, setToolsFailed] = useState(false)
   const [creationOpen, setCreationOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (Tools || !tools) return
+    let current = true
+    loadTools().then(
+      (loaded) => { if (current) { setToolsFailed(false); setToolsView(() => loaded.default) } },
+      () => { if (current) { setToolsFailed(true); setTools(false) } },
+    )
+    return () => { current = false }
+  }, [Tools, tools])
   // "Criar coleção" chega por aqui com o destino no endereço: as ferramentas já abrem no lugar certo.
   useEffect(() => {
     if (window.location.hash !== '#user-packs-title') return
@@ -62,11 +72,14 @@ export default function LibraryWorkspace({
             className="gm-link"
             aria-expanded={tools}
             aria-controls="collection-tools"
+            onPointerEnter={() => { void loadTools().catch(() => {}) }}
+            onPointerDown={() => { void loadTools().catch(() => {}) }}
             onClick={() => setTools(open => !open)}
           >
-            {tools ? 'Fechar ferramentas' : 'Importar e organizar'}
+            {tools ? (Tools ? 'Fechar ferramentas' : 'Abrindo ferramentas…') : 'Importar e organizar'}
           </button>
         </div>
+        {toolsFailed && !tools && <p role="alert" className="gm-note">As ferramentas não abriram. Confira sua conexão e toque de novo.</p>}
       </header>
       <AccountAreaNav activeArea="library" />
 
@@ -100,9 +113,9 @@ export default function LibraryWorkspace({
         </dl>
       )}
 
-      <section className="gm-tools" id="collection-tools" aria-label="Importar e organizar" hidden={!tools}>
-        {tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
-      </section>
+      <Unfold as="section" open={tools && Tools !== null} className="gm-tools" id="collection-tools" aria-label="Importar e organizar">
+        {Tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
+      </Unfold>
 
       <section className="gm-results" aria-labelledby="collection-results-title">
         <div className="gm-section-head">

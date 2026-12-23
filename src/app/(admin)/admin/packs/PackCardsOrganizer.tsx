@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, Mic, Pencil, Search, Trash2, VolumeX } from 'lucide-react'
 import AudioButton from '@/components/ui/AudioButton'
+import Unfold from '@/components/motion/Unfold'
 import { usePublishedAudio } from '@/lib/usePublishedAudio'
 import { hasCardAudio } from '@/lib/staticAudio'
 import { formatAcceptedTranslations } from '@/features/cards/lib/cardTranslations'
@@ -289,7 +290,7 @@ export default function PackCardsOrganizer({
                     <ChevronDown className="ka-chevron" size={18} aria-hidden="true" />
                   </button>
                 </div>
-                {isExpanded && <ul className="ka-phrase-list ka-folder-body">{folder.cards.map(renderCardRow)}</ul>}
+                <Unfold as="ul" open={isExpanded} className="ka-phrase-list ka-folder-body">{() => folder.cards.map(renderCardRow)}</Unfold>
               </section>
             )
           })}

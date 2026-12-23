@@ -21,6 +21,7 @@ import {
 import { libraryFrostedSurface, sectionScrollMt } from '@/features/profile/lib/libraryUi'
 import { notify } from '@/lib/toast'
 import PressButton from '@/components/motion/PressButton'
+import Unfold from '@/components/motion/Unfold'
 import TransitionSlot from '@/components/motion/TransitionSlot'
 import { useEntrance } from '@/components/motion/useEntrance'
 import UserPackFoldersOrganizer from './UserPackFoldersOrganizer'
@@ -266,7 +267,7 @@ export default function UserPacksManager({ packs, creationOpen, onOpenCreate, on
         </button>
       </header>
 
-      <article id="pack-creation" hidden={!creationOpen} className="gm-create">
+      <Unfold as="article" open={creationOpen} keepMounted id="pack-creation" className="gm-create">
         <div className="gm-create-top">
           <h2 id="user-packs-title" ref={creationHeading} tabIndex={-1} className="gm-h2">Criar pack</h2>
           <button type="button" onClick={onCloseCreate} aria-label="Recolher criação de pack" className="gm-icon-button"><X size={18} aria-hidden="true" /></button>
@@ -433,15 +434,14 @@ export default function UserPacksManager({ packs, creationOpen, onOpenCreate, on
             </div>
           </div>
         )}
-      </article>
+      </Unfold>
 
       <div className="gm-folders">
         <button type="button" className="gm-folder-toggle gm-folders-toggle" aria-expanded={libraryExpanded}
           onClick={() => setLibraryExpanded(current => !current)}>
           <strong>Suas pastas</strong>
         </button>
-        {libraryExpanded && (
-          <div className="gm-folders-body">
+        <Unfold open={libraryExpanded} className="gm-folders-body">
             <UserPackFoldersOrganizer
               packs={packs}
               extraFolders={extraFolders}
@@ -455,8 +455,7 @@ export default function UserPacksManager({ packs, creationOpen, onOpenCreate, on
               onRequestDelete={setPackToDelete}
               deletingPackId={deletingPackId}
             />
-          </div>
-        )}
+        </Unfold>
       </div>
       {packToDelete && (
         <ConfirmDialog

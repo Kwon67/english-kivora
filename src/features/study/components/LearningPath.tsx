@@ -6,14 +6,14 @@ import { Popover } from 'radix-ui'
 import { Check, ChevronDown, ChevronRight, Info, RotateCcw, Trophy, X } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
-import gsap from 'gsap'
+import Unfold from '@/components/motion/Unfold'
+import { carryRows } from '@/lib/unfold'
 import StartLessonButton from './StartLessonButton'
 import { CURRICULUM_STAGE_LABELS } from '@/features/curriculum/lib/curriculumDifficulty'
 import { getDisplayPackDescription } from '@/features/study/lib/packDescription'
 import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { getVisibleNodes, type LearningPath as LearningPathData, type PathNode, type PathUnit } from '@/features/study/lib/learningPath'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import { useHydratedReducedMotion } from '@/hooks/useHydratedReducedMotion'
 
 function formatShortDate(isoDate: string) {
   const [, month, day] = isoDate.split('-')
@@ -51,53 +51,30 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
   const hiddenDone = unit.doneCount - visible.filter(node => node.state === 'done').length
   const panelId = `learning-path-unit-${unit.level}`
   const listId = `${panelId}-lessons`
-  const panelRef = useRef<HTMLDivElement>(null)
-  const initialHidden = useRef(!open)
-  const mounted = useRef(false)
-  const reducedMotion = useHydratedReducedMotion()
-
-  function pinHeight() {
-    const panel = panelRef.current
-    if (panel && !panel.hidden) panel.style.height = `${panel.getBoundingClientRect().height}px`
-  }
+  const listRef = useRef<HTMLOListElement>(null)
+  const settleRows = useRef<(() => void) | null>(null)
 
   useLayoutEffect(() => {
-    const panel = panelRef.current
-    if (!panel) return
-    const first = !mounted.current
-    mounted.current = true
-    const fromHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height
-    panel.hidden = false
-    const rows = panel.querySelectorAll('.gm-row')
-    const complete = () => {
-      panel.hidden = !open
-      gsap.set(panel, { clearProps: 'height,overflow,opacity' })
-      gsap.set(rows, { clearProps: 'transform,opacity' })
-    }
-    if (first || reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { complete(); return }
-    const targetHeight = open ? panel.scrollHeight : 0
-    const timeline = gsap.timeline({ onComplete: complete })
-    timeline.fromTo(panel, { height: fromHeight, overflow: 'hidden' }, { height: targetHeight, duration: 0.32, ease: 'power3.inOut' })
-    if (open) timeline.fromTo(rows, { y: 8, opacity: 0.35 }, { y: 0, opacity: 1, duration: 0.22, stagger: 0.025, clearProps: 'transform,opacity' }, 0.04)
-    return () => { timeline.kill() }
-  }, [open, expanded, reducedMotion])
+    settleRows.current?.()
+    settleRows.current = null
+  }, [expanded])
 
   return <section className="gm-unit" aria-label={`Nível ${unit.level}`}>
-    <button type="button" onClick={() => { pinHeight(); onToggle() }} aria-expanded={open} aria-controls={panelId} className="gm-unit-head">
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={panelId} className="gm-unit-head">
       <span><strong>{unit.level} · {unit.label}</strong><small>{unit.status === 'passed' ? 'Nível concluído' : `${unit.doneCount} de ${unit.nodes.length} lições concluídas`}</small></span>
       <ChevronDown size={18} className={open ? 'gm-chevron rotate-180' : 'gm-chevron'} aria-hidden="true" />
     </button>
-    <div ref={panelRef} id={panelId} hidden={initialHidden.current} aria-hidden={!open} inert={!open} className="gm-unit-body">
-      {(hiddenDone > 0 || expanded) && <button type="button" onClick={() => { pinHeight(); onToggleExpanded() }} aria-expanded={expanded} aria-controls={listId} className="gm-unit-more">
+    <Unfold open={open} keepMounted id={panelId} className="gm-unit-body">
+      {(hiddenDone > 0 || expanded) && <button type="button" onClick={() => { settleRows.current = listRef.current && carryRows(listRef.current); onToggleExpanded() }} aria-expanded={expanded} aria-controls={listId} className="gm-unit-more">
         {expanded ? 'Recolher lições anteriores' : `Ver ${hiddenDone} ${hiddenDone === 1 ? 'lição concluída anterior' : 'lições concluídas anteriores'}`}
-        <ChevronDown size={16} className={expanded ? 'rotate-180' : undefined} aria-hidden="true" />
+        <ChevronDown size={16} className={expanded ? 'gm-chevron rotate-180' : 'gm-chevron'} aria-hidden="true" />
       </button>}
-      <ol id={listId} className="gm-rows">
+      <ol ref={listRef} id={listId} className="gm-rows">
         {visible.map(node => <li key={node.key} ref={node.state === 'current' ? currentRef : undefined}><PathNodeButton node={node} /></li>)}
       </ol>
       {selection.hiddenPending > 0 && <p className="gm-note">Mais {selection.hiddenPending} {selection.hiddenPending === 1 ? 'lição' : 'lições'} neste nível</p>}
       <LevelExamNode unit={unit} isCurrentLevel={isCurrentLevel} />
-    </div>
+    </Unfold>
   </section>
 }
 

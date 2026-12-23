@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Lock, ChevronRight, ChevronDown, Search, X } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
+import Unfold from '@/components/motion/Unfold'
 import { topicIcon } from '@/lib/topicIcon'
 import { normalizePackLevel, type LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { getPackLockReason, type LevelGate } from '@/features/learning/lib/levelGate'
@@ -186,9 +187,8 @@ export default function SkillTree({
               <ChevronDown size={18} className={aberto ? 'gm-chevron rotate-180' : 'gm-chevron'} aria-hidden="true" />
             </button>
 
-            {aberto ? (
-              <div id={idConteudo} className="gm-unit-body">
-            {sortedPacks.length > 0 ? (
+            <Unfold open={aberto} id={idConteudo} className="gm-unit-body">
+            {() => sortedPacks.length > 0 ? (
               <ul className="gm-rows" role="list">
                 {sortedPacks.map(pack => {
                   const isSubscribed = subscribedSet.has(pack.id)
@@ -212,8 +212,7 @@ export default function SkillTree({
             ) : (
               <p className="gm-note">Ainda não há coleções publicadas neste nível.</p>
             )}
-              </div>
-            ) : null}
+            </Unfold>
           </section>
         )
       })}

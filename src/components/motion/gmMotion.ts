@@ -127,6 +127,8 @@ export function setupGmMotion(root: HTMLElement): Cleanup {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         observer.unobserve(entry.target)
+        // Seen below the fold first, then brought up by opening a block: that block already moved it.
+        if (entry.target.closest('[data-own-motion]')) continue
         if (entry.target.contains(document.activeElement)) continue
         batch.push(entry.target)
       }
