@@ -122,11 +122,27 @@ export default function HeroDemo() {
     const media = gsap.matchMedia()
     media.add(mouseMotion, () => {
       const select = gsap.utils.selector(root)
-      gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
-        .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
-        .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
-        .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
-        .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      const layers = select('[data-panel], [data-sticker], [data-tile]') as HTMLElement[]
+      // GSAP reads where a layer stands when it first moves it. In a short window the hero is already past the start
+      // line, so reading during the CSS entrance kept the sticker small and tilted for good. Wait for the entrance.
+      const entrances = layers.flatMap(layer => layer.getAnimations())
+        .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+      let live = true
+      let drift: gsap.core.Timeline | undefined
+      void Promise.allSettled(entrances.map(animation => animation.finished)).then(() => {
+        if (!live) return
+        drift = gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
+          .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
+          .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
+          .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
+          .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      })
+      return () => {
+        live = false
+        drift?.scrollTrigger?.kill()
+        drift?.kill()
+        if (drift) gsap.set(layers, { clearProps: 'transform,translate,rotate,scale' })
+      }
     })
     return () => media.revert()
   }, { scope: root })
