@@ -116,12 +116,14 @@ export function unfold(box: HTMLElement, open: boolean, { parts = [box], onClose
   const animations: Animation[] = []
   const move = (element: HTMLElement, by: number) => animations.push(element.animate(
     [{ transform: `translate3d(0, ${(by * start) / inner}px, 0)` }, { transform: `translate3d(0, ${(by * end) / inner}px, 0)` }], timing))
-  const crop = (element: HTMLElement, by: number, radius: string) => animations.push(element.animate(
-    [{ clipPath: `inset(0 0 ${(by * start) / inner}px 0 round ${radius})` }, { clipPath: `inset(0 0 ${(by * end) / inner}px 0 round ${radius})` }], timing))
+  // Without a frame of its own the block leaves room at the sides for focus rings.
+  const cut = (hidden: number, radius: string | null) => radius === null ? `inset(-8px -8px ${hidden}px -8px)` : `inset(0 0 ${hidden}px 0 round ${radius})`
+  const crop = (element: HTMLElement, by: number, radius: string | null) => animations.push(element.animate(
+    [{ clipPath: cut((by * start) / inner, radius) }, { clipPath: cut((by * end) / inner, radius) }], timing))
 
   const style = getComputedStyle(box)
   const restore: (() => void)[] = []
-  if (!whole || hasFrame(style)) crop(box, inner, style.borderRadius || '0px')
+  if (!whole || hasFrame(style)) crop(box, inner, hasFrame(style) ? style.borderRadius || '0px' : null)
   else {
     // The box goes up by what is hidden and its content comes back down by the same amount: the content stands
     // still and only the bottom edge travels, with nothing to repaint.

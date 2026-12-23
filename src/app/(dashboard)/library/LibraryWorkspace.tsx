@@ -33,6 +33,7 @@ export default function LibraryWorkspace({
   const [tools, setTools] = useState(false)
   // The tools open once they are here, so the block grows a single time and to its real size.
   const [Tools, setToolsView] = useState<Awaited<ReturnType<typeof loadTools>>['default'] | null>(null)
+  const reachTools = useRef(false)
   const [toolsFailed, setToolsFailed] = useState(false)
   const [creationOpen, setCreationOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -44,6 +45,15 @@ export default function LibraryWorkspace({
       () => { if (current) { setToolsFailed(true); setTools(false) } },
     )
     return () => { current = false }
+  }, [Tools, tools])
+  // On a phone the tools open below the fold: without going there, the button seems to do nothing.
+  useEffect(() => {
+    if (!Tools || !tools || !reachTools.current) return
+    reachTools.current = false
+    const box = document.getElementById('collection-tools')
+    if (!box || box.getBoundingClientRect().top < innerHeight * 0.6) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: scrollY + box.getBoundingClientRect().top - 96, behavior: calm ? 'instant' : 'smooth' })
   }, [Tools, tools])
   // "Criar coleção" chega por aqui com o destino no endereço: as ferramentas já abrem no lugar certo.
   useEffect(() => {
@@ -74,7 +84,7 @@ export default function LibraryWorkspace({
             aria-controls="collection-tools"
             onPointerEnter={() => { void loadTools().catch(() => {}) }}
             onPointerDown={() => { void loadTools().catch(() => {}) }}
-            onClick={() => setTools(open => !open)}
+            onClick={() => { reachTools.current = !tools; setTools(open => !open) }}
           >
             {tools ? (Tools ? 'Fechar ferramentas' : 'Abrindo ferramentas…') : 'Importar e organizar'}
           </button>
