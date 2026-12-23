@@ -395,7 +395,6 @@
       & .ka-chevron { transition: transform .45s var(--g-spring); }
       & .ka-folder-toggle > svg:first-child { transition: transform .45s var(--g-spring); }
       & .ka-folder[data-open] .ka-folder-toggle > svg:first-child { transform: rotate(-6deg) scale(1.06); }
-      & .ka-folder-body { animation: ka-reveal .42s var(--g-ease) backwards; }
       & .ka-switch-track { transition: background-color .22s var(--g-ease); }
       & .ka-switch-thumb { transition: transform .45s var(--g-spring), background-color .22s var(--g-ease); }
       & .ka-level-track > label { transition: background-color .2s var(--g-ease), color .2s var(--g-ease), border-color .2s var(--g-ease); }
