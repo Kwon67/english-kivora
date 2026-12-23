@@ -18,7 +18,8 @@ import {
   getReviewQueueSummaryForUser,
   type ReviewQueueSummary,
 } from '@/features/review/lib/reviewQueue'
-import { describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { aheadToday, describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { lessonLimit } from '@/features/continuous/lib/limit'
 import { resolveExamInvite } from '@/features/continuous/lib/examInvite'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
@@ -267,6 +268,7 @@ export default async function HomePage({
   const { action, kicker } = resolvePrimaryHomeAction({
     streakStatus,
     continuous,
+    roomForNew: lessonLimit(reviewStats.dueTomorrow + reviewStats.totalBacklogDue, aheadToday(allAssignments, today).length).closed === null,
     lessonDoneToday: todaysDone > 0,
     exam: curriculumState === FALLBACK_CURRICULUM ? null : resolveExamInvite({
       level: path.currentLevel, passed: curriculumState.passed.has(path.currentLevel),

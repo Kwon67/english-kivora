@@ -225,19 +225,18 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
 
   if (screen === 'landing' || !session) {
     const waiting = pool.filter((phrase) => phrase.shaky || phrase.due).length
-    const minutes = 'Rodadas de uns 3 minutos'
     return (
       <Shell phase="screen">
         <h1 className="sr-only">Modo contínuo</h1>
         <NextStep id="kn-title" className="k-next--page" tag="Modo contínuo" title="Continue praticando." mark="praticando."
-          copy={`${minutes}, no seu ritmo. ${waiting > 0 ? 'Primeiro o que escapou, depois coisa nova.' : offer.lesson ? 'Você conhece umas frases e já usa cada uma.' : 'As suas frases, cada vez de um jeito mais difícil.'}`}>
+          copy={`Rodadas de uns 3 minutos, no seu ritmo. ${waiting > 0 ? offer.lesson ? 'Primeiro o que está escapando, depois coisa nova.' : 'Primeiro o que está escapando, depois um passo mais difícil.' : offer.lesson ? 'Você conhece umas frases e já usa cada uma.' : 'As suas frases, cada vez de um jeito mais difícil.'}`}>
           <button type="button" className="g-pill" onClick={start} data-testid="continuous-start">Começar <ArrowRight size={18} aria-hidden="true" /></button>
           <Link href="/home" transitionTypes={navBackTransitionTypes} className="gm-link">Voltar ao início</Link>
         </NextStep>
         <section aria-labelledby="kn-next">
           <div className="gm-section-head"><h2 id="kn-next">O que vem <em>por aí.</em></h2></div>
           <ul className="gm-rows">
-            {waiting > 0 ? <Row icon={RotateCcw} title="O que escapou" meta={`${phraseCount(waiting)} ${waiting === 1 ? 'volta' : 'voltam'} primeiro, de outro jeito.`} /> : null}
+            {waiting > 0 ? <Row icon={RotateCcw} title="O que está escapando" meta={`${phraseCount(waiting)} ${waiting === 1 ? 'volta' : 'voltam'} primeiro, de outro jeito.`} /> : null}
             <Row icon={Sprout} title={lessonRow.title} meta={lessonRow.meta} />
             <Row icon={Flag} title="Um desafio a cada 3 rodadas" meta="As frases que deram trabalho, agora sem ajuda." />
             {offer.exam ? <ExamRow exam={offer.exam} /> : null}

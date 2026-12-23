@@ -29,6 +29,12 @@ it('depois das primeiras frases, o próximo toque já é a rodada', () => {
   expect(resolveReviewRest({ ...nothing, completed: 5, firstDay: true }, now)).toMatchObject({ kind: 'session-done', primary: { href: '/home' } })
 })
 
+it('com as lições de hoje feitas, o fim da Revisão leva pra coisa nova', () => {
+  const onward = { ...nothing, canContinue: true }
+  for (const input of [onward, { ...onward, completed: 8 }, { ...onward, nextDueAt: inTenMinutes }]) expect(resolveReviewRest(input, now)).toMatchObject({ primary: { href: '/continuar' }, secondary: { href: '/home' } })
+  expect(resolveReviewRest({ ...onward, completed: 8, nextLesson: lesson }, now).primary.href).toBe('/play/a1')
+})
+
 it('mostra a hora no fuso do app', () => {
   expect(resolveReviewRest({ ...nothing, nextDueAt: inTenMinutes }, now).accent).toBe('23:04.')
 })

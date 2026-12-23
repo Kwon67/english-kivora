@@ -20,7 +20,8 @@ import {
 import { getProblemWordsCount } from '@/features/review/lib/problemWordsSummary'
 import { getReviewQueueSummaryForUser } from '@/features/review/lib/reviewQueue'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import { describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { aheadToday, describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { lessonLimit } from '@/features/continuous/lib/limit'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { createClient } from '@/lib/supabase/server'
@@ -371,8 +372,8 @@ export default async function HomePage({
   const { action: primaryAction, kicker: heroKicker } = resolvePrimaryHomeAction({
     streakStatus,
     continuous: isContinuousOpen(allPlayableAssignments, today),
+    roomForNew: lessonLimit(reviewStats.dueTomorrow + reviewStats.totalBacklogDue, aheadToday(allAssignments, today).length).closed === null,
     lessonDoneToday: completedCount > 0,
-    // A trilha já mostra a prova no lugar dela, logo abaixo.
     hasPendingReviews,
     reviewDue: reviewStats.totalDue,
     reviewNew: reviewStats.newCards,

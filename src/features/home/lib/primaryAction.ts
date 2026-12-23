@@ -96,6 +96,8 @@ export function resolvePrimaryHomeAction(options: {
   incompleteBlitzQuestCount: number
   /** As lições de hoje acabaram e o modo contínuo está aberto. */
   continuous?: boolean
+  /** Hoje ainda cabe lição nova: sem isso, o convite não promete coisa nova. */
+  roomForNew?: boolean
   /** Uma lição do plano já foi feita hoje: a próxima vem antes de voltar a revisar. */
   lessonDoneToday?: boolean
   exam?: ExamInvite | null
@@ -126,7 +128,7 @@ export function resolvePrimaryHomeAction(options: {
         mark: risk ? 'sua sequência.' : 'praticando.',
         description: risk
           ? 'Uma rodada de 3 minutos hoje já segura o ritmo.'
-          : 'Rodadas de 3 minutos com frases novas, o que escapou e um desafio.',
+          : options.roomForNew ? 'Rodadas de 3 minutos com frases novas, o que escapou e um desafio.' : 'Rodadas de 3 minutos com o que escapou, cada vez um passo mais difícil.',
         icon: Repeat2,
       },
     }
