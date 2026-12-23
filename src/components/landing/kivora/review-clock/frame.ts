@@ -8,21 +8,27 @@ import { DIAL, DIAL_TOP, EASE, EASE_TOP, P, polar, TRACK } from './view'
 
 const on = (points: Plane[], z: number): Flat[] => points.map(([x, y]) => iso([x, y, z], P))
 
-/** The review hand: a lancet with a round counterweight, lying on the dial face. */
+/** Radius of the ring on the review hand: the part a finger grabs, and the lane the arrows run in. */
+export const EYE_R = 35
+export const EYE = 5.4
+
+/** The review hand: a lancet broken by a ring, with a round counterweight, lying on the dial face. */
 export function handPath(angle: number) {
   const z = DIAL_TOP + 0.5
-  const outline: [number, number][] = [[-8.5, 1.2], [-2, 1.7], [8, 1.35], [50, 0.62], [56.5, 0]]
-  const right = outline.map(([r, w]) => polar(DIAL, angle, r, w))
-  const left = [...outline].reverse().slice(1).map(([r, w]) => polar(DIAL, angle, r, -w))
-  const weight = Array.from({ length: 20 }, (_, step) => {
-    const a = (step / 20) * Math.PI * 2
-    const [x, y] = polar(DIAL, angle, -10.6)
-    const [ux, uy] = polar([0, 0], angle, 1)
-    const [px, py] = polar([0, 0], angle, 0, 1)
-    return [x + (ux * Math.cos(a) + px * Math.sin(a)) * 2.5, y + (uy * Math.cos(a) + py * Math.sin(a)) * 2.5] as Plane
-  })
-  return pathOf(on([...right, ...left], z), true) + pathOf(on(weight, z), true)
+  const blade = (outline: [number, number][]) => {
+    const right = outline.map(([r, w]) => polar(DIAL, angle, r, w))
+    const left = [...outline].reverse().map(([r, w]) => polar(DIAL, angle, r, -w))
+    return pathOf(on([...right, ...left], z), true)
+  }
+  const round = (radius: number, size: number, turn: 1 | -1) => pathOf(on(Array.from({ length: 28 }, (_, step) => {
+    const a = (turn * step / 28) * Math.PI * 2
+    return polar(DIAL, angle, radius + Math.cos(a) * size, Math.sin(a) * size)
+  }), z), true)
+  return blade(LANCE) + blade(TIP) + round(-10.6, 2.5, 1) + round(EYE_R, EYE, 1) + round(EYE_R, EYE - 1.4, -1)
 }
+/** Half-widths along the hand, before and after the ring. */
+export const LANCE: [number, number][] = [[-8.5, 1.2], [-2, 1.7], [8, 1.35], [EYE_R - EYE + 0.4, 0.95]]
+export const TIP: [number, number][] = [[EYE_R + EYE - 0.4, 0.85], [50, 0.55], [56.5, 0]]
 
 /** The "now" hand: elapsed time since the last answer, on the same log scale. */
 export function nowPath(angle: number) {
@@ -30,11 +36,6 @@ export function nowPath(angle: number) {
 }
 
 export const nowTip = (angle: number): Flat => iso([...polar(DIAL, angle, 47.5), DIAL_TOP + 0.35] as [number, number, number], P)
-
-/** Where the next answer would send the card, shown while a key is hovered or focused. */
-export function ghostPath(angle: number) {
-  return pathOf(on([polar(DIAL, angle, 16), polar(DIAL, angle, 56)], DIAL_TOP + 0.3))
-}
 
 /** Lime band on the track between now and the moment the card comes back. Empty when due. */
 export function countdownPath(from: number, to: number) {
