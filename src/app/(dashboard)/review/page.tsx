@@ -13,6 +13,7 @@ import type { ReviewRestProps } from '@/features/review/components/ReviewRest'
 import { FIRST_DAY_LEARN_AHEAD_MINUTES } from '@/features/review/lib/reviewQueue'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { isContinuousOpen } from '@/features/continuous/lib/ahead'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { firstDayInputFrom, getFirstDayPlan } from '@/features/onboarding/lib/firstDayPlan'
 import { getAppDateString } from '@/lib/timezone'
@@ -47,7 +48,7 @@ const EMPTY_REVIEW_QUEUE: ReviewQueuePayload = {
   packCardsByPackId: {},
 }
 
-type LessonRow = { id: string; status: string; assigned_date: string; assigned_by: string; game_mode: string; packs: { name: string } | null }
+type LessonRow = { id: string; pack_id: string; status: string; assigned_date: string; assigned_by: string; game_mode: string; packs: { name: string } | null }
 
 async function loadReviewQueue(
   queuePromise: Promise<ReviewQueuePayload>
@@ -120,7 +121,7 @@ export default async function ReviewPage({
 
   const loadLessons = async (db = supabase): Promise<LessonRow[]> => {
     const { data } = await db.from('assignments')
-      .select('id,status,assigned_date,assigned_by,game_mode,packs(name)')
+      .select('id,pack_id,status,assigned_date,assigned_by,game_mode,packs(name)')
       .eq('user_id', user.id)
       .order('assigned_date', { ascending: true })
       .order('created_at', { ascending: true })
@@ -200,6 +201,7 @@ export default async function ReviewPage({
     nextLesson: nextLesson && !roundPlayed ? { href: `/play/${nextLesson.id}`, name: nextLesson.packs?.name ?? null } : null,
     nextDueAt: queue.nextDueAt,
     dueTomorrow: queue.dueTomorrow,
+    canContinue: !firstDayPlan.active && isContinuousOpen(lessons, today),
     neverStudied: queue.introducedBefore === 0 && queue.introducedToday === 0,
   }
   if (params?.mode === 'guided') {

@@ -18,6 +18,8 @@ import {
   getReviewQueueSummaryForUser,
   type ReviewQueueSummary,
 } from '@/features/review/lib/reviewQueue'
+import { describeAhead, isContinuousOpen } from '@/features/continuous/lib/ahead'
+import { resolveExamInvite } from '@/features/continuous/lib/examInvite'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
 import { buildLearningPath, summarizePackProgress, type CurriculumPackRow } from '@/features/study/lib/learningPath'
@@ -253,8 +255,23 @@ export default async function HomePage({
   // Missions were created by hand in the admin, which no longer exists. Nothing is pending on them.
   const incompleteBlitzQuestCount = 0
   const blitzBestScore = blitzBest?.bestScore ?? 0
+  // Level: lessons done in the current CEFR level of the curriculum, and the estimator's progress to the next one.
+  const path = buildLearningPath({
+    packs: curriculumPacks,
+    progress: summarizePackProgress(allAssignments, isAssignmentCompleted),
+    passedLevels: curriculumState.passed,
+    currentLevel: curriculumState.currentLevel,
+  })
+  // As lições de hoje acabaram: o próximo passo é praticar mais, não esperar o dia seguinte.
+  const continuous = isContinuousOpen(playable, today)
   const { action, kicker } = resolvePrimaryHomeAction({
     streakStatus,
+    continuous,
+    lessonDoneToday: todaysDone > 0,
+    exam: curriculumState === FALLBACK_CURRICULUM ? null : resolveExamInvite({
+      level: path.currentLevel, passed: curriculumState.passed.has(path.currentLevel),
+      lessonsDone: path.doneCount, lessonsTotal: path.totalCount, days: studyDays, lastFailedAt: curriculumState.lastFailedAt,
+    }),
     hasPendingReviews: reviewStats.totalDue > 0,
     reviewDue: reviewStats.totalDue,
     reviewNew: reviewStats.newCards,
@@ -264,13 +281,6 @@ export default async function HomePage({
     incompleteBlitzQuestCount,
   })
 
-  // Level: lessons done in the current CEFR level of the curriculum, and the estimator's progress to the next one.
-  const path = buildLearningPath({
-    packs: curriculumPacks,
-    progress: summarizePackProgress(allAssignments, isAssignmentCompleted),
-    passedLevels: curriculumState.passed,
-    currentLevel: curriculumState.currentLevel,
-  })
   // O bambu usa exatamente o mesmo nível e as mesmas lições do topo da página. Se a leitura das provas
   // não respondeu a tempo, ele não aparece, para nunca mostrar um nível que não é o do membro.
   // O verde também sobe a cada frase estudada do nível, não só quando uma lição inteira fecha.
@@ -303,6 +313,7 @@ export default async function HomePage({
     reviewed: reviewedToday, due: reviewStats.totalDue, lessonsDone: todaysDone,
     lessonsLeft: walk.length - todaysDone, streak, streakStatus,
   })
+  const aheadLine = describeAhead(allAssignments, today)
   const weekLine = describeWeek(behavior, streak, longestStreak)
   const paceLine = describePace(behavior)
   const inTen = behavior.accuracy30 !== null && behavior.answers30 >= 10 ? Math.round(behavior.accuracy30 / 10) : null
@@ -319,6 +330,7 @@ export default async function HomePage({
         <p className="gm-eyebrow">Início · Nível {path.currentLevel}</p>
         <h1 className="gm-display">{`${greetingFor(appHour())}${firstName ? ',' : '.'}`}{firstName ? <>{' '}<br /><em>{firstName}.</em></> : null}</h1>
         <p className="kh-summary">{dayLine}</p>
+        {aheadLine ? <p className="kh-summary kh-ahead">{aheadLine}</p> : null}
         {companion(moment)}
       </header>
 
@@ -327,7 +339,9 @@ export default async function HomePage({
           <Link href={action.href} className="g-pill" data-testid="continue-learning">
             {action.label}<ArrowRight size={18} aria-hidden="true" />
           </Link>
-          <Link href="/today" prefetch={false} className="gm-link">Praticar uma situação real</Link>
+          {action.href.startsWith('/exam') ? <Link href="/continuar" prefetch={false} className="gm-link">Continuar praticando</Link>
+            : action.href === '/continuar' && reviewStats.totalDue > 0 ? <Link href="/review" prefetch={false} className="gm-link">Só revisar</Link>
+              : <Link href="/today" prefetch={false} className="gm-link">Praticar uma situação real</Link>}
         </NextStep>
       </DayScene>
 

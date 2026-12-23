@@ -2,7 +2,7 @@
 
 import { wordId } from '@/features/words/wordId'
 import { useEffect, useRef } from 'react'
-import GameWrapper from '@/features/game/components/GameWrapper'
+import GameWrapper, { type AfterLesson } from '@/features/game/components/GameWrapper'
 import { useGameStore } from '@/store/gameStore'
 import type { Card, GameMode } from '@/types/database.types'
 import type { TypingDirection } from '@/features/game/components/TypingMode'
@@ -18,6 +18,8 @@ interface GameClientProps {
   packDescription?: string
   packCategory?: string | null
   typingDirection?: TypingDirection
+  /** O que vem depois do resultado, além de voltar ao início. */
+  afterLesson?: AfterLesson | null
   timerConfig: {
     timeLimitMinutes: number | null
     startedAt: string | null
@@ -34,6 +36,7 @@ export default function GameClient({
   packDescription = '',
   packCategory = null,
   typingDirection = 'pt-to-en',
+  afterLesson = null,
   timerConfig,
 }: GameClientProps) {
   const setConfig = useGameStore((state) => state.setConfig)
@@ -80,5 +83,5 @@ export default function GameClient({
     )
   }
 
-  return <GameWrapper key={initializationKey} timerConfig={timerConfig} />
+  return <GameWrapper key={initializationKey} timerConfig={timerConfig} afterLesson={afterLesson} />
 }

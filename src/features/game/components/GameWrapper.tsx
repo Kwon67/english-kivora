@@ -53,7 +53,7 @@ import {
   isReadingComprehensionPack,
 } from '@/features/game/lib/packPedagogy'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/shadcn/dialog'
-import { navBackTransitionTypes } from '@/lib/navigationTransitions'
+import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { feedback } from '@/lib/feedback'
 import { placeAtStart } from '@/lib/placeAtStart'
 import { useOpenAtTop } from '@/lib/useOpenAtTop'
@@ -152,9 +152,14 @@ const gameModeSteps: Record<string, Array<{ title: string; meta: string; icon: L
   ],
 }
 
+export type AfterLesson = { href: string; label: string }
+
 export default function GameWrapper({
   timerConfig,
+  afterLesson: afterLessonNow = null,
 }: {
+  /** Outra coisa nova pra fazer em seguida. Sem isso, o resultado leva de volta ao início. */
+  afterLesson?: AfterLesson | null
   timerConfig: {
     timeLimitMinutes: number | null
     startedAt: string | null
@@ -188,6 +193,8 @@ export default function GameWrapper({
     resetGame,
   } = useGameStore()
   const router = useRouter()
+  // Salvar o resultado redesenha a página por baixo; o botão que a pessoa já está vendo não muda.
+  const [afterLesson] = useState(afterLessonNow)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [starting, setStarting] = useState(false)
@@ -416,11 +423,12 @@ export default function GameWrapper({
     void persistResult()
   }, [phase, gameMode, cards.length, accuracy, maxStreak, persistResult])
 
-  async function handleFinish() {
+  async function handleFinish(next?: string) {
     const confirmed = hasSavedResult.current || await persistResult()
     if (!confirmed) return
     resetGame()
     markHomeNeedsResync()
+    if (next) { router.push(next, { transitionTypes: navForwardTransitionTypes }); return }
     router.push('/home?sessionComplete=true#trilha', { transitionTypes: navBackTransitionTypes })
   }
 
@@ -678,9 +686,9 @@ export default function GameWrapper({
           <div className="gm-actions">
             <button
               type="button"
-              onClick={handleFinish}
+              onClick={() => void handleFinish(saveError ? undefined : afterLesson?.href)}
               disabled={saving}
-              data-testid="game-finish-button"
+              data-testid={afterLesson && !saveError ? 'game-next-button' : 'game-finish-button'}
               className="g-pill touch-manipulation"
             >
               {saving ? (
@@ -690,7 +698,7 @@ export default function GameWrapper({
                 </>
               ) : (
                 <>
-                  {saveError ? 'Tentar salvar novamente' : 'Voltar ao início'}
+                  {saveError ? 'Tentar salvar novamente' : afterLesson?.label ?? 'Voltar ao início'}
                   <ArrowRight size={17} aria-hidden="true" />
                 </>
               )}
@@ -700,6 +708,9 @@ export default function GameWrapper({
                 <RotateCcw size={16} aria-hidden="true" />
                 Revisar erros ({errorReviewCards.length})
               </button>
+            ) : null}
+            {afterLesson && !saveError ? (
+              <button type="button" onClick={() => void handleFinish()} disabled={saving} data-testid="game-finish-button" className="gm-link touch-manipulation">Voltar ao início</button>
             ) : null}
           </div>
         </header>

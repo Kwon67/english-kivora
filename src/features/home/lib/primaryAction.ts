@@ -1,5 +1,6 @@
 import { lessonName, phrases } from './dayPath'
-import { BookOpen, Brain, CheckCircle2, Zap, type LucideIcon } from 'lucide-react'
+import { BookOpen, Brain, CheckCircle2, GraduationCap, Repeat2, Zap, type LucideIcon } from 'lucide-react'
+import type { ExamInvite } from '@/features/continuous/lib/types'
 
 /**
  * Shared by the home (/home) and Trilhas (/courses): which single next step the student sees, so both pages always
@@ -93,7 +94,43 @@ export function resolvePrimaryHomeAction(options: {
   showBlitzCta: boolean
   blitzBestScore: number
   incompleteBlitzQuestCount: number
+  /** As lições de hoje acabaram e o modo contínuo está aberto. */
+  continuous?: boolean
+  /** Uma lição do plano já foi feita hoje: a próxima vem antes de voltar a revisar. */
+  lessonDoneToday?: boolean
+  exam?: ExamInvite | null
 }): { action: HomePrimaryAction; kicker: string } {
+  if (options.continuous && options.exam) {
+    return {
+      kicker: options.exam.reason === 'lessons-done' ? 'Você chegou' : 'Você está pronto',
+      action: {
+        href: `/exam/${options.exam.level}`,
+        label: 'Ver a prova',
+        title: `Hora da prova do ${options.exam.level}.`,
+        mark: `prova do ${options.exam.level}.`,
+        description: options.exam.reason === 'lessons-done'
+          ? 'Todas as lições do nível estão feitas. Com 80% de acerto, abre o próximo.'
+          : 'Sua prática já mostra o nível da prova. Com 80% de acerto, abre o próximo.',
+        icon: GraduationCap,
+      },
+    }
+  }
+  if (options.continuous) {
+    const risk = options.streakStatus === 'risk'
+    return {
+      kicker: risk ? 'Ainda dá tempo' : 'Se quiser mais',
+      action: {
+        href: '/continuar',
+        label: 'Continuar praticando',
+        title: risk ? 'Não perca sua sequência.' : 'Continue praticando.',
+        mark: risk ? 'sua sequência.' : 'praticando.',
+        description: risk
+          ? 'Uma rodada de 3 minutos hoje já segura o ritmo.'
+          : 'Rodadas de 3 minutos com frases novas, o que escapou e um desafio.',
+        icon: Repeat2,
+      },
+    }
+  }
   if (options.streakStatus === 'risk' && !options.hasPendingReviews) {
     return {
       kicker: 'Ainda dá tempo',
@@ -107,7 +144,7 @@ export function resolvePrimaryHomeAction(options: {
       },
     }
   }
-  if (options.hasPendingReviews) {
+  if (options.hasPendingReviews && !(options.lessonDoneToday && options.nextAssignment)) {
     // The queue also brings phrases the learner has never seen, and nobody remembers what they never met.
     const fresh = Math.min(options.reviewNew ?? 0, options.reviewDue)
     const back = options.reviewDue - fresh

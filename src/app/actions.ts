@@ -470,6 +470,8 @@ export async function submitGameResult(data: {
     ...timingMeta,
     baseStatus,
     completedWithinTime,
+    // Quem abre pela trilha uma lição que começou no modo contínuo está fazendo a lição de verdade: ela conta.
+    extra: undefined,
   })
 
   let { error: updateError } = await supabase
