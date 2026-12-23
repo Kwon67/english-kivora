@@ -21,7 +21,7 @@ export type FormatsOf = (phrase: ContinuousPhrase) => PracticeFormat[]
 
 const TYPED: PracticeFormat[] = ['ouvir', 'sentido', 'ingles']
 /** Sem ajuda nenhuma na tela, do que mais pede pro que menos pede. */
-const HARD: PracticeFormat[] = ['ingles', 'falar', 'ouvir', 'montar', 'sentido', 'completar', 'escolha']
+const HARD: PracticeFormat[] = ['ingles', 'falar', 'ouvir', 'montar', 'sentido']
 
 type Pick = 'gentle' | 'climb' | 'hard'
 

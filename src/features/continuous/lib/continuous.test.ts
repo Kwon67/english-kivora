@@ -73,7 +73,10 @@ describe('a rodada', () => {
     const round = buildRound({ pool, fresh: many(4, 12), log, formatsOf })
     expect(round.kind).toBe('desafio')
     expect(round.steps[0].phrase.id).toBe('p3')
-    expect(dos(round).some((step) => step.type === 'do' && step.format === 'escolha')).toBe(false)
+    expect(dos(round).some((step) => step.type === 'do' && ['escolha', 'completar'].includes(step.format))).toBe(false)
+    // Nem quando a frase já passou por todos os jeitos difíceis.
+    for (const format of ['ingles', 'falar', 'ouvir', 'montar', 'sentido'] as const) log = recordTry(log, 'p3', format, true)
+    expect(buildRound({ pool, fresh: [], log, formatsOf }).steps[0]).toMatchObject({ type: 'do', phrase: { id: 'p3' }, format: 'ingles' })
     expect(round.steps.some((step) => step.type === 'meet')).toBe(false)
   })
 
