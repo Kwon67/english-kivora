@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { ArrowRight, Sparkle } from 'lucide-react'
+import { ArrowRight, Sprout } from 'lucide-react'
 import AudioButton from '@/components/ui/AudioButton'
 import '@/features/game/components/exercise.css'
 import type { ContinuousPhrase } from '../lib/types'
@@ -21,7 +21,7 @@ export default function MeetPhrase({ phrase, onNext }: { phrase: ContinuousPhras
   return (
     <div className="kx kx-meet" data-testid="continuous-meet">
       <div className="kx-top">
-        <p className="kx-instruction"><Sparkle aria-hidden="true" />Frase nova</p>
+        <p className="kx-instruction"><Sprout aria-hidden="true" />Frase nova</p>
         <AudioButton url={phrase.audioUrl} fallbackText={phrase.english} autoPlay variant="game" />
       </div>
       <div className="kx-meet-phrase">
