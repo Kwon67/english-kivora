@@ -9,6 +9,8 @@ export type ReviewRestInput = {
   nextDueAt: string | null
   dueTomorrow: number
   neverStudied: boolean
+  /** As lições de hoje acabaram e dá pra continuar com coisa nova. */
+  canContinue?: boolean
 }
 
 export type ReviewRest = {
@@ -25,6 +27,7 @@ function appClock(iso: string) {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: APP_TIME_ZONE, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
+const CONTINUE = { href: '/continuar', label: 'Continuar praticando' }
 const HOME = { href: '/home', label: 'Voltar ao início' }
 
 /**
@@ -47,9 +50,11 @@ export function resolveReviewRest(input: ReviewRestInput, now = new Date()): Rev
     }
   }
   if (completed > 0) {
+    const onward = nextLesson ? { href: nextLesson.href, label: 'Começar a lição' } : input.canContinue ? CONTINUE : null
     return {
       kind: 'session-done', eyebrow: 'Sessão concluída', title: 'Bom', accent: 'trabalho.',
-      text: `${answers}. As próximas voltam no momento certo.`, primary: HOME,
+      text: `${answers}. ${nextLesson ? 'Agora vem coisa nova: a lição de hoje.' : 'As próximas voltam no momento certo.'}`,
+      ...(onward ? { primary: onward, secondary: HOME } : { primary: HOME }),
     }
   }
   if (nextLesson && firstDay) {
@@ -70,7 +75,7 @@ export function resolveReviewRest(input: ReviewRestInput, now = new Date()): Rev
     return {
       kind: 'waiting', eyebrow: 'Pausa para fixar', title: 'Volte às', accent: `${returnsToday}.`,
       text: 'As frases que você acabou de estudar voltam nessa hora. Lembrar pouco antes de esquecer é o que fixa.',
-      primary: HOME,
+      ...(input.canContinue ? { primary: CONTINUE, secondary: HOME } : { primary: HOME }),
     }
   }
   if (input.neverStudied) {
@@ -78,6 +83,13 @@ export function resolveReviewRest(input: ReviewRestInput, now = new Date()): Rev
       kind: 'start', eyebrow: 'Primeiro dia', title: 'Vamos à sua', accent: 'primeira lição.',
       text: 'Você ainda não tem frases pra revisar. Elas chegam assim que você estudar a primeira lição da trilha.',
       primary: { href: '/courses', label: 'Ver minha trilha' }, secondary: HOME,
+    }
+  }
+  if (input.canContinue) {
+    return {
+      kind: 'clear', eyebrow: 'Revisão em dia', title: 'Tudo', accent: 'em dia.',
+      text: `Nada esperando por você agora${input.dueTomorrow > 0 ? `, e amanhã ${input.dueTomorrow === 1 ? 'volta 1 frase' : `voltam ${input.dueTomorrow} frases`}` : ''}. Dá pra seguir com coisa nova.`,
+      primary: CONTINUE, secondary: HOME,
     }
   }
   return {

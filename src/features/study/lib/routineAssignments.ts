@@ -1,4 +1,4 @@
-import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { isAssignmentCompleted, isExtraAssignment } from '@/features/game/lib/assignmentStatus'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 
 export type RoutineAssignmentRow = {
@@ -46,11 +46,15 @@ function compareRoutineRows<T extends RoutineAssignmentRow>(a: T, b: T): number 
  * Lição automática de um dia passado que ficou aberta não se acumula numa fila de atrasadas: o
  * planejador escolhe de novo a lição da trilha que falta, já com a data de hoje. Só o que o próprio
  * aluno adicionou (assigned_by 'self') continua aberto de um dia para o outro.
+ *
+ * A lição adiantada no modo contínuo leva a data de hoje, mas não faz parte do plano: ela só existe
+ * porque o plano já tinha acabado.
  */
 export function isAssignmentInDailyPlan(
   row: Pick<RoutineAssignmentRow, 'assigned_date' | 'status'> & { assigned_by?: string | null },
   today: string
 ): boolean {
+  if (isExtraAssignment(row.status)) return false
   if (row.assigned_date >= today) return true
   return row.assigned_by === 'self' && !isAssignmentCompleted(row.status)
 }

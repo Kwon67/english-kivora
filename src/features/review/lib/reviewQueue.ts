@@ -1,5 +1,6 @@
 import { isLeech } from '@/features/review/lib/leech'
 import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { isAheadIntroduction } from '@/features/continuous/lib/schedule'
 import { getAppDateString, shiftAppDate } from '@/lib/timezone'
 
 export const DEFAULT_DAILY_NEW_CARDS_LIMIT = 10
@@ -262,7 +263,7 @@ export function summarizeDayProgress(reviews: ProgressRow[], now = new Date()) {
   const today = getAppDateString(now)
   const nowMs = now.getTime()
   const answered = reviews.filter(review => review.total_reviews > 0)
-  const answeredToday = answered.filter(review => getAppDateString(review.review_date) === today)
+  const answeredToday = answered.filter(review => getAppDateString(review.review_date) === today && !isAheadIntroduction(review))
   const upcoming = answered
     .filter(review => !isLeech(review.lapses, review.quality))
     .map(review => new Date(review.next_review_date).getTime())
@@ -359,8 +360,9 @@ export async function getReviewQueueForUser(
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
   ).length
+  // Frase conhecida no modo contínuo só começa a contar quando passa pela Revisão.
   const dailyCardsReviewed = reviews.filter(
-    (review) => review.total_reviews > 0 && getAppDateString(review.review_date) === today
+    (review) => review.total_reviews > 0 && getAppDateString(review.review_date) === today && !isAheadIntroduction(review)
   ).length
   // Sessão e dia são tetos diferentes: a sessão limita uma sentada, o diário limita o total.
   const sessionCapacity = Math.min(sessionLimit, Math.max(dailyReviewLimit - dailyCardsReviewed, 0))
@@ -529,8 +531,9 @@ export async function getReviewQueueSummaryForUser(
   const introducedToday = reviews.filter(
     (review) => Boolean(review.first_reviewed_at ? getAppDateString(review.first_reviewed_at) === today : review.total_reviews === 1 && getAppDateString(review.review_date) === today)
   ).length
+  // Frase conhecida no modo contínuo só começa a contar quando passa pela Revisão.
   const dailyCardsReviewed = reviews.filter(
-    (review) => review.total_reviews > 0 && getAppDateString(review.review_date) === today
+    (review) => review.total_reviews > 0 && getAppDateString(review.review_date) === today && !isAheadIntroduction(review)
   ).length
   // Sessão e dia são tetos diferentes: a sessão limita uma sentada, o diário limita o total.
   const sessionCapacity = Math.min(sessionLimit, Math.max(dailyReviewLimit - dailyCardsReviewed, 0))

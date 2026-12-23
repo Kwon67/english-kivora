@@ -23,7 +23,7 @@ export type WorkspaceNavigationGroup = { label: string; items: WorkspaceDestinat
  */
 export const learningNavigation: WorkspaceNavigationGroup[] = [
   { label: 'Seu inglês', items: [
-    { href: '/home', label: 'Início', description: 'O plano de hoje e o próximo passo', icon: Home, children: ['/today', '/blitz'] },
+    { href: '/home', label: 'Início', description: 'O plano de hoje e o próximo passo', icon: Home, children: ['/today', '/blitz', '/continuar'] },
     { href: '/review', label: 'Revisão', description: 'As frases que estão escapando voltam aqui', icon: Brain, children: ['/problem-words'] },
     { href: '/courses', label: 'Trilha', description: 'Seu caminho do A1 ao C2', icon: BookOpen, children: ['/study', '/exam', '/practice-path', '/explore'] },
     { href: '/tutor', label: 'Conversar', description: 'Inglês em situações reais', icon: MessageSquare },

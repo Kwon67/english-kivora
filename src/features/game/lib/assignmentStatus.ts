@@ -7,6 +7,8 @@ export type AssignmentStatusMeta = {
   timeLimitMinutes: number | null
   timerStartedAt: string | null
   completedWithinTime: boolean | null
+  /** Lição adiantada no modo contínuo: vale como feita, mas não conta pra plano, nível nem metas. */
+  extra?: boolean
 }
 
 function normalizeBaseStatus(value: string | null | undefined): AssignmentBaseStatus {
@@ -43,7 +45,10 @@ export function parseAssignmentStatus(rawStatus: string | null | undefined): Ass
 
     if (key === 'within') {
       meta.completedWithinTime = value === '1' ? true : value === '0' ? false : null
+      continue
     }
+
+    if (key === 'extra' && value === '1') meta.extra = true
   }
 
   return meta
@@ -64,6 +69,8 @@ export function buildAssignmentStatus(meta: AssignmentStatusMeta): string {
     tokens.push(`within=${meta.completedWithinTime ? '1' : '0'}`)
   }
 
+  if (meta.extra) tokens.push('extra=1')
+
   return tokens.join(STATUS_SEPARATOR)
 }
 
@@ -82,4 +89,8 @@ export function isAssignmentCompleted(status: string | null | undefined) {
 
 export function isAssignmentIncomplete(status: string | null | undefined) {
   return parseAssignmentStatus(status).baseStatus === 'incomplete'
+}
+
+export function isExtraAssignment(status: string | null | undefined) {
+  return parseAssignmentStatus(status).extra === true
 }

@@ -1,12 +1,14 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { homeNoticeRedirect } from '@/lib/homeNotices'
-import { getAssignmentDeadline, parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
+import { getAssignmentDeadline, isAssignmentCompleted, parseAssignmentStatus } from '@/features/game/lib/assignmentStatus'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
 import { isPlayableAssignmentGameMode } from '@/features/review/lib/reviewSchedules'
 import { buildFirstRound } from '@/features/game/lib/firstRound'
 import { resolveTypingDirectionForPack } from '@/features/game/lib/typingDirection'
 import { createClient } from '@/lib/supabase/server'
+import { isAssignmentInDailyPlan } from '@/features/study/lib/routineAssignments'
+import { getAppDateString } from '@/lib/timezone'
 import StudyBreadcrumb from '@/components/navigation/StudyBreadcrumb'
 import GameClient from './GameClient'
 import Link from 'next/link'
@@ -83,11 +85,21 @@ export default async function PlayPage({
     adaptiveMode && adaptiveMode !== 'typing' ? adaptiveMode : assignment.game_mode
 
   // Quem nunca concluiu uma lição joga a primeira rodada com os formatos misturados.
-  const { count: finishedLessons, error: finishedError } = await supabase
-    .from('assignments')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-    .like('status', 'completed%')
+  const today = getAppDateString()
+  const [{ count: finishedLessons, error: finishedError }, { data: others }] = await Promise.all([
+    supabase
+      .from('assignments')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .like('status', 'completed%'),
+    supabase
+      .from('assignments')
+      .select('id, status, assigned_date, assigned_by, game_mode')
+      .eq('user_id', user.id)
+      .eq('assigned_date', today)
+      .neq('id', assignment.id)
+      .order('created_at', { ascending: true }),
+  ])
   const isFirstRound = !finishedError && finishedLessons === 0
   let firstRound: ReturnType<typeof buildFirstRound<(typeof cards)[number]>> | null = null
   if (isFirstRound) {
@@ -125,6 +137,12 @@ export default async function PlayPage({
     })
   }
 
+  // Terminou a lição: o próximo passo é outra coisa nova. No primeiro dia quem diz o próximo passo é o guia do Início.
+  const nextLesson = (others ?? []).find((row) =>
+    isPlayableAssignmentGameMode(row.game_mode) && !isAssignmentCompleted(row.status) && isAssignmentInDailyPlan(row, today))
+  const afterLesson = isFirstRound ? null
+    : nextLesson ? { href: `/play/${nextLesson.id}`, label: 'Próxima lição' } : { href: '/continuar', label: 'Continuar praticando' }
+
   const pack = assignment.packs as {
     name: string
     description?: string | null
@@ -156,6 +174,7 @@ export default async function PlayPage({
         packDescription={pack?.description || ''}
         packCategory={pack?.category || null}
         typingDirection={typingDirection}
+        afterLesson={afterLesson}
         timerConfig={{
           timeLimitMinutes: assignmentStatus.timeLimitMinutes,
           startedAt: assignmentStatus.timerStartedAt,
