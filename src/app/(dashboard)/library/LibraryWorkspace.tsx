@@ -1,10 +1,11 @@
 'use client'
 
 import Display from '@/components/ui/Display'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { ArrowRight, Plus, Search } from 'lucide-react'
+import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
 import SwipeDeck from '@/components/scenes/SwipeDeck'
 import type { UserPackSummary } from '@/features/profile/components/UserPacksManager'
 
@@ -34,6 +35,12 @@ export default function LibraryWorkspace({
   const [tools, setTools] = useState(false)
   const [creationOpen, setCreationOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
+  // "Criar coleção" chega por aqui com o destino no endereço: as ferramentas já abrem no lugar certo.
+  useEffect(() => {
+    if (window.location.hash !== '#user-packs-title') return
+    setTools(true)
+    setCreationOpen(true)
+  }, [])
   const filtered = packs.map(pack => ({ ...pack, words: words.filter(word => word.packId === pack.id) }))
     .filter(pack => pack.words.length > 0 || (!query && pack.cardCount === 0))
   const pageLink = (number: number) => `/library?${new URLSearchParams({ q: query, page: String(number) })}`
@@ -61,6 +68,7 @@ export default function LibraryWorkspace({
           </button>
         </div>
       </header>
+      <AccountAreaNav activeArea="library" />
 
       {!loadError && !query && words.length > 0 && (
         <section className="k-scene k-scene--split" data-tone="sand" data-own-motion aria-labelledby="peek-title">

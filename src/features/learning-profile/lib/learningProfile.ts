@@ -197,7 +197,7 @@ function getPrimaryAction(input: LearningProfileInput, stage: LearningFocus): Le
     id: 'explore',
     title: 'Adicionar conteúdo no nível certo',
     description: 'Escolha um pack alinhado ao seu nível e interesses para alimentar a rotina.',
-    actionLabel: 'Explorar packs',
+    actionLabel: 'Explorar coleções',
     href: '/explore',
   }
 }

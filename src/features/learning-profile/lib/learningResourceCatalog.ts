@@ -104,7 +104,7 @@ export const LEARNING_RESOURCE_CATALOG: LearningResource[] = [
     id: 'b1-extensive-reading',
     title: 'Leitura extensa B1',
     description: 'Leia por blocos maiores e anote expressões que você realmente usaria.',
-    actionLabel: 'Explorar packs',
+    actionLabel: 'Explorar coleções',
     href: '/explore',
     level: 'B1',
     kind: 'reading',

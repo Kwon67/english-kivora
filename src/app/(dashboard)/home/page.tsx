@@ -3,7 +3,7 @@ import HomeMotion from '@/features/home/components/HomeMotion'
 import Link from 'next/link'
 import { Suspense, type CSSProperties } from 'react'
 import { redirect } from 'next/navigation'
-import { ArrowRight, ArrowUpRight, ChevronDown, MessageCircle, RotateCcw, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, MessageCircle, RotateCcw, Zap } from 'lucide-react'
 import { type UserCefrProfile } from '@/features/cefr/lib/cefrAssessment'
 import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
@@ -53,7 +53,7 @@ import { logger } from '@/lib/logger'
 import NextStep from '@/components/ui/NextStep'
 import DayScene from '@/features/home/components/DayScene'
 import WeekGrove, { TenLeaves } from '@/features/home/components/WeekGrove'
-import { buildDayPath, describeDay } from '@/features/home/lib/dayPath'
+import { buildDayPath, describeDay, lessonName } from '@/features/home/lib/dayPath'
 import FirstDayGuide from './FirstDayGuide'
 import HomeNotice from './HomeNotice'
 import HomeRealtime from './HomeRealtime'
@@ -302,8 +302,11 @@ export default async function HomePage({
   const heatmap = buildHeatmapModel(activity, HEATMAP_WEEKS_FULL, today)
   const firstName = displayName(profile?.username)
 
+  const lessonNow = action.href === '/review' ? pendingAssignments[0] : undefined
   const modes = [
-    { href: '/review', cast: 'review', title: 'Revisar', meta: reviewStats.totalDue > 0 ? `${reviewStats.totalDue} ${reviewStats.totalDue === 1 ? 'frase esperando' : 'frases esperando'}` : 'Revisão em dia', icon: RotateCcw, badge: reviewStats.totalDue > 0 ? String(reviewStats.totalDue > 99 ? '99+' : reviewStats.totalDue) : undefined },
+    // Com a Revisão já no botão de cima, este lugar leva direto pra lição de hoje.
+    lessonNow ? { href: `/play/${lessonNow.id}`, cast: 'review' as const, title: 'Lição de hoje', meta: lessonName(lessonNow.packs?.name), icon: BookOpen, badge: undefined } :
+    { href: '/review', cast: 'review' as const, title: 'Revisar', meta: reviewStats.totalDue > 0 ? `${reviewStats.totalDue} ${reviewStats.totalDue === 1 ? 'frase esperando' : 'frases esperando'}` : 'Revisão em dia', icon: RotateCcw, badge: reviewStats.totalDue > 0 ? String(reviewStats.totalDue > 99 ? '99+' : reviewStats.totalDue) : undefined },
     { href: '/tutor', cast: 'talk', title: 'Conversar', meta: 'Voz ou texto com IA', icon: MessageCircle, badge: undefined },
     { href: '/blitz', cast: 'blitz', title: 'Jogar Blitz', meta: blitzBestScore > 0 ? `Recorde de ${blitzBestScore} pontos` : 'Um desafio rápido', icon: Zap, badge: undefined },
   ] as const
@@ -348,6 +351,26 @@ export default async function HomePage({
       </DayScene>
 
       {isRecentSignup && !hasAssignedPack ? <OnboardingChecklist variant="panel" showTertiary /> : null}
+
+      {/* Praticar vem antes dos números: quem abriu pra estudar acha o que fazer sem passar pelas estatísticas. */}
+      <section aria-labelledby="kh-modes-title" data-kh-block>
+        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
+        <nav className="gc-modes kh-modes" aria-label="Outros jeitos de praticar">
+          {modes.map((mode, index) => (
+            <Link key={mode.href} href={mode.href} prefetch={false} className="gc-mode" data-badge={mode.badge}>
+              <span className="gc-mode-icon" aria-hidden="true"><mode.icon size={19} strokeWidth={1.7} /></span>
+              <strong>{mode.title}</strong>
+              <small>{mode.meta}</small>
+              <CharacterLife className="kh-mode-mate" entrance="signature" entranceDelay={0.7 + index * 0.9} onReach="signature"><CharacterFigure character={cast[mode.cast]} /></CharacterLife>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+        <div className="gm-inline-links">
+          {problemWordsCount > 0 ? <Link href="/problem-words" prefetch={false} className="gm-link">{problemWordsCount} {problemWordsCount === 1 ? 'frase difícil' : 'frases difíceis'}</Link> : null}
+          <Link href="/dictionary" prefetch={false} className="gm-link">Dicionário</Link>
+        </div>
+      </section>
 
       <section className="kh-week" data-kh-block aria-labelledby="kh-week-title">
         <h2 id="kh-week-title" className="k-title">{weekLine.title.slice(0, -weekLine.mark.length)}<em>{weekLine.mark}</em></h2>
@@ -404,21 +427,6 @@ export default async function HomePage({
         </details>
       </div>
 
-      <section aria-labelledby="kh-modes-title" data-kh-block>
-        <div className="gm-section-head"><h2 id="kh-modes-title">Mude o ritmo</h2><Link href="/explore" prefetch={false} className="gm-link">Explorar</Link></div>
-        <nav className="gc-modes kh-modes" aria-label="Outros jeitos de praticar">
-          {modes.map((mode, index) => (
-            <Link key={mode.href} href={mode.href} prefetch={false} className="gc-mode" data-badge={mode.badge}>
-              <span className="gc-mode-icon" aria-hidden="true"><mode.icon size={19} strokeWidth={1.7} /></span>
-              <strong>{mode.title}</strong>
-              <small>{mode.meta}</small>
-              <CharacterLife className="kh-mode-mate" entrance="signature" entranceDelay={0.7 + index * 0.9} onReach="signature"><CharacterFigure character={cast[mode.cast]} /></CharacterLife>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
-      </section>
-
       <section className={bamboo ? 'kh-bamboo' : 'kh-level'} data-kh-block aria-labelledby="kh-bamboo-title">
         <div className="kh-bamboo-text">
           <h2 id="kh-bamboo-title" className="k-title">Seu bambu está no <em>{path.currentLevel}.</em></h2>
@@ -429,7 +437,6 @@ export default async function HomePage({
           </p>
           <div className="gm-inline-links">
             <Link href="/courses" prefetch={false} className="gm-link">{pendingAssignments.length > 0 ? 'Continuar a trilha' : 'Ver trilha'}</Link>
-            {problemWordsCount > 0 ? <Link href="/problem-words" prefetch={false} className="gm-link">{problemWordsCount} {problemWordsCount === 1 ? 'termo difícil' : 'termos difíceis'}</Link> : null}
           </div>
         </div>
         {bamboo ? <BambooPlay><BambooLevels progress={bamboo} /></BambooPlay> : null}

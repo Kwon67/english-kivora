@@ -5,7 +5,7 @@
 }
 .premium-theme .blitz-overview .k-combo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; font-size: .9375rem; color: var(--g-ink-2); }
 .premium-theme .blitz-overview .k-combo-head strong { display: inline-block; min-width: 1.1em; color: var(--g-ink); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
-.premium-theme .blitz-overview .k-combo-times { display: inline-flex; align-items: center; gap: 5px; color: var(--g-muted); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
+.premium-theme .blitz-overview .k-combo-times { display: inline-flex; white-space: nowrap; flex: none; align-items: center; gap: 5px; color: var(--g-muted); font: 400 1.75rem/1 var(--g-serif); font-variant-numeric: tabular-nums; }
 .premium-theme .blitz-overview .k-combo-times[data-level='2'] { color: #8a6a10; }
 .premium-theme .blitz-overview .k-combo-times[data-level='3'] { color: #a2482f; }
 .premium-theme .blitz-overview .k-combo-times[data-level='5'] { color: var(--g-olive); }

@@ -35,7 +35,7 @@ export default function OnboardingChecklist({
       </ol>
       <div className="gm-actions">
         <Link href="/explore" transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill">
-          Explorar packs
+          Explorar coleções
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
         {secondaryHref ? <Link href={secondaryHref} transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">{secondaryLabel}</Link> : null}

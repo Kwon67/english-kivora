@@ -1,20 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useRef, useState, useTransition } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Popover } from 'radix-ui'
-import { Check, ChevronDown, ChevronRight, Info, Loader2, RotateCcw, Trophy, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Info, RotateCcw, Trophy, X } from 'lucide-react'
 import TopicMark from '@/components/ui/TopicMark'
 import { topicIcon } from '@/lib/topicIcon'
 import gsap from 'gsap'
-import { startCurriculumPackAction } from '@/app/curriculum-actions'
+import StartLessonButton from './StartLessonButton'
 import { CURRICULUM_STAGE_LABELS } from '@/features/curriculum/lib/curriculumDifficulty'
 import { getDisplayPackDescription } from '@/features/study/lib/packDescription'
 import type { LearnerCefrLevel } from '@/features/cefr/lib/cefrLevels'
 import { getVisibleNodes, type LearningPath as LearningPathData, type PathNode, type PathUnit } from '@/features/study/lib/learningPath'
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
-import { notify } from '@/lib/toast'
 import { useHydratedReducedMotion } from '@/hooks/useHydratedReducedMotion'
 
 function formatShortDate(isoDate: string) {
@@ -103,37 +101,20 @@ function PathUnitBlock({ unit, isCurrentLevel, open, expanded, onToggle, onToggl
   </section>
 }
 
-const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Sua próxima lição', open: 'Disponível' }
+const STATE_LABEL: Record<PathNode['state'], string> = { done: 'Concluída', current: 'Próxima lição', open: 'Disponível' }
 
 function PathNodeButton({ node }: { node: PathNode }) {
-  const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [isPending, startTransition] = useTransition()
-  const inFlight = useRef(false)
   const isCurrent = node.state === 'current'
   const isDone = node.state === 'done'
   const description = getDisplayPackDescription(node.packDescription, '')
-  const actionLabel = isDone ? 'Revisar' : node.playAssignmentId ? 'Continuar' : 'Começar'
-
-  function handleStart() {
-    if (inFlight.current) return
-    inFlight.current = true
-    startTransition(async () => {
-      try {
-        const result = await startCurriculumPackAction(node.packId)
-        if (!result.success) { notify.error(result.error); return }
-        router.push(`/play/${result.assignmentId}`, { transitionTypes: navForwardTransitionTypes })
-      } catch {
-        notify.error('Não foi possível abrir a lição. Tente novamente.')
-      } finally { inFlight.current = false }
-    })
-  }
+  const actionLabel = isDone ? 'Refazer' : node.started ? 'Continuar' : 'Começar'
 
   return <div className="gm-row" data-state={node.state}>
     <TopicMark icon={isDone ? Check : topicIcon(node.packName, node.category)} />
     <div className="gm-row-copy">
       <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger asChild><button type="button" className="gm-row-details" aria-label={`Detalhes de ${node.packName}`}><span className="gm-row-title">{node.packName}</span><span className="gm-row-meta">{isCurrent && node.playAssignmentId ? 'Em andamento' : STATE_LABEL[node.state]}<Info size={13} aria-hidden="true" /></span></button></Popover.Trigger>
+        <Popover.Trigger asChild><button type="button" className="gm-row-details" aria-label={`Detalhes de ${node.packName}`}><span className="gm-row-title">{node.packName}</span><span className="gm-row-meta">{node.started && !isDone ? 'Em andamento' : STATE_LABEL[node.state]}<Info size={13} aria-hidden="true" /></span></button></Popover.Trigger>
         <Popover.Portal><Popover.Content side="bottom" sideOffset={8} collisionPadding={16} aria-label={`Detalhes de ${node.packName}`} className="learning-path-popover study-detail-popover z-50">
           <div className="flex items-start justify-between gap-3"><p className="study-detail-meta">{node.level}{node.category ? ` · ${node.category}` : ''}</p><Popover.Close aria-label="Fechar detalhes" className="inline-flex h-11 w-11 shrink-0 items-center justify-center"><X size={18} /></Popover.Close></div>
           <h3 className="font-heading text-lg font-semibold">{node.packName}</h3>
@@ -143,8 +124,9 @@ function PathNodeButton({ node }: { node: PathNode }) {
         </Popover.Content></Popover.Portal>
       </Popover.Root>
     </div>
-    {node.playAssignmentId && !isDone ? <Link href={`/play/${node.playAssignmentId}`} transitionTypes={navForwardTransitionTypes} prefetch={false} className={isCurrent ? 'g-pill g-pill--small' : 'gm-row-action'} aria-label={`${actionLabel}: ${node.packName}`}>{actionLabel}<ChevronRight size={16} aria-hidden="true" /></Link> :
-      <button type="button" onClick={handleStart} disabled={isPending} className={isCurrent ? 'g-pill g-pill--small' : 'gm-row-action'} aria-label={`${actionLabel}: ${node.packName}`} aria-busy={isPending}>{isPending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : isDone ? <RotateCcw size={15} aria-hidden="true" /> : null}{actionLabel}</button>}
+    <StartLessonButton packId={node.packId} href={node.playAssignmentId && !isDone ? `/play/${node.playAssignmentId}` : null}
+      className={isCurrent ? 'g-pill g-pill--small' : 'gm-row-action'} aria-label={`${actionLabel}: ${node.packName}`}
+      icon={isDone ? <RotateCcw size={15} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}>{actionLabel}</StartLessonButton>
   </div>
 }
 

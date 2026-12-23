@@ -61,12 +61,12 @@ test('home trail shortcut leaves three lessons visible below the header', async 
 test('review needs one action and repeated clicks call only the fixture stub once', async ({ page, request }) => {
   await page.goto('/trail')
   const before = (await (await request.get('/api/fixture-count')).json()).calls.length
-  const action = page.getByRole('button', { name: 'Revisar: Perguntas essenciais' })
+  const action = page.getByRole('button', { name: 'Refazer: Perguntas essenciais' })
   await action.evaluate((el: HTMLButtonElement) => { el.click(); el.click() })
   await expect(page).toHaveURL(/\/play\/local-lesson$/)
   const after = (await (await request.get('/api/fixture-count')).json()).calls.length
   expect(after - before).toBe(1)
-  await page.goBack(); await expect(page.getByRole('button', { name: 'Revisar: Perguntas essenciais' })).toBeEnabled()
+  await page.goBack(); await expect(page.getByRole('button', { name: 'Refazer: Perguntas essenciais' })).toBeEnabled()
   await page.getByRole('link', { name: 'Continuar: Seu dia a dia' }).click()
   await expect(page).toHaveURL(/\/play\/local-lesson$/)
 })

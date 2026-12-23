@@ -50,10 +50,6 @@ export default async function SettingsPage({
         <p className="gm-eyebrow">Conta</p>
         <Display>Suas <em>configurações.</em></Display>
         <p className="gm-sub">Notificações, segurança, assinatura e seus dados, num lugar só.</p>
-        <div className="gm-inline-links">
-          <a href="#preferences" className="gm-link">Notificações</a>
-          <a href="#security" className="gm-link">Segurança</a>
-        </div>
       </header>
       <AccountAreaNav activeArea="settings" />
       <WorkspaceSections

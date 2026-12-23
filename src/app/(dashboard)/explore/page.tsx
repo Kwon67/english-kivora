@@ -3,8 +3,8 @@ import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
+import { ArrowRight, Search } from 'lucide-react'
+import { navBackTransitionTypes, navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { groupPacksByLevel } from '@/features/cards/lib/packFolders'
 import { getNextLearnerLevel } from '@/features/cefr/lib/cefrLevels'
 import { getCurriculumGate } from '@/features/learning/lib/levelGate'
@@ -80,8 +80,8 @@ export default async function ExplorePage() {
         <Display>Encontre o próximo <em>treino certo.</em></Display>
         <p className="gm-sub">Coleções de frases por nível e por tema. As do seu nível ficam abertas; as seguintes liberam conforme você avança.</p>
         <div className="gm-actions">
-          <Link href="/home" transitionTypes={navForwardTransitionTypes} className="g-pill">Plano de hoje<ArrowRight size={18} aria-hidden="true" /></Link>
-          {!catalogLoadFailed && typedPacks.length > 0 && <a href="#catalog-search" className="gm-link">Ir para busca</a>}
+          {!catalogLoadFailed && typedPacks.length > 0 && <a href="#catalog-search" className="g-pill">Buscar por tema<Search size={18} aria-hidden="true" /></a>}
+          <Link href="/courses" transitionTypes={navBackTransitionTypes} className="gm-link">Voltar para a trilha</Link>
         </div>
       </header>
 
@@ -115,18 +115,7 @@ export default async function ExplorePage() {
           <p className="gm-today-copy">Houve um problema ao buscar os packs públicos. Atualize a página ou tente novamente em instantes.</p>
           <div className="gm-actions"><Link href="/explore" className="g-pill g-pill--ghost">Tentar novamente</Link></div>
         </section>
-      ) : (
-        <dl className="gm-stats" aria-label="Resumo do catálogo">
-          {[
-            { label: 'Coleções', value: typedPacks.length },
-            { label: 'Na rotina', value: subscribedCount },
-            { label: 'Iniciante', value: beginnerCount },
-            { label: 'B1 em diante', value: intermediateCount },
-          ].map(({ label, value }) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}
-        </dl>
-      )}
+      ) : null}
 
       {!catalogLoadFailed && (
         <section id="packs" aria-labelledby="packs-title">
@@ -143,6 +132,19 @@ export default async function ExplorePage() {
             assessing={false}
           />
         </section>
+      )}
+
+      {!catalogLoadFailed && (
+        <dl className="gm-stats" aria-label="Resumo do catálogo">
+          {[
+            { label: 'Coleções', value: typedPacks.length },
+            { label: 'Na rotina', value: subscribedCount },
+            { label: 'Iniciante', value: beginnerCount },
+            { label: 'B1 em diante', value: intermediateCount },
+          ].map(({ label, value }) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
       )}
     </div>
   )

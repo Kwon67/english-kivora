@@ -27,7 +27,7 @@ test('escuta real das três vozes, pausa e navegação', async ({ page }) => {
     await pause.click()
     await expect(page.getByRole('button', { name: 'Ouvir ' + voice, exact: true })).toBeEnabled()
   }
-  await page.getByRole('button', { name: 'Começar contexto' }).click()
+  await page.getByRole('button', { name: 'Ver a situação' }).click()
   await expect(page.getByRole('button', { name: 'Ouvir contexto' })).toBeVisible()
 })
 
@@ -41,7 +41,7 @@ test('falha do MP3 recorre à prévia sem bloquear a atividade', async ({ page }
   await page.getByRole('button', { name: 'Ouvir siren' }).click()
   await fallback
   await expect(page.getByRole('button', { name: 'Pausar áudio' })).toHaveClass(/bg-primary-light/)
-  await page.getByRole('button', { name: 'Começar contexto' }).click()
+  await page.getByRole('button', { name: 'Ver a situação' }).click()
   await expect(page.getByRole('heading', { name: 'O que você entendeu?' })).toBeVisible()
 })
 
@@ -57,7 +57,7 @@ test('diálogo do hotel usa as duas vozes e interrompe a fala anterior', async (
     ),
   )
   await page.reload()
-  await page.getByRole('button', { name: 'Começar contexto' }).click()
+  await page.getByRole('button', { name: 'Ver a situação' }).click()
   const lines = [
     {
       label: 'Ouvir fala 1 · Receptionist',
