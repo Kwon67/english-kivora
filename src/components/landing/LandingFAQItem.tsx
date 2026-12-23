@@ -4,16 +4,14 @@ import type { RefObject } from 'react'
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap'
 import { duration, ease } from '@/lib/motion-tokens'
 import { Question, type FAQProps } from './LandingFAQ'
-import { useLandingLite } from './useLandingLite'
 import styles from './MindmarketLanding.module.css'
 
 type AnimatedFAQProps = FAQProps & { initial: boolean[]; list: RefObject<HTMLDivElement | null> }
 
 export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) {
-  const lite = useLandingLite()
   useGSAP(() => {
     const container = list.current
-    if (lite || !container) return
+    if (!container) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const rows = Array.from(container.querySelectorAll('details'), details => {
@@ -85,7 +83,7 @@ export default function AnimatedFAQ({ items, initial, list }: AnimatedFAQProps) 
       return () => rows.forEach(cleanup => cleanup())
     })
     return () => media.revert()
-  }, { scope: list, dependencies: [items, lite, list], revertOnUpdate: true })
+  }, { scope: list, dependencies: [items, list], revertOnUpdate: true })
 
   return items.map(([question, answer], i) => (
     <details key={question} className={styles.faqItem} open={initial[i]}>

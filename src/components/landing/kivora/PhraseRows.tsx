@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { mouseMotion } from '@/lib/motionMedia'
 import styles from './KivoraLanding.module.css'
 
 type Phrase = { en: string; pt: string; tag: string; tone: 'lime' | 'sand' | 'sky' | 'ink' | 'paper' }
@@ -33,12 +33,10 @@ const rows: Phrase[][] = [
  */
 export default function PhraseRows() {
   const root = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
       // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
       const box = root.current!
@@ -85,7 +83,7 @@ export default function PhraseRows() {
       }
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     <div ref={root} className={styles.phrases}>

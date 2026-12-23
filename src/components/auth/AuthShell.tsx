@@ -6,7 +6,7 @@ import RiseWords from '@/components/landing/kivora/RiseWords'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
 import page from '@/components/landing/MindmarketLanding.module.css'
 import { publicFonts } from '@/components/public/publicFonts'
-import GranolaLite from '@/components/public/granola/GranolaLite'
+import LandingScrollClass from '@/components/public/granola/LandingScrollClass'
 import AuthMotion from './AuthMotion'
 import AuthSheet from './AuthSheet'
 import AuthSwitchLink from './AuthSwitchLink'
@@ -36,7 +36,7 @@ export default function AuthShell({ title, eyebrow, description, children, curre
   const other = current ? switches[current] : null
   return (
     <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`} data-auth-page={current}>
-      <GranolaLite />
+      <LandingScrollClass />
 
       <header className={styles.bar}>
         <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>

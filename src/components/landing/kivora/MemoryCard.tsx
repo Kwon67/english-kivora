@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import type React from 'react'
 import { Search } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk } from '@/lib/motionMedia'
 import styles from './KivoraLanding.module.css'
 
 const ask = 'O que eu preciso revisar hoje?'
@@ -19,12 +19,10 @@ const words = [
  *  you are about to forget jumps the queue to the top, where today's reviews start. */
 export default function MemoryCard() {
   const root = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const card = root.current
       if (!card) return
       const typed = card.querySelector<HTMLElement>('[data-ask]')
@@ -101,10 +99,10 @@ export default function MemoryCard() {
       }
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
-    <div ref={root} className={styles.memoryCard} aria-hidden="true">
+    <div ref={root} data-memory-card className={styles.memoryCard} aria-hidden="true">
       <p className={styles.memoryAsk}><Search size={20} strokeWidth={1.7} /><span><span data-ask>{ask}</span><i className={styles.caret} /></span></p>
       <ul className={styles.memoryList}>
         {words.map((word, index) => (

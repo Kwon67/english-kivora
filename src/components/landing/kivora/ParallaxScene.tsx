@@ -2,18 +2,16 @@
 
 import { useRef, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { mouseMotion, touchMotion } from '@/lib/motionMedia'
 import { cssEnter, easeOutExpo } from './cssEnter'
 
 /** Moves the painted layers inside it at different speeds while it scrolls past. The sun rises. */
 export default function ParallaxScene({ className, children }: { className?: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
       // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
       const select = gsap.utils.selector(root)
@@ -25,7 +23,7 @@ export default function ParallaxScene({ className, children }: { className?: str
     })
     // Touch screens: the scene rises once on a clock as it comes in (CSS transitions, so 120 Hz on iPhone),
     // the sun last and slowest, then the sky keeps breathing on its own (see .scenery in the CSS).
-    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+    media.add(touchMotion, () => {
       const select = gsap.utils.selector(root)
       const rise = (depth: string, distance: number, duration: number, delay: number) => cssEnter(select(`[data-depth="${depth}"]`), {
         from: `translate3d(0, ${distance}px, 0)`, duration, delay, ease: easeOutExpo, trigger: root.current!, start: 'top 88%',
@@ -34,7 +32,7 @@ export default function ParallaxScene({ className, children }: { className?: str
       return () => cleanups.forEach(cleanup => cleanup())
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return <div ref={root} data-parallax className={className}>{children}</div>
 }

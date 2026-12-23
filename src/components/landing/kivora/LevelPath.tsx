@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import Link from 'next/link'
 import { ArrowUpRight, Coffee, Compass, Feather, Mic, Mountain, Sprout, type LucideIcon } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { mouseMotion, touchMotion } from '@/lib/motionMedia'
 import { easeOutExpo, startLine } from './cssEnter'
 import styles from './LevelPath.module.css'
 import { landingTrack } from './landingTrack'
@@ -51,7 +51,6 @@ function Slide({ item, index, entering }: { item: Level, index: number, entering
 export default function LevelPath() {
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
   const [index, setIndex] = useState(0)
   const [leaving, setLeaving] = useState<{ index: number, run: number } | null>(null)
   const [run, setRun] = useState(0)
@@ -113,7 +112,6 @@ export default function LevelPath() {
   // screens the scroll draws it (scrubbed, so scrolling back rewinds it); on touch screens it plays once on a clock,
   // because a JS scrub runs at 60 Hz on iPhone Safari against a 120 Hz scroll. Already on screen at setup: left drawn.
   useGSAP(() => {
-    if (lite) return
     const element = root.current!
     const line = element.querySelector<SVGLineElement>('[data-rail-line]')
     const stops = Array.from(element.querySelectorAll<HTMLElement>('[data-stop]'))
@@ -126,14 +124,14 @@ export default function LevelPath() {
       else if (!reached && stop.dataset.lit !== undefined) delete stop.dataset.lit
     })
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       gsap.fromTo(line, { drawSVG: '0%' }, {
         drawSVG: '100%', ease: 'none',
         onUpdate() { light(this.progress()) },
         scrollTrigger: { trigger: element, start: 'top 85%', end: 'top 35%', scrub: .6 },
       })
     })
-    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+    media.add(touchMotion, () => {
       gsap.set(line, { drawSVG: '0%' })
       gsap.to(line, {
         drawSVG: '100%', duration: 1.4, ease: 'power2.inOut', delay: .2,
@@ -145,7 +143,7 @@ export default function LevelPath() {
       media.revert()
       for (const stop of stops) delete stop.dataset.lit
     }
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   function down(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse') swipe.current = { x: event.clientX, y: event.clientY }
@@ -158,7 +156,7 @@ export default function LevelPath() {
     if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) go(index + (dx < 0 ? 1 : -1), true)
   }
 
-  const walking = auto && inView && !lite
+  const walking = auto && inView
   const current = levels[index]
   const outgoing = leaving ? levels[leaving.index] : null
 

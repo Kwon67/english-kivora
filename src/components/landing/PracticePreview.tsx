@@ -1,6 +1,5 @@
 'use client'
 
-import { useLandingLite } from './useLandingLite'
 import { playLandingSound } from './landingSound'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Lightbulb, RotateCcw } from 'lucide-react'
@@ -78,15 +77,13 @@ export default function PracticePreview() {
   const panel = useRef<HTMLDivElement>(null)
   const correct = selected.every((item, index) => item === correctOrder[index]) && selected.length === 3
 
-  const lite = useLandingLite()
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from(panel.current, { y: 5, opacity: .8, duration: duration.feedback, ease: ease.out, clearProps: 'transform,opacity' })
     })
     return () => media.revert()
-  }, { scope: panel, dependencies: [mode, revealed, checked, recallIndex, lite], revertOnUpdate: true })
+  }, { scope: panel, dependencies: [mode, revealed, checked, recallIndex], revertOnUpdate: true })
 
   return <div data-practice-lab className={styles.lab}>
     <div className={styles.labTabs} aria-label="Escolha uma prática">

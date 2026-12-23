@@ -1,7 +1,7 @@
 'use client'
 
 import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk, mouseMotion, touchMotion } from '@/lib/motionMedia'
 import { cssEnter, easeOutExpo } from './cssEnter'
 
 const spring = 'cubic-bezier(.34, 1.56, .64, 1)'
@@ -63,13 +63,11 @@ function burst(host: HTMLElement, target: HTMLElement) {
  * section is still below the fold, so nothing the reader already sees is hidden and played again.
  */
 export default function LandingFlourishes() {
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const fold = window.innerHeight * .88
       const cleanups: (() => void)[] = []
       const timers = new Set<number>()
@@ -131,7 +129,7 @@ export default function LandingFlourishes() {
       const heading = closing?.querySelector<HTMLElement>('h2')
       if (closing && heading && closing.getBoundingClientRect().top > fold) {
         closing.dataset.armed = ''
-        const touch = window.matchMedia('(hover: none)').matches
+        const touch = window.matchMedia(touchMotion).matches
         const watch = ScrollTrigger.create({
           trigger: heading, start: 'top 80%', once: true,
           onEnter: () => {
@@ -175,7 +173,7 @@ export default function LandingFlourishes() {
 
     // Mouse screens: the pricing cards lean toward the pointer and lift a little; the final button throws its ring
     // burst when the pointer arrives (at most every 1.4 s).
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       const cleanups: (() => void)[] = []
       for (const plan of document.querySelectorAll<HTMLElement>('[data-plans] [data-plan]')) {
         gsap.set(plan, { transformPerspective: 1100 })
@@ -225,7 +223,7 @@ export default function LandingFlourishes() {
     })
 
     return () => media.revert()
-  }, { dependencies: [lite], revertOnUpdate: true })
+  })
 
   return null
 }

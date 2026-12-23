@@ -5,7 +5,7 @@ import LandingMotion from '@/components/landing/kivora/LandingMotion'
 import landing from '@/components/landing/kivora/KivoraLanding.module.css'
 import page from '@/components/landing/MindmarketLanding.module.css'
 import { publicFonts } from '../publicFonts'
-import GranolaLite from './GranolaLite'
+import LandingScrollClass from './LandingScrollClass'
 import styles from './Granola.module.css'
 
 /** The landing's sections, reached from any other page. */
@@ -24,7 +24,7 @@ const links = [
 export default function GranolaFrame({ children }: { children: ReactNode }) {
   return (
     <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`}>
-      <GranolaLite />
+      <LandingScrollClass />
       <LandingNavigation links={links} headerClassName={landing.header} navClassName={landing.nav} />
       <main id="main-content" className={styles.main}>{children}</main>
       <Footer base="/" />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useGSAP, ScrollTrigger, gsap } from '@/lib/gsap'
+import { motionOk } from '@/lib/motionMedia'
 import styles from './KivoraLanding.module.css'
 
 /**
@@ -66,7 +67,7 @@ export default function HeaderMotion() {
 
     // The bar only hides once the hero is behind the reader, and never with reduced motion or focus inside it (CSS).
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const watch = ScrollTrigger.create({
         start: 0, end: 'max',
         onUpdate: self => {

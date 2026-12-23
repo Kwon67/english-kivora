@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react'
 import { Flip, gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from './useLandingLite'
 import { duration, ease } from '@/lib/motion-tokens'
 import Link from 'next/link'
 import { ArrowUpRight, Compass } from 'lucide-react'
@@ -24,7 +23,6 @@ export default function LevelExplorer() {
   const rail = useRef<HTMLDivElement>(null)
   const selectedChip = useRef<HTMLElement | null>(null)
   const fromSwipe = useRef(false)
-  const lite = useLandingLite()
   function activate(next: number, center = true) {
     const button = rail.current?.querySelectorAll<HTMLButtonElement>('button')[next]
     if (!button) return
@@ -35,11 +33,10 @@ export default function LevelExplorer() {
     if (center && rail.current && rail.current.scrollWidth > rail.current.clientWidth) {
       const track = rail.current
       track.scrollTo({ left: track.scrollLeft + button.getBoundingClientRect().left - track.getBoundingClientRect().left
-        - (track.clientWidth - button.offsetWidth) / 2, behavior: lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+        - (track.clientWidth - button.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     }
   }
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const stamp = panel.current?.querySelector('[data-level-stamp]')
@@ -50,7 +47,7 @@ export default function LevelExplorer() {
       if (fit) gsap.from(stamp, { ...fit, duration: duration.panel, ease: ease.reveal, clearProps: 'transform' })
     })
     return () => media.revert()
-  }, { scope: panel, dependencies: [index, lite], revertOnUpdate: true })
+  }, { scope: panel, dependencies: [index], revertOnUpdate: true })
   const current = levels[index]
   return <div>
     <div ref={rail} data-level-rail className={styles.levels} aria-label="Explore os níveis de inglês"

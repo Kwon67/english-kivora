@@ -3,7 +3,6 @@
 import { createContext, useContext, useRef, ViewTransition, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import styles from './MindmarketLanding.module.css'
-import { useLandingLite } from './useLandingLite'
 import { setupHeroMotion } from './HeroMotion'
 import { setupSectionMotion } from './JourneySectionMotion'
 
@@ -25,7 +24,6 @@ export default function JourneyMotion({ children, fontClasses, sectionMotion = t
   const root = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
   const anchorTransition = useRef<gsap.core.Timeline | null>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
     if (!sectionMotion) return
@@ -37,16 +35,15 @@ export default function JourneyMotion({ children, fontClasses, sectionMotion = t
   useGSAP(() => {
     const html = document.documentElement
     html.classList.add('kivora-landing-scroll')
-    html.classList.toggle('kivora-landing-lite', lite)
     const media = gsap.matchMedia()
-    if (!lite && sectionMotion) {
+    if (sectionMotion) {
       media.add('(prefers-reduced-motion: no-preference)', () => setupSectionMotion(root.current!))
     }
     return () => {
       media.revert()
-      html.classList.remove('kivora-landing-scroll', 'kivora-landing-lite')
+      html.classList.remove('kivora-landing-scroll')
     }
-  }, { scope: root, dependencies: [lite, sectionMotion], revertOnUpdate: true })
+  }, { scope: root, dependencies: [sectionMotion], revertOnUpdate: true })
 
   const { contextSafe } = useGSAP(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -61,7 +58,7 @@ export default function JourneyMotion({ children, fontClasses, sectionMotion = t
     if (anchorTransition.current?.isActive()) anchorTransition.current.progress(1)
     const curtain = veil.current
     const navigate = () => goToAnchor(target, hash)
-    if (lite || !curtain || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!curtain || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       navigate()
     } else {
       anchorTransition.current = gsap.timeline({ onComplete: () => { anchorTransition.current = null } })
@@ -73,7 +70,7 @@ export default function JourneyMotion({ children, fontClasses, sectionMotion = t
   })
 
   return <ScrollContext.Provider value={navigateToAnchor}>
-    <ViewTransition name="landing" default="none" exit={lite ? 'none' : { 'kivora-auth': 'kivora-auth-exit', default: 'none' }}>
+    <ViewTransition name="landing" default="none" exit={{ 'kivora-auth': 'kivora-auth-exit', default: 'none' }}>
       <div ref={root} className={`${styles.page} ${fontClasses}`} onClickCapture={event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
         const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]')

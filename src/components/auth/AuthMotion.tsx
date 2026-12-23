@@ -24,7 +24,7 @@ export default function AuthMotion() {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
     const tilt = document.querySelector<HTMLElement>('[data-auth-tilt]')
-    if (!tilt || !finePointer.matches || calm.matches || document.documentElement.classList.contains('kivora-landing-lite')) return
+    if (!tilt || !finePointer.matches || calm.matches) return
 
     // Degrees of lean and pixels of lift, eased toward where the pointer is.
     const at = { x: 0, y: 0, lift: 0 }
