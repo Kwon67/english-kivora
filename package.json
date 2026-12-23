@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "dev": "next dev --turbopack --hostname 0.0.0.0",
-    "build": "next typegen && tsc --noEmit && next build",
+    "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
