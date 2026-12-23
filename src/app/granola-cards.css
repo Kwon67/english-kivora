@@ -263,7 +263,7 @@
   }
   /* On phones the five areas share one line. */
   @media (max-width: 479px) {
-    & .gm-account-nav.gm-tabs { justify-content: space-between; gap: 0 6px; padding: 0; }
+    & .gm-account-nav.gm-tabs { width: 100%; max-width: 360px; justify-self: start; justify-content: space-between; gap: 0 6px; padding: 0; }
     & .gm-account-nav.gm-tabs > a[aria-current='page']::before { margin-right: 6px; }
   }
 }
