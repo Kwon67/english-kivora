@@ -10,7 +10,7 @@ import { countIn, useScene } from '@/components/scenes/useScene'
 import { trailLine, trailPoints, type Trail } from '../lib/trailStops'
 
 const WIDE = { width: 640, height: 170, margin: 34 }
-const COMPACT = { width: 340, height: 170, margin: 27 }
+const COMPACT = { width: 340, height: 170, margin: 32 }
 
 function Line({ trail, size, className }: { trail: Trail; size: typeof WIDE; className: string }) {
   const points = trailPoints(trail.stops.length, size.width, size.height, size.margin)
