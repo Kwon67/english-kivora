@@ -1,6 +1,11 @@
 /* Modo contínuo: o que ele tem de seu. O resto é a lição (exercise.css, gm-play). Só transform e opacity se movem. */
 .premium-theme .kx-meet-phrase { display: grid; gap: 14px; }
 .premium-theme .kx-meet-phrase > p { color: var(--g-ink-2); font: 400 1.1875rem/1.45 var(--g-sans); text-wrap: pretty; overflow-wrap: anywhere; }
+/* Frase nova: nada a responder, então ela ocupa o palco. */
+.premium-theme .kx-meet .kx-prompt { max-width: 14ch; font-size: clamp(40px, 11.4vw, 62px); line-height: 1.04; letter-spacing: -.036em; }
+.premium-theme .kx-meet .kx-prompt--long { max-width: 22ch; font-size: clamp(30px, 8vw, 44px); line-height: 1.1; letter-spacing: -.03em; }
+.premium-theme .kx-meet .kx-meet-phrase { padding-block: clamp(4px, 2vw, 12px); }
+.premium-theme .kx-meet .kx-meet-phrase > p { font-size: 1.25rem; }
 
 /* O buraco da frase acompanha a palavra que entrou nele. */
 .premium-theme .kx .kx-cloze { line-height: 1.42; text-wrap: pretty; }
