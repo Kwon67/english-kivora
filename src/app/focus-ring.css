@@ -47,8 +47,8 @@
  * ------------------------------------------------------------------------------------------------------------- */
 :is(
   .premium-theme [data-kivora-workspace],
-  html:has([data-kivora-workspace]) [data-slot='dialog-content'],
-  html:has([data-kivora-workspace]) [data-slot='sheet-content']
+  html[data-root-workspace] [data-slot='dialog-content'],
+  html[data-root-workspace] [data-slot='sheet-content']
 ) {
   & [class~='border-brand-dark'] { border-color: var(--g-line-strong); }
   & [class~='hover:border-brand-dark']:hover,

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
+import RootState from '@/components/layout/RootState'
 import { useLandingScroll } from './JourneyMotion'
 import LandingWordmark from './LandingWordmark'
 import styles from './MindmarketLanding.module.css'
@@ -90,6 +91,7 @@ export default function LandingNavigation({ links, headerClassName = '', navClas
   }
 
   return <>
+    {open && <RootState name="menu" />}
     <header className={`${styles.header} ${headerClassName}`.trim()}>
       <nav aria-label="Navegação principal" className={`${styles.nav} ${navClassName}`.trim()}>
         <Link href="/" aria-label="Kivora English, início" className={styles.brand}><LandingWordmark /></Link>

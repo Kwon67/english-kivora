@@ -1122,7 +1122,7 @@ button.card:hover {
 }
 
 @media (max-width: 767px) {
-  html:has(.premium-app-with-nav) {
+  html[data-root-nav] {
     --app-mobile-nav-height: var(--workspace-dock);
     --app-bottom-chrome: calc(var(--app-mobile-nav-height) + var(--app-safe-bottom));
     --app-floating-offset: calc(var(--app-bottom-chrome) + 0.75rem);
@@ -1968,7 +1968,7 @@ html[data-scroll-lock='true'] body {
 
 /* Apply the landing's scroll policy to its server HTML too. Otherwise WebKit
    starts a smooth fragment scroll that hydration can interrupt halfway. */
-html:has([data-ribbon-journey]),
+html[data-root-landing],
 html.kivora-landing-scroll {
   scroll-behavior: auto;
   /* Landing sections already reserve space for their own sticky header. */

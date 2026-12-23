@@ -285,15 +285,15 @@ body.premium-theme .workspace-navigation-popup { background: var(--g-paper); bor
  * violet-black actions, #8ed462 green, purple and butter. Inside the signed-in app every one of those tokens now
  * resolves to the landing's values (KivoraLanding.module.css --k-*): flat paper #fbfaf5, white sheets, ink #1d2019,
  * olive #40552f, lime #d6ee7c, yellow #f1cd5c, peach #f2b89a, sky #d9e8e7, sage #e3ebdd, lines #e4e1d5.
- * html:has() sets them on the root, so tokens derived there (--color-bg-primary and friends) follow too.
+ * The attribute on <html> (RootState) sets them on the root, so tokens derived there (--color-bg-primary and friends) follow too.
  * ------------------------------------------------------------------------------------------------------------- */
-html:has([data-kivora-workspace='learning']),
-html:has([data-kivora-workspace='learning']) body.premium-theme,
+html[data-root-workspace='learning'],
+html[data-root-workspace='learning'] body.premium-theme,
 .premium-theme .premium-app:has(> [data-kivora-workspace='learning']),
 .premium-theme [data-kivora-workspace='learning'],
 .premium-theme [data-kivora-workspace='learning'] .premium-app,
-html:has([data-kivora-workspace='admin']),
-html:has([data-kivora-workspace='admin']) body.premium-theme,
+html[data-root-workspace='admin'],
+html[data-root-workspace='admin'] body.premium-theme,
 .premium-theme [data-kivora-workspace='admin'] {
   --kivora-paper: #fbfaf5;
   --paper-wash: #fbfaf5;
@@ -339,7 +339,7 @@ html:has([data-kivora-workspace='admin']) body.premium-theme,
 }
 .premium-theme [data-kivora-workspace] :is(.workspace-account-trigger, .workspace-account-heading) .workspace-account-initial { background: var(--g-lime); color: var(--g-ink); border-radius: 50%; corner-shape: round; }
 .premium-theme [data-kivora-workspace] .workspace-account-trigger { background: #fff; border: 1px solid var(--g-line); border-radius: 999px; }
-html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; color: #1d2019; }
+html[data-root-workspace='learning'] ::selection { background: #d6ee7c; color: #1d2019; }
 
 /* Loading skeleton inside the app: white window sheets on the paper, bars in the landing's line tone. */
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .workspace-loading-surface {
@@ -356,7 +356,7 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
  * ------------------------------------------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   /* The dock is a 64px pill sitting max(10px, safe area) above the bottom edge: notices clear it. */
-  html:has(.premium-app-with-nav.stitch-mobile-nav-pad) {
+  html[data-root-workspace][data-root-nav] {
     --app-floating-offset: calc(64px + max(10px, env(safe-area-inset-bottom, 0px)) + 14px);
     --app-pwa-notice-offset: var(--app-floating-offset);
   }
@@ -405,9 +405,9 @@ html:has([data-kivora-workspace='learning']) ::selection { background: #d6ee7c; 
 .premium-theme .pwa-notice-dismiss:active { transform: scale(.9); }
 
 /* Answering is one thing at a time: on a phone the menu and the tab bar step aside while a session is open
-   ([data-study-focus]), and the lesson already has its X, so the path above it leaves too. */
+   (RootState focus), and the lesson already has its X, so the path above it leaves too. */
 @media (max-width: 767px) {
-  html:has([data-study-focus]) :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
-  html:has([data-study-focus]) { --app-mobile-nav-height: 0px !important; --app-bottom-chrome: var(--app-safe-bottom) !important; }
-  html:has(.gm-play[data-phase='playing']) nav:has(> .workspace-breadcrumb) { display: none; }
+  html[data-root-focus] :is(.workspace-navigation, .workspace-navigation-dock) { display: none; }
+  html[data-root-focus] { --app-mobile-nav-height: 0px !important; --app-bottom-chrome: var(--app-safe-bottom) !important; }
+  html[data-root-workspace][data-root-playing] nav:has(> .workspace-breadcrumb) { display: none; }
 }

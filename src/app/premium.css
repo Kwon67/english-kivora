@@ -411,7 +411,7 @@
   min-block-size: var(--workspace-mobile-header);
   padding-top: env(safe-area-inset-top, 0px);
 }
-html:has(.premium-app-with-nav) {
+html[data-root-nav] {
   --app-topbar-height: calc(
     var(--workspace-mobile-header) + env(safe-area-inset-top, 0px)
   );
@@ -437,12 +437,12 @@ html {
   .premium-mobile-header {
     position: relative;
   }
-  html:has(.premium-app-with-nav) {
+  html[data-root-nav] {
     --app-topbar-height: 0px;
   }
 }
 @media (min-width: 64rem) {
-  html:has(.premium-app-with-nav) {
+  html[data-root-nav] {
     --app-topbar-height: var(--workspace-desktop-header);
   }
   .premium-app .premium-mobile-header {
@@ -473,8 +473,7 @@ html {
   }
 }
 @media (min-width: 72rem) {
-  .premium-theme:has(.premium-app-with-nav),
-  .premium-theme:has(.admin-premium-shell) {
+  [data-root-nav] .premium-theme {
     background: var(--kivora-frame);
     display: flow-root;
   }

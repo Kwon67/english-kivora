@@ -1,5 +1,6 @@
 'use client'
 
+import RootState from '@/components/layout/RootState'
 import Display from '@/components/ui/Display'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { restoreTutorDraft, type TutorMessage as Message } from '@/features/tutor/lib/tutorDraft'
@@ -394,6 +395,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
   return (
     <>
     <section ref={roomRef} className="tutor-room gm-room" data-granola="tutor" aria-labelledby="tutor-room-title">
+      <RootState name="room" />
       <header className="tutor-room-header">
         <Link href="/tutor" transitionTypes={navBackTransitionTypes} prefetch={false} className="tutor-back">
           <ArrowLeft size={16} aria-hidden="true" />

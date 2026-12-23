@@ -1,8 +1,8 @@
 /* Apply the internal surface contract to route content and overlays mounted in body. */
 @layer base {
-  body:has([data-kivora-workspace]) *,
-  body:has([data-kivora-workspace]) *::before,
-  body:has([data-kivora-workspace]) *::after {
+  [data-root-workspace] body *,
+  [data-root-workspace] body *::before,
+  [data-root-workspace] body *::after {
     box-shadow: none !important;
     text-shadow: none !important;
     --tw-drop-shadow: initial !important;
@@ -11,7 +11,7 @@
   }
 }
 
-body:has([data-kivora-workspace]) {
+[data-root-workspace] body {
   --workspace-radius: 24px;
   --workspace-inset-radius: 16px;
   --workspace-control-height: 44px;
@@ -23,11 +23,11 @@ body:has([data-kivora-workspace]) {
   background: var(--kivora-paper);
 }
 
-body:has([data-kivora-workspace]) :where(a, button, input, textarea, select, summary, [tabindex], [role='menuitem']):focus-visible {
+[data-root-workspace] body :where(a, button, input, textarea, select, summary, [tabindex], [role='menuitem']):focus-visible {
   outline: 2px solid var(--focus-ring);
 }
 
-body:has([data-kivora-workspace]) :is([data-radix-popper-content-wrapper], [data-slot='sheet-content'], [data-slot='dialog-content'], .workspace-confirmation) :focus-visible {
+[data-root-workspace] body :is([data-radix-popper-content-wrapper], [data-slot='sheet-content'], [data-slot='dialog-content'], .workspace-confirmation) :focus-visible {
   outline-offset: -3px;
 }
 
@@ -387,7 +387,7 @@ body:has([data-kivora-workspace]) :is([data-radix-popper-content-wrapper], [data
 }
 [data-kivora-workspace] .workspace-breadcrumb a:hover { text-decoration: underline; }
 
-body:has([data-kivora-workspace]) :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], .workspace-confirmation) {
+[data-root-workspace] body :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], .workspace-confirmation) {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   border: 1px solid var(--kivora-line);
@@ -395,33 +395,33 @@ body:has([data-kivora-workspace]) :is([data-slot='dialog-content'], [data-slot='
   background: var(--color-bg-card);
   scrollbar-width: thin;
 }
-body:has([data-kivora-workspace]) :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+[data-root-workspace] body :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
   padding: var(--workspace-surface-padding);
 }
-body:has([data-kivora-workspace]) [data-slot='dialog-footer'] {
+[data-root-workspace] body [data-slot='dialog-footer'] {
   margin: 0;
   padding: 16px 0 0;
   border-color: var(--kivora-line);
   border-radius: 0;
   background: transparent;
 }
-body:has([data-kivora-workspace]) :is([data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
+[data-root-workspace] body :is([data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
   font-size: clamp(20px, 3vw, 24px);
   line-height: 1.2;
 }
-body:has([data-kivora-workspace]) :is(button[data-slot='dialog-close'], button[data-slot='sheet-close']) {
+[data-root-workspace] body :is(button[data-slot='dialog-close'], button[data-slot='sheet-close']) {
   min-width: var(--workspace-control-height);
   min-height: var(--workspace-control-height);
 }
-body:has([data-kivora-workspace]) [data-slot='dialog-content']:has(> [data-slot='dialog-close']) [data-slot='dialog-header'] {
+[data-root-workspace] body [data-slot='dialog-content']:has(> [data-slot='dialog-close']) [data-slot='dialog-header'] {
   padding-inline-end: 32px;
 }
-body:has([data-kivora-workspace]) :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']):not(.workspace-navigation-popup, .workspace-account-popup) {
+[data-root-workspace] body :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']):not(.workspace-navigation-popup, .workspace-account-popup) {
   max-width: min(calc(100vw - 24px), var(--radix-dropdown-menu-content-available-width, 100vw));
   border: 1px solid var(--kivora-line);
   border-radius: var(--workspace-inset-radius);
 }
-body:has([data-kivora-workspace]) :is([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item']) {
+[data-root-workspace] body :is([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item']) {
   min-height: var(--workspace-control-height);
 }
 [data-kivora-workspace] .workspace-feedback {
@@ -464,7 +464,7 @@ body:has([data-kivora-workspace]) :is([data-slot='dropdown-menu-item'], [data-sl
   [data-kivora-workspace] .workspace-feedback-actions > * { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has([data-kivora-workspace]) :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-content'], [data-slot='sheet-overlay'], [data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], .workspace-loading) {
+  [data-root-workspace] body :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-content'], [data-slot='sheet-overlay'], [data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], .workspace-loading) {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }

@@ -1,5 +1,6 @@
 'use client'
 
+import RootState from '@/components/layout/RootState'
 import Display from '@/components/ui/Display'
 import { guidedStepLabel } from '../lib/reviewRecovery'
 import { feedback } from '@/lib/feedback'
@@ -833,6 +834,7 @@ export default function ReviewClient({
 
   return (
     <div className="gm gm-review gm-guided gm-exercises" data-testid="review-page" data-granola="review" data-study-focus="">
+      <RootState name="focus" />
       <div className="gm-session">
         <div className="gm-session-top">
           <p className="gm-eyebrow">{sessionTitle === 'Revisão curta' ? 'Prática guiada' : sessionTitle}</p>

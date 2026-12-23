@@ -1,5 +1,6 @@
 import '@/features/admin/components/admin.css'
 import WorkspaceMotion from '@/components/motion/WorkspaceMotion'
+import RootState from '@/components/layout/RootState'
 import { Suspense } from 'react'
 import { AdminSidebar, AdminSidebarFallback } from '@/components/layout/AdminChrome'
 
@@ -10,6 +11,8 @@ export default function AdminLayout({
 }) {
   return (
     <div data-kivora-workspace="admin" className="premium-app premium-app-with-nav stitch-mobile-nav-pad min-h-[100svh] min-w-0 max-w-full bg-bg-primary">
+        <RootState name="workspace" value="admin" />
+        <RootState name="nav" />
         <Suspense fallback={<AdminSidebarFallback />}>
           <AdminSidebar />
         </Suspense>

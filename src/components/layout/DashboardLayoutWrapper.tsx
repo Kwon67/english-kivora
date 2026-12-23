@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import RootState from '@/components/layout/RootState'
 import { useUIStore } from '@/store/uiStore'
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen'
 import { clsx } from 'clsx'
@@ -48,6 +49,8 @@ export function DashboardLayoutWrapper({
         'stitch-mobile-nav-pad premium-app-with-nav': !isZenMode && !isOnboardingWizard,
       })
     )}>
+      <RootState name="workspace" value="learning" />
+      {!isZenMode && !isOnboardingWizard && <RootState name="nav" />}
       {children}
     </div>
   )

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useRef, ViewTransition, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
+import RootState from '@/components/layout/RootState'
 import styles from './MindmarketLanding.module.css'
 import { setupHeroMotion } from './HeroMotion'
 import { setupSectionMotion } from './JourneySectionMotion'
@@ -76,6 +77,7 @@ export default function JourneyMotion({ children, fontClasses, sectionMotion = t
         const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]')
         if (anchor && !anchor.closest('dialog') && !anchor.target && !anchor.hasAttribute('download') && navigateToAnchor(anchor.hash)) event.preventDefault()
       }}>
+        <RootState name="landing" />
         {children}
         <div ref={veil} data-section-veil className={styles.sectionVeil} aria-hidden="true" />
       </div>

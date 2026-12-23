@@ -7,6 +7,7 @@ import landing from '@/components/landing/kivora/KivoraLanding.module.css'
 import page from '@/components/landing/MindmarketLanding.module.css'
 import { publicFonts } from '@/components/public/publicFonts'
 import LandingScrollClass from '@/components/public/granola/LandingScrollClass'
+import RootState from '@/components/layout/RootState'
 import AuthMotion from './AuthMotion'
 import AuthSheet from './AuthSheet'
 import AuthSwitchLink from './AuthSwitchLink'
@@ -36,6 +37,7 @@ export default function AuthShell({ title, eyebrow, description, children, curre
   const other = current ? switches[current] : null
   return (
     <div className={`${page.page} ${publicFonts} ${landing.root} ${styles.page}`} data-auth-page={current}>
+      <RootState name="landing" />
       <LandingScrollClass />
 
       <header className={styles.bar}>

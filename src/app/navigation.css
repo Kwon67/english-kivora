@@ -123,10 +123,10 @@
 .premium-theme [data-kivora-workspace] .workspace-dock-link:is([aria-current='page'], [data-current='true']) {
   border-radius: var(--workspace-inset-radius);
 }
-body:has([data-kivora-workspace]) .workspace-navigation-sheet[data-slot='sheet-content'] {
+[data-root-workspace] body .workspace-navigation-sheet[data-slot='sheet-content'] {
   border-radius: var(--workspace-radius) 0 0 var(--workspace-radius);
 }
-body:has([data-kivora-workspace]) .workspace-menu-destination {
+[data-root-workspace] body .workspace-menu-destination {
   min-height: var(--workspace-control-height);
   border-radius: var(--workspace-inset-radius);
 }
@@ -184,7 +184,7 @@ body:has([data-kivora-workspace]) .workspace-menu-destination {
 }
 
 /* Radix mounts these surfaces beside the workspace. */
-body.premium-theme:has(.workspace-navigation) {
+[data-root-workspace] body.premium-theme {
   & :is(.workspace-account-popup, .workspace-navigation-sheet[data-slot="sheet-content"]) {
     background: var(--kivora-surface);
     border-color: var(--kivora-line);
