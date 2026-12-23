@@ -70,7 +70,7 @@
   & .tsp-why { border: 1px solid var(--g-line); border-radius: 22px; background: var(--g-sheet); }
   & .tsp-why > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 0 22px; border-radius: 22px; color: var(--g-ink); font: 400 1.1875rem/1.2 var(--g-serif); letter-spacing: -.012em; cursor: pointer; list-style: none; }
   & .tsp-why > summary::-webkit-details-marker { display: none; }
-  & .tsp-why[open] > summary > svg { transform: rotate(180deg); }
+  & .tsp-why[open]:not([data-closing]) > summary > svg { transform: rotate(180deg); }
   & .tsp-why > ul { display: grid; gap: 9px; padding: 0 22px 22px; color: var(--g-ink-2); font: 400 1rem/1.5 var(--g-sans); }
 
   & .tsp-foot { display: flex; flex-direction: column-reverse; gap: 10px; padding-top: 2px; }

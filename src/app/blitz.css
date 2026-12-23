@@ -123,7 +123,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--g-ink);
-  transition: width .16s ease-out;
+  transition: transform .16s ease-out;
 }
 .blitz-round-feedback {
   display: flex;
@@ -314,7 +314,7 @@
 .blitz-entry-guide summary { display: flex; align-items: center; min-height: 60px; cursor: pointer; list-style: none; border-radius: 8px; font: 400 20px/1.2 var(--g-serif); letter-spacing: -.015em; }
 .blitz-entry-guide summary::-webkit-details-marker { display: none; }
 .blitz-entry-guide summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 auto; border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.blitz-entry-guide[open] summary::after { transform: translate3d(0, 4px, 0) rotate(-135deg); }
+.blitz-entry-guide[open]:not([data-closing]) summary::after { transform: translate3d(0, 4px, 0) rotate(-135deg); }
 .blitz-entry-guide dl { display: grid; gap: 14px; padding-bottom: 22px; }
 .blitz-entry-guide dt { font-weight: 600; }
 .blitz-entry-guide dd { margin-top: 2px; color: var(--g-muted); line-height: 1.5; }

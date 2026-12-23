@@ -13,6 +13,7 @@ import {
 import { navForwardTransitionTypes } from '@/lib/navigationTransitions'
 import { notify } from '@/lib/toast'
 import gsap from 'gsap'
+import Unfold from '@/components/motion/Unfold'
 import type { UserPackSummary } from './UserPacksManager'
 
 type UserPackFolder = {
@@ -258,7 +259,8 @@ export default function UserPackFoldersOrganizer({
   const toggleFolder = (folderId: string) => {
     setExpandedFolders((current) => ({
       ...current,
-      [folderId]: !current[folderId],
+      // Folders start open, so the first tap has to close them.
+      [folderId]: !(current[folderId] ?? true),
     }))
   }
 
@@ -469,14 +471,12 @@ export default function UserPackFoldersOrganizer({
           <section key={folder.id} className="gm-folder" aria-label={folder.label}>
             {renderFolderHeader(folder, isExpanded)}
 
-            {isExpanded && (
-              folder.packs.length > 0 ? (
-                <div className="gm-folder-packs">
-                  {folder.packs.map((pack) => renderPackCard(pack, folder.label))}
-                </div>
-              ) : (
-                <p className="gm-note">Pasta vazia. Mova um pack para cá ou crie um pack escolhendo esta pasta.</p>
-              )
+            {folder.packs.length > 0 ? (
+              <Unfold open={isExpanded} className="gm-folder-packs">
+                {() => folder.packs.map((pack) => renderPackCard(pack, folder.label))}
+              </Unfold>
+            ) : (
+              <Unfold as="p" open={isExpanded} className="gm-note">Pasta vazia. Mova um pack para cá ou crie um pack escolhendo esta pasta.</Unfold>
             )}
           </section>
         )
