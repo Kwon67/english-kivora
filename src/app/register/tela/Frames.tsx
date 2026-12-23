@@ -41,10 +41,32 @@ async function play(win: any, right: boolean, look: boolean) {
   on = false; note(`   quadros: pior ${Math.round(Math.max(...frames.slice(1)))}ms, acima de 34ms: ${frames.slice(1).filter(f => f > 34).length} de ${frames.length}`)
   return kind
 }
+/** Toca num botão que abre ou fecha e mede cada quadro: custo de refazer a página, passo do que vem embaixo, piscada das linhas. */
+async function smooth(win: any, el: any, tag: string, weight: number) {
+  const doc = win.document
+  const box = el.closest('details, .gm-unit, .ka-folder, .gm-folder') ?? el
+  let next: any = null; for (let n = box; n && n !== doc.body && !next; n = n.parentElement) for (let x = n.nextElementSibling; x; x = x.nextElementSibling) if (x.getBoundingClientRect().height > 8 && win.getComputedStyle(x).position !== 'fixed' && x.getBoundingClientRect().top >= box.getBoundingClientRect().bottom - 2) { next = x; break }
+  const at = () => next ? next.getBoundingClientRect().top : box.getBoundingClientRect().bottom
+  const dts: number[] = [], cost: number[] = [], ys: number[] = [Math.round(at())], fade: string[] = []
+  let prev = 0, begin = 0, on = true
+  const done = new Promise<void>(end => { const tick = (t: number) => {
+    if (!begin) begin = t; if (prev) dts.push(t - prev); prev = t
+    const a = win.performance.now(); void doc.body.offsetHeight; const c = win.performance.now() - a; cost.push(c)
+    if (weight > 1) { const until = win.performance.now() + c * (weight - 1); while (win.performance.now() < until) { /* celular lento */ } }
+    ys.push(Math.round(at())); const row = box.querySelector('.gm-row, .gm-word, .ka-pack, .ka-phrase, .gm-fold-body'); if (row) { let o = 1; for (let n = row; n && n !== box; n = n.parentElement) o *= Number(win.getComputedStyle(n).opacity); fade.push(o.toFixed(1)) }
+    if (t - begin < 1100) win.requestAnimationFrame(tick); else end()
+  }; win.requestAnimationFrame(tick) })
+  const t0 = win.performance.now(); el.click(); void doc.body.offsetHeight; const tap = win.performance.now() - t0
+  await done
+  const steps = ys.slice(1).map((y, i) => Math.abs(y - ys[i])); const drops = fade.filter((f, i) => i && Number(f) < Number(fade[i - 1]) - 0.15).length
+  const sum = cost.reduce((x, y) => x + y, 0)
+  note(`${tag} | toque ${tap.toFixed(1)}ms | refazer: soma ${sum.toFixed(1)}ms, pior ${Math.max(...cost).toFixed(1)}ms | quadros ${dts.length}, pior ${Math.round(Math.max(...dts))}ms, >24ms ${dts.filter(d => d > 24).length} | maior passo ${Math.max(...steps)}px | piscadas ${drops} | y ${ys.filter((_, i) => i % 3 === 0).slice(0, 14).join(' ')} fim ${ys.at(-1)} | luz ${fade.filter((_, i) => i % 3 === 0).slice(0, 14).join(' ')}`)
+}
 async function run(win: Window, steps: string[]) {
   const doc = win.document; let last: any = null
   await wait(1400)
-  for (const step of steps) {
+  const W = (w: any) => w.document.documentElement.clientWidth, label = (e: any) => e.textContent.trim().slice(0, 26)
+  for (const raw of steps) { const step = raw
     if (step === 'mede') { measure(win, win.location.pathname); continue }
     /* certo:5 acerta cinco passos; errado:1 erra um; ate:montar joga até aparecer; ver para no resultado; rodada joga até o fim */
     if (/^(certo|errado):\d+$/.test(step)) { const [how, n] = step.split(':'); for (let k = 0; k < Number(n); k++) await play(win, how === 'certo', false); continue }
@@ -54,10 +76,14 @@ async function run(win: Window, steps: string[]) {
     if (/^y\d+$/.test(step)) { const goal = Number(step.slice(1)); for (let y = win.scrollY; y < goal;) { y = Math.min(goal, y + 320); win.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior }); await wait(80) } win.scrollTo({ top: goal, behavior: 'instant' as ScrollBehavior }); await wait(500); continue }
     if (/^w\d+$/.test(step)) { await wait(Number(step.slice(1))); continue }
     if (step.startsWith('t:')) { const set = Object.getOwnPropertyDescriptor(last.tagName === 'TEXTAREA' ? (win as any).HTMLTextAreaElement.prototype : (win as any).HTMLInputElement.prototype, 'value')!.set!; set.call(last, step.slice(2).replace(/\\n/g, '\n')); last.dispatchEvent(new (win as any).Event('input', { bubbles: true })); await wait(500); continue }
-    const all = step.startsWith('=') ? [...doc.querySelectorAll(step.slice(1))] : [...doc.querySelectorAll('button, a, summary, [role=tab], label, input, textarea')].filter(e => `${e.textContent} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('placeholder') ?? ''}`.toLowerCase().includes(step.toLowerCase()))
+    /* liso:=css mede abrir e fechar; liso6:=css num aparelho 6x mais lento; para200:=css toca e congela aos 200ms */
+    const special = raw.match(/^(liso|para)(\d*):(.*)$/); const mode = special?.[1]; const weight = Number(special?.[2] || 1); const goal = special ? special[3] : raw
+    const all = goal.startsWith('=') ? [...doc.querySelectorAll(goal.slice(1))] : [...doc.querySelectorAll('button, a, summary, [role=tab], label, input, textarea')].filter(e => `${e.textContent} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('placeholder') ?? ''}`.toLowerCase().includes(goal.toLowerCase()))
     last = all.find(e => seen(e) && !e.closest('[aria-hidden=true],[inert]')); if (!last) { console.warn('passo sem alvo', step); continue }
     last.focus?.({ preventScroll: true })
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) last.dispatchEvent(new (win as any).PointerEvent(t, { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' }))
+    if (mode === 'liso') { await smooth(win, last, `${W(win)} abre ${label(last)}`, weight); await smooth(win, last, `${W(win)} fecha ${label(last)}`, weight); continue }
+    if (mode === 'para') { last.click(); await wait(weight); for (const a of doc.getAnimations()) a.pause(); await wait(200); continue }
     last.click(); await wait(900)
   }
 }
