@@ -77,12 +77,17 @@ async function run(win: Window, steps: string[]) {
     if (/^w\d+$/.test(step)) { await wait(Number(step.slice(1))); continue }
     if (step.startsWith('t:')) { const set = Object.getOwnPropertyDescriptor(last.tagName === 'TEXTAREA' ? (win as any).HTMLTextAreaElement.prototype : (win as any).HTMLInputElement.prototype, 'value')!.set!; set.call(last, step.slice(2).replace(/\\n/g, '\n')); last.dispatchEvent(new (win as any).Event('input', { bubbles: true })); await wait(500); continue }
     /* liso:=css mede abrir e fechar; liso6:=css num aparelho 6x mais lento; para200:=css toca e congela aos 200ms */
-    const special = raw.match(/^(liso|para)(\d*):(.*)$/); const mode = special?.[1]; const weight = Number(special?.[2] || 1); const goal = special ? special[3] : raw
+    const special = raw.match(/^(liso|para|duplo)(\d*):(.*)$/); const mode = special?.[1]; const weight = Number(special?.[2] || 1); const goal = special ? special[3] : raw
     const all = goal.startsWith('=') ? [...doc.querySelectorAll(goal.slice(1))] : [...doc.querySelectorAll('button, a, summary, [role=tab], label, input, textarea')].filter(e => `${e.textContent} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('placeholder') ?? ''}`.toLowerCase().includes(goal.toLowerCase()))
     last = all.find(e => seen(e) && !e.closest('[aria-hidden=true],[inert]')); if (!last) { console.warn('passo sem alvo', step); continue }
     last.focus?.({ preventScroll: true })
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) last.dispatchEvent(new (win as any).PointerEvent(t, { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' }))
     if (special) { const r = last.getBoundingClientRect(); win.scrollTo({ top: win.scrollY + r.top - 200, behavior: 'instant' as ScrollBehavior }); await wait(900) }
+    if (mode === 'duplo') { /* toques rápidos: sobra algum estilo ou animação? o estado final bate? */
+      for (const gap of [110, 90, 140, 60, 0]) { last.click(); await wait(gap) } await wait(1300)
+      const d = last.closest('details'); const panel = d ?? doc.getElementById(last.getAttribute('aria-controls') ?? '') ?? last.closest('.ka-folder, .gm-folder')?.lastElementChild
+      const isOpen = d ? d.open && !d.hasAttribute('data-closing') : last.getAttribute('aria-expanded') === 'true'
+      note(`${W(win)} 5 toques em ${label(last)} | deve estar ${isOpen ? 'aberto' : 'fechado'}, altura ${Math.round(panel.getBoundingClientRect().height)}, hidden ${panel.hidden} | sobras: anim ${doc.getAnimations().filter((x: any) => x.id === 'unfold').length}, marca ${doc.querySelectorAll('[data-unfolding],[data-closing]').length}, style "${panel.getAttribute('style') ?? ''}"`); continue }
     if (mode === 'liso') { await smooth(win, last, `${W(win)} abre ${label(last)}`, weight); await smooth(win, last, `${W(win)} fecha ${label(last)}`, weight); continue }
     if (mode === 'para') { last.click(); await wait(weight); for (const a of doc.getAnimations()) a.pause(); await wait(200); continue }
     last.click(); await wait(900)
