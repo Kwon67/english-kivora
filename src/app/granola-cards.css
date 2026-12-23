@@ -174,7 +174,7 @@
   & .gm-unit-head .gm-chevron { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--gc-wash); }
   & .gm-unit-body { padding-top: 10px; }
   & .gm-unit-body .gm-rows { border: 1px solid var(--g-line); }
-  & .gm-unit-more { padding: 0 4px; }
+  & .gm-unit-more { padding: 0 4px; border-radius: 12px; }
   & .gm-exam { padding: 18px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
   & .gm-exam-mark, & .gm-exam[data-state] .gm-exam-mark { border-color: transparent; background: none; border-radius: 0; color: var(--g-ink); }
   & .gm-exam[data-state='passed'] .gm-exam-mark { color: var(--g-olive); }
