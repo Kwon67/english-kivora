@@ -205,8 +205,11 @@ export function carryRows(list: HTMLElement) {
       slide.onfinish = slide.oncancel = () => element.removeAttribute('data-unfolding')
     }
     for (const row of rows) {
-      if (places.has(row) || row.getBoundingClientRect().top > innerHeight) continue
-      row.animate([{ opacity: 0 }, { opacity: 1 }], { id: ID, duration: 260, delay: 130, easing: 'ease-out', fill: 'backwards' })
+      const { top } = row.getBoundingClientRect()
+      if (places.has(row) || top > innerHeight) continue
+      // From the top down, each one as the rows sliding away clear its place, so the card is never seen empty.
+      const delay = Math.max(0, (top - highest) / (travel || 1)) * 140
+      row.animate([{ opacity: 0 }, { opacity: 1 }], { id: ID, duration: 240, delay, easing: 'ease-out', fill: 'backwards' })
     }
   }
 }
