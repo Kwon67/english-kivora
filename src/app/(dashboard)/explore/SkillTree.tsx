@@ -111,7 +111,7 @@ export default function SkillTree({
           {!assessing && recommendedLevel ? (
             <div className="gm-tabs" role="group" aria-label="Escopo do catálogo">
               <button type="button" onClick={() => setCatalogMode('full')} aria-pressed={!showingRecommended}>Todas</button>
-              <button type="button" onClick={() => setCatalogMode('recommended')} aria-pressed={showingRecommended}>Recomendados</button>
+              <button type="button" onClick={() => setCatalogMode('recommended')} aria-pressed={showingRecommended}>Recomendadas</button>
             </div>
           ) : null}
         </div>

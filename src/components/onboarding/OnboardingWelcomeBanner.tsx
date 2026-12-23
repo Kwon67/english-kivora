@@ -44,7 +44,7 @@ export default function OnboardingWelcomeBanner({
 
       <div className="gm-actions">
         <Link href={starterPackHref ?? '/explore'} transitionTypes={navForwardTransitionTypes} prefetch={false} className="g-pill">
-          {starterPackHref ? 'Começar pack inicial' : 'Explorar packs'}
+          {starterPackHref ? 'Começar pack inicial' : 'Explorar coleções'}
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
         <Link href="#trilha" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Ver minha trilha</Link>

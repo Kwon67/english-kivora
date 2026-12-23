@@ -71,7 +71,7 @@ export default async function BlitzPlayPage({
               <Display base="blitz-display">Faltam <em>frases.</em></Display>
               <p className="blitz-sub">O Blitz precisa de algumas frases para montar a partida. Conclua uma lição ou escolha uma coleção.</p>
               <Link href="/explore" className="g-pill blitz-play-cta" transitionTypes={navBackTransitionTypes}>
-                Explorar packs <ArrowRight size={16} aria-hidden="true" />
+                Explorar coleções <ArrowRight size={16} aria-hidden="true" />
               </Link>
           </div>
         </div>
