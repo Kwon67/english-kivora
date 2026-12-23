@@ -90,7 +90,7 @@ export function liveClient(key: string) {
   const t = store.get(key)
   return {
     from: (name: string) => new Live(t, name), rpc: (name: string) => new Live({ x: name.includes('rate_limit') ? [{ allowed: true, request_count: 1, retry_after_seconds: 0 }] : [] }, 'x'),
-    auth: { getUser: async () => ({ data: { user: USER }, error: null }), getSession: async () => ({ data: { session: { user: USER } }, error: null }), getClaims: async () => ({ data: { claims: { sub: USER.id } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+    auth: { getUser: async () => ({ data: { user: USER }, error: null }), getSession: async () => ({ data: { session: { user: USER } }, error: null }), getClaims: async () => ({ data: { claims: { sub: USER.id } }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({ error: null }), mfa: { listFactors: async () => ({ data: { all: [], totp: [] }, error: null }), getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' }, error: null }) } },
     channel: () => { const c: any = { on: () => c, subscribe: () => c, track: async () => {}, untrack: async () => {}, presenceState: () => ({}), send: async () => {}, unsubscribe: async () => {} }; return c },
     removeChannel: async () => {}, getChannels: () => [], storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '' } }), list: async () => ({ data: [], error: null }) }) }, realtime: { setAuth() {} },
   } as any
