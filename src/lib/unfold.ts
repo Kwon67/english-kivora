@@ -191,6 +191,11 @@ export function carryRows(list: HTMLElement) {
     const highest = Math.min(...moved.map(({ before, after }) => Math.min(before, after)))
     const travel = Math.max(0, innerHeight - highest + 24)
     const timing: KeyframeAnimationOptions = { id: ID, duration: 400, easing: EASE }
+    // The card already has its new size: rows on their way in must not show outside it.
+    const { overflow } = list.style
+    list.style.overflow = 'clip'
+    const settle = list.animate([], timing)
+    settle.onfinish = settle.oncancel = () => { list.style.overflow = overflow === 'clip' ? '' : overflow }
     for (const { element, before, after } of moved) {
       const by = after - before
       const from = by > 0 ? -by : Math.min(-by, travel)
