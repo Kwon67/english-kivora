@@ -1,7 +1,7 @@
 import { loadStudyEvidence } from './studyEvidence'
 import { recentSkillSignals } from './studyQuality'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isAssignmentCompleted } from '@/features/game/lib/assignmentStatus'
+import { isAssignmentCompleted, isExtraAssignment } from '@/features/game/lib/assignmentStatus'
 import { getCurriculumGate, type LevelGate } from '@/features/learning/lib/levelGate'
 import { getCurriculumState } from '@/features/curriculum/lib/curriculumState'
 import { loadCurriculumProgressState } from '@/features/curriculum/lib/curriculumProgressState'
@@ -12,6 +12,7 @@ import { getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/time
 import { enqueuePersonalLearning, isPersonalLearningEnabled, processPersonalLearningJob } from '@/features/learning/lib/personalLearning'
 import { after } from 'next/server'
 import {
+  PACK_COOLDOWN_DAYS,
   buildDailyPlan,
   getDailyPlanSize,
   type PlanCandidatePack,
@@ -105,6 +106,7 @@ export async function ensureDailyPlan(
       .eq('user_id', userId)
       .eq('assigned_by', 'auto')
       .eq('assigned_date', today)
+      .not('status', 'like', '%extra=1%')
       .is('packs.owner_id', null)
       .eq('packs.is_public', true)
       .limit(1),
@@ -147,8 +149,16 @@ export async function ensureDailyPlan(
   ])
 
   if (catalogError || historyError) throw new Error('Não foi possível consultar o catálogo e as atribuições.')
-  const historyRows = (history || []) as AssignmentHistoryRow[]
-  const lastAssigned = lastAssignedByPack(historyRows)
+  const allRows = (history || []) as AssignmentHistoryRow[]
+  // O que foi adiantado no modo contínuo não mexe no tamanho do plano e não volta como lição.
+  const historyRows = allRows.filter((row) => !isExtraAssignment(row.status))
+  const aheadSince = shiftAppDate(today, -PACK_COOLDOWN_DAYS)
+  const doneAhead = new Set(
+    allRows
+      .filter((row) => isExtraAssignment(row.status) && isAssignmentCompleted(row.status) && row.assigned_date > aheadSince)
+      .map((row) => row.pack_id)
+  )
+  const lastAssigned = lastAssignedByPack(allRows)
 
   /**
    * Packs que o aluno já recebeu hoje por outra via (o admin, tipicamente).
@@ -158,7 +168,7 @@ export async function ensureDailyPlan(
    * não só a linha repetida. Excluir aqui é mais barato que inserir uma a uma.
    */
   const assignedToday = new Set(
-    historyRows.filter((row) => row.assigned_date === today).map((row) => row.pack_id)
+    allRows.filter((row) => row.assigned_date === today).map((row) => row.pack_id)
   )
 
   const candidates: PlanCandidatePack[] = (catalog || [])
@@ -168,6 +178,7 @@ export async function ensureDailyPlan(
       curriculumPosition: pack.curriculum_position as number | null,
       completed: curriculumProgress.completedIds.has(pack.id as string),
       assignedToday: assignedToday.has(pack.id as string),
+      doneAhead: doneAhead.has(pack.id as string),
       lastAssignedDate: lastAssigned.get(pack.id as string) ?? null,
     }))
 
@@ -175,13 +186,18 @@ export async function ensureDailyPlan(
     return finish({ created: false, reason: 'empty-catalog', level: gate.current, gate, activities: [] })
   }
 
-  const activities = buildDailyPlan({
+  const planFrom = (catalogPacks: PlanCandidatePack[]) => buildDailyPlan({
     gate,
-    catalog: candidates,
+    catalog: catalogPacks,
     today,
     size: Math.min(isPersonalLearningEnabled() ? 1 : 5, Math.max(0, getDailyPlanSize(summarizeHistory(historyRows, today)) - historyRows.filter(row => row.assigned_date === today).length)),
     skillSignals: recentSkillSignals(evidence, today),
   })
+  let activities = planFrom(candidates)
+  // Só quando não sobra mais nada no nível é que repetir uma lição adiantada é melhor que um dia vazio.
+  if (activities.length === 0 && doneAhead.size > 0) {
+    activities = planFrom(candidates.map((pack) => ({ ...pack, doneAhead: false })))
+  }
 
   if (activities.length === 0) {
     // Catálogo sem nada no nível do aluno. Não é erro do aluno, e inventar
