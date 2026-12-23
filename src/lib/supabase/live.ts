@@ -15,8 +15,8 @@ const day = (d: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 const iso = (d: number) => new Date(Date.now() + d * DAY).toISOString()
 const pid = (p: number) => `10000000-0000-4000-8000-0000000000${String(p + 10)}`
 const cid = (p: number, i: number) => `3${String(p).padStart(3, '0')}${String(i).padStart(4, '0')}-0000-4000-8000-000000000000`
-let ids = 0
-const uid = () => `6${String(++ids).padStart(7, '0')}-0000-4000-8000-${String(Date.now()).slice(-12).padStart(12, '0')}`
+let ids = 0, fixed = false
+const uid = () => `6${String(++ids).padStart(7, '0')}-0000-4000-8000-${fixed ? '000000000000' : String(Date.now()).slice(-12).padStart(12, '0')}`
 
 function seed(state: string) {
   const packs = [...L.map(([name], p) => ({ name, p })), ...Array.from({ length: 6 }, (_, k) => ({ name: `Lição ${k + 7}`, p: L.length + k }))].map(({ name, p }) => ({ id: pid(p), name, description: 'Frases do dia a dia.', level: 'A1', category: 'Conversação', cover_url: null, curriculum_position: p + 1, is_public: true, owner_id: null, created_at: iso(-90) }))
@@ -86,7 +86,7 @@ class Live {
   then(ok: any, no: any) { return Promise.resolve().then(() => this.run()).then(ok, no) }
 }
 export function liveClient(key: string) {
-  if (!store.has(key)) store.set(key, seed(key.replace(/_.*/, '')))
+  if (!store.has(key)) { const old = ids; ids = 0; fixed = true; store.set(key, seed(key.replace(/_.*/, ''))); fixed = false; ids = old + 900 }
   const t = store.get(key)
   return {
     from: (name: string) => new Live(t, name), rpc: (name: string) => new Live({ x: name.includes('rate_limit') ? [{ allowed: true, request_count: 1, retry_after_seconds: 0 }] : [] }, 'x'),

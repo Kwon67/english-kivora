@@ -55,7 +55,7 @@ async function run(win: Window, steps: string[]) {
     if (/^w\d+$/.test(step)) { await wait(Number(step.slice(1))); continue }
     if (step.startsWith('t:')) { const set = Object.getOwnPropertyDescriptor(last.tagName === 'TEXTAREA' ? (win as any).HTMLTextAreaElement.prototype : (win as any).HTMLInputElement.prototype, 'value')!.set!; set.call(last, step.slice(2).replace(/\\n/g, '\n')); last.dispatchEvent(new (win as any).Event('input', { bubbles: true })); await wait(500); continue }
     const all = step.startsWith('=') ? [...doc.querySelectorAll(step.slice(1))] : [...doc.querySelectorAll('button, a, summary, [role=tab], label, input, textarea')].filter(e => `${e.textContent} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('placeholder') ?? ''}`.toLowerCase().includes(step.toLowerCase()))
-    last = all.find(seen); if (!last) { console.warn('passo sem alvo', step); continue }
+    last = all.find(e => seen(e) && !e.closest('[aria-hidden=true],[inert]')); if (!last) { console.warn('passo sem alvo', step); continue }
     last.focus?.({ preventScroll: true })
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) last.dispatchEvent(new (win as any).PointerEvent(t, { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' }))
     last.click(); await wait(900)
@@ -65,7 +65,7 @@ export function Frames({ frames, w, h }: { frames: string[]; w: number[]; h: num
   const [on, setOn] = useState(false)
   const [lines, setLines] = useState<string[]>([])
   useEffect(() => { note = (line) => setLines((l) => [...l, line]) }, [])
-  useEffect(() => { const t = setTimeout(() => setOn(true), 700); return () => clearTimeout(t) }, [])
+  useEffect(() => { for (const k of Object.keys(localStorage)) if (new URLSearchParams(location.search).get('tela')) localStorage.removeItem(k); const t = setTimeout(() => setOn(true), 700); return () => clearTimeout(t) }, [])
   if (!on) return null
   return <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', gap: 10, background: '#888', padding: 6, boxSizing: 'border-box' }}>{frames.map((frame, k) => { const [route, ...steps] = frame.split('~'); return <iframe key={k} src={route} style={{ width: w[k % w.length], height: h.length ? h[k % h.length] : '100%', border: 0, flex: 'none', background: '#fff' }} onLoad={(e) => { const f = e.currentTarget as any; if (f.done) return; f.done = true; void run(f.contentWindow, steps) }} /> })}<pre data-medidas style={{ position: 'absolute', left: 0, bottom: 0, margin: 0, maxHeight: 1, overflow: 'hidden', opacity: .01 }}>{lines.join('\n')}</pre></div>
 }
