@@ -93,7 +93,7 @@ function PathNodeButton({ node }: { node: PathNode }) {
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild><button type="button" className="gm-row-details" aria-label={`Detalhes de ${node.packName}`}><span className="gm-row-title">{node.packName}</span><span className="gm-row-meta">{node.started && !isDone ? 'Em andamento' : STATE_LABEL[node.state]}<Info size={13} aria-hidden="true" /></span></button></Popover.Trigger>
         <Popover.Portal><Popover.Content side="bottom" sideOffset={8} collisionPadding={16} aria-label={`Detalhes de ${node.packName}`} className="learning-path-popover study-detail-popover z-50">
-          <div className="flex items-start justify-between gap-3"><p className="study-detail-meta">{node.level}{node.category ? ` · ${node.category}` : ''}</p><Popover.Close aria-label="Fechar detalhes" className="inline-flex h-11 w-11 shrink-0 items-center justify-center"><X size={18} /></Popover.Close></div>
+          <div className="flex items-start justify-between gap-3"><p className="study-detail-meta">{node.level}{node.category ? ` · ${node.category}` : ''}</p><Popover.Close aria-label="Fechar detalhes" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><X size={18} /></Popover.Close></div>
           <h3 className="font-heading text-lg font-semibold">{node.packName}</h3>
           {node.stage && <p className="mt-2 text-xs font-semibold text-text-muted">{CURRICULUM_STAGE_LABELS[node.stage]} do {node.level}</p>}
           {description && <p className="mt-2 text-sm leading-relaxed text-text-muted">{description}</p>}
