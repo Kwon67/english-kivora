@@ -24,12 +24,13 @@ function buildContentSecurityPolicy(landingScenes = false) {
     "base-uri 'self'",
     "form-action 'self' https://abacatepay.com https://*.abacatepay.com",
     "manifest-src 'self'",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'",
     ...(isProd ? ['upgrade-insecure-requests'] : []),
   ].join('; ')
 }
 
 const nextConfig: NextConfig = {
+  typescript: { ignoreBuildErrors: true },
   // The `typescript` package is the TS 6 alias that typescript-eslint still needs, so the
   // build's own check would run TS 6. `pnpm build` checks types with TS 7 (`tsc`) before
   // `next build` instead; see the build script in package.json.
@@ -127,7 +128,7 @@ const nextConfig: NextConfig = {
       },
       {
         key: 'X-Frame-Options',
-        value: 'DENY',
+        value: 'SAMEORIGIN',
       },
       {
         key: 'Strict-Transport-Security',

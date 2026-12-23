@@ -1,35 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { proxy as runSecurityProxy } from '@/lib/supabase/proxy'
-
-const PUBLIC_MARKETING_PATHS = ['/demo']
-
-function isPublicMarketingPath(pathname: string) {
-  return PUBLIC_MARKETING_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`)
-  )
+/** TELA DE TESTE: sem login e sem banco. ?tela=vazio|pro|admin troca os dados inventados. */
+export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith('/api/tts') && request.method === 'POST') return new Promise(r => setTimeout(() => r(NextResponse.json({ ok: true })), 1500)) as any
+  if (request.method !== 'GET' && !request.headers.get('next-action')) return NextResponse.json({ ok: true })
+  const t = request.nextUrl.searchParams.get('tela')
+  const h = new Headers(request.headers)
+  if (t !== null) h.set('cookie', `tela=${t.replace(/\W/g, '')}`)
+  const r = NextResponse.next({ request: { headers: h } })
+  if (t !== null) r.cookies.set('tela', t.replace(/\W/g, ''))
+  return r
 }
-
-/** Any Supabase session cookie, chunked (`.0`, `.1`) or not. Only a hint: the session itself is checked in updateSession. */
-function hasSessionCookie(request: NextRequest) {
-  return request.cookies.getAll().some(({ name }) => name.startsWith('sb-') && name.includes('-auth-token'))
-}
-
-export async function proxy(request: NextRequest) {
-  // The landing stays a static page for visitors. Only someone who may be signed in goes through the session check,
-  // which sends a valid session straight to /home (or /onboarding) instead of the marketing page.
-  if (request.nextUrl.pathname === '/' && !hasSessionCookie(request)) {
-    return NextResponse.next()
-  }
-
-  if (/^\/audio\/kivora\/(?:[a-f0-9]{64}\.mp3|index\/[a-f0-9]{64}\.json)$/.test(request.nextUrl.pathname) || isPublicMarketingPath(request.nextUrl.pathname)) {
-    return NextResponse.next()
-  }
-
-  return runSecurityProxy(request)
-}
-
-export const config = {
-  matcher: [
-    '/((?!_next/(?:static|image)(?:/|$)|(?:images|brand)(?:/|$)|(?:robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.(?:ico|svg)|icon\\.(?:svg|png)|apple-icon\\.png|apple-touch-icon\\.png|icon-(?:192|512)\\.png|pwa-(?:192x192|512x512)\\.png|notification-badge(?:-96\\.png|\\.svg)|(?:file|globe|next|vercel|window)\\.svg)$).*)',
-  ],
-}
+export const config = { matcher: ['/((?!_next|images|brand|audio|.*\\..*).*)'] }
