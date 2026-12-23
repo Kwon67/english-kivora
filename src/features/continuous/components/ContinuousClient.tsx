@@ -251,13 +251,17 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
     const result = summarize(session, before, day)
     const mastered = result.mastered.length
     const early = !isOver(session)
+    const perfect = result.total > 0 && result.right === result.total
     return (
       <Shell phase="screen">
         <LessonSong key={session.number} steps={song} />
         <header aria-busy={saving}>
           <p className="gm-eyebrow">{KIND_LABEL[session.kind]}{session.lesson ? ` · ${session.lesson}` : ''}</p>
           <Display key={session.number} className="gm-display--md" ref={heading} tabIndex={-1}>
-            {mastered > 0 ? <>{phraseCount(mastered)} <em>{mastered === 1 ? 'dominada.' : 'dominadas.'}</em></> : early ? <>Pausa <em>feita.</em></> : <>Rodada <em>fechada.</em></>}
+            {mastered > 0 ? <>{phraseCount(mastered)} <em>{mastered === 1 ? 'dominada.' : 'dominadas.'}</em></>
+              : early ? <>Pausa <em>feita.</em></>
+                : session.kind === 'desafio' ? <>Desafio <em>{perfect ? 'vencido.' : 'fechado.'}</em></>
+                  : perfect ? <>Rodada <em>sem erro.</em></> : <>Rodada <em>fechada.</em></>}
           </Display>
           <p className="gm-sub">
             {result.total > 0 ? `Você acertou ${result.right} de ${result.total} de primeira. ` : ''}{describeNext(offer, day, pool)}
