@@ -10,9 +10,7 @@
   font: 400 16px/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
-/* Apply the landing's fragment offsets before hydration. */
-html:has(.page) { scroll-behavior: auto; scroll-padding-top: 0; }
-html:has(.mobileMenu[open]) { overflow: hidden; }
+:global(html[data-root-landing][data-root-menu]) { overflow: hidden; }
 .page ::selection { background: var(--landing-accent-sage); color: var(--landing-text-primary); }
 .page :is(button, summary) { cursor: pointer; }
 .page button:disabled { cursor: default; }
@@ -102,7 +100,7 @@ html:has(.mobileMenu[open]) { overflow: hidden; }
   .faqItem svg { transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
 }
 :global(html.kivora-landing-scroll::view-transition) { pointer-events: none; }
-body:has(.page) :global(.pwa-notice) { position: sticky; margin: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto; }
+:global([data-root-landing] body .pwa-notice) { position: sticky; margin: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto; }
 
 .page :is(.action, .navCta, .login, .menuTrigger) { corner-shape: round; }
 

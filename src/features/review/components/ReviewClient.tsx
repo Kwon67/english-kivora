@@ -1,5 +1,6 @@
 'use client'
 
+import RootState from '@/components/layout/RootState'
 import Display from '@/components/ui/Display'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -179,6 +180,7 @@ export default function ReviewClient({ userId, initialDueCards, initialStats, pa
     ...leaving.map(item => ({ ...item, state: 'leaving' as const })),
   ]
   return <div className="gm gm-review" data-testid="review-page" data-granola="review" data-study-focus="">
+    <RootState name="focus" />
     <div ref={screen} className="rv-screen" style={reviewMomentVars}>
       <div className="gm-session">
         <div className="gm-session-top">

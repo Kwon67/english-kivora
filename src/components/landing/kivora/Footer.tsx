@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import BrandMark from '@/components/ui/BrandMark'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk } from '@/lib/motionMedia'
 import { cssEnter, easeOutCubic, easeOutExpo } from './cssEnter'
 import styles from './KivoraLanding.module.css'
 
@@ -31,7 +31,6 @@ const words = (line: string) => line.split(' ').flatMap((word, index) => [
 /** `base` is '/' away from the landing, so the product links lead back to its sections. */
 export default function Footer({ base = '' }: { base?: '' | '/' }) {
   const root = useRef<HTMLElement>(null)
-  const lite = useLandingLite()
   const [index, setIndex] = useState(0)
   const [translated, setTranslated] = useState(false)
   const inView = useRef(false)
@@ -54,9 +53,8 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
 
   // The footer opens once on arrival: the goodbye rises, the columns follow, the rule draws across.
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const footer = root.current!
       const pick = (query: string) => Array.from(footer.querySelectorAll<HTMLElement>(query))
       const cleanups = [
@@ -84,7 +82,7 @@ export default function Footer({ base = '' }: { base?: '' | '/' }) {
       return () => cleanups.forEach(cleanup => cleanup())
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   function flip() {
     quietUntil.current = Date.now() + 7000

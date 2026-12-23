@@ -435,7 +435,7 @@
  * destination has a dry icon, the current one a lime check coin, close is a round
  * button and the switch to the other space is a lime line at the foot. Radii stay concentric: sheet 22, inset 4, row 18.
  * ------------------------------------------------------------------------------------------------------------- */
-html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[data-slot='sheet-content'] {
+html[data-root-workspace] body.premium-theme .workspace-navigation-sheet[data-slot='sheet-content'] {
   display: flex; flex-direction: column; gap: 0; width: min(100%, 26rem); max-width: 100%; padding: 0; overflow: hidden;
   border: 0; border-radius: 28px 0 0 28px; background: var(--g-paper); color: var(--g-ink); font-family: var(--g-sans);
 
@@ -495,7 +495,7 @@ html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[d
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html body.premium-theme:has(.workspace-navigation) .workspace-navigation-sheet[data-slot='sheet-content'] {
+  html[data-root-workspace] body.premium-theme .workspace-navigation-sheet[data-slot='sheet-content'] {
     & .learner-menu-icon { transition: transform .45s var(--g-spring); }
     & .workspace-menu-destination { transition: background-color .2s var(--g-ease), scale .18s var(--g-ease); }
     & .workspace-menu-destination > svg:last-child, & .workspace-switch-link > svg:last-child { transition: transform .35s var(--g-ease), background-color .2s var(--g-ease), color .2s var(--g-ease); }

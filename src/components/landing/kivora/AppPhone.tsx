@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BookOpen, CalendarDays, Camera, Check, Clock3, Cloud, Flame, Image as Picture, Mail, Map, Music2, Settings, Sun } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk } from '@/lib/motionMedia'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './AppPhone.module.css'
 import { brandAsset } from '@/lib/brandAssets'
@@ -45,7 +45,6 @@ function Mark({ size }: { size: number }) {
 export default function AppPhone() {
   const root = useRef<HTMLDivElement>(null)
   const phone = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
   const [step, setStep] = useState(0)
   const [inView, setInView] = useState(false)
   const [calm, setCalm] = useState(false)
@@ -62,7 +61,7 @@ export default function AppPhone() {
     return () => { observer.disconnect(); media.removeEventListener('change', update) }
   }, [])
 
-  const playing = inView && !lite && !calm
+  const playing = inView && !calm
   useEffect(() => {
     if (!playing) return
     const timer = window.setTimeout(() => setStep(current => (current + 1) % steps.length), steps[step].ms)
@@ -71,15 +70,14 @@ export default function AppPhone() {
 
   // The phone rises into the card and settles, once, when the card arrives.
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => cssEnter([phone.current!], {
+    media.add(motionOk, () => cssEnter([phone.current!], {
       from: 'translate3d(0, 120px, 0) rotate(-5deg)', opacity: 0, duration: 1.2, ease: easeOutExpo, trigger: root.current!, start: 'top 85%',
     }))
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
-  const shown = playing ? step : (lite || calm ? still : step)
+  const shown = playing ? step : (calm ? still : step)
   const current = steps[shown]
   const tap = 'tap' in current ? current.tap : null
   const style = {

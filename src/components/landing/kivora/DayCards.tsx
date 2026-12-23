@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { Bus, MessageCircle, Moon, Sun, Utensils, Zap } from 'lucide-react'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk, mouseMotion } from '@/lib/motionMedia'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import styles from './KivoraLanding.module.css'
 
@@ -24,13 +24,11 @@ const clock = (total: number) => {
 export default function DayCards() {
   const root = useRef<HTMLOListElement>(null)
   const sky = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   // The deal plays once on a clock as CSS transitions, so it stays on the compositor at the screen's own rate.
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const row = root.current!
       const cards = Array.from(row.querySelectorAll<HTMLElement>('[data-day-card]'))
       const enters = cards.map((card, index) => cssEnter([card], {
@@ -101,7 +99,7 @@ export default function DayCards() {
     // Mouse screens: the cards sway with the speed of the scroll, like paper on a table when the page moves fast, and
     // settle back when it stops. GSAP only eases one number (--lean on the row); CSS turns it into each card's own
     // rotate and translate, which compose with the entrance above instead of fighting it for transform.
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       const row = root.current!
       const lean = gsap.quickTo(row, '--lean', { duration: .7, ease: 'power3.out' })
       const watch = ScrollTrigger.create({
@@ -112,7 +110,7 @@ export default function DayCards() {
       return () => { watch.kill(); gsap.set(row, { '--lean': 0 }) }
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     <>

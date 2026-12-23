@@ -3,27 +3,30 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { CalendarDays, Check, Signal, Sparkles, Volume2 } from 'lucide-react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionCalm, mouseMotion } from '@/lib/motionMedia'
 import styles from './KivoraLanding.module.css'
 
 const said = ['i want one coffee please', 'how much is?']
 const reviewBefore = { word: 'seat', meaning: 'assento, lugar', count: '5 de 8 palavras', progress: .62 }
 const reviewAfter = { word: 'I’d like', meaning: 'eu gostaria de', count: '6 de 8 palavras', progress: .75 }
+/** Milliseconds into the window's entrance (.2s of delay, then an expo ease) when it is as good as still. */
+const settled = 900
 type PillState = 'listen' | 'fix' | 'work' | 'done'
 
 /**
  * The hero's product loop: the learner speaks a rough sentence, asks for a fix, and the window rewrites it in place.
  * A JS clock only flips data attributes; every move is a CSS transition or keyframe on transform and opacity, so the
  * compositor runs it at the screen's own rate (120 Hz on iPhone, where JS animation is held to 60).
- * Without motion (lite devices, reduced motion, no JS) the window simply shows the finished correction.
+ * With reduced motion the round plays once, on fades alone, and rests on the finished correction. Without JS the window
+ * shows that finished correction from the start.
  */
 export default function HeroDemo() {
   const root = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   useEffect(() => {
     const stage = root.current
-    if (lite || !stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!stage) return
+    const calm = window.matchMedia(motionCalm).matches
     const one = (query: string) => stage.querySelector<HTMLElement>(query)!
     const pill = one('[data-pill]')
     const tile = one('[data-tile]')
@@ -50,6 +53,7 @@ export default function HeroDemo() {
     const cycle = () => {
       if (!visible || document.hidden) { running = false; return }
       running = true
+      timers.length = 0
       // Reset without motion: the first frame of a round is the empty draft and yesterday's review.
       delete pill.dataset.prev
       delete pill.dataset.dot
@@ -78,6 +82,7 @@ export default function HeroDemo() {
       at(4650, () => { tile.dataset.swap = 'out' })
       at(4850, () => { fillTile(reviewAfter); tile.dataset.bar = 'after'; tile.dataset.swap = 'in' })
       at(5000, () => { tile.dataset.badge = '' })
+      if (calm) return
       // Hold the finished conversation for over five seconds, then clear the page for the next round.
       at(10300, () => { rewrite.dataset.rw = 'clear'; delete tile.dataset.badge })
       at(10350, () => { tile.dataset.swap = 'gone' })
@@ -86,10 +91,13 @@ export default function HeroDemo() {
 
     // The loop only runs while the hero is on screen and the tab is visible; a round in progress finishes first.
     const wake = () => { if (visible && !document.hidden && !running) cycle() }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake() })
+    const observer = new IntersectionObserver(entries => { visible = entries[entries.length - 1].isIntersecting; wake() })
     stage.dataset.live = ''
-    // Let the CSS entrance land before the first round starts.
-    at(650, () => { observer.observe(stage) })
+    // The first round starts as the window lands. Its entrance is CSS and began with the first paint, so on a slow phone
+    // or connection it is long over by the time this runs: wait only for what is left of it, never a fixed pause on top.
+    const [entrance] = one('[data-window]').getAnimations()
+    const played = entrance ? Number(entrance.currentTime ?? 0) : settled
+    at(Math.max(0, settled - played), () => { observer.observe(stage) })
     document.addEventListener('visibilitychange', wake)
 
     return () => {
@@ -106,23 +114,38 @@ export default function HeroDemo() {
       fillTile(reviewAfter)
       delete tile.dataset.swap
     }
-  }, [lite])
+  }, [])
 
   // Layers drift apart as the hero scrolls away, scrubbed on mouse screens only: a scrub on touch would run at
   // 60 Hz against a 120 Hz scroll.
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       const select = gsap.utils.selector(root)
-      gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
-        .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
-        .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
-        .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
-        .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      const layers = select('[data-panel], [data-sticker], [data-tile]') as HTMLElement[]
+      // GSAP reads where a layer stands when it first moves it. In a short window the hero is already past the start
+      // line, so reading during the CSS entrance kept the sticker small and tilted for good. Wait for the entrance.
+      const entrances = layers.flatMap(layer => layer.getAnimations())
+        .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+      let live = true
+      let drift: gsap.core.Timeline | undefined
+      void Promise.allSettled(entrances.map(animation => animation.finished)).then(() => {
+        if (!live) return
+        drift = gsap.timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: root.current, start: 'top 55%', end: 'bottom top', scrub: .8 } })
+          .to(select('[data-panel="lime"]'), { y: -70, ease: 'none' }, 0)
+          .to(select('[data-panel="halftone"]'), { y: -30, ease: 'none' }, 0)
+          .to(select('[data-sticker]'), { y: -130, ease: 'none' }, 0)
+          .to(select('[data-tile]'), { y: -100, ease: 'none' }, 0)
+      })
+      return () => {
+        live = false
+        drift?.scrollTrigger?.kill()
+        drift?.kill()
+        if (drift) gsap.set(layers, { clearProps: 'transform,translate,rotate,scale' })
+      }
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     <div ref={root} className={styles.stage} aria-hidden="true">

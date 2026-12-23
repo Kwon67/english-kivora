@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { mouseMotion, touchMotion } from '@/lib/motionMedia'
 import { cssEnter, easeOutExpo } from './cssEnter'
 import Scenery, { type SceneName } from './Scenery'
 import styles from './KivoraLanding.module.css'
@@ -18,7 +18,6 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
   const nav = useRef<HTMLElement>(null)
   const [active, setActive] = useState(steps[0].id)
   const [marker, setMarker] = useState<{ y: number, height: number, ready: boolean } | null>(null)
-  const lite = useLandingLite()
 
   useEffect(() => {
     const items = root.current?.querySelectorAll<HTMLElement>('[data-story-step]')
@@ -48,9 +47,8 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
   }, [active])
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add({ wide: '(min-width: 1024px)', motion: '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)' }, context => {
+    media.add({ wide: '(min-width: 1024px)', motion: mouseMotion }, context => {
       // Scroll-scrubbed motion runs here only on mouse screens. Touch screens get the same motion from CSS
       // scroll-driven animation (KivoraLanding.module.css), which keeps up with a 120 Hz scroll; a JS scrub runs at 60 Hz on iPhone Safari.
 
@@ -80,7 +78,7 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
     })
     // Touch screens: each card settles in once as it arrives, its painted layers landing one after another
     // like a parallax played on a clock. Browser-run animations, so the iPhone plays them at 120 Hz.
-    media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+    media.add(touchMotion, () => {
       const cleanups: (() => void)[] = []
       for (const card of gsap.utils.toArray<HTMLElement>('[data-scene-card]', root.current)) {
         const select = gsap.utils.selector(card)
@@ -98,7 +96,7 @@ export default function FeatureStory({ steps }: { steps: StoryStep[] }) {
       media.revert()
       if (root.current) delete root.current.dataset.scrub
     }
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     <div ref={root} className={styles.story}>

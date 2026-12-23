@@ -1,7 +1,6 @@
 'use client'
 
 import { memo, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { useLandingLite } from '../../useLandingLite'
 import { translateAlong } from './iso-kit'
 import { countdownPath, easeNeedle, ghostPath, handPath, nowPath, nowTip } from './frame'
 import { answer, dialAngle, dialShare, easeAngle, formatWait, freshCard, GRADES, PEGS, previewMinutes, TOUR, WORDS, wordSize, type ClockCard } from './model'
@@ -53,15 +52,12 @@ const readoutFor = (word: string, card: ClockCard, due: boolean) => {
  * animates between them. One rAF loop writes attributes on the SVG and stops when offscreen.
  */
 export default function ReviewClockLive({ svg }: { svg: string }) {
-  const lite = useLandingLite()
   const box = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
   const pills = useRef<(HTMLButtonElement | null)[]>([])
   const [card, setCard] = useState<ClockCard>(freshCard)
   const api = useRef<{ press: (index: number, byUser: boolean) => void; hover: (index: number | null, byUser: boolean) => void} | null>(null)
-  const liteRef = useRef(lite)
-  liteRef.current = lite
 
   useEffect(() => {
     const root = stage.current!
@@ -81,7 +77,7 @@ export default function ReviewClockLive({ svg }: { svg: string }) {
     }
     const caps = el.keys.map(key => key.querySelector<SVGGElement>('[data-cap]')!)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const instant = () => reduced.matches || liteRef.current
+    const instant = () => reduced.matches
 
     // ---- State. The card and word are the truth; everything else eases toward them.
     const sim = {

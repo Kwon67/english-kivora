@@ -96,8 +96,6 @@
   .replay:active svg { transform: rotate(-200deg); }
 }
 
-:global(html.kivora-landing-lite) .rays,
-:global(html.kivora-landing-lite) .burst { display: none; }
 
 @keyframes seal-in { from { opacity: 0; transform: scale(.55) rotate(-14deg); } }
 @keyframes fade-in { from { opacity: 0; } }

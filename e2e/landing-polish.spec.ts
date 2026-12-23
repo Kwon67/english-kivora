@@ -52,20 +52,35 @@ test('the hero has no intro layer before or after delayed hydration', async ({ p
   await expect(title).toBeVisible()
 })
 
-test('saveData selects the lightweight version and preserves the demo', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'connection', { value: Object.assign(new EventTarget(), { saveData: true, effectiveType: '4g' }) })
+// Only Chromium reports cores, memory, data saving and connection speed. None of them may switch motion off.
+for (const [name, device] of Object.entries({
+  'a slow connection': { connection: { saveData: false, effectiveType: '3g' } },
+  'data saving': { connection: { saveData: true, effectiveType: '4g' } },
+  'two cores and 2 GB': { hardwareConcurrency: 2, deviceMemory: 2 },
+})) {
+  test(`the hero plays on ${name}`, async ({ page }) => {
+    await page.addInitScript(values => {
+      for (const [key, value] of Object.entries(values)) {
+        const result = typeof value === 'object' ? Object.assign(new EventTarget(), value) : value
+        Object.defineProperty(navigator, key, { value: result })
+      }
+    }, device)
+    await page.goto('/')
+    const pill = page.locator('[data-hero-art] [data-pill]')
+    await expect(pill).toHaveAttribute('data-state', 'listen')
+    await expect(pill).toHaveAttribute('data-state', 'work')
+    await expect(pill).toHaveAttribute('data-state', 'done')
   })
+}
+
+test('reduced motion plays the hero once, on fades, and rests on the correction', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await expect(page.locator('html')).toHaveClass(/kivora-landing-lite/)
-  await expect(page.locator('#kivora-intro')).toHaveCount(0)
-  await expect(page.locator('[data-art-scene] canvas')).toHaveCount(0)
-  await expect(page.locator('[data-hero-art] img')).toBeVisible()
-  await page.getByRole('button', { name: 'a', exact: true }).click()
-  await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
-  const feedback = page.locator('[data-exercise-feedback]')
-  await expect(feedback).toContainText('Muito bem!')
-  await expect(feedback.locator('i')).toHaveCount(0)
+  const rewrite = page.locator('[data-hero-art] [data-rewrite]')
+  await expect(rewrite).toHaveAttribute('data-rw', 'draft')
+  await expect(rewrite).toHaveAttribute('data-rw', 'fixed')
+  await page.waitForTimeout(8000)
+  await expect(rewrite).toHaveAttribute('data-rw', 'fixed')
 })
 
 test('interface sounds play on interaction without a toggle', async ({ page }) => {

@@ -210,11 +210,11 @@
 /* Hero loop. HeroDemo's clock only flips attributes; each move below is a transition or keyframe on transform and
    opacity, so the compositor plays it at the screen's own rate. Outside [data-live] the finished state shows. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.kivora-landing-lite)) .stage [data-window] { transform-origin: 50% 100%; animation: kivora-hero-window 1.1s cubic-bezier(.16, 1, .3, 1) .2s both; }
-  :global(html:not(.kivora-landing-lite)) .stage [data-panel] { animation: kivora-hero-panel 1.2s cubic-bezier(.16, 1, .3, 1) .26s both; }
-  :global(html:not(.kivora-landing-lite)) .stage [data-panel="halftone"] { animation-delay: .36s; }
-  :global(html:not(.kivora-landing-lite)) .stage [data-sticker] { animation: kivora-hero-sticker .7s cubic-bezier(.34, 1.56, .64, 1) .75s both; }
-  :global(html:not(.kivora-landing-lite)) .stage .tile { animation: kivora-hero-panel .9s cubic-bezier(.16, 1, .3, 1) .6s both, kivora-float 5.8s ease-in-out 2s infinite alternate-reverse backwards; }
+  :global(html:root) .stage [data-window] { transform-origin: 50% 100%; animation: kivora-hero-window 1.1s cubic-bezier(.16, 1, .3, 1) .2s both; }
+  :global(html:root) .stage [data-panel] { animation: kivora-hero-panel 1.2s cubic-bezier(.16, 1, .3, 1) .26s both; }
+  :global(html:root) .stage [data-panel="halftone"] { animation-delay: .36s; }
+  :global(html:root) .stage [data-sticker] { animation: kivora-hero-sticker .7s cubic-bezier(.34, 1.56, .64, 1) .75s both; }
+  :global(html:root) .stage .tile { animation: kivora-hero-panel .9s cubic-bezier(.16, 1, .3, 1) .6s both, kivora-float 5.8s ease-in-out 2s infinite alternate-reverse backwards; }
 
   [data-live] .pill::before, [data-live] .pill::after { transition: opacity .35s ease; }
   [data-live] .pillState { translate: 0 8px; transition: opacity .22s ease-in, translate .36s cubic-bezier(.22, 1, .36, 1); }
@@ -244,6 +244,17 @@
   [data-live] .tile[data-bar] [data-tile-bar] { transition: transform .9s cubic-bezier(.16, 1, .3, 1) .05s; }
   [data-live] .tileBadge { opacity: 0; scale: .6; transition: opacity .45s ease, scale .45s cubic-bezier(.34, 1.56, .64, 1); }
   [data-live] .tile[data-badge] .tileBadge { opacity: 1; scale: 1; }
+}
+/* Reduced motion: the same opening and the same round, told with fades only. globals.css turns every animation into
+   --animation-reduced and cuts transitions short for `*`, so the few that carry the story are given back here. The
+   keyframe lives in globals.css because a name inside a custom property is not renamed by CSS modules. */
+@media (prefers-reduced-motion: reduce) {
+  .riseWord > span, .stage :is([data-window], [data-panel], [data-sticker], [data-tile]) { --animation-reduced: kivora-calm-in .6s ease-out both; }
+  .heroLead, .heroActions { --animation-reduced: kivora-calm-in .6s ease-out .15s both; }
+
+  [data-live] .draft { opacity: 1; }
+  [data-live] :is(.draft > p, .fixed > *, .pillState, .pill::before, .pill::after) { transition: opacity .4s ease !important; }
+  [data-live] [data-rw="draft"] .fixed > *, [data-live] [data-rw="fixed"] .draft > p { opacity: 0; }
 }
 @keyframes kivora-hero-window { from { opacity: 0; translate: 0 36px; scale: .97; } }
 @keyframes kivora-hero-panel { from { opacity: 0; scale: .9; } }
@@ -615,7 +626,7 @@
   .footerPhrase[data-lang="en"] .footerPhraseEn > span { animation: kivora-word-in .8s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * .07s) both; }
   .footerPhrase:active { scale: .985; }
   .footerPhrase { transition: scale .2s cubic-bezier(.2, .8, .2, 1); }
-  :global(html:not(.kivora-landing-lite)) .footerHintDot { animation: kivora-listen-dot 1.8s ease-out infinite; }
+  :global(html:root) .footerHintDot { animation: kivora-listen-dot 1.8s ease-out infinite; }
   .footerCols a::after { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
   .footerTopButton { transition: scale .2s cubic-bezier(.2, .8, .2, 1); }
   .footerTopButton:active { scale: .96; }
@@ -829,38 +840,38 @@
 }
 /* On large screens with motion the tutor window pins and the scroll plays the correction. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html:not(.kivora-landing-lite)) .fixTrack { height: 280vh; }
-  :global(html:not(.kivora-landing-lite)) .fixSticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 90px; }
+  :global(html:root) .fixTrack { height: 280vh; }
+  :global(html:root) .fixSticky { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding-top: 90px; }
   /* The pinned window already ends on a full screen of its own, so the statement after it needs no extra fold of air. */
-  :global(html:not(.kivora-landing-lite)) .fix + .statement { margin-top: clamp(16px, 2vw, 40px); }
+  :global(html:root) .fix + .statement { margin-top: clamp(16px, 2vw, 40px); }
 }
 /* Layers that the scroll moves (mouse screens) get their own surface up front, so each frame only slides finished
    pictures. Touch screens play their entrances once and let the browser promote a layer only while it moves: a dozen
    card-sized layers held for good is more than an iPhone keeps in memory, and dropped layers repaint as a flash. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  :global(html:not(.kivora-landing-lite)) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
-  :global(html:not(.kivora-landing-lite)) .statement [data-word] { will-change: transform; }
-  :global(html:not(.kivora-landing-lite)) .footerGiant span { will-change: transform; }
+  :global(html:root) :is(.sceneCard, .sceneWindow, .scenery [data-depth], .phraseRow, .statement p, .panelLime, .panelHalftone, .sticker, .tile) { will-change: transform; }
+  :global(html:root) .statement [data-word] { will-change: transform; }
+  :global(html:root) .footerGiant span { will-change: transform; }
 }
 /*
  * Touch screens: nothing is tied to the scroll position. iPhone Safari gives JS animation only 60 frames a second,
  * so a scrub stutters against a 120 Hz scroll. Sections play their entrance once on a clock (browser-run animations,
  * see cssEnter.ts) and keep living with time-based CSS loops, which the compositor runs at the screen's own rate.
  */
-@media (prefers-reduced-motion: no-preference) and (hover: none) {
+@media (prefers-reduced-motion: no-preference) and (not ((hover: hover) and (pointer: fine))) {
   /* The phrase rows run on their own as an endless loop, in opposite directions. Each row holds its cards twice
      with the gap as a margin, so sliding it by exactly half its width lands on the same picture. */
-  :global(html:not(.kivora-landing-lite)) .phraseRow { gap: 0; padding: 0; animation: kivora-marquee 46s linear infinite; }
-  :global(html:not(.kivora-landing-lite)) .phraseRow + .phraseRow { animation-duration: 54s; animation-direction: reverse; }
-  :global(html:not(.kivora-landing-lite)) .phraseCard { margin-right: 18px; }
-  :global(html:not(.kivora-landing-lite)) .phraseCard[data-copy] { display: flex; }
+  :global(html:root) .phraseRow { gap: 0; padding: 0; animation: kivora-marquee 46s linear infinite; }
+  :global(html:root) .phraseRow + .phraseRow { animation-duration: 54s; animation-direction: reverse; }
+  :global(html:root) .phraseCard { margin-right: 18px; }
+  :global(html:root) .phraseCard[data-copy] { display: flex; }
 }
 /* Living scenes, on a clock for every screen: the sun breathes, the stars twinkle and a comet crosses the Blitz sky.
    Only scale and opacity of finished layers change, so the compositor runs them at the screen's own rate. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.kivora-landing-lite)) .scenery [data-depth="sun"] { transform-origin: 70% 35%; animation: kivora-breathe 7s ease-in-out infinite alternate; }
-  :global(html:not(.kivora-landing-lite)) .scenery [data-twinkle] { animation: kivora-twinkle 3.4s ease-in-out infinite alternate; }
-  :global(html:not(.kivora-landing-lite)) .scenery [data-twinkle="b"] { animation-duration: 4.6s; animation-delay: -2.3s; }
+  :global(html:root) .scenery [data-depth="sun"] { transform-origin: 70% 35%; animation: kivora-breathe 7s ease-in-out infinite alternate; }
+  :global(html:root) .scenery [data-twinkle] { animation: kivora-twinkle 3.4s ease-in-out infinite alternate; }
+  :global(html:root) .scenery [data-twinkle="b"] { animation-duration: 4.6s; animation-delay: -2.3s; }
   .visualWave b { transform-origin: center; animation: kivora-voice var(--d) cubic-bezier(.45, 0, .55, 1) var(--w) infinite alternate; }
   .visualWave[data-speaking] i { animation: kivora-syllable var(--s) cubic-bezier(.45, 0, .55, 1) var(--sw) infinite alternate; }
   .deckCard { transition: transform .75s cubic-bezier(.34, 1.4, .64, 1), opacity .5s ease; }
@@ -905,11 +916,6 @@
 [data-offscreen] :is(.sticker span, .tile, .bars i, .spinner, .caret, .phraseRow, .visualWave b, .visualWave[data-speaking] i,
   .voiceWave i, .chatCaret, .typingDots i, .scenery [data-depth="sun"], .scenery [data-twinkle], .footerHintDot),
 [data-offscreen] .modeMic::before, [data-offscreen] .cta::after { animation-play-state: paused !important; }
-:global(html.kivora-landing-lite) .mark::before { animation: none; }
-:global(html.kivora-landing-lite) :is(.sticker span, .tile, .visualWave i, .phraseCard strong, .reviewGrades button, .modeToggle, .voiceWave i, .modeMic::before) { animation: none; }
-:global(html.kivora-landing-lite) .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-:global(html.kivora-landing-lite) .phraseRow + .phraseRow { margin-left: 0; }
-:global(html.kivora-landing-lite) .phraseCard { scroll-snap-align: start; }
 @media (prefers-reduced-motion: reduce) {
   .phraseRow { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .phraseRow + .phraseRow { margin-left: 0; }

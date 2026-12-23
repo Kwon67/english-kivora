@@ -1,5 +1,6 @@
 'use client'
 
+import RootState from '@/components/layout/RootState'
 import ScoreScene from '@/components/scenes/ScoreScene'
 import LessonSong from '@/components/song/LessonSong'
 import { examSong } from '@/lib/sound/song'
@@ -162,6 +163,7 @@ export default function LevelExamClient(props: LevelExamClientProps) {
 
   return (
     <div className="gm gm-quiz" data-granola="exam" data-study-focus="" aria-busy={isPending}>
+      <RootState name="focus" />
       <header className="gm-quiz-top">
         <p className="gm-eyebrow">Prova final · {props.level}</p>
         <p className="gm-quiz-count">

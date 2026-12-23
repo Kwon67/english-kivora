@@ -2,9 +2,12 @@
 
 import { useEffect } from 'react'
 import { gsap, useGSAP, ScrollTrigger, SplitText } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionCalm, motionOk, mouseMotion } from '@/lib/motionMedia'
 import { cssEnter, easeOutCubic, easeOutExpo, holdEnter } from './cssEnter'
 import styles from './KivoraLanding.module.css'
+
+/** What fades in on arrival when the reader asked for less motion: whole blocks, never one inside another. */
+const calmBlocks = '[data-rise], [data-reveal-lines], [data-facts] > li, [data-scene-card], [data-day-card], [data-blitz-card], [data-feature], [data-plan], [data-memory-card], [data-fix-window], [data-bubble], [data-footer-rise], [data-footer-col]'
 
 /**
  * Page-wide flourishes that only need transforms and opacity: headings that
@@ -12,7 +15,6 @@ import styles from './KivoraLanding.module.css'
  * pointer and the footer name that climbs out of the floor.
  */
 export default function LandingMotion() {
-  const lite = useLandingLite()
 
   // Time-based CSS loops (floats, waves, marquees, twinkles) pause while their section is off screen, so the
   // compositor only spends frames on what the reader can see. CSS keys the pause off data-offscreen.
@@ -53,11 +55,10 @@ export default function LandingMotion() {
   }, [])
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
     const splits: SplitText[] = []
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const fold = window.innerHeight * .88
 
       const cleanups: (() => void)[] = []
@@ -172,11 +173,18 @@ export default function LandingMotion() {
       }
     })
 
+    // Reduced motion: the page still comes alive as it is read, but by fading alone. Nothing travels, scales or loops.
+    media.add(motionCalm, () => {
+      const cleanups = Array.from(document.querySelectorAll<HTMLElement>(calmBlocks), block =>
+        cssEnter([block], { from: 'none', opacity: 0, duration: .9, ease: 'linear', trigger: block, start: 'top 90%' }))
+      return () => cleanups.forEach(cleanup => cleanup())
+    })
+
     // The footer name rises once, on a clock, from Footer itself: a scroll-scrubbed climb left it cut at the base
     // whenever the scroll stopped short of the very end of the page.
 
     // Buttons lean toward a mouse pointer; touch screens keep the plain press.
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       const cleanups: (() => void)[] = []
       for (const button of document.querySelectorAll<HTMLElement>('[data-magnetic]')) {
         const toX = gsap.quickTo(button, 'x', { duration: .5, ease: 'power3.out' })
@@ -217,7 +225,7 @@ export default function LandingMotion() {
       media.revert()
       splits.forEach(split => split.revert())
     }
-  }, { dependencies: [lite], revertOnUpdate: true })
+  })
 
   return null
 }

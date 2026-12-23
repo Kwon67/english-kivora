@@ -1,6 +1,5 @@
 'use client'
 
-import { useLandingLite } from './useLandingLite'
 import { playLandingSound } from './landingSound'
 import { useRef, useState } from 'react'
 import { ArrowRight, Check, Lightbulb, RotateCcw, SpellCheck, X } from 'lucide-react'
@@ -22,13 +21,11 @@ export default function GrammarPreview() {
   const firstOption = useRef<HTMLButtonElement>(null)
   const question = questions[index]
   const correct = selected === question.answer
-  const lite = useLandingLite()
   useGSAP(() => {
-    if (lite) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (confirmed) gsap.from('[data-exercise-feedback]', { y: 8, duration: duration.feedback, ease: ease.out, clearProps: 'transform' })
     else gsap.from('[data-exercise-question]', { y: 12, duration: duration.question, ease: ease.out, clearProps: 'transform' })
-  }, { scope: root, dependencies: [index, confirmed, lite], revertOnUpdate: true })
+  }, { scope: root, dependencies: [index, confirmed], revertOnUpdate: true })
 
   return <div ref={root} className={styles.exercise}>
     <div className={styles.sessionTop}><span className={styles.sessionTitle}><SpellCheck size={16} strokeWidth={1.7} aria-hidden="true" />PRÁTICA DE GRAMÁTICA</span></div>

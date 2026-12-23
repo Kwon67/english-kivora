@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { CalendarDays, Mic, MonitorSmartphone, Signal, Sparkles, Wand2 } from 'lucide-react'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk, mouseMotion, touchMotion } from '@/lib/motionMedia'
 import styles from './KivoraLanding.module.css'
 
 const draft = 'Where is the station more near?'
@@ -15,13 +15,11 @@ const draft = 'Where is the station more near?'
  */
 export default function TutorFix() {
   const root = useRef<HTMLElement>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
     // Mouse screens with room: the window pins and the scroll scrubs the correction.
-    media.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    media.add(`(min-width: 1024px) and ${mouseMotion}`, () => {
       const select = gsap.utils.selector(root)
       const typed = select('[data-fix-typed]')[0] as HTMLElement
       const points = select('[data-fix-point]')
@@ -65,7 +63,7 @@ export default function TutorFix() {
     })
     // Everywhere else the exchange plays once on arrival, on a clock: JS only flips attributes and CSS transitions
     // on transform and opacity do the moving, so it runs at the screen's own rate (120 Hz on iPhone).
-    media.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference), (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)', () => {
+    media.add(`(max-width: 1023px) and ${motionOk}, ${touchMotion}`, () => {
       const section = root.current!
       const one = (query: string) => section.querySelector<HTMLElement>(query)!
       const typed = one('[data-fix-typed]')
@@ -103,7 +101,7 @@ export default function TutorFix() {
       }
     })
     return () => media.revert()
-  }, { scope: root, dependencies: [lite], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     <section ref={root} id="tutor" className={styles.fix} aria-labelledby="fix-title">

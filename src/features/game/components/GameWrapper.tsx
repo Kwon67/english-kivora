@@ -1,5 +1,6 @@
 'use client'
 
+import RootState from '@/components/layout/RootState'
 import ScoreScene from '@/components/scenes/ScoreScene'
 import LessonSong from '@/components/song/LessonSong'
 import Display from '@/components/ui/Display'
@@ -111,6 +112,7 @@ function GameShell({ children, playing = false, wide = false }: { children: Reac
       data-granola="play"
       data-phase={playing ? 'playing' : 'screen'}
     >
+      {playing && <RootState name="playing" />}
       {children}
     </div>
   )

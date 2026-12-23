@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { useLandingLite } from '../useLandingLite'
+import { motionOk, mouseMotion } from '@/lib/motionMedia'
 import { cssEnter } from './cssEnter'
 import styles from './KivoraLanding.module.css'
 
@@ -12,12 +12,10 @@ import styles from './KivoraLanding.module.css'
  *  the page, and every letter that is shown is fully dark. */
 export default function RisingStatement({ children }: { children: string }) {
   const wrap = useRef<HTMLDivElement>(null)
-  const lite = useLandingLite()
 
   useGSAP(() => {
-    if (lite) return
     const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+    media.add(mouseMotion, () => {
       // Scroll-scrubbed motion runs here only on mouse screens; a JS scrub runs at 60 Hz on iPhone Safari.
       const line = wrap.current!.querySelector('p')
       gsap.fromTo(line, { yPercent: -14 }, {
@@ -27,7 +25,7 @@ export default function RisingStatement({ children }: { children: string }) {
       })
     })
     // Every screen: the bubble pops (a browser-run animation, 120 Hz on iPhone), then the line types itself.
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(motionOk, () => {
       const root = wrap.current!
       const bubble = root.querySelector<HTMLElement>('[data-bubble]')
       const typed = root.querySelector<HTMLElement>('[data-say]')
@@ -63,7 +61,7 @@ export default function RisingStatement({ children }: { children: string }) {
       }
     })
     return () => media.revert()
-  }, { scope: wrap, dependencies: [lite, children], revertOnUpdate: true })
+  }, { scope: wrap, dependencies: [children], revertOnUpdate: true })
 
   return (
     <div ref={wrap} className={styles.statement} aria-hidden="true">
