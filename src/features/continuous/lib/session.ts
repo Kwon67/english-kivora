@@ -1,7 +1,7 @@
 import { buildClozeChallenge } from '@/features/review/lib/clozeChallenge'
 import { isMastered, recordMeeting, recordTry, type DayLog } from './dayLog'
 import { EMPTY_SAVE, mergeSaves } from './outbox'
-import { buildRound, isChallengeRound, MAX_SECOND_CHANCES, secondChance, type FormatsOf, type RoundKind, type RoundStep } from './round'
+import { buildRound, buildSpeakingRound, isChallengeRound, MAX_SECOND_CHANCES, secondChance, type FormatsOf, type RoundKind, type RoundStep } from './round'
 import type { ContinuousOffer, ContinuousPhrase, ContinuousSave, PracticeFormat } from './types'
 
 export type Answer = { id: string; format: PracticeFormat; right: boolean; secondChance: boolean }
@@ -48,8 +48,8 @@ export function nextKind(offer: ContinuousOffer, day: DayLog, poolSize: number):
   return freshLeft(offer, day).length > 0 ? 'licao' : 'reforco'
 }
 
-export function startSession(input: { offer: ContinuousOffer; pool: ContinuousPhrase[]; day: DayLog; formatsOf: FormatsOf }): Session | null {
-  const round = buildRound({ pool: input.pool, fresh: freshLeft(input.offer, input.day), log: input.day, formatsOf: input.formatsOf })
+export function startSession(input: { offer: ContinuousOffer; pool: ContinuousPhrase[]; day: DayLog; formatsOf: FormatsOf; speaking?: boolean }): Session | null {
+  const round = input.speaking ? buildSpeakingRound({ pool: input.pool, log: input.day, formatsOf: input.formatsOf }) : buildRound({ pool: input.pool, fresh: freshLeft(input.offer, input.day), log: input.day, formatsOf: input.formatsOf })
   if (round.steps.length === 0) return null
   return { kind: round.kind, lesson: round.kind === 'licao' ? input.offer.lesson?.name ?? null : null, number: input.day.rounds + 1, steps: round.steps, at: 0, answers: [], met: [], answered: false }
 }
@@ -78,7 +78,8 @@ export function answerStep(session: Session, day: DayLog, right: boolean, format
   return {
     session: {
       ...session, answered: true,
-      steps: comesBack ? [...session.steps, secondChance(step, formatsOf)] : session.steps,
+      // Na rodada de fala a frase volta pra ser falada de novo; nas outras, um degrau abaixo.
+      steps: comesBack ? [...session.steps, session.kind === 'fala' ? { ...step, secondChance: true } : secondChance(step, formatsOf)] : session.steps,
       answers: [...session.answers, { id: phrase.id, format, right, secondChance: again }],
     },
     day: nextDay,
@@ -91,11 +92,18 @@ export function answerStep(session: Session, day: DayLog, right: boolean, format
   }
 }
 
-/** Troca o jeito do exercício da tela, sem contar resposta: quem não pode falar agora ouve e escreve. */
-export function swapFormat(session: Session, format: PracticeFormat): Session {
+const INSTEAD_OF_SPEAKING: PracticeFormat[] = ['ouvir', 'escolha', 'montar']
+
+/** Quem não pode falar agora ouve e escreve a frase da tela, sem contar resposta. As próximas falas viram outros exercícios, pra não virar só digitação. */
+export function withoutSpeech(session: Session, formatsOf: FormatsOf): Session {
+  let turn = 0
   return {
     ...session,
-    steps: session.steps.map((step, index) => index >= session.at && step.type === 'do' && step.format === 'falar' ? { ...step, format } : step),
+    steps: session.steps.map((step, index) => {
+      if (index < session.at || step.type !== 'do' || step.format !== 'falar') return step
+      const wanted = INSTEAD_OF_SPEAKING[turn++ % INSTEAD_OF_SPEAKING.length]
+      return { ...step, format: formatsOf(step.phrase).includes(wanted) ? wanted : 'escolha' }
+    }),
   }
 }
 

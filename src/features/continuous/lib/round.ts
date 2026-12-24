@@ -9,32 +9,64 @@ export const FRESH_PER_ROUND = 4
 export const CHALLENGE_EVERY = 3
 /** Quantas vezes numa rodada uma frase errada volta no fim. */
 export const MAX_SECOND_CHANCES = 3
+/** Quantos exercícios da rodada são de falar, quando o aparelho ouve e há frase com gravação. */
+export const SPEAK_PER_ROUND = 3
+/** Onde a fala cai: logo no começo, no meio e perto do fim, nunca duas seguidas. */
+const SPEAK_AT = [1, 4, 6]
+/** Quantas frases com gravação toda rodada tem, mesmo quando a lição do dia ainda não tem nenhuma. */
+const VOICED_PER_ROUND = 2
+/** Com menos que isto, uma rodada só de fala seria a mesma frase de novo e de novo. */
+export const MIN_TO_SPEAK = 3
 
-export type RoundKind = 'licao' | 'reforco' | 'desafio'
+export type RoundKind = 'licao' | 'reforco' | 'desafio' | 'fala'
 export type RoundStep =
   | { type: 'meet'; phrase: ContinuousPhrase }
   | { type: 'do'; phrase: ContinuousPhrase; format: PracticeFormat; secondChance?: boolean }
 export type Round = { kind: RoundKind; steps: RoundStep[] }
+/** Um lugar da rodada antes de ganhar formato. */
+type Slot = { type: 'meet'; phrase: ContinuousPhrase } | { type: 'do'; phrase: ContinuousPhrase; how: Pick }
 
 /** Os formatos que uma frase aceita neste aparelho. */
 export type FormatsOf = (phrase: ContinuousPhrase) => PracticeFormat[]
 
 const TYPED: PracticeFormat[] = ['ouvir', 'sentido', 'ingles']
 /** Sem ajuda nenhuma na tela, do que mais pede pro que menos pede. */
-const HARD: PracticeFormat[] = ['ingles', 'falar', 'ouvir', 'montar', 'sentido']
+const HARD: PracticeFormat[] = ['ingles', 'ouvir', 'montar', 'sentido']
 
 type Pick = 'gentle' | 'climb' | 'hard'
 
-/** Dá os formatos de uma rodada: cada frase sobe a escada, e a rodada não vira oito vezes a mesma coisa. */
-function formatPicker(log: DayLog, formatsOf: FormatsOf) {
+/** Os lugares que são de fala. A fala é reservada antes do resto: no sorteio da escada ela quase nunca chegava. */
+function speakingSlots(slots: Slot[], log: DayLog, formatsOf: FormatsOf): Set<Slot> {
+  const dos = slots.filter((slot) => slot.type === 'do')
+  const chosen = new Set<number>()
+  for (const target of SPEAK_AT) {
+    const spoken = new Set([...chosen].map((index) => dos[index].phrase.id))
+    const [best] = dos.flatMap(({ phrase }, index) => {
+      if (chosen.has(index) || chosen.has(index - 1) || chosen.has(index + 1) || !formatsOf(phrase).includes('falar')) return []
+      return [{ index, cost: Math.abs(index - target) + (spoken.has(phrase.id) ? 4 : 0) + (log.phrases[phrase.id]?.tried.includes('falar') ? 1.5 : 0) }]
+    }).sort((a, b) => a.cost - b.cost)
+    if (best) chosen.add(best.index)
+  }
+  return new Set([...chosen].map((index) => dos[index]))
+}
+
+function dress(slots: Slot[], log: DayLog, formatsOf: FormatsOf): RoundStep[] {
+  const speaking = speakingSlots(slots, log, formatsOf)
+  const pick = formatPicker(log, formatsOf, speaking.size > 0 ? 3 : 4)
+  return slots.map((slot): RoundStep => slot.type === 'meet' ? slot
+    : { type: 'do', phrase: slot.phrase, format: speaking.has(slot) ? 'falar' : pick(slot.phrase, slot.how) })
+}
+
+/** Dá os outros formatos da rodada: cada frase sobe a escada, e a rodada não vira oito vezes a mesma coisa. */
+function formatPicker(log: DayLog, formatsOf: FormatsOf, maxTyped: number) {
   const inRound = new Map<string, PracticeFormat[]>()
   const counts = new Map<PracticeFormat, number>()
   let last: PracticeFormat | null = null
 
   return (phrase: ContinuousPhrase, how: Pick): PracticeFormat => {
-    const accepts = formatsOf(phrase)
+    const accepts: PracticeFormat[] = formatsOf(phrase).filter((format) => format !== 'falar')
     const day = log.phrases[phrase.id]
-    const used = [...(day?.tried ?? []), ...(inRound.get(phrase.id) ?? [])]
+    const used: PracticeFormat[] = [...(day?.tried ?? []), ...(inRound.get(phrase.id) ?? [])].filter((format) => format !== 'falar')
     const order = how === 'hard' ? HARD : LADDER
     const available = order.filter((format) => accepts.includes(format))
     let open = available.filter((format) => !used.includes(format))
@@ -54,8 +86,8 @@ function formatPicker(log: DayLog, formatsOf: FormatsOf) {
 
     const wide = open.slice(0, how === 'gentle' ? 2 : 3)
     const typed = TYPED.reduce((sum, format) => sum + (counts.get(format) ?? 0), 0)
-    const roomy = [wide, open].map((list) => list.filter((format) =>
-      (how === 'hard' || !TYPED.includes(format) || typed < 4) && (format !== 'falar' || (counts.get('falar') ?? 0) < 2))).find((list) => list.length > 0) ?? wide
+    const roomy = [wide, open].map((list) => list.filter((format) => !TYPED.includes(format) || typed < (how === 'hard' ? maxTyped + 1 : maxTyped)))
+      .find((list) => list.length > 0) ?? wide
     const chosen = roomy.reduce((best, format) => {
       const weight = (item: PracticeFormat) => (counts.get(item) ?? 0) + (item === last ? 0.5 : 0)
       return weight(format) < weight(best) ? format : best
@@ -87,7 +119,7 @@ function urgent(pool: ContinuousPhrase[], log: DayLog) {
 }
 
 export function isChallengeRound(log: DayLog) {
-  return log.rounds % CHALLENGE_EVERY === CHALLENGE_EVERY - 1
+  return (log.rounds - (log.spoken ?? 0)) % CHALLENGE_EVERY === CHALLENGE_EVERY - 1
 }
 
 export function buildRound({ pool, fresh, log, formatsOf }: {
@@ -99,7 +131,6 @@ export function buildRound({ pool, fresh, log, formatsOf }: {
   formatsOf: FormatsOf
 }): Round {
   const random = seeded(`${log.date}:${log.rounds}`)
-  const pick = formatPicker(log, formatsOf)
   const jitter = new Map(pool.map((phrase) => [phrase.id, random()]))
   const tries = (phrase: ContinuousPhrase) => log.phrases[phrase.id]?.tried.length ?? 0
   const first = urgent(pool, log)
@@ -112,30 +143,56 @@ export function buildRound({ pool, fresh, log, formatsOf }: {
     const missed = pool.filter((phrase) => log.phrases[phrase.id]?.missedIn)
     const known = pool.filter((phrase) => !missed.includes(phrase)).sort((a, b) =>
       (log.phrases[b.id]?.right.length ?? 0) - (log.phrases[a.id]?.right.length ?? 0) || b.strength - a.strength || (jitter.get(a.id) ?? 0) - (jitter.get(b.id) ?? 0))
-    const chosen = fill([...missed, ...known], ROUND_SIZE)
-    return { kind: 'desafio', steps: chosen.map((phrase) => ({ type: 'do', phrase, format: pick(phrase, 'hard') })) }
+    const chosen = voiced(fill([...missed, ...known], ROUND_SIZE), known, formatsOf)
+    return { kind: 'desafio', steps: dress(chosen.map((phrase) => ({ type: 'do', phrase, how: 'hard' })), log, formatsOf) }
   }
 
   if (fresh.length > 0) {
     // Uma frase sozinha não rende rodada: a última vai junto com as outras.
     const block = fresh.slice(0, fresh.length <= FRESH_PER_ROUND + 1 ? fresh.length : FRESH_PER_ROUND)
-    const steps: RoundStep[] = first.slice(0, 2).map((phrase) => ({ type: 'do', phrase, format: pick(phrase, 'climb') }))
-    const lead = steps.length
+    const slots: Slot[] = first.slice(0, 2).map((phrase) => ({ type: 'do', phrase, how: 'climb' }))
+    const lead = slots.length
     for (let at = 0; at < block.length; at += 2) {
       const pair = block.slice(at, at + 2)
-      steps.push(...pair.map((phrase): RoundStep => ({ type: 'meet', phrase })))
-      steps.push(...pair.map((phrase): RoundStep => ({ type: 'do', phrase, format: pick(phrase, 'gentle') })))
+      slots.push(...pair.map((phrase): Slot => ({ type: 'meet', phrase })))
+      slots.push(...pair.map((phrase): Slot => ({ type: 'do', phrase, how: 'gentle' })))
     }
     const missing = ROUND_SIZE - lead - block.length
     const again = block.slice(0, missing)
     const more = fill([...first.slice(2), ...rest], missing - again.length)
-    steps.push(...again.map((phrase): RoundStep => ({ type: 'do', phrase, format: pick(phrase, 'climb') })))
-    steps.push(...more.map((phrase): RoundStep => ({ type: 'do', phrase, format: pick(phrase, 'climb') })))
-    return { kind: 'licao', steps }
+    slots.push(...voiced([...again, ...more], rest, formatsOf, block).map((phrase): Slot => ({ type: 'do', phrase, how: 'climb' })))
+    return { kind: 'licao', steps: dress(slots, log, formatsOf) }
   }
 
-  const chosen = fill([...first.slice(0, 5), ...rest, ...first.slice(5)], ROUND_SIZE)
-  return { kind: 'reforco', steps: chosen.map((phrase) => ({ type: 'do', phrase, format: pick(phrase, 'climb') })) }
+  const chosen = voiced(fill([...first.slice(0, 5), ...rest, ...first.slice(5)], ROUND_SIZE), rest, formatsOf)
+  return { kind: 'reforco', steps: dress(chosen.map((phrase) => ({ type: 'do', phrase, how: 'climb' })), log, formatsOf) }
+}
+
+/** As frases que dá pra ouvir e repetir em voz alta neste aparelho. */
+export const speakable = (pool: ContinuousPhrase[], formatsOf: FormatsOf) => pool.filter((phrase) => formatsOf(phrase).includes('falar'))
+
+/** Uma rodada só de ouvir e repetir: primeiro o que está escapando, depois o que ainda não saiu em voz alta hoje. */
+export function buildSpeakingRound({ pool, log, formatsOf }: { pool: ContinuousPhrase[]; log: DayLog; formatsOf: FormatsOf }): Round {
+  const random = seeded(`${log.date}:${log.rounds}:fala`)
+  const phrases = speakable(pool, formatsOf)
+  if (phrases.length < MIN_TO_SPEAK) return { kind: 'fala', steps: [] }
+  const jitter = new Map(phrases.map((phrase) => [phrase.id, random()]))
+  const first = new Set(urgent(phrases, log).map((phrase) => phrase.id))
+  const spoken = (phrase: ContinuousPhrase) => Number(log.phrases[phrase.id]?.tried.includes('falar') ?? false)
+  const ordered = [...phrases].sort((a, b) =>
+    spoken(a) - spoken(b) || Number(first.has(b.id)) - Number(first.has(a.id)) || (jitter.get(a.id) ?? 0) - (jitter.get(b.id) ?? 0))
+  return { kind: 'fala', steps: ordered.slice(0, ROUND_SIZE).map((phrase) => ({ type: 'do', phrase, format: 'falar' })) }
+}
+
+/** Garante frase com gravação na rodada: as últimas sem gravação dão lugar a conhecidas que têm. `also` já está na rodada. */
+function voiced(chosen: ContinuousPhrase[], from: ContinuousPhrase[], formatsOf: FormatsOf, also: ContinuousPhrase[] = []) {
+  const speaks = (phrase: ContinuousPhrase) => formatsOf(phrase).includes('falar')
+  const ids = new Set([...chosen, ...also].map((phrase) => phrase.id))
+  const missing = VOICED_PER_ROUND - new Set([...chosen, ...also].filter(speaks).map((phrase) => phrase.id)).size
+  const spare = from.filter((phrase) => speaks(phrase) && !ids.has(phrase.id)).slice(0, Math.max(0, missing))
+  const next = [...chosen]
+  for (let index = next.length - 1; index >= 0 && spare.length > 0; index -= 2) if (!speaks(next[index])) next[index] = spare.shift() as ContinuousPhrase
+  return next
 }
 
 /** Com poucas frases, elas voltam na mesma rodada de outro jeito, nunca duas vezes seguidas. */

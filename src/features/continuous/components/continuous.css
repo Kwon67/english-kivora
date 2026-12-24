@@ -19,6 +19,7 @@
 .premium-theme .kx-word[data-used] { opacity: .32; cursor: default; }
 
 .premium-theme .gm .kn-note { margin-top: 18px; }
+.premium-theme .gm .kn-again { display: inline; padding: 8px 2px; border: 0; background: none; color: var(--g-ink); font: inherit; text-decoration: underline; text-decoration-color: var(--g-line-strong); text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
 .premium-theme .gm .kn-quiet { justify-content: center; margin-top: 14px; }
 
 /* No celular a rodada inteira cabe na tela, sem rolar: o respiro entre a barra e o exercício é o que cede. */

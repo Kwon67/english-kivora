@@ -4,7 +4,7 @@ import './continuous.css'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowRight, Flag, Flame, GraduationCap, Loader2, RotateCcw, Sprout, X } from 'lucide-react'
+import { ArrowRight, Flag, Flame, GraduationCap, Loader2, Mic, RotateCcw, Sprout, X } from 'lucide-react'
 import { saveContinuousRoundAction } from '@/app/continuous-actions'
 import RootState from '@/components/layout/RootState'
 import TransitionSlot from '@/components/motion/TransitionSlot'
@@ -19,7 +19,7 @@ import MultipleChoice from '@/features/game/components/MultipleChoice'
 import SentenceBuildMode from '@/features/game/components/SentenceBuildMode'
 import SpeakingMode from '@/features/game/components/SpeakingMode'
 import TypingMode from '@/features/game/components/TypingMode'
-import { hasSpeechRecognitionSupport } from '@/features/game/lib/speechSupport'
+import { hasSpeechRecognitionSupport, SPEECH_FALLBACK_NOTICES, type SpeechUnavailableReason } from '@/features/game/lib/speechSupport'
 import { feedback } from '@/lib/feedback'
 import { markHomeNeedsResync } from '@/lib/homeNotices'
 import { navBackTransitionTypes } from '@/lib/navigationTransitions'
@@ -31,8 +31,8 @@ import type { Card } from '@/types/database.types'
 import { describeLesson, describeNext, KIND_LABEL, phraseCount } from '../lib/copy'
 import { emptyDay, isMastered, leavesOf, readDay, writeDay, type DayLog } from '../lib/dayLog'
 import { EMPTY_SAVE, isEmptySave, mergeSaves, readOutbox, writeOutbox } from '../lib/outbox'
-import { ROUND_SIZE, type FormatsOf } from '../lib/round'
-import { advance, answerStep, growPool, isOver, makeFormatsOf, meetPhrase, startSession, summarize, swapFormat, withoutSaved, type Move, type Session } from '../lib/session'
+import { MIN_TO_SPEAK, ROUND_SIZE, type FormatsOf } from '../lib/round'
+import { advance, answerStep, growPool, isOver, makeFormatsOf, meetPhrase, startSession, summarize, withoutSaved, withoutSpeech, type Move, type Session } from '../lib/session'
 import type { ContinuousOffer, ContinuousPhrase, ContinuousSave } from '../lib/types'
 import ClozeMode from './ClozeMode'
 import LeafMeter from './LeafMeter'
@@ -75,7 +75,10 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
   const [session, setSession] = useState<Session | null>(null)
   /** As frases que servem de alternativa ficam as mesmas até o fim da rodada, mesmo que chegue lição nova no meio. */
   const [stage, setStage] = useState<Stage>({ cards: [], texts: [], formatsOf: () => ['escolha'] })
-  const [canSpeak, setCanSpeak] = useState(false)
+  /** Só vira falso num navegador que não reconhece voz. */
+  const [hears, setHears] = useState(true)
+  /** A fala parou nesta visita, e por quê. O aviso fica no exercício que entrou no lugar. */
+  const [speechOff, setSpeechOff] = useState<{ reason: SpeechUnavailableReason; round: number; at: number } | null>(null)
   const [saving, setSaving] = useState(false)
   const [unsaved, setUnsaved] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -109,7 +112,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
   // O que ficou pra trás numa visita anterior vai junto com esta. E quem sai no meio da rodada não perde o que respondeu.
   useEffect(() => {
     outbox.current = mergeSaves(readOutbox(store(), userId), outbox.current)
-    const timer = window.setTimeout(() => { if (hasSpeechRecognitionSupport()) setCanSpeak(true); void flush() }, 0)
+    const timer = window.setTimeout(() => { if (!hasSpeechRecognitionSupport()) setHears(false); void flush() }, 0)
     return () => { window.clearTimeout(timer); void flush() }
   }, [flush, userId])
   useEffect(() => () => { if (pause.current !== null) window.clearTimeout(pause.current) }, [])
@@ -143,13 +146,14 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
     writeOutbox(store(), userId, outbox.current)
   }
 
-  function start() {
+  function start(speaking = false) {
     // O dia vive no aparelho: lido no toque, nunca durante o desenho da página.
     const current = screen === 'landing' ? readDay(store(), userId, today) : day
     const known = new Set(pool.map((phrase) => phrase.id))
     const phrases = [...(offer.lesson?.fresh ?? []).filter((phrase) => !known.has(phrase.id)), ...pool]
-    const formatsOf = makeFormatsOf(phrases, canSpeak)
-    const next = startSession({ offer, pool, day: current, formatsOf })
+    if (speaking) setSpeechOff(null)
+    const formatsOf = makeFormatsOf(phrases, hasSpeechRecognitionSupport() && (speaking || !speechOff))
+    const next = startSession({ offer, pool, day: current, formatsOf, speaking })
     if (!next) return
     setStage({ cards: phrases.map(toCard), texts: phrases.map((phrase) => phrase.english), formatsOf })
     setDay(current)
@@ -160,7 +164,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
 
   function finish(done: Session, log: DayLog) {
     // Rodada interrompida logo no começo não gasta a vez do desafio.
-    const counted = done.answers.length >= ROUND_SIZE / 2 ? { ...log, rounds: log.rounds + 1 } : log
+    const counted = done.answers.length >= ROUND_SIZE / 2 ? { ...log, rounds: log.rounds + 1, spoken: (log.spoken ?? 0) + (done.kind === 'fala' ? 1 : 0) } : log
     setSession(done)
     setDay(counted)
     writeDay(store(), userId, counted)
@@ -202,9 +206,10 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
     else choose(right)
   }
 
-  function stopSpeaking() {
-    setCanSpeak(false)
-    setSession((current) => (current ? swapFormat(current, 'ouvir') : current))
+  function stopSpeaking(reason: SpeechUnavailableReason) {
+    if (!session) return
+    setSpeechOff({ reason, round: session.number, at: session.at })
+    setSession(withoutSpeech(session, stage.formatsOf))
   }
 
   function quit() {
@@ -225,12 +230,13 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
 
   if (screen === 'landing' || !session) {
     const waiting = pool.filter((phrase) => phrase.shaky || phrase.due).length
+    const recorded = pool.filter((phrase) => phrase.audio).length
     return (
       <Shell phase="screen">
         <h1 className="sr-only">Modo contínuo</h1>
         <NextStep id="kn-title" className="k-next--page" tag="Modo contínuo" title="Continue praticando." mark="praticando."
-          copy={`Rodadas de uns 3 minutos, no seu ritmo. ${waiting > 0 ? offer.lesson ? 'Primeiro o que está escapando, depois coisa nova.' : 'Primeiro o que está escapando, depois um passo mais difícil.' : offer.lesson ? 'Você conhece umas frases e já usa cada uma.' : 'As suas frases, cada vez de um jeito mais difícil.'}`}>
-          <button type="button" className="g-pill" onClick={start} data-testid="continuous-start">Começar <ArrowRight size={18} aria-hidden="true" /></button>
+          copy={`Rodadas de uns 3 minutos${hears ? ' pra ouvir, falar e escrever' : ', no seu ritmo'}. ${waiting > 0 ? offer.lesson ? 'Primeiro o que está escapando, depois coisa nova.' : 'Primeiro o que está escapando, depois um passo mais difícil.' : offer.lesson ? 'Você conhece umas frases e já usa cada uma.' : 'As suas frases, cada vez de um jeito mais difícil.'}`}>
+          <button type="button" className="g-pill" onClick={() => start()} data-testid="continuous-start">Começar <ArrowRight size={18} aria-hidden="true" /></button>
           <Link href="/home" transitionTypes={navBackTransitionTypes} className="gm-link">Voltar ao início</Link>
         </NextStep>
         <section aria-labelledby="kn-next">
@@ -238,6 +244,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
           <ul className="gm-rows">
             {waiting > 0 ? <Row icon={RotateCcw} title="O que está escapando" meta={`${phraseCount(waiting)} ${waiting === 1 ? 'volta' : 'voltam'} primeiro, de outro jeito.`} /> : null}
             <Row icon={Sprout} title={lessonRow.title} meta={lessonRow.meta} />
+            {recorded >= MIN_TO_SPEAK ? <SpeakRow hears={hears} onStart={() => start(true)} /> : null}
             <Row icon={Flag} title="Um desafio a cada 3 rodadas" meta="As frases que deram trabalho, agora sem ajuda." />
             {offer.exam ? <ExamRow exam={offer.exam} /> : null}
           </ul>
@@ -268,11 +275,12 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
           </p>
           {unsaved && !saving ? <p role="alert" className="gm-alert">A internet falhou e esta rodada ainda não foi salva. Ela está guardada aqui e vai na próxima.</p> : null}
           <div className="gm-actions">
-            <button type="button" onClick={start} disabled={leaving} className="g-pill touch-manipulation" data-testid="continuous-next">Continuar <ArrowRight size={17} aria-hidden="true" /></button>
+            <button type="button" onClick={() => start()} disabled={leaving} className="g-pill touch-manipulation" data-testid="continuous-next">Continuar <ArrowRight size={17} aria-hidden="true" /></button>
             <button type="button" onClick={leave} disabled={leaving} className="g-pill g-pill--ghost touch-manipulation" data-testid="continuous-stop">
               {leaving ? <><Loader2 size={17} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />Salvando</> : 'Parar por hoje'}
             </button>
           </div>
+          {speechOff && hears ? <p className="gm-note kn-note">A fala está desligada por enquanto. <button type="button" className="kn-again" onClick={() => setSpeechOff(null)}>Voltar a falar</button></p> : null}
         </header>
 
         {offer.exam ? <ul className="gm-rows"><ExamRow exam={offer.exam} /></ul> : null}
@@ -304,7 +312,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
         <button type="button" aria-label="Parar a rodada" title="Parar a rodada" onClick={quit} className="gm-icon-button gm-play-exit"><X size={18} strokeWidth={1.5} aria-hidden="true" /></button>
         <div className="gm-play-title">
           <p>{KIND_LABEL[session.kind]}</p>
-          <h1>{session.lesson ?? (session.kind === 'desafio' ? 'Agora sem ajuda' : 'Suas frases, de outro jeito')}</h1>
+          <h1>{session.lesson ?? (session.kind === 'desafio' ? 'Agora sem ajuda' : session.kind === 'fala' ? 'Ouça e repita em inglês' : 'Suas frases, de outro jeito')}</h1>
         </div>
         <p className="gm-quiz-count">
           <span className="sr-only">Exercício {position} de {exercises}</span>
@@ -326,12 +334,13 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
               {step.type === 'do' && step.format === 'escolha' ? <MultipleChoice variant="assignment" card={card} allCards={stage.cards} onCorrect={() => choose(true)} onWrong={() => choose(false)} /> : null}
               {step.type === 'do' && step.format === 'completar' ? <ClozeMode phrase={step.phrase} others={stage.texts.filter((text) => text !== step.phrase.english)} onAnswer={answer} onNext={() => goOn(session, day)} /> : null}
               {step.type === 'do' && step.format === 'montar' ? <SentenceBuildMode card={card} onCorrect={report(true)} onWrong={report(false)} /> : null}
+              {speechOff && speechOff.at === session.at && speechOff.round === session.number ? <p className="gm-note gm-play-fallback">{SPEECH_FALLBACK_NOTICES[speechOff.reason]}</p> : null}
               {step.type === 'do' && step.format === 'ouvir' ? <ListeningMode card={card} onCorrect={report(true)} onWrong={report(false)} /> : null}
               {step.type === 'do' && (step.format === 'sentido' || step.format === 'ingles') ? <TypingMode card={card} direction={step.format === 'ingles' ? 'pt-to-en' : 'en-to-pt'} onCorrect={report(true)} onWrong={report(false)} /> : null}
               {step.type === 'do' && step.format === 'falar' ? (
                 <>
                   <SpeakingMode card={card} onCorrect={report(true)} onWrong={report(false)} onSkip={() => goOn(session, day)} onSpeechUnavailable={stopSpeaking} />
-                  {session.answered ? null : <div className="gm-actions kn-quiet"><button type="button" className="gm-link" onClick={stopSpeaking}>Não posso falar agora</button></div>}
+                  {session.answered ? null : <div className="gm-actions kn-quiet"><button type="button" className="gm-link" onClick={() => stopSpeaking('chosen')}>Não posso falar agora</button></div>}
                 </>
               ) : null}
             </div>
@@ -355,6 +364,21 @@ function Row({ icon, title, meta }: { icon: typeof Flag; title: string; meta: st
       <TopicMark icon={icon} />
       <span className="gm-row-copy"><span className="gm-row-title">{title}</span><span className="gm-row-meta">{meta}</span></span>
       <span />
+    </li>
+  )
+}
+
+/** A rodada só de fala abre daqui, sem esperar a vez dela. */
+function SpeakRow({ hears, onStart }: { hears: boolean; onStart: () => void }) {
+  if (!hears) return <Row icon={Mic} title="Ouvir e repetir em voz alta" meta="Este navegador não reconhece voz. No Safari ou no Chrome a fala entra nas rodadas." />
+  return (
+    <li className="gm-row">
+      <TopicMark icon={Mic} />
+      <span className="gm-row-copy">
+        <button type="button" onClick={onStart} className="gm-row-cover gm-row-title" data-testid="continuous-speak">Só fala: ouça e repita</button>
+        <span className="gm-row-meta">A frase aparece em inglês, você ouve e repete em voz alta. Ela também entra em toda rodada.</span>
+      </span>
+      <ArrowRight size={17} className="gm-row-arrow" aria-hidden="true" />
     </li>
   )
 }
