@@ -33,7 +33,10 @@
   .premium-theme .kn.gm-exercises .speech--practice .speech-title { font-size: 34px; }
   .premium-theme .kn.gm-exercises .speech--practice .speech-listen { gap: 10px 18px; margin-top: 14px; padding-block: 18px; }
   .premium-theme .kn.gm-exercises .speech-phrase-en { font-size: 1.75rem; }
-  .premium-theme .kn.gm-exercises [data-long] .speech-phrase-en { font-size: 1.3125rem; }
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-phrase-en { font-size: 1.3125rem; line-height: 1.26; letter-spacing: -.02em; }
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-phrase-pt { font-size: .9375rem; line-height: 1.4; }
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-heard q { font-size: 1.0625rem; }
+  .premium-theme .kn.gm-exercises [data-wordy] .kn-quiet { margin-top: 8px; }
   .premium-theme .kn.gm-exercises .speech-heard { padding-top: 10px; }
   .premium-theme .kn.gm-exercises .speech-heard q { font-size: 1.1875rem; }
   .premium-theme .kn.gm-exercises .speech--practice .speech-note { font-size: 1rem; line-height: 1.45; }

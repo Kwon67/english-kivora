@@ -41,6 +41,8 @@ import MeetPhrase from './MeetPhrase'
 /** Escolher mostra a resposta certa na própria lista, então segue sozinho depois de um instante. */
 const RIGHT_PAUSE_MS = 800
 const WRONG_PAUSE_MS = 1_400
+/** Daqui pra cima, num celular baixo, a frase usa letra menor pra caber com os botões. */
+const WORDY = 40
 
 type Stage = { cards: Card[]; texts: string[]; formatsOf: FormatsOf }
 
@@ -335,7 +337,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
       <div className="gm-play-stage activity-exercise">
         <TransitionSlot duration={0.16} enterY={4} ease="expo.out" animateFirst={false}>
           {step && card ? (
-            <div key={`${session.number}-${session.at}-${step.type === 'meet' ? 'meet' : step.format}`}>
+            <div key={`${session.number}-${session.at}-${step.type === 'meet' ? 'meet' : step.format}`} data-wordy={step.phrase.english.length > WORDY || undefined}>
               {step.type === 'meet' ? <MeetPhrase phrase={step.phrase} onNext={meet} /> : null}
               {step.type === 'do' && step.format === 'escolha' ? <MultipleChoice variant="assignment" card={card} allCards={stage.cards} onCorrect={() => choose(true)} onWrong={() => choose(false)} /> : null}
               {step.type === 'do' && step.format === 'completar' ? <ClozeMode phrase={step.phrase} others={stage.texts.filter((text) => text !== step.phrase.english)} onAnswer={answer} onNext={() => goOn(session, day)} /> : null}
