@@ -227,10 +227,10 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
   }
 
   const lessonRow = describeLesson(offer)
+  const recorded = pool.filter((phrase) => phrase.audio).length
 
   if (screen === 'landing' || !session) {
     const waiting = pool.filter((phrase) => phrase.shaky || phrase.due).length
-    const recorded = pool.filter((phrase) => phrase.audio).length
     return (
       <Shell phase="screen">
         <h1 className="sr-only">Modo contínuo</h1>
@@ -283,7 +283,12 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
           {speechOff && hears ? <p className="gm-note kn-note">A fala está desligada por enquanto. <button type="button" className="kn-again" onClick={() => setSpeechOff(null)}>Voltar a falar</button></p> : null}
         </header>
 
-        {offer.exam ? <ul className="gm-rows"><ExamRow exam={offer.exam} /></ul> : null}
+        {offer.exam || (hears && recorded >= MIN_TO_SPEAK) ? (
+          <ul className="gm-rows">
+            {hears && recorded >= MIN_TO_SPEAK ? <SpeakRow hears onStart={() => start(true)} /> : null}
+            {offer.exam ? <ExamRow exam={offer.exam} /> : null}
+          </ul>
+        ) : null}
 
         <section aria-labelledby="kn-phrases">
           <div className="gm-section-head"><h2 id="kn-phrases">Frases <em>desta rodada.</em></h2></div>
