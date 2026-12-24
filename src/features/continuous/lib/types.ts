@@ -1,5 +1,5 @@
-/** Os jeitos de praticar uma frase no modo contínuo, do mais guiado ao que mais pede da pessoa. */
-export const LADDER = ['escolha', 'completar', 'montar', 'ouvir', 'sentido', 'ingles', 'falar'] as const
+/** Os jeitos de praticar uma frase no modo contínuo, do mais guiado ao que mais pede da pessoa. Repetir em voz alta vem cedo: a frase está na tela e no ouvido. */
+export const LADDER = ['escolha', 'falar', 'completar', 'montar', 'ouvir', 'sentido', 'ingles'] as const
 export type PracticeFormat = (typeof LADDER)[number]
 
 export type ContinuousPhrase = {

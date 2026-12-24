@@ -3,7 +3,7 @@ import type { RoundKind } from './round'
 import { nextKind } from './session'
 import type { ContinuousOffer, ContinuousPhrase } from './types'
 
-export const KIND_LABEL: Record<RoundKind, string> = { licao: 'Lição nova', reforco: 'Reforço', desafio: 'Desafio' }
+export const KIND_LABEL: Record<RoundKind, string> = { licao: 'Lição nova', reforco: 'Reforço', desafio: 'Desafio', fala: 'Fala' }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 export const phraseCount = (count: number) => plural(count, 'frase', 'frases')
