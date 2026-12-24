@@ -27,7 +27,7 @@
 .premium-theme .gm .k-trail-info p { min-width: 0; }
 .premium-theme .gm .k-trail-info strong { display: block; color: var(--g-ink); font: 400 1.1875rem/1.2 var(--g-serif); letter-spacing: -.012em; text-wrap: balance; }
 .premium-theme .gm .k-trail-info small { display: block; margin-top: 3px; color: var(--g-muted); font-size: .8125rem; }
-.premium-theme .gm .k-trail-info > a { flex: none; }
+.premium-theme .gm .k-trail-info > :is(a, button) { flex: none; }
 .premium-theme .gm .k-trail-svg--compact { display: none; }
 @media (max-width: 47.99rem) {
   .premium-theme .gm .k-trail-svg--wide { display: none; }

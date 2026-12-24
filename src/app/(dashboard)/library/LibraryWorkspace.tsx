@@ -1,16 +1,15 @@
 'use client'
 
 import Display from '@/components/ui/Display'
-import { useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import Unfold from '@/components/motion/Unfold'
 import { ArrowRight, Plus, Search } from 'lucide-react'
+import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
 import SwipeDeck from '@/components/scenes/SwipeDeck'
 import type { UserPackSummary } from '@/features/profile/components/UserPacksManager'
 
-const Tools = dynamic(() => import('@/features/profile/components/UserPacksManager'), {
-  loading: () => <p role="status" className="gm-note">Abrindo ferramentas…</p>,
-})
+const loadTools = () => import('@/features/profile/components/UserPacksManager')
 
 export type CollectionWord = { id: string; packId: string; en: string; pt: string }
 
@@ -32,8 +31,36 @@ export default function LibraryWorkspace({
   packs, totalCards, words = [], loadError = false, query = '', page = 1, matchCount = words.length,
 }: Props) {
   const [tools, setTools] = useState(false)
+  // The tools open once they are here, so the block grows a single time and to its real size.
+  const [Tools, setToolsView] = useState<Awaited<ReturnType<typeof loadTools>>['default'] | null>(null)
+  const reachTools = useRef(false)
+  const [toolsFailed, setToolsFailed] = useState(false)
   const [creationOpen, setCreationOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (Tools || !tools) return
+    let current = true
+    loadTools().then(
+      (loaded) => { if (current) { setToolsFailed(false); setToolsView(() => loaded.default) } },
+      () => { if (current) { setToolsFailed(true); setTools(false) } },
+    )
+    return () => { current = false }
+  }, [Tools, tools])
+  // On a phone the tools open below the fold: without going there, the button seems to do nothing.
+  useEffect(() => {
+    if (!Tools || !tools || !reachTools.current) return
+    reachTools.current = false
+    const box = document.getElementById('collection-tools')
+    if (!box || box.getBoundingClientRect().top < innerHeight * 0.6) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: scrollY + box.getBoundingClientRect().top - 96, behavior: calm ? 'instant' : 'smooth' })
+  }, [Tools, tools])
+  // "Criar coleção" chega por aqui com o destino no endereço: as ferramentas já abrem no lugar certo.
+  useEffect(() => {
+    if (window.location.hash !== '#user-packs-title') return
+    setTools(true)
+    setCreationOpen(true)
+  }, [])
   const filtered = packs.map(pack => ({ ...pack, words: words.filter(word => word.packId === pack.id) }))
     .filter(pack => pack.words.length > 0 || (!query && pack.cardCount === 0))
   const pageLink = (number: number) => `/library?${new URLSearchParams({ q: query, page: String(number) })}`
@@ -55,12 +82,16 @@ export default function LibraryWorkspace({
             className="gm-link"
             aria-expanded={tools}
             aria-controls="collection-tools"
-            onClick={() => setTools(open => !open)}
+            onPointerEnter={() => { void loadTools().catch(() => {}) }}
+            onPointerDown={() => { void loadTools().catch(() => {}) }}
+            onClick={() => { reachTools.current = !tools; setTools(open => !open) }}
           >
-            {tools ? 'Fechar ferramentas' : 'Importar e organizar'}
+            {tools ? (Tools ? 'Fechar ferramentas' : 'Abrindo ferramentas…') : 'Importar e organizar'}
           </button>
         </div>
+        {toolsFailed && !tools && <p role="alert" className="gm-note">As ferramentas não abriram. Confira sua conexão e toque de novo.</p>}
       </header>
+      <AccountAreaNav activeArea="library" />
 
       {!loadError && !query && words.length > 0 && (
         <section className="k-scene k-scene--split" data-tone="sand" data-own-motion aria-labelledby="peek-title">
@@ -92,9 +123,9 @@ export default function LibraryWorkspace({
         </dl>
       )}
 
-      <section className="gm-tools" id="collection-tools" aria-label="Importar e organizar" hidden={!tools}>
-        {tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
-      </section>
+      <Unfold as="section" open={tools && Tools !== null} className="gm-tools" id="collection-tools" aria-label="Importar e organizar">
+        {Tools && <Tools packs={packs} creationOpen={creationOpen} onOpenCreate={() => setCreationOpen(true)} onCloseCreate={() => { setCreationOpen(false); trigger.current?.focus() }} />}
+      </Unfold>
 
       <section className="gm-results" aria-labelledby="collection-results-title">
         <div className="gm-section-head">

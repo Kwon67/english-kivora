@@ -112,7 +112,7 @@
 }
 .premium-theme .gm-fold > summary::-webkit-details-marker { display: none; }
 .premium-theme .gm-fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 auto; border: solid var(--g-ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.premium-theme .gm-fold[open] > summary::after { transform: translate3d(0, 4px, 0) rotate(-135deg); }
+.premium-theme .gm-fold[open]:not([data-closing]) > summary::after { transform: translate3d(0, 4px, 0) rotate(-135deg); }
 .premium-theme .gm-fold-body { padding-bottom: 24px; color: var(--g-ink-2); line-height: 1.6; }
 
 /* Quiet footer of text links. */
@@ -908,7 +908,7 @@
 
 /* Configurações (/settings) ------------------------------------------------------------------------------- */
 .premium-theme .gm-settings .gm-inline-links { margin-top: 22px; }
-.premium-theme .gm-account-nav { margin-top: 36px; overflow-x: auto; scrollbar-width: none; }
+.premium-theme .gm-account-nav { margin-top: 36px; }
 .premium-theme .gm-account-nav > a { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 .premium-theme .gm-settings .workspace-sections { margin-top: 30px; }
 .premium-theme .gm-settings .workspace-section-description:empty { display: none; }

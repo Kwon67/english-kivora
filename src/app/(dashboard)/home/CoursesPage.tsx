@@ -1,14 +1,6 @@
-import PracticePathEntry from '@/features/curriculum/components/PracticePathEntry'
-import WorkspaceSections from '@/components/ui/WorkspaceSections'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
-import {
-  ArrowRight,
-  BookOpen,
-  ArrowUpRight,
-  Zap,
-} from 'lucide-react'
 import { getLearnerCefrProfile } from '@/features/cefr/lib/learnerLevel'
 import { getUserBlitzBest } from '@/features/blitz/lib/weeklyBlitzLeaderboard'
 import { materializeScheduledReviewReleasesForUser } from '@/app/actions'
@@ -34,7 +26,6 @@ import {
   type ReviewQueueSummary,
 } from '@/features/review/lib/reviewQueue'
 import {
-  getBlitzHeroLabel,
   resolvePrimaryHomeAction,
   type HomeAssignment,
   type HomeStreak,
@@ -332,16 +323,6 @@ export default async function HomePage({
     practiceHref: firstPracticeHref(pendingAssignments, allPlayableAssignments),
   }))
 
-  if (firstDayPlan.active) {
-    return (
-      <div className="gm" data-granola="courses">
-        <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
-        <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} time={dayTimeFor(Number(getAppTimeString().slice(0, 2)))} />
-        <NavWayfindingHint />
-      </div>
-    )
-  }
-  const pendingCount = pendingAssignments.length
   const learningPath = buildLearningPath({
     packs: curriculumPacks,
     progress: summarizePackProgress(allAssignments, isAssignmentCompleted),
@@ -349,6 +330,26 @@ export default async function HomePage({
     currentLevel: curriculumState.currentLevel,
   })
   const trail = trailStops(learningPath)
+
+  if (firstDayPlan.active) {
+    const step = firstDayPlan.nextStep
+    return (
+      <div className="gm" data-granola="courses">
+        <PersonalLearningSync active={dailyPlan?.reason === 'personalizing'} />
+        {trail && step ? <>
+          <header data-testid="first-day-trail">
+            <p className="gm-eyebrow">Dia 1 · {firstDayPlan.doneCount} de {firstDayPlan.steps.length} passos</p>
+            <Display>Sua <em>trilha.</em></Display>
+            <p className="gm-sub">Seu caminho do {learningPath.currentLevel} até a prova. Depois dos primeiros passos, as lições abrem aqui, em ordem.</p>
+          </header>
+          <TrailMap trail={trail} level={learningPath.currentLevel} done={learningPath.doneCount} total={learningPath.totalCount}
+            first={{ href: step.href, label: step.cta, title: step.title, note: `Passo ${firstDayPlan.doneCount + 1} de ${firstDayPlan.steps.length}` }} />
+        </> : <FirstDayGuide plan={firstDayPlan} firstName={profile?.username ?? null} time={dayTimeFor(Number(getAppTimeString().slice(0, 2)))} />}
+        <NavWayfindingHint />
+      </div>
+    )
+  }
+  const pendingCount = pendingAssignments.length
   const completedCount = totalAssignments - pendingCount
   const completedReviewsToday = reviewStats.dailyCardsReviewed
   const totalReviewWork = completedReviewsToday + reviewStats.totalDue
@@ -364,12 +365,7 @@ export default async function HomePage({
   const blitzBestScore = blitzBest?.bestScore ?? 0
   const showBlitzCta =
     completionRate === 100 || isDailyPlanEmpty || streakStatus === 'risk' || incompleteBlitzQuestCount > 0
-  const blitzHeroLabel = getBlitzHeroLabel({
-    streakStatus,
-    incompleteBlitzQuestCount,
-    blitzBestScore,
-  })
-  const { action: primaryAction, kicker: heroKicker } = resolvePrimaryHomeAction({
+  const { action: primaryAction } = resolvePrimaryHomeAction({
     streakStatus,
     continuous: isContinuousOpen(allPlayableAssignments, today),
     roomForNew: lessonLimit(reviewStats.dueTomorrow + reviewStats.totalBacklogDue, aheadToday(allAssignments, today).length).closed === null,
@@ -386,17 +382,6 @@ export default async function HomePage({
   const dayLine = describeDay({
     reviewed: completedReviewsToday, due: reviewStats.totalDue, lessonsDone: completedCount, lessonsLeft: pendingCount, streak, streakStatus,
   })
-  // Uma decisão por vez: o secundário aponta para outra área do app, nunca para o mesmo
-  // destino do botão principal (a checagem de href acontece no JSX).
-  const secondaryAction =
-    hasPendingReviews && nextAssignment
-      ? primaryAction.href === '/review' ? { href: `/play/${nextAssignment.id}`, label: 'Abrir lição', Icon: ArrowRight } : { href: '/review', label: 'Só revisar', Icon: ArrowRight }
-      : hasPendingReviews && primaryAction.href === '/continuar'
-        ? { href: '/review', label: 'Só revisar', Icon: ArrowRight }
-      : showBlitzCta
-        ? { href: '/blitz/play', label: blitzHeroLabel, Icon: Zap }
-        : { href: '/explore', label: 'Explorar', Icon: BookOpen }
-
   const onboardingRow = onboardingStatus.row
   const dailyGoalMinutes: OnboardingDailyGoalMinutes | null =
     onboardingRow?.daily_goal_minutes === 5 ||
@@ -466,7 +451,6 @@ export default async function HomePage({
       </Suspense>
 
       <DashboardOverview
-        username={profile?.username ?? null}
         level={learningPath.currentLevel}
         day={dayPath}
         dayLine={dayLine}
@@ -474,31 +458,27 @@ export default async function HomePage({
         streak={streak}
         due={reviewStats.totalDue}
         reviewed={completedReviewsToday}
-        kicker={heroKicker}
-        trail={trail ? <TrailMap trail={trail} level={learningPath.currentLevel} done={learningPath.doneCount} total={learningPath.totalCount} estimatedLevel={cefrProfile.level} /> : null}
         action={primaryAction}
-        secondary={secondaryAction && secondaryAction.href !== primaryAction.href ? <Link href={secondaryAction.href} prefetch={false} className="gm-link">{secondaryAction.label}</Link> : null}
         plan={<TodaysStudyButton primaryAction={{ href: primaryAction.href, label: primaryAction.label, title: primaryAction.title, description: primaryAction.description }} plan={learningProfilePlan} />}
-      />
-
-      <WorkspaceSections label="Organização dos estudos" tabs={[{ id: 'curriculo', label: 'Sua trilha', description: 'Continue seu percurso, uma lição por vez.', icon: 'course', anchors: ['trilha'] }, { id: 'metas', label: 'Missões', description: 'Objetivos do dia e palavras que pedem atenção.', icon: 'target' }, { id: 'descobrir', label: 'Explorar', description: 'Conteúdos para ampliar sua prática.', icon: 'book' }]}>
-        <section id="trilha" className="gm-stack scroll-mt-4" aria-label="Sua trilha">
-          {profile?.role === 'admin' && (
-            <div className="gm-inline-links gm-inline-links--end">
-              <Link href="/admin/dashboard" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Painel do professor</Link>
-            </div>
-          )}
-          <PracticePathEntry />
-          {learningPath.totalCount > 0 ? (
-            <LearningPath path={learningPath} />
-          ) : isRecentSignup ? (
-            <OnboardingChecklist variant="tile" />
-          ) : (
-            <LearningPathEmpty />
-          )}
-        </section>
-
-        <div className="gm-stack">
+        trail={trail ? <TrailMap trail={trail} level={learningPath.currentLevel} done={learningPath.doneCount} total={learningPath.totalCount} estimatedLevel={cefrProfile.level} /> : null}
+        lessons={
+          <section id="trilha" className="gm-stack scroll-mt-24" aria-label="Suas lições">
+            {profile?.role === 'admin' && (
+              <div className="gm-inline-links gm-inline-links--end">
+                <Link href="/admin/dashboard" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-link">Painel do professor</Link>
+              </div>
+            )}
+            {learningPath.totalCount > 0 ? (
+              <LearningPath path={learningPath} />
+            ) : isRecentSignup ? (
+              <OnboardingChecklist variant="tile" />
+            ) : (
+              <LearningPathEmpty />
+            )}
+          </section>
+        }
+        more={<>
+          <PacksHubCard isEmptyRoutine={assignments.length === 0} isRecentSignup={isRecentSignup} problemWordsCount={problemWordsCount} />
           {showOnboardingWelcome && dailyGoalMinutes ? (
             <OnboardingWelcomeBanner
               dailyGoalMinutes={dailyGoalMinutes}
@@ -508,21 +488,8 @@ export default async function HomePage({
               starterPackHref={starterPackHref}
             />
           ) : null}
-
-          {problemWordsCount > 0 ? (
-            <nav className="gm-rows" aria-label="Dificuldades">
-              <Link href="/problem-words" transitionTypes={navForwardTransitionTypes} prefetch={false} className="gm-row gm-row--plain">
-                <span><span className="gm-row-title">{problemWordsCount} termo{problemWordsCount === 1 ? '' : 's'} para revisar</span><span className="gm-row-meta">Seus termos mais difíceis, num lugar só.</span></span>
-                <ArrowUpRight size={18} className="gm-row-arrow" aria-hidden="true" />
-              </Link>
-            </nav>
-          ) : null}
-        </div>
-
-        <div className="gm-stack">
-          <PacksHubCard isEmptyRoutine={assignments.length === 0} isRecentSignup={isRecentSignup} />
-        </div>
-      </WorkspaceSections>
+        </>}
+      />
     </div>
   )
 }

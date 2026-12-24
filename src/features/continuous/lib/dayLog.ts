@@ -11,7 +11,13 @@ export type PhraseDay = {
   pending?: boolean
   met?: boolean
 }
-export type DayLog = { date: string; rounds: number; phrases: Record<string, PhraseDay> }
+export type DayLog = {
+  date: string
+  rounds: number
+  /** Quantas delas foram rodadas só de fala, que não gastam a vez do desafio. */
+  spoken?: number
+  phrases: Record<string, PhraseDay>
+}
 
 /** Certa de primeira em três jeitos diferentes: por hoje, está dominada. */
 export const MASTERY_FORMATS = 3

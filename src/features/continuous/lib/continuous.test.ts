@@ -9,9 +9,9 @@ import { emptyDay, isMastered, readDay, recordMeeting, recordTry, writeDay, type
 import { resolveExamInvite } from './examInvite'
 import { lessonLimit, spreadReturns, upcomingLoad } from './limit'
 import { EMPTY_SAVE, mergeSaves, readOutbox, writeOutbox } from './outbox'
-import { buildRound, CHALLENGE_EVERY, ROUND_SIZE, secondChance, type Round } from './round'
+import { buildRound, buildSpeakingRound, CHALLENGE_EVERY, isChallengeRound, ROUND_SIZE, secondChance, SPEAK_PER_ROUND, type Round } from './round'
 import { isAheadIntroduction, planContinuousWrites, returnsByDay, type ReviewVersion } from './schedule'
-import { advance, answerStep, freshLeft, growPool, isOver, makeFormatsOf, meetPhrase, startSession, summarize, withoutSaved, type Session } from './session'
+import { advance, answerStep, freshLeft, growPool, isOver, makeFormatsOf, meetPhrase, startSession, summarize, withoutSaved, withoutSpeech, type Session } from './session'
 import type { ContinuousOffer, ContinuousPhrase } from './types'
 
 const today = '2026-12-23'
@@ -75,7 +75,7 @@ describe('a rodada', () => {
     expect(round.steps[0].phrase.id).toBe('p3')
     expect(dos(round).some((step) => step.type === 'do' && ['escolha', 'completar'].includes(step.format))).toBe(false)
     // Nem quando a frase já passou por todos os jeitos difíceis.
-    for (const format of ['ingles', 'falar', 'ouvir', 'montar', 'sentido'] as const) log = recordTry(log, 'p3', format, true)
+    for (const format of ['ingles', 'ouvir', 'montar', 'sentido'] as const) log = recordTry(log, 'p3', format, true)
     expect(buildRound({ pool, fresh: [], log, formatsOf }).steps[0]).toMatchObject({ type: 'do', phrase: { id: 'p3' }, format: 'ingles' })
     expect(round.steps.some((step) => step.type === 'meet')).toBe(false)
   })
@@ -85,6 +85,52 @@ describe('a rodada', () => {
     const steps = Array.from({ length: 6 }, (_, number) => dos(buildRound({ pool: silent, fresh: [], log: rounds(number), formatsOf: makeFormatsOf(silent, true) }))).flat()
     expect(steps.some((step) => step.type === 'do' && ['ouvir', 'falar'].includes(step.format))).toBe(false)
     expect(makeFormatsOf(pool, false)(pool[0])).not.toContain('falar')
+  })
+
+  it('tem fala em toda rodada, da primeira em diante, nunca duas seguidas', () => {
+    let known = pool, log = emptyDay(today)
+    const fresh = many(8, 12)
+    const kinds = new Set<string>()
+    for (let number = 0; number < 12; number++) {
+      const left = fresh.filter((item) => !log.phrases[item.id]?.met)
+      const round = buildRound({ pool: known, fresh: left, log, formatsOf })
+      kinds.add(round.kind)
+      const formats = dos(round).map((step) => step.type === 'do' ? step.format : null)
+      expect(formats.filter((format) => format === 'falar')).toHaveLength(SPEAK_PER_ROUND)
+      expect(formats.indexOf('falar')).toBeLessThanOrEqual(2)
+      formats.slice(1).forEach((format, index) => expect(format === 'falar' && formats[index] === 'falar').toBe(false))
+      expect(formats.filter((format) => format && ['ouvir', 'sentido', 'ingles'].includes(format)).length).toBeLessThanOrEqual(round.kind === 'desafio' ? 4 : 3)
+      for (const step of round.steps) {
+        if (step.type === 'meet') { log = recordMeeting(log, step.phrase.id); known = [step.phrase, ...known] }
+        else log = recordTry(log, step.phrase.id, step.format, true)
+      }
+      log = { ...log, rounds: number + 1 }
+    }
+    expect(kinds).toEqual(new Set(['licao', 'desafio', 'reforco']))
+  })
+
+  it('lição ainda sem gravação puxa frases conhecidas que têm, pra ter fala', () => {
+    const fresh = many(8, 12, { audio: false })
+    const mixed = [...many(9, 0, { audio: false }), ...many(3, 9)]
+    for (const [number, left] of [[0, fresh], [1, []], [2, []]] as const) {
+      const round = buildRound({ pool: mixed, fresh: [...left], log: rounds(number), formatsOf: makeFormatsOf([...mixed, ...fresh], true) })
+      expect(dos(round)).toHaveLength(ROUND_SIZE)
+      expect(dos(round).filter((step) => step.type === 'do' && step.format === 'falar').length).toBeGreaterThanOrEqual(2)
+      for (const step of dos(round)) if (step.type === 'do' && step.format === 'falar') expect(step.phrase.audio).toBe(true)
+    }
+  })
+
+  it('a rodada só de fala usa frase com gravação, sem repetir, e não gasta a vez do desafio', () => {
+    const mixed = [...pool, phrase(12, { audio: false }), phrase(13, { shaky: true })]
+    const of = makeFormatsOf(mixed, true)
+    const round = buildSpeakingRound({ pool: mixed, log: recordTry(emptyDay(today), 'p0', 'falar', true), formatsOf: of })
+    expect(round.steps[0].phrase.id).toBe('p13')
+    expect(new Set(round.steps.map((step) => step.phrase.id)).size).toBe(ROUND_SIZE)
+    expect(round.steps.every((step) => step.type === 'do' && step.format === 'falar' && step.phrase.audio)).toBe(true)
+    expect(round.steps.some((step) => step.phrase.id === 'p0')).toBe(false)
+    expect(buildSpeakingRound({ pool: many(2), log: emptyDay(today), formatsOf: of }).steps).toEqual([])
+    expect(isChallengeRound({ ...rounds(2), spoken: 1 })).toBe(false)
+    expect(isChallengeRound({ ...rounds(3), spoken: 1 })).toBe(true)
   })
 
   it('com pouquíssimas frases ainda sai uma rodada, e com nenhuma não sai nada', () => {
@@ -143,6 +189,22 @@ describe('a sessão', () => {
     expect(played.session.answers).toHaveLength(ROUND_SIZE + 3)
     expect(played.save.missed).toHaveLength(8)
     expect(played.save.mastered).toEqual([])
+  })
+
+  it('na rodada de fala o que não saiu volta pra ser falado de novo', () => {
+    const pool = many(9), formatsOf = makeFormatsOf(pool, true)
+    const session = startSession({ offer: offer(), pool, day: emptyDay(today), formatsOf, speaking: true }) as Session
+    const { session: done } = play(session, emptyDay(today), formatsOf, (_, index) => index !== 0)
+    expect(done.steps).toHaveLength(ROUND_SIZE + 1)
+    expect(done.steps[ROUND_SIZE]).toMatchObject({ format: 'falar', secondChance: true, phrase: { id: done.steps[0].phrase.id } })
+  })
+
+  it('quem não pode falar agora segue a rodada sem fala e sem virar só digitação', () => {
+    const pool = many(9), formatsOf = makeFormatsOf(pool, true)
+    const session = startSession({ offer: offer(), pool, day: emptyDay(today), formatsOf, speaking: true }) as Session
+    const formats = withoutSpeech({ ...session, at: 1 }, formatsOf).steps.map((step) => step.type === 'do' && step.format)
+    expect(formats.slice(0, 5)).toEqual(['falar', 'ouvir', 'escolha', 'montar', 'ouvir'])
+    expect(formats.slice(1)).not.toContain('falar')
   })
 
   it('acertar depois de errar tira a frase da lista, mas não dá folha', () => {

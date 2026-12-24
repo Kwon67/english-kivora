@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, type CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
-import { Check, ChevronDown, ChevronRight, X, LogOut, Menu, MoreHorizontal, ArrowLeftRight, Settings2, UserRound } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, X, LogOut, Menu, MoreHorizontal, ArrowLeftRight, BookA, ChartNoAxesColumn, FolderOpen, Settings2, UserRound } from 'lucide-react'
 import { logoutAction } from '@/app/actions'
 import BrandMark from '@/components/ui/BrandMark'
 import WorkspaceLink from './WorkspaceLink'
@@ -13,6 +13,15 @@ import { trackUxEvent } from '@/lib/uxAnalytics'
 import CharacterAvatar from '@/features/profile/components/CharacterAvatar'
 import type { KivoraCharacterId } from '@/features/profile/characters/characters'
 import { stagger } from '@/lib/stagger'
+
+/** O retrato no topo está em toda tela: por ele, cada área da conta fica a dois toques, inclusive o dicionário no meio do estudo. */
+const accountAreas = [
+  { href: '/dictionary', label: 'Dicionário', icon: BookA },
+  { href: '/library', label: 'Minha coleção', icon: FolderOpen },
+  { href: '/history', label: 'Meu progresso', icon: ChartNoAxesColumn },
+  { href: '/profile', label: 'Meu perfil', icon: UserRound },
+  { href: '/settings', label: 'Minha conta', icon: Settings2 },
+]
 
 export default function WorkspaceNavigation({ username, character, isAdmin, workspace = 'learning' }: {
   username: string
@@ -84,8 +93,7 @@ export default function WorkspaceNavigation({ username, character, isAdmin, work
                 {portrait}
                 <span className="workspace-account-identity"><small>SUA CONTA</small><strong title={username}>{username}</strong></span>
               </DropdownMenuLabel>
-              {!admin && <DropdownMenuItem asChild><WorkspaceLink href="/profile"><span className="workspace-account-item-icon"><UserRound size={18} aria-hidden="true" /></span><span>Meu perfil</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>}
-              <DropdownMenuItem asChild><WorkspaceLink href="/settings"><span className="workspace-account-item-icon"><Settings2 size={18} aria-hidden="true" /></span><span>Minha conta</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>
+              {(admin ? accountAreas.slice(-1) : accountAreas).map(area => <DropdownMenuItem key={area.href} asChild><WorkspaceLink href={area.href}><span className="workspace-account-item-icon"><area.icon size={18} aria-hidden="true" /></span><span>{area.label}</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>)}
               {isAdmin && <DropdownMenuItem asChild><WorkspaceLink href={switchHref} className="workspace-account-switch"><span className="workspace-account-item-icon"><ArrowLeftRight size={18} aria-hidden="true" /></span><span>{switchLabel}</span><ChevronRight size={15} aria-hidden="true" className="workspace-account-item-arrow" /></WorkspaceLink></DropdownMenuItem>}
               <DropdownMenuSeparator />
               <form action={logoutFormAction} aria-busy={logoutPending}>

@@ -33,6 +33,13 @@ describe('trailStops', () => {
     expect(trail.stops[6]).toMatchObject({ href: '/exam/A1', note: 'Liberada para você' })
   })
 
+  it('only says a lesson is under way when it was really opened', () => {
+    const fresh = path(8, 1)
+    expect(trailStops(fresh)!.stops[1]).toMatchObject({ note: 'Sua próxima lição', packId: 'p1' })
+    fresh.units[0].nodes[1].started = true
+    expect(trailStops(fresh)!.stops[1]).toMatchObject({ note: 'Em andamento', started: true })
+  })
+
   it('has nothing to draw without lessons', () => {
     expect(trailStops(path(0, 0))).toBeNull()
   })

@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setupGmMotion } from './gmMotion'
 import { setupElastic } from '@/lib/elastic'
+import { setupFolds } from '@/lib/unfold'
 import { isKeyboardFocus } from './finishFocusedMotion'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -69,9 +70,11 @@ export default function WorkspaceMotion({ children }: { children: ReactNode }) {
       const stopGm = root.current ? setupGmMotion(root.current) : undefined
       // Switches squash as they flip; segmented controls send their pill across like a rubber band.
       const stopElastic = root.current ? setupElastic(root.current) : undefined
+      const stopFolds = setupFolds()
       return () => {
         stopGm?.()
         stopElastic?.()
+        stopFolds()
         observer.disconnect()
         animations.forEach(animation => animation.cancel())
       }

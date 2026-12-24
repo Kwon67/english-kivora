@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, Folder, FolderInput, FolderOpen, Loader2, Penc
 import { setPacksFolderAction } from '@/app/actions'
 import { groupPacksByFolder, MISC_PACK_FOLDER_LABEL } from '@/features/cards/lib/packFolders'
 import TopicMark from '@/components/ui/TopicMark'
+import Unfold from '@/components/motion/Unfold'
 import { topicIcon } from '@/lib/topicIcon'
 import { notify } from '@/lib/toast'
 import type { Card, Pack } from '@/types/database.types'
@@ -365,7 +366,6 @@ export default function PackLibraryOrganizer({
           {filteredFolders.map((folder) => {
             const isExpanded = expandedFolders[folder.id] ?? false
             const FolderIcon = isExpanded ? FolderOpen : Folder
-            const groups = isExpanded ? byLevel(folder.packs) : []
 
             return (
               <section key={folder.id} className="ka-folder" data-open={isExpanded || undefined}>
@@ -405,16 +405,14 @@ export default function PackLibraryOrganizer({
                     </button>
                   </div>
                 )}
-                {isExpanded && (
-                  <div className="ka-folder-body">
-                    {groups.map((group) => (
+                <Unfold open={isExpanded} className="ka-folder-body">
+                    {() => byLevel(folder.packs).map((group) => (
                       <section key={group.level || 'none'} aria-label={group.level ? `Nível ${group.level}` : 'Sem nível'}>
                         <h3 className="ka-level-head">{group.level ? <><strong>{group.level}</strong> {LEVEL_NAMES[group.level]}</> : 'Sem nível'}</h3>
                         <ul className="ka-pack-rows">{group.packs.map((pack) => renderPackRow(pack, folder.label))}</ul>
                       </section>
                     ))}
-                  </div>
-                )}
+                </Unfold>
               </section>
             )
           })}

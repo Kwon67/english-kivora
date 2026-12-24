@@ -12,7 +12,7 @@ test.describe('Learner journey', () => {
     const onboarding = page.getByTestId('onboarding-checklist')
     if (await onboarding.isVisible()) {
       await expect(onboarding.getByText('Comece sua trilha em 3 passos')).toBeVisible()
-      await expect(onboarding.getByRole('link', { name: 'Explorar packs' })).toBeVisible()
+      await expect(onboarding.getByRole('link', { name: 'Explorar coleções' })).toBeVisible()
     }
 
     await page.goto('/explore')

@@ -9,6 +9,7 @@ import {
   getNextCurriculumLevel,
   type PassedLevelSummary,
 } from '@/features/curriculum/lib/curriculum'
+import { isAssignmentIncomplete } from '@/features/game/lib/assignmentStatus'
 import { curriculumStage, type CurriculumStage } from '@/features/curriculum/lib/curriculumDifficulty'
 
 /**
@@ -39,6 +40,8 @@ export type PackProgress = {
   lastStudiedDate: string | null
   /** Linha pendente para abrir direto em /play. */
   pendingAssignmentId: string | null
+  /** A pessoa já abriu essa linha e saiu no meio. */
+  started?: boolean
 }
 
 export type PathNodeState = 'done' | 'current' | 'open'
@@ -53,6 +56,7 @@ export type PathNode = {
   stage?: CurriculumStage
   state: PathNodeState
   playAssignmentId: string | null
+  started?: boolean
   timesCompleted: number
   lastStudiedDate: string | null
 }
@@ -127,6 +131,7 @@ export function buildLearningPath(input: {
         stage: curriculumStage({ completedPrefix: index, total: levelPacks.length }),
         state: timesCompleted > 0 ? 'done' : 'open',
         playAssignmentId: packProgress?.pendingAssignmentId ?? null,
+        started: packProgress?.started,
         timesCompleted,
         lastStudiedDate: packProgress?.lastStudiedDate ?? null,
       }
@@ -249,6 +254,7 @@ export function summarizePackProgress(
     } else if (!entry.pendingAssignmentId) {
       // A pendente mais antiga: é a que o aluno já tinha na fila.
       entry.pendingAssignmentId = row.id
+      if (isAssignmentIncomplete(row.status)) entry.started = true
     }
     byPack.set(row.pack_id, entry)
   }

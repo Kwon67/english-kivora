@@ -2,6 +2,7 @@ import './history.css'
 import Display from '@/components/ui/Display'
 import StopLine from '@/components/ui/StopLine'
 import WorkspaceSections from '@/components/ui/WorkspaceSections'
+import AccountAreaNav from '@/features/profile/components/AccountAreaNav'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { appDateRange, formatAppDate, getAppDateString, getAppDayStartUtcIso, shiftAppDate } from '@/lib/timezone'
@@ -221,16 +222,12 @@ export default async function HistoryPage({
   return (
     <div className="gm gm--wide gm-history" data-granola="history">
       <header>
-        <p className="gm-eyebrow">Histórico{dateLabel ? ` · ${dateLabel}` : ''}</p>
+        <p className="gm-eyebrow">Progresso{dateLabel ? ` · ${dateLabel}` : ''}</p>
         <Display>Seu <em>progresso.</em></Display>
         <p className="gm-sub">{dateLabel ? `Sessões de ${dateLabel}.` : 'Sessões, revisões e evolução de nível, num lugar só. Os números vêm do que você registrou.'}</p>
-        <form action="/history#sessoes" className="gm-date-filter">
-          <label className="gm-label" htmlFor="history-date">Data da sessão</label>
-          <input key={filterDate ?? 'recent'} id="history-date" name="date" type="date" required defaultValue={filterDate} className="gm-field" />
-          <button type="submit" className="g-pill g-pill--ghost g-pill--small">Filtrar</button>
-          {filterDate && <Link href="/history#sessoes" className="gm-link">Limpar data</Link>}
-        </form>
+        {filterDate ? <div className="gm-inline-links"><Link href="/history#sessoes" className="gm-link">Limpar data</Link></div> : null}
       </header>
+      <AccountAreaNav activeArea="history" />
 
       {hasAnswers ? (
         <AccuracyBranch
@@ -251,7 +248,7 @@ export default async function HistoryPage({
         { id: 'evolucao', label: 'Evolução', description: '', icon: 'course', anchors: ['graficos'] },
         { id: 'habilidades', label: 'Tipos de prática', description: '', icon: 'target' },
         { id: 'atividade', label: 'Atividade', description: '', icon: 'calendar', anchors: ['heatmaps'] },
-        { id: 'foco', label: 'Revisar erros', description: '', icon: 'list', anchors: ['sessoes'] },
+        { id: 'foco', label: 'Sessões e erros', description: '', icon: 'list', anchors: ['sessoes'] },
       ]}>
         <div className="gm-blocks">
           <section aria-labelledby="history-metrics">
@@ -325,6 +322,12 @@ export default async function HistoryPage({
           )}
         </div>
         <div id="sessoes" className="gm-blocks">
+        <form action="/history#sessoes" className="gm-date-filter gm-date-filter--sessions">
+          <label className="gm-label" htmlFor="history-date">Data da sessão</label>
+          <input key={filterDate ?? 'recent'} id="history-date" name="date" type="date" required defaultValue={filterDate} className="gm-field" />
+          <button type="submit" className="g-pill g-pill--ghost g-pill--small">Filtrar</button>
+          {filterDate && <Link href="/history#sessoes" className="gm-link">Limpar data</Link>}
+        </form>
           <HistoryFocusAreaSection sessions={typedSessions} filterDate={filterDate} />
         </div>
       </WorkspaceSections>

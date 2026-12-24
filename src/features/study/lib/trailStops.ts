@@ -1,6 +1,6 @@
 import type { LearningPath, PathNodeState } from './learningPath'
 
-export type TrailStop = { key: string; name: string; state: PathNodeState | 'exam'; note: string; href: string | null }
+export type TrailStop = { key: string; name: string; state: PathNodeState | 'exam'; note: string; href: string | null; packId?: string; started?: boolean }
 export type Trail = { stops: TrailStop[]; reached: number; before: number; after: number }
 
 const SHOWN = 6
@@ -20,8 +20,10 @@ export function trailStops(path: LearningPath): Trail | null {
     key: node.key,
     name: node.packName,
     state: node.state,
-    note: node.state === 'done' ? 'Lição concluída' : node.state === 'current' ? (node.playAssignmentId ? 'Em andamento' : 'Sua próxima lição') : 'Mais à frente',
+    note: node.state === 'done' ? 'Lição concluída' : node.state === 'current' ? (node.started ? 'Em andamento' : 'Sua próxima lição') : 'Mais à frente',
     href: node.state !== 'done' && node.playAssignmentId ? `/play/${node.playAssignmentId}` : null,
+    packId: node.packId,
+    started: node.started,
   }))
   const { remainingPacks, status } = unit.exam
   stops.push({

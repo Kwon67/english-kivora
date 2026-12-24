@@ -174,7 +174,7 @@
   & .gm-unit-head .gm-chevron { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--gc-wash); }
   & .gm-unit-body { padding-top: 10px; }
   & .gm-unit-body .gm-rows { border: 1px solid var(--g-line); }
-  & .gm-unit-more { padding: 0 4px; }
+  & .gm-unit-more { padding: 0 4px; border-radius: 12px; }
   & .gm-exam { padding: 18px var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
   & .gm-exam-mark, & .gm-exam[data-state] .gm-exam-mark { border-color: transparent; background: none; border-radius: 0; color: var(--g-ink); }
   & .gm-exam[data-state='passed'] .gm-exam-mark { color: var(--g-olive); }
@@ -253,13 +253,18 @@
   & .gm-plan { padding: var(--gc-pad); border: 1px solid var(--g-line); border-radius: var(--gc-r); background: var(--gc-sheet); }
 
   /* The account area switch is a quiet text nav, so the page keeps one segmented control (its own tabs). */
-  & .gm-account-nav.gm-tabs { gap: 22px; padding: 0 2px; border: 0; border-radius: 0; background: transparent; }
+  & .gm-account-nav.gm-tabs { flex-wrap: wrap; gap: 0 clamp(14px, 4vw, 26px); padding: 0 2px; overflow: visible; border: 0; border-radius: 0; background: transparent; }
   & .gm-account-nav.gm-tabs > a {
-    min-height: 36px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
+    min-height: 44px; padding: 0; border-radius: 0; background: transparent; color: var(--g-muted); font-weight: 500;
   }
   & .gm-account-nav.gm-tabs > a[aria-current='page'] { background: transparent; color: var(--g-ink); }
   & .gm-account-nav.gm-tabs > a[aria-current='page']::before {
     content: ''; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--g-lime); border: 1px solid var(--g-olive); box-sizing: border-box; flex: none;
+  }
+  /* On phones the five areas share one line. */
+  @media (max-width: 479px) {
+    & .gm-account-nav.gm-tabs { width: 100%; max-width: 360px; justify-self: start; justify-content: space-between; gap: 0 6px; padding: 0; }
+    & .gm-account-nav.gm-tabs > a[aria-current='page']::before { margin-right: 6px; }
   }
 }
 .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm {
@@ -277,6 +282,7 @@
     display: grid; place-items: center start; width: 34px; height: 28px; border-radius: 0; background: none; font-weight: 600; line-height: 1;
   }
   & .gm-date-filter + * { margin-top: 0; }
+  & .gm-date-filter--sessions { margin-top: 0; }
 }
 @media (max-width: 480px) {
   .premium-theme :is([data-kivora-workspace='learning'], [data-kivora-workspace='admin']) .gm .gm-figures:not(.gm-figures--two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -413,7 +419,7 @@
     & .gm-row-arrow { transition: transform .35s var(--g-ease), background-color .2s var(--g-ease), color .2s var(--g-ease), border-color .2s var(--g-ease); }
     & .gc-mode-icon { transition: transform .45s var(--g-spring); }
     & :is(.g-pill, .product-primary):not(.g-pill--ghost) > svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-move-right):last-child { transition: transform .4s var(--g-spring); }
-    & .gm-unit-head .gm-chevron { transition: transform .35s var(--g-ease); }
+    & .gm-chevron { transition: rotate .4s cubic-bezier(.32, .72, 0, 1); }
 
     @media (hover: hover) {
       & :is(.gc-mode, .gm-stats > div, .gm-unit-head):hover { transform: translate3d(0, -3px, 0); }

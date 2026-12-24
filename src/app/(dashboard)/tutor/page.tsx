@@ -48,7 +48,8 @@ export default async function TutorPage() {
           {groups.map(group => <a key={group.id} className="gm-link" href={`#tutor-${group.id}`}>{group.label}</a>)}
         </nav>
       </header>
-      <TalkPreview />
+      {/* Quem ainda não assina vê primeiro como funciona. Quem já é Pro cai direto nas conversas. */}
+      {isPro ? null : <TalkPreview />}
       {groups.map(group => {
         const scenarios = TUTOR_SCENARIOS.filter(scenario => scenario.group === group.id)
         return (
@@ -75,6 +76,7 @@ export default async function TutorPage() {
           </section>
         )
       })}
+      {isPro ? <TalkPreview /> : null}
     </div>
   )
 }
