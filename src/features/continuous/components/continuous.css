@@ -44,12 +44,20 @@
   .premium-theme .kn.gm-exercises .speech--practice .speech-actions .g-pill { min-height: 50px; }
   .premium-theme .kn.gm-exercises .speech--practice .speech-record { gap: 18px; padding-top: 16px; }
 }
+@media (max-width: 767px) and (max-height: 660px) {
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-mic { width: 80px; height: 80px; }
+  .premium-theme .kn.gm-exercises .speech--practice :is(.speech-record, .speech-result) { min-height: 0; }
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-title { font-size: 30px; }
+  .premium-theme .kn.gm-exercises [data-wordy] .speech-heard { padding-top: 8px; }
+}
 /* Celular bem baixo (iPhone SE): sai a linha de rodada e sequência, e o microfone fica um pouco menor. */
 @media (max-width: 767px) and (max-height: 600px) {
   .premium-theme .kn.gm-play[data-phase='playing'] .gm-play-metrics { display: none; }
-  .premium-theme .kn.gm-exercises .speech-mic { width: 80px; height: 80px; }
-  .premium-theme .kn.gm-exercises .speech--practice :is(.speech-record, .speech-result) { min-height: 0; }
+  .premium-theme .kn.gm-exercises .speech-mic, .premium-theme .kn.gm-exercises [data-wordy] .speech-mic { width: 72px; height: 72px; }
   .premium-theme .kn.gm-exercises .speech--practice .speech-status { font-size: 1.25rem; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-listen { margin-top: 10px; padding-block: 14px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-actions { gap: 8px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-actions .g-pill { min-height: 46px; }
 }
 
 .premium-theme .gm .kn-phrases { display: grid; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--g-line); }
