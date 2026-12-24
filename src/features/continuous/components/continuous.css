@@ -26,6 +26,20 @@
 @media (max-width: 767px) and (max-height: 720px) {
   .premium-theme .kn.gm-play[data-phase='playing'] { --gm-gap: 12px; }
 }
+/* O resultado de uma frase comprida é o que mais ocupa: a letra e os respiros cedem antes de a tela rolar. */
+@media (max-width: 767px) and (max-height: 760px) {
+  .premium-theme .kn.gm-exercises .speech--practice { gap: 16px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-title { font-size: 34px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-listen { gap: 10px 18px; margin-top: 14px; padding-block: 18px; }
+  .premium-theme .kn.gm-exercises .speech-phrase-en { font-size: 1.75rem; }
+  .premium-theme .kn.gm-exercises [data-long] .speech-phrase-en { font-size: 1.3125rem; }
+  .premium-theme .kn.gm-exercises .speech-heard { padding-top: 10px; }
+  .premium-theme .kn.gm-exercises .speech-heard q { font-size: 1.1875rem; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-note { font-size: 1rem; line-height: 1.45; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-result { gap: 14px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-actions .g-pill { min-height: 50px; }
+  .premium-theme .kn.gm-exercises .speech--practice .speech-record { gap: 18px; padding-top: 16px; }
+}
 
 .premium-theme .gm .kn-phrases { display: grid; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--g-line); }
 .premium-theme .gm .kn-phrases > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid var(--g-line); }

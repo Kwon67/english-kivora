@@ -164,7 +164,8 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
 
   function finish(done: Session, log: DayLog) {
     // Rodada interrompida logo no começo não gasta a vez do desafio.
-    const counted = done.answers.length >= ROUND_SIZE / 2 ? { ...log, rounds: log.rounds + 1, spoken: (log.spoken ?? 0) + (done.kind === 'fala' ? 1 : 0) } : log
+    const size = Math.min(ROUND_SIZE, done.steps.filter((step) => step.type === 'do' && !step.secondChance).length)
+    const counted = done.answers.length >= size / 2 ? { ...log, rounds: log.rounds + 1, spoken: (log.spoken ?? 0) + (done.kind === 'fala' ? 1 : 0) } : log
     setSession(done)
     setDay(counted)
     writeDay(store(), userId, counted)
@@ -242,9 +243,9 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
         <section aria-labelledby="kn-next">
           <div className="gm-section-head"><h2 id="kn-next">O que vem <em>por aí.</em></h2></div>
           <ul className="gm-rows">
+            {recorded >= MIN_TO_SPEAK ? <SpeakRow hears={hears} onStart={() => start(true)} /> : null}
             {waiting > 0 ? <Row icon={RotateCcw} title="O que está escapando" meta={`${phraseCount(waiting)} ${waiting === 1 ? 'volta' : 'voltam'} primeiro, de outro jeito.`} /> : null}
             <Row icon={Sprout} title={lessonRow.title} meta={lessonRow.meta} />
-            {recorded >= MIN_TO_SPEAK ? <SpeakRow hears={hears} onStart={() => start(true)} /> : null}
             <Row icon={Flag} title="Um desafio a cada 3 rodadas" meta="As frases que deram trabalho, agora sem ajuda." />
             {offer.exam ? <ExamRow exam={offer.exam} /> : null}
           </ul>
@@ -381,7 +382,7 @@ function SpeakRow({ hears, onStart }: { hears: boolean; onStart: () => void }) {
       <TopicMark icon={Mic} />
       <span className="gm-row-copy">
         <button type="button" onClick={onStart} className="gm-row-cover gm-row-title" data-testid="continuous-speak">Só fala: ouça e repita</button>
-        <span className="gm-row-meta">A frase aparece em inglês, você ouve e repete em voz alta. Ela também entra em toda rodada.</span>
+        <span className="gm-row-meta">Uma rodada inteira em voz alta: você ouve a frase e repete em inglês.</span>
       </span>
       <ArrowRight size={17} className="gm-row-arrow" aria-hidden="true" />
     </li>
