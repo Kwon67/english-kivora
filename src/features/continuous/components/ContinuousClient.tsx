@@ -318,7 +318,7 @@ export default function ContinuousClient({ userId, today, offer: firstOffer, poo
         <button type="button" aria-label="Parar a rodada" title="Parar a rodada" onClick={quit} className="gm-icon-button gm-play-exit"><X size={18} strokeWidth={1.5} aria-hidden="true" /></button>
         <div className="gm-play-title">
           <p>{KIND_LABEL[session.kind]}</p>
-          <h1>{session.lesson ?? (session.kind === 'desafio' ? 'Agora sem ajuda' : session.kind === 'fala' ? 'Ouça e repita em inglês' : 'Suas frases, de outro jeito')}</h1>
+          <h1>{session.lesson ?? (session.kind === 'desafio' ? 'Agora sem ajuda' : session.kind === 'fala' ? 'Em voz alta' : 'Suas frases, de outro jeito')}</h1>
         </div>
         <p className="gm-quiz-count">
           <span className="sr-only">Exercício {position} de {exercises}</span>
