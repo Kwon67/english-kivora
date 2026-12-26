@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { createAdminClient, createClient, profile, entitlement } = vi.hoisted(() => ({
@@ -17,7 +18,9 @@ const future = () => new Date(Date.now() + 10 * DAY).toISOString()
 const past = () => new Date(Date.now() - 10 * DAY).toISOString()
 
 function row(overrides: Record<string, unknown> = {}) {
-  return { status: 'active', current_period_end: future(), grace_period_ends_at: null, revoked_at: null, metadata: {}, ...overrides }
+  return { status: 'active', current_period_end: future(), grace_period_ends_at: null, revoked_at: null, source: 'stripe',
+    source_reference_hash: createHash('sha256').update('stripe:sub_test').digest('hex'),
+    metadata: { plan: 'kivora-pro-mensal-2990', devMode: false }, ...overrides }
 }
 
 beforeEach(() => {
@@ -25,7 +28,8 @@ beforeEach(() => {
   entitlement.mockReset().mockResolvedValue({ data: null, error: null })
   createAdminClient.mockReset().mockReturnValue({
     from: (table: string) => {
-      const query = { select: () => query, eq: () => query, maybeSingle: table === 'profiles' ? profile : entitlement }
+      const query = { select: () => query, eq: () => query, maybeSingle: table === 'profiles' ? profile : table === 'pro_entitlements' ? entitlement
+        : async () => ({ data: { provider_subscription_id: 'sub_test' }, error: null }) }
       return query
     },
   })
@@ -57,12 +61,20 @@ describe('getProAccess', () => {
   })
 
   it('ignores a test-mode purchase in production', async () => {
-    entitlement.mockResolvedValue({ data: row({ metadata: { devMode: true } }), error: null })
+    entitlement.mockResolvedValue({ data: row({ metadata: { devMode: true, plan: 'kivora-pro-mensal-2990' } }), error: null })
     vi.stubEnv('VERCEL_ENV', 'production')
     expect((await getProAccess('member-6')).pro).toBe(false)
     vi.stubEnv('VERCEL_ENV', 'preview')
     expect((await getProAccess('member-7')).pro).toBe(true)
   })
+
+  it.each([{ source: 'other' }, { current_period_end: null }, { status: 'trialing' },
+    { metadata: { devMode: false, plan: 'wrong' } }, { source_reference_hash: 'other' }])(
+    'refuses an unverified subscription %j', async bad => {
+      entitlement.mockResolvedValue({ data: row(bad), error: null })
+      expect((await getProAccess('member-1')).pro).toBe(false)
+    },
+  )
 
   it('counts admins as Pro', async () => {
     profile.mockResolvedValue({ data: { role: 'admin' }, error: null })

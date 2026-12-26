@@ -102,7 +102,7 @@ export default function PrivacySettings() {
           <div className="gm-setting-row">
             <div className="gm-setting-copy">
               <p className="gm-setting-title">Excluir minha conta</p>
-              <p className="gm-setting-desc">Apaga permanentemente seu perfil, rotina, revisões e progresso. Não dá para desfazer.</p>
+              <p className="gm-setting-desc">Cancele a renovação antes. A exclusão encerra o acesso imediatamente, fecha pagamentos em aberto e apaga perfil e progresso. Não gera reembolso automático. Registros legais podem ser mantidos.</p>
             </div>
             {!showDelete ? (
               <button type="button" ref={deleteTrigger} onClick={() => setShowDelete(true)} className="gm-link gm-link--danger">

@@ -131,7 +131,7 @@ export default function WeeklyReport({
           <Hr style={styles.hr} />
 
           <Section>
-            <Text style={styles.footer}>Kivora English — kivora.dev@outlook.com</Text>
+            <Text style={styles.footer}>Kivora English — armando.dev@icloud.com</Text>
             <Link href={unsubscribeUrl} style={styles.footerLink}>
               Cancelar relatório semanal
             </Link>

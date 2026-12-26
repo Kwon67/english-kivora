@@ -1,3 +1,4 @@
+import { reconcileStripeEvents } from '@/features/billing/providers/stripe'
 import { createElement } from 'react'
 import { NextResponse } from 'next/server'
 import SubscriptionReminder from '@/emails/SubscriptionReminder'
@@ -31,16 +32,19 @@ function getGraceEnd(periodEnd: string, existingGraceEnd: string | null) {
 
 export async function GET(request: Request) {
   if (!isAuthorized(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!process.env.RESEND_API_KEY?.trim()) return NextResponse.json({ error: 'RESEND_API_KEY ausente' }, { status: 500 })
+  const emailEnabled = Boolean(process.env.RESEND_API_KEY?.trim())
 
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY ausente' }, { status: 500 })
 
+  const sync = await reconcileStripeEvents().catch(() => null)
+  if (!sync) return NextResponse.json({ error: 'Stripe sync failed' }, { status: 503 })
   const now = new Date()
   const nowIso = now.toISOString()
   const { data: entitlements, error } = await supabase
     .from('pro_entitlements')
-    .select('user_id,status,current_period_end,grace_period_ends_at,renewal_reminder_sent_at')
+    .select('user_id,status,current_period_end,grace_period_ends_at,renewal_reminder_sent_at,metadata')
+    .eq('source', 'stripe')
     .in('status', ['active', 'trialing', 'past_due'])
 
   if (error) {
@@ -56,6 +60,8 @@ export async function GET(request: Request) {
   for (const entitlement of entitlements || []) {
     if (!entitlement.current_period_end) continue
 
+    const meta = entitlement.metadata as Record<string, unknown> | null
+    if (meta?.devMode === true) continue
     const periodEnd = new Date(entitlement.current_period_end)
     if (Number.isNaN(periodEnd.getTime())) continue
 
@@ -65,13 +71,13 @@ export async function GET(request: Request) {
         const { error: graceError } = await supabase
           .from('pro_entitlements')
           .update({ status: 'past_due', grace_period_ends_at: graceEnd, updated_at: nowIso })
-          .eq('user_id', entitlement.user_id)
+          .eq('user_id', entitlement.user_id).eq('current_period_end', entitlement.current_period_end)
         if (!graceError) movedToGrace += 1
       } else {
         const { error: revokeError } = await supabase
           .from('pro_entitlements')
           .update({ status: 'revoked', revoked_at: nowIso, downgraded_at: nowIso, updated_at: nowIso })
-          .eq('user_id', entitlement.user_id)
+          .eq('user_id', entitlement.user_id).eq('current_period_end', entitlement.current_period_end)
         if (!revokeError) downgraded += 1
       }
       continue
@@ -79,7 +85,7 @@ export async function GET(request: Request) {
 
     const daysUntilRenewal = periodEnd.getTime() - now.getTime()
     if (
-      entitlement.status !== 'past_due' &&
+      emailEnabled && meta?.cancelAtPeriodEnd !== true && entitlement.status !== 'past_due' &&
       daysUntilRenewal > 0 &&
       daysUntilRenewal <= 7 * DAY_MS &&
       !entitlement.renewal_reminder_sent_at
@@ -116,14 +122,14 @@ export async function GET(request: Request) {
         await supabase
           .from('pro_entitlements')
           .update({ renewal_reminder_sent_at: nowIso, updated_at: nowIso })
-          .eq('user_id', entitlement.user_id)
+          .eq('user_id', entitlement.user_id).eq('current_period_end', entitlement.current_period_end)
         remindersSent += 1
-      } catch (sendError) {
-        console.error('Subscription reminder failed', { userId: entitlement.user_id, sendError })
+      } catch {
+        console.error('Subscription reminder failed')
       }
     }
   }
 
-  return NextResponse.json({ scanned: entitlements?.length || 0, remindersSent, movedToGrace, downgraded })
+  return NextResponse.json({ sync, scanned: entitlements?.length || 0, remindersSent, movedToGrace, downgraded })
 }
 

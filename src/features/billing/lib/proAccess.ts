@@ -9,12 +9,12 @@ type EntitlementRow = {
 }
 
 /**
- * Production only honours purchases made with the live Abacate Pay key. A purchase made in
- * Abacate Pay's test mode (on a preview) is written to the same database, so without this a
+ * Production only honours purchases made with the live Stripe key. A purchase made in
+ * Stripe's test mode (on a preview) is written to the same database, so without this a
  * test card could unlock the real site.
  */
 export function billingAcceptsTestPurchases() {
-  return process.env.VERCEL_ENV !== 'production'
+  return process.env.VERCEL_ENV === 'preview' || (process.env.VERCEL_ENV !== 'production' && process.env.NODE_ENV !== 'production')
 }
 
 export function entitlementIsTestPurchase(metadata: unknown) {
@@ -31,9 +31,10 @@ export function entitlementIsActive(entitlement: EntitlementRow) {
     )
   }
   if (!['active', 'trialing'].includes(entitlement.status)) return false
-  if (!entitlement.current_period_end) return true
+  if (!entitlement.current_period_end) return false
   const periodEnd = new Date(entitlement.current_period_end).getTime()
   if (periodEnd > Date.now()) return true
+  if ((entitlement.metadata as { cancelAtPeriodEnd?: boolean } | null)?.cancelAtPeriodEnd) return false
 
   // Keep access during the three-day payment grace period even if the billing
   // webhook has not yet changed the status to past_due.

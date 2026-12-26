@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, CreditCard, Loader2 } from 'lucide-react'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
-import { cancelProSubscriptionAction } from '@/app/billing-actions'
+import { withdrawProAction, cancelProSubscriptionAction, openBillingPortalAction } from '@/app/billing-actions'
 import type { BillingSummary } from '@/features/billing/lib/billingSummary'
 import { notify } from '@/lib/toast'
 
@@ -17,6 +17,11 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
   const [cancelPending, setCancelPending] = useState(false)
   const [cancelError, setCancelError] = useState('')
   const [confirmingCancel, setConfirmingCancel] = useState(false)
+  const [portalPending, setPortalPending] = useState(false)
+  const [portalError, setPortalError] = useState('')
+  const [withdraw, setWithdraw] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState('')
   const isAdmin = summary.access === 'admin'
   const isPro = summary.access === 'pro'
 
@@ -38,6 +43,15 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
     window.location.reload()
   }
 
+  // Stripe's own page: change the card, see invoices, cancel or resume. A redirect means it opened.
+  async function openPortal() {
+    setPortalPending(true)
+    setPortalError('')
+    const result = await openBillingPortalAction()
+    setPortalPending(false)
+    if (result?.error) setPortalError(result.error)
+  }
+
   const planName = isAdmin ? 'Acesso administrativo integral' : isPro ? 'Plano Pro' : 'Plano Free'
 
   return (
@@ -54,12 +68,28 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
               : isPro && summary.cancelAtPeriodEnd
                 ? `Cancelada. O Pro continua liberado${formatDate(summary.currentPeriodEnd) ? ` até ${formatDate(summary.currentPeriodEnd)}` : ' até o fim do mês pago'}, sem novas cobranças.`
                 : isPro
-                  ? `Renova em ${formatDate(summary.currentPeriodEnd) || 'cada mês'} por R$ 29,90, cobrado pelo Abacate Pay. Você pode cancelar quando quiser.`
+                  ? `Renova em ${formatDate(summary.currentPeriodEnd) || 'cada mês'} por R$ 29,90, cobrado pela Stripe. Você pode cancelar quando quiser.`
                   : 'Flashcards, trilhas e Blitz padrão estão liberados. O tutor de IA e o Blitz com IA fazem parte do Pro.'}
         </p>
         {!isAdmin && !isPro ? (
           <Link href="/pro" className="gm-link">Conhecer o Pro <ArrowRight size={15} aria-hidden="true" /></Link>
         ) : null}
+
+        <p className="gm-setting-desc"><Link className="underline" href="/terms">Termos de uso</Link> · <Link className="underline" href="/privacy">Privacidade e métricas</Link> · <Link className="underline" href="/contato">Atendimento</Link></p>
+        {!isAdmin && summary.canManage ? (
+          <button
+            type="button"
+            disabled={portalPending}
+            onClick={openPortal}
+            className="gm-link"
+          >
+            {portalPending
+              ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              : <CreditCard size={15} aria-hidden="true" />}
+            Trocar cartão e ver faturas
+          </button>
+        ) : null}
+        {portalError && <p className="gm-feedback" data-state="error" role="alert">{portalError}</p>}
 
         {!isAdmin && isPro && summary.canCancel ? (
           <button
@@ -72,6 +102,26 @@ export default function BillingSettings({ summary }: { summary: BillingSummary }
             Cancelar assinatura
           </button>
         ) : null}
+        {summary.canManage && (
+          <>
+            <p className="gm-setting-desc">Desistência em até 7 dias da contratação, com reembolso integral.
+              Para outras solicitações ou se houver erro, <Link className="underline" href="/contato">fale com o atendimento</Link>.</p>
+            <button type="button" className="gm-link" disabled={busy} onClick={() => setWithdraw(true)}>
+              {busy ? 'Enviando pedido…' : 'Desistir e solicitar reembolso'}
+            </button>
+            {withdraw && <ConfirmDialog title="Desistir do Pro?" variant="danger"
+              description="Se estiver dentro do prazo, pediremos a devolução pelo cartão original e encerraremos a assinatura e o acesso Pro."
+              confirmLabel="Confirmar desistência" cancelLabel="Voltar" onCancel={() => setWithdraw(false)}
+              onConfirm={async () => {
+                setWithdraw(false)
+                setBusy(true)
+                try { setReceipt(await withdrawProAction()) }
+                catch { setReceipt('Confirme seu pedido com o atendimento.') }
+                finally { setBusy(false) }
+              }} />}
+          </>
+        )}
+        {receipt && <p className="gm-note" role="status">{receipt}</p>}
         {cancelError && <p className="gm-feedback" data-state="error" role="alert">{cancelError}</p>}
       </div>
 

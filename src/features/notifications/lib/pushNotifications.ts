@@ -34,7 +34,7 @@ export function configureWebPush() {
   webpush.setVapidDetails(
     process.env.VAPID_EMAIL?.trim()
       ? `mailto:${process.env.VAPID_EMAIL.trim()}`
-      : process.env.VAPID_SUBJECT?.trim() || 'mailto:kivora.dev@outlook.com',
+      : process.env.VAPID_SUBJECT?.trim() || 'mailto:armando.dev@icloud.com',
     getPublicVapidKey(),
     requireEnv('VAPID_PRIVATE_KEY', process.env.VAPID_PRIVATE_KEY)
   )

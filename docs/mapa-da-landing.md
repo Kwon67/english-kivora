@@ -28,7 +28,7 @@ A origem é `/`. Os nomes abaixo incluem os rótulos acessíveis dos ícones. A 
 | Rodapé | Símbolo K, assinatura Kivora e seta Voltar ao início | `/#main-content` |
 | Rodapé | Comece seu cadastro gratuito · campo Seu e-mail e botão Continuar para o cadastro | `/register` após validação. O cadastro recupera o endereço nesta aba, sem incluí-lo na URL. |
 | Rodapé | Fale com a Kivora | `/contato`, página pública Fale conosco. Antes, este link abria o aplicativo de e-mail. |
-| Rodapé | Balão Enviar e-mail | `mailto:kivora.dev@outlook.com`, abre o aplicativo de e-mail |
+| Rodapé | Balão Enviar e-mail | `mailto:armando.dev@icloud.com`, abre o aplicativo de e-mail |
 | Rodapé | Privacidade | `/privacy` |
 | Rodapé | Termos de uso | `/terms` |
 | Rodapé | Criar conta grátis | `/register` |

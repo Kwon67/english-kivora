@@ -4,15 +4,6 @@ import { readLearnerProfile } from '@/features/profile/lib/learnerProfile'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 
 /**
- * LGPD Art. 18 rights: portability (export) and elimination (delete).
- *
- * Both are required before charging Brazilian consumers, and neither existed. Deletion is
- * routed through the Auth admin API rather than table-by-table DELETEs because every user-owned
- * table hangs off `profiles.id -> auth.users(id) ON DELETE CASCADE`, so removing the auth user
- * is the one operation that cannot leave orphans behind as new tables are added.
- */
-
-/**
  * Tables owned by the user, keyed by the column that points at them, plus the columns to read.
  *
  * `profiles` cannot use `*`: that table has column-level grants (`REVOKE SELECT ... GRANT
@@ -80,6 +71,20 @@ export async function exportUserDataAction(): Promise<ExportResult> {
     if (error) incomplete.push(table)
   }
 
+  // Private tables have no browser grants. Export only this account's own receipts.
+  const admin = createAdminClient()
+  const billing = await admin?.from('billing_events').select('event_type,received_at,metadata')
+    .eq('provider', 'stripe').eq('user_id', user.id).order('received_at')
+  if (!billing || billing.error) incomplete.push('pagamentos')
+  else data.pagamentos = billing.data.map(row => {
+    const meta = row.metadata as Record<string, unknown> | null
+    return {
+      evento: row.event_type, data: row.received_at, valorCentavos: meta?.amount,
+      moeda: meta?.currency, termos: meta?.terms, privacidade: meta?.privacy,
+      aceite: meta?.acceptedAt, recorrente: meta?.recurring, reembolso: meta?.refundId,
+    }
+  })
+
   return {
     success: true,
     export: {
@@ -118,6 +123,10 @@ export async function deleteAccountAction(confirmation: string): Promise<DeleteR
     }
   }
 
+  const { billingAllowsDeletion } = await import('@/features/billing/providers/stripe')
+  if (!(await billingAllowsDeletion(user.id))) {
+    return { success: false, error: 'Não foi possível confirmar o fim das cobranças. Cancele a assinatura em Configurações ou fale com o atendimento.' }
+  }
   const { error } = await adminSupabase.auth.admin.deleteUser(user.id)
   if (error) {
     return { success: false, error: 'Não foi possível excluir a conta. Tente novamente.' }

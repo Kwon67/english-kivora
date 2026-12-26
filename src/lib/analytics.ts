@@ -1,5 +1,6 @@
 'use client'
 
+import { metricsAllowed } from './metricsConsent'
 import { resolveAnalyticsEndpoint } from './analyticsEndpoint'
 
 /**
@@ -43,22 +44,32 @@ let client: AnalyticsClient | undefined
 let loading: Promise<void> | undefined
 
 export function isAnalyticsEnabled() {
-  return Boolean(key && endpoint)
+  return Boolean(key && endpoint && metricsAllowed())
 }
 
 export function initAnalytics() {
-  if (!key || !endpoint || client || loading || typeof window === 'undefined') return
+  if (!metricsAllowed() || !key || !endpoint || client || loading || typeof window === 'undefined') return
 
   loading = import('posthog-js').then(({ default: posthog }) => {
+    if (!metricsAllowed()) return
     posthog.init(key, {
       api_host: endpoint.apiHost,
-      capture_pageview: true,
-      capture_pageleave: true,
       autocapture: false,
       disable_session_recording: true,
       mask_all_text: false,
       mask_all_element_attributes: false,
-      persistence: 'localStorage+cookie',
+      persistence: 'memory',
+      capture_pageview: false,
+      capture_pageleave: false,
+      save_referrer: false,
+      store_google: false,
+      before_send(event) {
+        if (!event || !metricsAllowed()) return null
+        for (const key of Object.keys(event.properties ?? {})) {
+          if (/url|referrer|pathname|search|utm_/i.test(key)) delete event.properties[key]
+        }
+        return event
+      },
     })
 
     client = posthog

@@ -143,6 +143,10 @@ async function callAdminManageUser(
   if (targetError || !target) return { success: false, error: 'Não foi possível confirmar o membro.' }
   if (target.role === 'admin') return { success: false, error: 'Não é possível remover um administrador' }
 
+  const { billingAllowsDeletion } = await import('@/features/billing/providers/stripe')
+  if (!(await billingAllowsDeletion(payload.userId))) {
+    return { success: false, error: 'Não foi possível confirmar o fim das cobranças. Cancele a assinatura em Configurações ou fale com o atendimento.' }
+  }
   const { error: deleteError } = await admin.auth.admin.deleteUser(payload.userId)
   if (deleteError) return { success: false, error: deleteError.message || 'Não foi possível remover o membro.' }
   return { success: true }

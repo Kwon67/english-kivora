@@ -9,7 +9,7 @@ const PUBLIC_ROUTE_PREFIXES = [
   '/api/login',
   '/api/cron/',
   '/api/push/notify',
-  '/api/webhooks/abacatepay',
+  '/api/webhooks/stripe',
   '/images/',
   '/offline',
   '/manifest.webmanifest',

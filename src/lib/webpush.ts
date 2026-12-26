@@ -40,7 +40,7 @@ function getVapidSubject() {
   const email = process.env.VAPID_EMAIL?.trim()
   if (email) return `mailto:${email}`
 
-  return process.env.VAPID_SUBJECT?.trim() || 'mailto:kivora.dev@outlook.com'
+  return process.env.VAPID_SUBJECT?.trim() || 'mailto:armando.dev@icloud.com'
 }
 
 function configureWebPush() {

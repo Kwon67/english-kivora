@@ -1,12 +1,16 @@
 'use server'
 
+import { PURCHASE_ACCEPTANCE } from '@/lib/legalVersions'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
   billingIsConfigured,
-  cancelAbacateSubscription,
+  cancelStripeSubscription,
+  cancelStripeSubscriptionAtPeriodEnd,
+  createBillingPortalSession,
   createProCheckout,
-} from '@/features/billing/providers/abacatePay'
+  requestWithdrawal,
+} from '@/features/billing/providers/stripe'
 import { getProAccess } from '@/features/billing/lib/proGate'
 import { consumeRateLimit, recordSecurityEvent } from '@/features/security/lib/security'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
@@ -21,7 +25,7 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
   const { data: link } = await admin
     .from('billing_provider_links')
     .select('provider_subscription_id')
-    .eq('provider', 'abacatepay')
+    .eq('provider', 'stripe')
     .eq('user_id', user.id)
     .maybeSingle()
   if (!link?.provider_subscription_id) {
@@ -32,14 +36,18 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
   if (!limit.allowed) return { ok: false, error: 'Muitas tentativas. Aguarde antes de tentar novamente.' }
 
   try {
-    const { data: entitlement } = await admin.from('pro_entitlements')
+    const { data: entitlement, error: lookupError } = await admin.from('pro_entitlements')
       .select('current_period_end,metadata')
       .eq('user_id', user.id)
       .maybeSingle()
-    await cancelAbacateSubscription(link.provider_subscription_id)
+    if (lookupError || !entitlement) throw new Error('Missing billing information')
     const now = new Date().toISOString()
     const periodEnd = entitlement?.current_period_end
-    if (periodEnd && new Date(periodEnd).getTime() > Date.now()) {
+    const paidMonthLeft = Boolean(periodEnd && new Date(periodEnd).getTime() > Date.now())
+    // With a paid month left, Stripe stops the next charges and ends the subscription on its last day.
+    if (paidMonthLeft) await cancelStripeSubscriptionAtPeriodEnd(link.provider_subscription_id)
+    else await cancelStripeSubscription(link.provider_subscription_id)
+    if (periodEnd && paidMonthLeft) {
       // The month already paid stays: access ends on the last paid day, and nothing renews.
       const metadata = entitlement.metadata && typeof entitlement.metadata === 'object' && !Array.isArray(entitlement.metadata)
         ? entitlement.metadata as Record<string, unknown>
@@ -49,8 +57,8 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
         metadata: { ...metadata, cancelAtPeriodEnd: true },
         updated_at: now,
       }).eq('user_id', user.id)
-      // Abacate Pay already stopped the charges; its cancellation webhook keeps the paid month too.
-      if (keepError) console.error('Pro cancellation saved at Abacate Pay but not locally', keepError)
+      // Stripe already stopped the charges; its webhooks keep the paid month too.
+      if (keepError) console.error('Pro cancellation saved at Stripe but not locally')
     } else {
       const { error: endError } = await admin.from('pro_entitlements').update({
         status: 'canceled',
@@ -59,21 +67,21 @@ export async function cancelProSubscriptionAction(): Promise<{ ok: boolean; erro
         grace_period_ends_at: null,
         updated_at: now,
       }).eq('user_id', user.id)
-      if (endError) console.error('Pro cancellation saved at Abacate Pay but not locally', endError)
+      if (endError) console.error('Pro cancellation saved at Stripe but not locally')
     }
     await recordSecurityEvent({
       eventType: 'billing_subscription_cancelled',
       severity: 'medium',
       actorUserId: user.id,
       route: '/settings',
-      metadata: { provider: 'abacatepay' },
+      metadata: { provider: 'stripe' },
     })
     revalidatePath('/settings')
     revalidatePath('/pro')
     return { ok: true }
-  } catch (error) {
-    console.error('AbacatePay cancellation failed', error)
-    return { ok: false, error: 'Não foi possível cancelar agora, e sua assinatura segue como estava. Tente de novo em instantes.' }
+  } catch {
+    console.error('Stripe cancellation failed')
+    return { ok: false, error: 'Não foi possível confirmar o cancelamento. Verifique o portal ou fale com o atendimento.' }
   }
 }
 
@@ -89,14 +97,17 @@ function billingSiteUrl() {
 export type StartCheckoutState = { error: string | null }
 
 /**
- * Opens the Abacate Pay checkout for the monthly Pro plan. The browser only asks; the price,
+ * Opens the Stripe checkout for the monthly Pro plan. The browser only asks; the price,
  * the product and the user the payment belongs to are all decided here on the server.
  */
-export async function startProCheckoutAction(): Promise<StartCheckoutState> {
+export async function startProCheckoutAction(form: FormData): Promise<StartCheckoutState> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login?next=/pro')
 
+  if (!(form instanceof FormData) || form.get('accept') !== PURCHASE_ACCEPTANCE) {
+    return { error: 'Leia e aceite as condições atuais antes de assinar.' }
+  }
   if ((await getProAccess(user.id)).pro) redirect('/pro')
   if (!billingIsConfigured()) {
     return { error: 'A assinatura ainda não está disponível. Tente de novo mais tarde.' }
@@ -107,11 +118,52 @@ export async function startProCheckoutAction(): Promise<StartCheckoutState> {
 
   let checkoutUrl: string
   try {
-    const checkout = await createProCheckout({ userId: user.id, siteUrl: billingSiteUrl() })
+    const checkout = await createProCheckout({ userId: user.id, email: user.email ?? null, siteUrl: billingSiteUrl() })
     checkoutUrl = checkout.url
-  } catch (error) {
-    console.error('AbacatePay checkout failed', error)
+  } catch {
+    console.error('Stripe checkout failed')
     return { error: 'Não foi possível abrir o pagamento agora. Nada foi cobrado. Tente de novo em instantes.' }
   }
   redirect(checkoutUrl)
+}
+
+export type OpenPortalState = { error: string | null }
+
+/** Opens Stripe's page to change the card, see invoices, or cancel or resume the subscription. */
+export async function openBillingPortalAction(): Promise<OpenPortalState> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login?next=/settings')
+  if (!process.env.STRIPE_SECRET_KEY) return { error: 'O gerenciamento da assinatura não está disponível agora.' }
+
+  const limit = await consumeRateLimit('billing_portal_user', user.id, 10, 60 * 60)
+  if (!limit.allowed) return { error: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.' }
+
+  let portalUrl: string | null
+  try {
+    portalUrl = await createBillingPortalSession({ userId: user.id, returnUrl: `${billingSiteUrl()}/settings#subscription` })
+  } catch {
+    console.error('Stripe billing portal failed')
+    return { error: 'Não foi possível abrir a página da assinatura agora. Tente de novo em instantes.' }
+  }
+  if (!portalUrl) return { error: 'Não encontramos uma assinatura paga nesta conta.' }
+  redirect(portalUrl)
+}
+
+export async function withdrawProAction() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return 'Entre na sua conta para pedir o reembolso.'
+  const limit = await consumeRateLimit('billing_withdraw_user', user.id, 4, 3600)
+  if (!limit.allowed) return 'Muitas tentativas. Solicite pelo atendimento para preservar o prazo.'
+  try {
+    const id = await requestWithdrawal(user.id)
+    if (!id) return 'Prazo automático de sete dias encerrado. Para revisão ou outra hipótese de reembolso, fale com o atendimento.'
+    revalidatePath('/settings')
+    revalidatePath('/pro')
+    return 'Pedido enviado à Stripe. Protocolo ' + id + '. O prazo de crédito depende do banco.'
+  } catch {
+    await recordSecurityEvent({ eventType: 'billing_withdrawal_review', actorUserId: user.id, severity: 'high' })
+    return 'Não conseguimos confirmar a devolução. Fale com o atendimento agora para registrar ou acompanhar seu pedido.'
+  }
 }
