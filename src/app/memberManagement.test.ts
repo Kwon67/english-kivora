@@ -10,6 +10,7 @@ const mocks=vi.hoisted(()=>({
   deleteUser:vi.fn(),
   upsert:vi.fn(),
 }))
+vi.mock('@/features/billing/providers/stripe',()=>({billingAllowsDeletion:async()=>true}))
 vi.mock('server-only',()=>({}))
 vi.mock('@/lib/supabase/config',()=>({supabaseUrl:'https://example.test',supabaseAnonKey:'test'}))
 vi.mock('@/features/security/lib/security',()=>({getStandardAuthError:vi.fn(),getClientIp:vi.fn(),hashSecurityValue:vi.fn(),isRateLimited:vi.fn(),getSecurityBlock:vi.fn(),peekRateLimit:vi.fn(),recordSecurityEvent:vi.fn()}))

@@ -1,3 +1,4 @@
+import { metricsAllowed } from '@/lib/metricsConsent'
 import { track } from '@vercel/analytics'
 
 type Props = Record<string, string | number | boolean>
@@ -8,7 +9,7 @@ type Props = Record<string, string | number | boolean>
  */
 export function landingTrack(name: string, props?: Props) {
   try {
-    track(name, props)
+    if (metricsAllowed()) track(name, props)
   } catch {
     // Analytics is best effort.
   }

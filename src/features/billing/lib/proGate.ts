@@ -1,7 +1,9 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
 import { cache } from 'react'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { PRO_PLAN } from './proPlan'
 import { entitlementIsActive } from './proAccess'
 
 export type ProAccess = {
@@ -19,16 +21,26 @@ export const getProAccess = cache(async (userId: string): Promise<ProAccess> => 
   const admin = createAdminClient()
   if (!admin || !userId) return { pro: false, via: null }
 
-  const [{ data: profile, error: profileError }, { data: entitlement, error: entitlementError }] = await Promise.all([
+  const [{ data: profile, error: profileError }, { data: entitlement, error: entitlementError }, link] = await Promise.all([
     admin.from('profiles').select('role').eq('id', userId).maybeSingle(),
     admin.from('pro_entitlements')
-      .select('status,current_period_end,grace_period_ends_at,revoked_at,metadata')
+      .select('source,source_reference_hash,status,current_period_end,grace_period_ends_at,revoked_at,metadata')
       .eq('user_id', userId)
       .maybeSingle(),
+    admin.from('billing_provider_links').select('provider_subscription_id')
+      .eq('provider', 'stripe').eq('user_id', userId).maybeSingle(),
   ])
 
   if (!profileError && profile?.role === 'admin') return { pro: true, via: 'admin' }
-  if (entitlementError || !entitlement) return { pro: false, via: null }
+  const subscription = link.data?.provider_subscription_id
+  const meta = entitlement?.metadata as Record<string, unknown> | null
+  if (profileError || !profile || entitlementError || !entitlement || link.error || !subscription?.startsWith('sub_')
+    || entitlement.source !== 'stripe' || !entitlement.current_period_end || entitlement.status === 'trialing'
+    || !Number.isFinite(Date.parse(entitlement.current_period_end)) || meta?.plan !== PRO_PLAN.priceLookupKey
+    || typeof meta.devMode !== 'boolean' || meta.moneyReturned === true
+    || entitlement.source_reference_hash !== createHash('sha256').update('stripe:' + subscription).digest('hex')) {
+    return { pro: false, via: null }
+  }
   return entitlementIsActive(entitlement) ? { pro: true, via: 'subscription' } : { pro: false, via: null }
 })
 

@@ -35,7 +35,7 @@ describe('analytics loading', () => {
   })
 
   it('preserves capture, identity and logout order while a single SDK loads', async () => {
-    vi.stubGlobal('window', {})
+    vi.stubGlobal('window', { localStorage: { getItem: () => 'yes' } })
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'fixture-key')
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://analytics.example.test')
     let release = () => {}
@@ -84,4 +84,12 @@ describe('analytics endpoint', () => {
       expect(resolveAnalyticsEndpoint(invalid)).toBeNull()
     }
   })
+})
+
+it('does not load optional metrics without permission, even with a configured key', async () => {
+  vi.stubGlobal('window', { localStorage: { getItem: () => null } })
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'fixture')
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://analytics.example.test')
+  const analytics = await import('./analytics')
+  expect(analytics.isAnalyticsEnabled()).toBe(false)
 })

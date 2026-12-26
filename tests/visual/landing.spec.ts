@@ -119,7 +119,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(page.url()).origin })
       await poster.getByRole('button', { name: /Copiar e-mail/ }).click()
       await expect(poster.getByRole('status')).toHaveText('E-mail copiado')
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('kivora.dev@outlook.com')
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('armando.dev@icloud.com')
     })
 
     test('paleta e ilustrações', async ({ page }) => {
