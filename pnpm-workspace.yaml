@@ -2,11 +2,12 @@
 overrides:
   # Serve the same local WASM as the Rive runtime behind the React adapter.
   '@rive-app/react-canvas@4.45.0>@rive-app/canvas': 2.61.0
-  # These two consumers use the named matcher API, which minimatch 11 still exposes.
-  '@ts-morph/common@0.27.0>minimatch': 11.0.9
-  '@typescript-eslint/typescript-estree@8.76.0>minimatch': 11.0.9
-  postcss: ^8.5.26
-  tar: ^7.5.22
+  postcss: ^8.5.35
+  tar: ^7.5.24
+  # html-to-text 10 still asks for htmlparser2 10, which stays on vulnerable domutils 3.
+  'html-to-text@10.0.1>htmlparser2': 12.0.0
+  # @gltf-transform/cli still pulls glob 10 through Caporal; 10.5.0 is the last 10.x.
+  '@donmccurdy/caporal@0.0.10>glob': 15.0.15
 # Only reviewed native-tool installers may run; core-js only prints funding notices.
 allowBuilds:
   core-js: false
