@@ -1,4 +1,11 @@
 export const BLITZ_LIVES = 3
+export const BLITZ_RECOVERY_COMBO = 5
+
+export function livesAfterCorrect(lives: number, combo: number): number {
+  if (lives <= 0 || combo <= 0 || combo % BLITZ_RECOVERY_COMBO !== 0) return lives
+  return Math.min(BLITZ_LIVES, lives + 1)
+}
+
 export const BLITZ_BASE_POINTS = 10
 export const BLITZ_SPEED_BONUS = 3
 export const BLITZ_SPEED_THRESHOLD_MS = 3000

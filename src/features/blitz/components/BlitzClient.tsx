@@ -26,6 +26,7 @@ import { placeAtStart } from '@/lib/placeAtStart'
 import { useUIStore } from '@/store/uiStore'
 import {
   BLITZ_LIVES,
+  livesAfterCorrect,
   calculateBlitzPoints,
   isGameOver,
 } from '@/features/blitz/lib/blitzScoring'
@@ -336,7 +337,9 @@ export default function BlitzClient({
     setCardsAnswered((value) => value + 1)
     feedback.streak(nextCombo)
 
-    setRoundFeedback({ kind: 'correct', label: 'Última resposta: correta' })
+    const nextLives = livesAfterCorrect(lives, nextCombo)
+    setLives(nextLives)
+    setRoundFeedback({ kind: 'correct', label: nextLives > lives ? 'Você recuperou um coração!' : 'Última resposta: correta' })
 
     setCardQueue((queue) => {
       const activeQueue = queue.length > 0 ? queue : [...cards]
@@ -349,7 +352,7 @@ export default function BlitzClient({
         : reinsertHead(activeQueue, activeQueue.length - 1)
     })
     advanceRound(true)
-  }, [advanceRound, cards, combo, roundStartTime])
+  }, [advanceRound, cards, combo, lives, roundStartTime])
 
   const handleCorrect = useCallback((latencyMs?: number) => {
     if (finishedRef.current) return

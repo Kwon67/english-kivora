@@ -150,8 +150,24 @@ export async function loadContinuous(db: Db, options: LoadOptions): Promise<Cont
   const { userId } = options
   const now = options.now ?? new Date()
   const today = getAppDateString(now)
-  const [lessons, reviews] = await Promise.all([loadLessonRows(db, userId), loadSoonestReviews(db, userId)])
-  const recent = [...new Set(lessons.filter((row) => isAssignmentCompleted(row.status)).map((row) => row.pack_id))].slice(0, RECENT_LESSONS)
+  const since = getAppDayStartUtcIso(today)
+  // Uma resposta certa pode empurrar a frase para fora das próximas 300 revisões.
+  const [lessons, reviews, latest, sessions] = await Promise.all([
+    loadLessonRows(db, userId),
+    loadSoonestReviews(db, userId),
+    db.from('card_reviews').select(`${REVIEW_COLUMNS},cards(${CARD_COLUMNS})`)
+      .eq('user_id', userId).gt('total_reviews', 0).gte('review_date', since)
+      .order('review_date', { ascending: false }).order('card_id').limit(POOL_SIZE).then(must),
+    db.from('game_sessions').select('assignment_id').eq('user_id', userId).gte('completed_at', since)
+      .order('completed_at', { ascending: false }).limit(RECENT_LESSONS).then(must),
+  ])
+  const completed = lessons.filter((row) => isAssignmentCompleted(row.status))
+  const packs = new Map(completed.map((row) => [row.id, row.pack_id]))
+  const studied = new Set(sessions.flatMap(({ assignment_id }) => {
+    const pack = assignment_id && packs.get(assignment_id)
+    return pack ? [pack] : []
+  }))
+  const recent = [...new Set([...studied, ...completed.map((row) => row.pack_id)])].slice(0, RECENT_LESSONS)
   const [offer, lessonCards] = await Promise.all([
     loadContinuousOffer(db, { ...options, now }, { lessons, reviews }),
     recent.length > 0
@@ -160,20 +176,37 @@ export async function loadContinuous(db: Db, options: LoadOptions): Promise<Cont
   ])
 
   // As frases das últimas lições que a Revisão ainda não trouxe também já são conhecidas.
-  const inSoonest = new Set(reviews.map((row) => row.card_id))
-  const other = lessonCards.filter((card) => !inSoonest.has(card.id))
-  const reviewedElsewhere = other.length > 0
-    ? new Set((must(await db.from('card_reviews').select('card_id').eq('user_id', userId).in('card_id', other.map((card) => card.id))) as { card_id: string }[]).map((row) => row.card_id))
-    : new Set<string>()
+  const rows = new Map(reviews.map((row) => [row.card_id, row]))
+  for (const row of latest as unknown as ReviewRow[]) rows.set(row.card_id, row)
+  const other = lessonCards.filter((card) => !rows.has(card.id))
+  if (other.length) {
+    const records = must(await db.from('card_reviews').select(`${REVIEW_COLUMNS},cards(${CARD_COLUMNS})`)
+      .eq('user_id', userId).in('card_id', other.map((card) => card.id)))
+    for (const row of records as unknown as ReviewRow[]) rows.set(row.card_id, row)
+  }
 
-  const isToday = (row: ReviewRow) => getAppDateString(row.first_reviewed_at ?? row.review_date) === today
-  const reviewed = reviews.filter((row) => row.cards).map((row) => ({ phrase: toPhrase(row.cards as CardRow, row, now), today: isToday(row) }))
+  const practiced: ContinuousPhrase[] = []
+  const backlog: ContinuousPhrase[] = []
+  const reviewed = [...rows.values()].sort((a, b) => Date.parse(b.review_date) - Date.parse(a.review_date))
+  for (const row of reviewed) {
+    if (!row.cards || isLeech(row.lapses, row.quality)) continue
+    const phrase = toPhrase(row.cards, row, now)
+    if (getAppDateString(row.review_date) === today || studied.has(row.pack_id)) {
+      practiced.push({ ...phrase, practicedToday: true })
+    } else backlog.push(phrase)
+  }
+  for (const card of other) {
+    if (rows.has(card.id)) continue
+    const phrase = toPhrase(card, null, now)
+    if (studied.has(card.pack_id)) practiced.push({ ...phrase, practicedToday: true })
+    else backlog.push(phrase)
+  }
   const ordered = [
-    ...reviewed.filter(({ phrase }) => phrase.shaky || phrase.due),
-    ...reviewed.filter(({ phrase, today: fresh }) => fresh && !phrase.shaky && !phrase.due),
-    ...other.filter((card) => !reviewedElsewhere.has(card.id)).map((card) => ({ phrase: toPhrase(card, null, now) })),
-    ...reviewed.filter(({ phrase, today: fresh }) => !fresh && !phrase.shaky && !phrase.due),
-  ].map((item) => item.phrase)
+    ...practiced.slice(0, FRESH_PER_ROUND),
+    ...backlog.filter((phrase) => phrase.shaky || phrase.due),
+    ...practiced.slice(FRESH_PER_ROUND),
+    ...backlog.filter((phrase) => !phrase.shaky && !phrase.due),
+  ]
 
   const freshIds = new Set(offer.lesson?.fresh.map((phrase) => phrase.id))
   const texts = new Set<string>()

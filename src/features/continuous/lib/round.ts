@@ -115,7 +115,10 @@ function urgent(pool: ContinuousPhrase[], log: DayLog) {
   const pending = pool.filter((phrase) => day(phrase)?.pending)
   const shaky = pool.filter((phrase) => phrase.shaky && !day(phrase)?.tried.length)
   const due = pool.filter((phrase) => phrase.due && !phrase.shaky && !day(phrase)?.tried.length)
-  return [...pending, ...shaky, ...due]
+  const urgent = [...pending, ...shaky, ...due]
+  const recent = pool.find((phrase) => phrase.practicedToday && !day(phrase)?.tried.length)
+  if (recent && !urgent.includes(recent)) urgent.splice(1, 0, recent)
+  return urgent
 }
 
 export function isChallengeRound(log: DayLog) {

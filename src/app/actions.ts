@@ -488,6 +488,10 @@ export async function submitGameResult(data: {
 
   if (updateError) throw new Error(updateError.message)
 
+  if (!savedSession.existing && baseStatus === 'completed' && correct + wrong > 0) {
+    await updateStreak(user.id).catch(error => console.error('Erro ao atualizar sequência da lição:', error))
+  }
+
   // A fala que caiu para escuta é registrada como escuta. O servidor só aceita esse rebaixamento
   // (nunca o contrário), para ninguém gravar evidência de fala sem ter falado.
   // 'flashcard' também é só rebaixamento: não vira evidência de habilidade nenhuma.
@@ -517,6 +521,7 @@ export async function submitGameResult(data: {
   )
 
   revalidatePath('/home')
+  revalidatePath('/continuar')
   revalidatePath('/history')
   revalidatePath('/admin/dashboard')
   revalidatePath(`/admin/members/${user.id}`)
@@ -1159,6 +1164,8 @@ export async function submitCardReview(data: {
       total_reviews: (previousReview?.total_reviews || 0) + 1,
   }, data.expectedTotalReviews, Boolean(previousReview))
 
+  await updateStreak(user.id).catch(error => console.error('Erro ao atualizar sequência da revisão:', error))
+
   // Evaluate Gamification
   evaluateGamification(user.id, {
     type: 'review',
@@ -1176,6 +1183,7 @@ export async function submitCardReview(data: {
   ).catch((err) => console.error('Erro ao atualizar nível CEFR (review):', err))
 
   revalidatePath('/home')
+  revalidatePath('/continuar')
   revalidatePath('/history')
   return { success: true, reviewResult }
 }
@@ -1183,6 +1191,7 @@ export async function submitCardReview(data: {
 export async function refreshReviewQueue() {
   revalidatePath('/review')
   revalidatePath('/home')
+  revalidatePath('/continuar')
   revalidatePath('/history')
 }
 

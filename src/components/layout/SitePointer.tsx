@@ -6,6 +6,8 @@ import styles from '@/components/landing/LandingPolish.module.css'
 export default function SitePointer() {
   const pointer = useRef<HTMLSpanElement>(null)
   useEffect(() => {
+    // No macOS o cursor nativo respeita o tamanho e o contraste escolhidos pelo usuário.
+    if (/Mac/i.test(navigator.platform)) return
     const surface = document.documentElement
     const dot = pointer.current!
     const media = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')

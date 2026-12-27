@@ -49,6 +49,14 @@ describe('a rodada', () => {
     expect(round.steps.slice(0, 2).map((step) => step.phrase.id)).toEqual(['p7', 'p6'])
   })
 
+  it('inclui a prática de hoje mesmo quando há uma lição nova e revisões vencidas', () => {
+    const recent = phrase(7, { practicedToday: true })
+    const mixed = [...many(6, 0, { due: true }), recent]
+    const round = buildRound({ pool: mixed, fresh: many(8, 12), log: emptyDay(today), formatsOf })
+    expect(dos(round).slice(0, 2).map((step) => step.phrase.id)).toEqual(['p0', 'p7'])
+    expect(dos(round)).toHaveLength(ROUND_SIZE)
+  })
+
   it('apresenta cada frase nova antes de perguntar e usa todas logo em seguida', () => {
     const fresh = many(8, 12)
     const round = buildRound({ pool, fresh, log: emptyDay(today), formatsOf })

@@ -152,7 +152,7 @@ export default function BlitzLanding({
       <details className="blitz-entry-guide">
         <summary>Como funciona</summary>
         <dl>
-          <div><dt>Três vidas</dt><dd>Cada erro custa uma vida. A partida termina quando elas acabam.</dd></div>
+          <div><dt>Três vidas</dt><dd>Cada erro custa uma vida. A cada 5 rodadas certas seguidas, você recupera uma, até três.</dd></div>
           <div><dt>Combos</dt><dd>Acertos seguidos aumentam o multiplicador até 5x.</dd></div>
           <div><dt>Modos mistos</dt><dd>Tradução, escrita, pares, escuta e fala, na mesma partida.</dd></div>
         </dl>

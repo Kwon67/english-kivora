@@ -7,7 +7,17 @@ import {
   getBlitzSessionProgress,
   getComboMultiplier,
   isGameOver,
+  livesAfterCorrect,
 } from './blitzScoring'
+
+it('recupera uma vida a cada cinco acertos sem exceder o limite ou reabrir a partida', () => {
+  expect(livesAfterCorrect(1, 4)).toBe(1)
+  expect(livesAfterCorrect(1, 5)).toBe(2)
+  expect(livesAfterCorrect(2, 10)).toBe(3)
+  expect(livesAfterCorrect(3, 5)).toBe(3)
+  expect(livesAfterCorrect(0, 5)).toBe(0)
+  expect(livesAfterCorrect(1, 0)).toBe(1)
+})
 
 describe('getComboMultiplier', () => {
   it('returns tiered multipliers based on combo', () => {

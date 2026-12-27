@@ -17,6 +17,7 @@ export type ContinuousPhrase = {
   due: boolean
   /** Dias que ela já aguenta na memória. */
   strength: number
+  practicedToday?: boolean
 }
 
 export type LessonOffer = {
