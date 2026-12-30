@@ -33,7 +33,8 @@ type PendingDeleteAction =
   | { type: 'card'; id: string; name: string }
 
 // Same flag the player uses: whether this build has a voice service to record a phrase that has no recording.
-const voiceServiceReady = process.env.NEXT_PUBLIC_KIVORA_F0_CONFIGURED === 'true'
+const voiceServiceReady =
+  process.env.NEXT_PUBLIC_KIVORA_F0_CONFIGURED === 'true' || process.env.NEXT_PUBLIC_KIVORA_VOICE_OFF !== 'true'
 
 export default function PacksPage() {
   const [loadingPacks, setLoadingPacks] = useState(true)
@@ -204,11 +205,18 @@ export default function PacksPage() {
     for (const { id, phrase } of queue) {
       setTtsState(prev => prev ? { ...prev, currentPhrase: phrase } : null)
       try {
-        const res = await fetch('/api/tts', {
+        const record = () => fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cardId: id, text: phrase, voice })
         })
+        let res = await record()
+        // A long queue reaches the per-minute limit: wait it out instead of counting a failure.
+        if (res.status === 429) {
+          const seconds = Number(res.headers.get('Retry-After')) || 60
+          await new Promise((resolve) => setTimeout(resolve, seconds * 1000))
+          res = await record()
+        }
         const answer: { code?: string } | null = await res.json().catch(() => null)
         if (res.ok) made++
         else failed++

@@ -11,7 +11,7 @@ export const NO_VOICE_SERVICE = 'O site está sem serviço de voz, então não d
 export function officialVoice(id: string): AudioVoice | null {
   return id === 'lauren' || id === 'siren' || id === 'jarnathan' ? id : null
 }
-export const freeVoices = ['en-US-AvaMultilingualNeural', 'en-US-AndrewMultilingualNeural', 'en-US-JennyNeural'] as const
+export const freeVoices = ['en-US-AvaMultilingualNeural', 'en-US-AndrewMultilingualNeural', 'en-US-EmmaMultilingualNeural'] as const
 export const fallbackVoice = {
   lauren: freeVoices[0], jarnathan: freeVoices[1], siren: freeVoices[2],
 } as const

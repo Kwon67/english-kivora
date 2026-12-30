@@ -33,20 +33,14 @@ Cada autorização vincula o modo de publicação, a lista fechada de chaves e o
 
 Campanhas com saldo de abertura registrado podem conciliar o gasto já debitado durante o lote. O publicador exige que a variação da franquia e o consumo por voz da API coincidam com os recibos individuais e que não haja reserva em aberto. Assim, um débito já refletido no saldo não é descontado duas vezes. Quando o custo máximo de um item supera o restante do teto, o publicador verifica os demais itens da mesma lista na ordem aprovada.
 
-## Tutor
+## Voz para o que não tem gravação
 
-`ELEVENLABS_TUTOR_ENABLED` fica desativado por padrão. A operação paga também exige um orçamento explícito em `ELEVENLABS_TUTOR_CREDITS`, a chave no servidor e o contador persistente já existente no Supabase. As respostas dinâmicas recebem autorização assinada, vinculada ao usuário, cenário, texto e validade. A abertura conhecida do cenário também é elegível. Rascunhos antigos podem usar a voz alternativa.
+Quando falta uma gravação da ElevenLabs, o servidor gera a frase na hora com as vozes neurais da Microsoft, pelo serviço de leitura em voz alta do Edge (`node-edge-tts`). Não usa chave e não tem custo. Não é um produto Azure com suporte: a Microsoft pode mudar ou fechar o serviço sem aviso, e não há confirmação pública de uso comercial. `KIVORA_EDGE_TTS=off` desliga. As vozes são Ava Multilingual (Lauren), Andrew Multilingual (Jarnathan) e Emma Multilingual (Siren).
 
-Cada tentativa reserva até 320 créditos do orçamento do período. O limite é de quatro tentativas por usuário em 24 horas e três no mesmo cenário por hora. Um trecho tem uma tentativa premium por usuário em 24 horas entre instâncias. O cache privado local permite replay sem cobrança adicional. O Tutor aceita o stream de MP3 validado e inicia a reprodução progressiva em navegadores com suporte a MediaSource para MP3. Os demais usam os mesmos bytes em um blob. Cancelar encerra a leitura sem repetir a síntese. A rota de prévia comum não inicia uma geração paga.
+Cards públicos gravados pelo painel ficam no Storage. Cards privados e prévias são gerados ao tocar, com cache de uma hora. O Tutor usa a mesma voz gratuita, até 200 respostas por aluno em 24 horas, e não chama a ElevenLabs.
 
-## Fallback gratuito
+Se um recurso Azure Speech F0 estiver configurado (`.env.example`), ele tem prioridade sobre o Edge. Cada síntese nele exige assinatura com limite de gastos ativo, recurso F0 e a cota mensal comprovada; o limite local é 450.000 dos 500.000 caracteres.
 
-Quando falta uma gravação, a aplicação pode consultar um recurso Speech F0 já existente. Esta opção vem desligada. Com ela desligada, o painel avisa que o site está sem serviço de voz e não oferece gerar áudio. O player mantém o arquivo legado quando disponível. Sem uma fonte utilizável, o Tutor continua pelo texto. As vozes candidatas para conversação feminina, masculina e narração são Ava Multilingual, Andrew Multilingual e Jenny, respectivamente. As frases usam pontuação original e SSML com ritmo padrão da voz.
-
-A configuração do servidor está em `.env.example`. Cada síntese exige confirmação de assinatura com limite de gastos ativo, recurso SpeechServices F0 na região esperada, endpoint próprio do recurso e voz neural en-US em disponibilidade geral. O token ARM serve exclusivamente para leituras. A consulta de usos precisa identificar inequivocamente a cota neural mensal incluída, o consumo e a próxima renovação. Respostas desconhecidas bloqueiam o envio. Nenhuma etapa provisiona recursos ou altera o plano.
-
-O limite local é 450.000 dos 500.000 caracteres mensais. Cada envio ocupa uma reserva persistente conservadora de 1.600 caracteres para textos de até 800 unidades UTF-16. O cálculo soma as reservas ao uso observado, por isso pode interromper antes. Falhas também mantêm a reserva. Um mesmo trecho tem uma tentativa por minuto entre instâncias. O cache local reutiliza a gravação por uma hora, e o Tutor limita o fallback a 20 pedidos por aluno em 24 horas.
-
-A fila registra a cobertura estática por texto e voz. Quando uma nova gravação é publicada, o manifesto e os índices passam a apontar para ela. Para retirar a Microsoft, finalize ou concilie as pendências estáticas e valide os custos e a autorização por assinatura no servidor para respostas dinâmicas do Tutor.
+A fila registra a cobertura estática por texto e voz. Quando uma nova gravação é publicada, o manifesto e os índices passam a apontar para ela. 
 
 Em 19/11/2026, o manifesto tinha 1.274 gravações v4 verificadas por SHA-256. Na fila de 2.325 itens, 1.050 aguardavam geração e um continuava em conciliação. Esses números medem o catálogo estático e excluem as respostas inéditas do Tutor.

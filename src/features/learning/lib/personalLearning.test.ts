@@ -92,6 +92,7 @@ describe('personal plan audio without a speech provider', () => {
   beforeEach(() => {
     vi.unstubAllEnvs()
     vi.stubEnv('AZURE_SPEECH_F0_ENABLED', 'false')
+    vi.stubEnv('KIVORA_EDGE_TTS', 'off')
   })
 
   it('keeps listening out of a plan whose phrases have no recording', async () => {

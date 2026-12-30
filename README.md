@@ -45,7 +45,7 @@ O foco é simples: sessões curtas, feedback imediato, progresso visível e gami
 | **Blitz** | Partidas solo rápidas com combos, vidas e ranking semanal |
 | **Blitz IA** | A IA monta um pack sob medida para o seu nível em cada rodada |
 | **Progresso real** | Streaks, heatmap, histórico, ranking e missões diárias |
-| **Treino pessoal automático** | Groq cria frases conforme nível, interesses e dificuldades; o catálogo ElevenLabs fornece as gravações disponíveis e o sistema entrega um pack privado na rotina |
+| **Treino pessoal automático** | Groq cria frases conforme nível, interesses e dificuldades; o catálogo ElevenLabs fornece as gravações disponíveis (o que falta usa a voz gratuita da Microsoft) e o sistema entrega um pack privado na rotina |
 | **PWA** | Funciona no navegador do celular e pode ser instalado como app |
 
 ---

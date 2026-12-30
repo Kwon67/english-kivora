@@ -36,8 +36,14 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   reactCompiler: { compilationMode: "annotation" },
   // Playback ordering hint only. Every synthesis still checks the resource and reserves quota on the server.
-  env: { NEXT_PUBLIC_KIVORA_F0_CONFIGURED: String(process.env.AZURE_SPEECH_F0_ENABLED === 'true' &&
-    Boolean(process.env.AZURE_SPEECH_RESOURCE_ID && process.env.AZURE_SPEECH_ARM_TOKEN && process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION)) },
+  env: {
+    NEXT_PUBLIC_KIVORA_F0_CONFIGURED: String(process.env.AZURE_SPEECH_F0_ENABLED === 'true' &&
+      Boolean(process.env.AZURE_SPEECH_RESOURCE_ID && process.env.AZURE_SPEECH_ARM_TOKEN && process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION)),
+    // Tells the admin screens whether a new phrase can be recorded at all.
+    NEXT_PUBLIC_KIVORA_VOICE_OFF: String(process.env.KIVORA_EDGE_TTS?.trim().toLowerCase() === 'off'),
+  },
+  // Loaded from node_modules at runtime: its WebSocket client does not survive bundling well.
+  serverExternalPackages: ['node-edge-tts'],
   // Turbopack keeps stable chunk paths in development. Version them per dev
   // process so a restarted localhost cannot hydrate fresh HTML with stale JS/CSS.
   // Production can keep using the deployment ID supplied by the platform.

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-const { reserve } = vi.hoisted(() => ({ reserve: vi.fn() }))
+const { reserve, edge } = vi.hoisted(() => ({ reserve: vi.fn(), edge: vi.fn() }))
+vi.mock('./edgeSpeech', () => ({ synthesizeEdgeSpeech: edge }))
 vi.mock('./azureFreeSpeech', async (orig) => ({
   ...(await orig<typeof import('./azureFreeSpeech')>()),
   reserveFreeSpeech: reserve,
@@ -107,7 +108,7 @@ describe('Microsoft speech synthesis', () => {
     })
   })
 
-  it('blocks legacy Edge settings and refuses synthesis without a verified reservation', async () => {
+  it('refuses synthesis without a verified reservation and can be switched off', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const { synthesizeSpeechToBuffer } = await import('./tts')
@@ -116,12 +117,26 @@ describe('Microsoft speech synthesis', () => {
       code: 'configuration',
     })
     vi.stubEnv('AZURE_SPEECH_F0_ENABLED', 'false')
-    vi.stubEnv('TTS_PROVIDER', 'edge')
+    vi.stubEnv('KIVORA_EDGE_TTS', 'off')
     await expect(synthesizeSpeechToBuffer('An unpublished example.')).rejects.toMatchObject({
       code: 'configuration',
     })
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(edge).not.toHaveBeenCalled()
     expect(reserve).toHaveBeenCalledOnce()
+  })
+
+  it('records with the free Microsoft voice when there is no Azure resource', async () => {
+    vi.stubEnv('AZURE_SPEECH_F0_ENABLED', 'false')
+    edge.mockResolvedValueOnce(mp3).mockRejectedValueOnce(Error('closed'))
+    const { synthesizeSpeechToBuffer } = await import('./tts')
+    await expect(synthesizeSpeechToBuffer('A brand new phrase.')).resolves.toEqual(mp3)
+    expect(edge).toHaveBeenCalledWith('A brand new phrase.', 'en-US-AvaMultilingualNeural', expect.anything())
+    await expect(synthesizeSpeechToBuffer('Another new phrase.')).rejects.toMatchObject({
+      code: 'provider',
+      retryable: true,
+    })
+    expect(reserve).not.toHaveBeenCalled()
   })
 
   it('validates all caller-supplied text and voice before calling the provider', async () => {

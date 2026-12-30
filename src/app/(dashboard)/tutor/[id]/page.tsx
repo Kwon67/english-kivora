@@ -17,5 +17,5 @@ export default async function ScenarioDetailPage({ params }: { params: Promise<{
       </div>
     )
   }
-  return <TutorSession key={`${user.id}:${id}`} userId={user.id} scenarioId={id} premiumSpeech={process.env.ELEVENLABS_TUTOR_ENABLED === 'true'} />
+  return <TutorSession key={`${user.id}:${id}`} userId={user.id} scenarioId={id} />
 }

@@ -81,6 +81,7 @@ describe('card audio authorization', () => {
 
 describe('card audio failures', () => {
   it('says there is no voice service instead of asking to try again', async () => {
+    vi.stubEnv('KIVORA_EDGE_TTS', 'off')
     setDatabase({ role: 'admin', isPublic: true })
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     vi.mocked(generateAndStoreCardAudio).mockRejectedValueOnce(new TtsError('sem gravação', 'configuration'))
@@ -92,5 +93,6 @@ describe('card audio failures', () => {
     const outage = await POST(request())
     expect(outage.status).toBe(503)
     expect(await outage.json()).toEqual({ error: 'Não foi possível preparar o áudio. Tente novamente.' })
+    vi.unstubAllEnvs()
   })
 })

@@ -63,7 +63,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const protectionResponse = protectJsonPost(req, {
     keyPrefix: 'api:tts',
-    limit: 30,
+    // The admin records the catalogue one phrase after another from this route.
+    limit: 90,
     windowMs: 60_000,
   })
   if (protectionResponse) return protectionResponse

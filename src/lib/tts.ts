@@ -7,6 +7,7 @@ import { readPublishedAudio } from './publishedAudio.server'
 import { TTS_DEFAULT_VOICE, playbackRole, fallbackVoice, freeVoices } from './voices'
 
 import { freeSpeechConfig, reserveFreeSpeech } from './azureFreeSpeech'
+import { synthesizeEdgeSpeech } from './edgeSpeech'
 import { staticAudioUrl } from './staticAudio'
 
 export { TTS_DEFAULT_VOICE, VOICES } from './voices'
@@ -78,7 +79,11 @@ export class TtsError extends Error {
 /** Server secrets are deliberately never included in errors or content keys. */
 export function getTtsProviderConfig() {
   const config = freeSpeechConfig()
-  return config ? { provider: 'azure-f0' as const, ...config } : { provider: 'recordings' as const }
+  if (config) return { provider: 'azure-f0' as const, ...config }
+  // A verified Azure F0 resource wins; otherwise the free Edge voices record whatever has no recording.
+  return process.env.KIVORA_EDGE_TTS?.trim().toLowerCase() === 'off'
+    ? { provider: 'recordings' as const }
+    : { provider: 'edge' as const }
 }
 
 export function ttsContentKey(text: string, voice: string, provider: string) {
@@ -158,6 +163,22 @@ async function synthesizeAzureSpeech(
   }
 }
 
+async function synthesizeWithEdge(text: string, voice: string, signal: AbortSignal) {
+  const deadline = AbortSignal.timeout(SYNTHESIS_TIMEOUT_MS)
+  try {
+    return validateAudio(
+      await synthesizeEdgeSpeech(text, voice, {
+        signal: AbortSignal.any([signal, deadline]),
+        timeout: SYNTHESIS_TIMEOUT_MS,
+      }),
+    )
+  } catch (error) {
+    if (error instanceof TtsError) throw error
+    if (deadline.aborted) throw new TtsError('O serviço de voz excedeu o tempo de resposta.', 'timeout', true)
+    throw new TtsError('Não foi possível gerar a voz da Microsoft.', 'provider', true)
+  }
+}
+
 function cacheAudio(key: string, buffer: Buffer) {
   for (const [entryKey, entry] of audioCache) {
     if (
@@ -207,7 +228,11 @@ export async function synthesizeSpeechToBuffer(
     throw new TtsError('O serviço de voz está ocupado. Tente novamente em instantes.', 'provider', true)
   }
   const controller = new AbortController()
-  const audio = synthesizeAzureSpeech(canonicalText, canonicalVoice, config, controller.signal)
+  const synthesis =
+    config.provider === 'azure-f0'
+      ? synthesizeAzureSpeech(canonicalText, canonicalVoice, config, controller.signal)
+      : synthesizeWithEdge(canonicalText, canonicalVoice, controller.signal)
+  const audio = synthesis
     .then((buffer) => {
       cacheAudio(contentKey, buffer)
       return buffer
