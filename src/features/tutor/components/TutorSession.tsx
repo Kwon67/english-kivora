@@ -40,6 +40,9 @@ const FINAL_TEXT_WAIT_MS = 1_200
 /** Uma escuta da conversa. `listen` abre, `tap` é o toque no microfone com ela aberta, `drop` larga sem mandar nada. */
 type TutorEar = { closesItself: boolean; listen: () => void; tap: () => void; drop: () => void }
 
+/** 20 ms of silence. */
+const SILENCE = 'data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='
+
 export default function TutorSession({ userId, scenarioId, premiumSpeech = false }: { userId: string; scenarioId: string; premiumSpeech?: boolean }) {
   const scenario = getTutorScenario(scenarioId)
   const storageKey = `kivora-tutor-draft-v1:${userId}:${scenarioId}`
@@ -87,6 +90,11 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
     dropParkedMicrophone()
     const controller = new AbortController(); audioRequest.current = controller
     setIsSpeaking(true); setError(null)
+    // Safari only lets a player start from the tap itself, and a new reply takes longer than that to
+    // arrive: start this player now, in silence, and hand it the voice when it comes.
+    const audio = new Audio(SILENCE)
+    audioRef.current = audio
+    void audio.play()?.catch(() => undefined)
     try {
       const saved = await resolvePublishedAudio(text,tutorVoice(scenarioId))
       if(controller.signal.aborted) return
@@ -107,8 +115,7 @@ export default function TutorSession({ userId, scenarioId, premiumSpeech = false
         }
         audioUrl.current = source
       }
-      const audio = new Audio(source)
-      audioRef.current = audio
+      audio.src = source
       audio.onended = () => { if (!controller.signal.aborted) stopAudio() }
       const unavailable = () => {
         if (!controller.signal.aborted) { stopAudio(); setError('Não foi possível reproduzir o áudio. Continue pelo texto ou tente ouvir novamente.') }

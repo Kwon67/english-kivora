@@ -3,11 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import AudioButton, { AUDIO_STOP_EVENT } from '@/components/ui/AudioButton'
 import type { AudioVoice } from '@/lib/audioRoles'
-import { usePublishedAudio } from '@/lib/usePublishedAudio'
 
 /** Recorded model and optional offline device voice for self-directed repetition. */
 export default function ShadowingPractice({ text, voiceName }: { text: string; voiceName: AudioVoice }) {
-  const recorded = usePublishedAudio(text,voiceName).url
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null)
   const [playing, setPlaying] = useState(false)
   const [message, setMessage] = useState('')
@@ -44,7 +42,7 @@ export default function ShadowingPractice({ text, voiceName }: { text: string; v
     <summary>Repetir com o áudio · opcional</summary>
     <p>Depois de compreender, ouça o trecho e repita acompanhando o ritmo. Use a transcrição se precisar. Esta prática não grava nem avalia sua pronúncia.</p>
     <details><summary>Ver transcrição</summary><p lang="en">{text}</p></details>
-    {recorded && <AudioButton fallbackText={text} voice={voiceName} label="Ouvir gravação" />}
+    <AudioButton fallbackText={text} voice={voiceName} label="Ouvir gravação" />
     {voice ? <div className="gm-inline-links">
       <button type="button" className="gm-link" onClick={playing ? stop : play}>{playing ? 'Parar áudio' : 'Ouvir trecho'}</button>
       <label className="gm-select">Velocidade da voz local <select value={speed} disabled={playing} onChange={event => setSpeed(event.target.value)}><option value="0.7">Lenta</option><option value="0.85">Moderada</option><option value="1">Normal</option></select></label>

@@ -1,11 +1,9 @@
-const SW_VERSION = '2026-12-06-logo-v7'
+const SW_VERSION = '2026-12-30-voz-v7'
 const STATIC_CACHE = `kivora-static-${SW_VERSION}`
 const RUNTIME_CACHE = `kivora-runtime-${SW_VERSION}`
-const TTS_CACHE = 'kivora-tts-2026-11-11-01'
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname)
 const OFFLINE_URL = '/offline'
 const STATIC_MAX_ENTRIES = 220
-const TTS_MAX_ENTRIES = 60
 
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -103,7 +101,8 @@ function notificationUrlFromData(data, action) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      if (isLoopback) await self.skipWaiting()
+      // Take over at once: the previous worker cached speech in a way that breaks playback on iPhone.
+      await self.skipWaiting()
       const cache = await caches.open(STATIC_CACHE)
       await Promise.allSettled(
         PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined))
@@ -118,7 +117,7 @@ self.addEventListener('activate', (event) => {
       caches.keys().then((cacheNames) =>
         Promise.all(
           cacheNames
-            .filter((cacheName) => cacheName.startsWith('kivora-') && ![STATIC_CACHE, RUNTIME_CACHE, TTS_CACHE].includes(cacheName))
+            .filter((cacheName) => cacheName.startsWith('kivora-') && ![STATIC_CACHE, RUNTIME_CACHE].includes(cacheName))
             .map((cacheName) => caches.delete(cacheName))
         )
       ),
@@ -155,10 +154,9 @@ self.addEventListener('fetch', (event) => {
 
   if (isNextAsset(url)) return
 
-  if (url.pathname === '/api/tts/preview') {
-    event.respondWith(cacheFirst(event, TTS_CACHE, TTS_MAX_ENTRIES))
-    return
-  }
+  // Generated speech goes straight to the network: Safari asks for it in byte ranges, which a
+  // cached full response cannot answer.
+  if (url.pathname.startsWith('/api/')) return
 
   if (isStaticRequest(request, url)) {
     event.respondWith(staleWhileRevalidate(event, STATIC_CACHE, STATIC_MAX_ENTRIES))

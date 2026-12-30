@@ -1,3 +1,4 @@
+import { audioResponse } from '@/lib/audioResponse'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { rateLimitRequest } from '@/lib/rateLimit'
@@ -11,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     data: { user },
   } = await client.auth.getUser()
   if (!user) return new Response(null, { status: 401 })
-  const limited = rateLimitRequest(req, { keyPrefix: 'card-audio:' + user.id, limit: 60, windowMs: 60000 })
+  const limited = rateLimitRequest(req, { keyPrefix: 'card-audio:' + user.id, limit: 120, windowMs: 60000 })
   if (limited) return limited
   const { data, error } = await client.from('cards').select('english_phrase,pack_id').eq('id', id).maybeSingle()
   if (error || !data) return new Response(null, { status: 404 })
@@ -27,13 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       parseTtsVoice(new URL(req.url).searchParams.get('voice')),
       req.signal,
     )
-    return new Response(new Uint8Array(audio), {
-      headers: {
-        'Content-Type': 'audio/mpeg',
-        'Cache-Control': 'private, no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    })
+    return audioResponse(req, audio, 'private, no-store')
   } catch {
     return new Response(null, { status: 503 })
   }

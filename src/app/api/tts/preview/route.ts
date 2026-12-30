@@ -1,3 +1,4 @@
+import { audioResponse } from '@/lib/audioResponse'
 import { WELCOME_TEXT } from '@/lib/audioRoles'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
       return new NextResponse('Não autenticado', { status: 401 })
     }
 
-    const limited = rateLimitRequest(req, { keyPrefix: `api:tts:preview:${user.id}`, limit: 90, windowMs: 60_000 })
+    const limited = rateLimitRequest(req, { keyPrefix: `api:tts:preview:${user.id}`, limit: 180, windowMs: 60_000 })
     if (limited) return limited
 
     const url = new URL(req.url)
@@ -32,13 +33,7 @@ export async function GET(req: Request) {
 
     const audioBuffer = await synthesizeSpeechToBuffer(text.data, voice, req.signal)
 
-    return new NextResponse(new Uint8Array(audioBuffer), {
-      headers: {
-        'Content-Type': 'audio/mpeg',
-        'Cache-Control': 'private, max-age=3600',
-        'X-Content-Type-Options': 'nosniff',
-      }
-    })
+    return audioResponse(req, audioBuffer, 'private, max-age=3600')
 
   } catch (err) {
     console.error('Preview error:', err instanceof TtsError ? err.code : 'unexpected')

@@ -124,7 +124,7 @@ export async function proxy(request: NextRequest) {
   const rateLimitRule = pathname.startsWith('/api/login')
     ? { action: 'api_login_edge', limit: 30, windowSeconds: 60 }
     : pathname.startsWith('/api/tts')
-      ? { action: 'api_tts_edge', limit: 60, windowSeconds: 60 }
+      ? { action: 'api_tts_edge', limit: 180, windowSeconds: 60 }
       : pathname.startsWith('/api/presence')
         ? { action: 'api_presence_edge', limit: 90, windowSeconds: 60 }
         : null

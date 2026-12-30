@@ -57,3 +57,12 @@ it('blocks a dynamic free reply when the learner has used the daily allowance', 
   expect(consumeRateLimit).toHaveBeenCalledWith('tutor_free_voice','alice',200,86400)
   expect(synthesizeSpeechToBuffer).not.toHaveBeenCalled()
 })
+
+it('reads a reply too long for one synthesis up to its last whole sentence that fits', async () => {
+  vi.mocked(synthesizeSpeechToBuffer).mockResolvedValue(Buffer.from('free'))
+  const sentence = 'That sounds like a lovely plan for the weekend. '
+  expect((await POST(req(sentence.repeat(30)))).status).toBe(200)
+  const spoken = vi.mocked(synthesizeSpeechToBuffer).mock.calls[0][0]
+  expect(spoken.length).toBeLessThanOrEqual(800)
+  expect(spoken.endsWith('weekend.')).toBe(true)
+})

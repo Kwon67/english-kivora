@@ -1,3 +1,4 @@
+import { audioResponse } from '@/lib/audioResponse'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import type { KeyedExamQuestion } from '@/features/curriculum/lib/levelExam'
@@ -31,7 +32,7 @@ export async function GET(
   } = await supabase.auth.getUser()
   if (!user) return new NextResponse('Não autenticado', { status: 401 })
 
-  const limited = rateLimitRequest(req, { keyPrefix: `api:exam-audio:${user.id}`, limit: 60, windowMs: 60_000 })
+  const limited = rateLimitRequest(req, { keyPrefix: `api:exam-audio:${user.id}`, limit: 120, windowMs: 60_000 })
   if (limited) return limited
 
   const admin = createAdminClient()
@@ -53,13 +54,7 @@ export async function GET(
 
   try {
     const audio = await synthesizeSpeechToBuffer(question.audioText, parseTtsVoice(null), req.signal)
-    return new NextResponse(new Uint8Array(audio), {
-      headers: {
-        'Content-Type': 'audio/mpeg',
-        'Cache-Control': 'private, no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    })
+    return audioResponse(req, audio, 'private, no-store')
   } catch (err) {
     console.error('Exam audio error:', err instanceof TtsError ? err.code : 'unexpected')
     return new NextResponse('Não foi possível preparar o áudio.', { status: err instanceof TtsError ? 503 : 500 })
