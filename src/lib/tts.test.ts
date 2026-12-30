@@ -88,8 +88,10 @@ describe('Microsoft speech synthesis', () => {
       message: 'Microsoft Azure Speech indisponível (HTTP 401).',
     })
     expect(reserve).toHaveBeenCalledOnce()
+    expect(edge).not.toHaveBeenCalled()
 
     vi.stubEnv('AZURE_SPEECH_REGION', '')
+    vi.stubEnv('KIVORA_EDGE_TTS', 'off')
     await expect(synthesizeSpeechToBuffer('Hello.')).rejects.toMatchObject({ code: 'configuration' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
